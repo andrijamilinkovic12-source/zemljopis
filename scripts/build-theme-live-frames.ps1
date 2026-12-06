@@ -2,7 +2,8 @@ param(
     [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot),
     [int]$FrameCount = 24,
     [string[]]$Themes = @('drzava', 'okean', 'grad', 'planina', 'biljka', 'zivotinja', 'predmet'),
-    [string]$FrameRoot = (Join-Path $ProjectRoot 'tmp/theme-apng-frames')
+    [string]$FrameRoot = (Join-Path $ProjectRoot 'tmp/theme-apng-frames'),
+    [string]$Python = 'python'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -101,10 +102,17 @@ foreach ($name in @('plane', 'boat', 'butterfly', 'cloud')) {
 }
 
 foreach ($theme in $Themes) {
-    $count = if ($theme -eq 'biljka' -and -not $PSBoundParameters.ContainsKey('FrameCount')) { 144 } else { $FrameCount }
+    $count = if ($theme -eq 'biljka' -and -not $PSBoundParameters.ContainsKey('FrameCount')) { 240 } else { $FrameCount }
     $source = Join-Path $assetRoot "$theme.png"
     $themeDir = Join-Path $frameRoot $theme
     New-Item -ItemType Directory -Path $themeDir -Force | Out-Null
+    $poses = $null
+    if ($theme -eq 'biljka') {
+        & $Python (Join-Path $PSScriptRoot 'render-biljka-butterfly.py') $themeDir $count
+        if ($LASTEXITCODE -ne 0) { throw 'Could not render garden butterfly (requires NumPy and Pillow).' }
+        $poses = [System.Drawing.Image]::FromFile((Join-Path $themeDir 'poses.png'))
+        $centers = Get-Content -Raw (Join-Path $themeDir 'centers.json') | ConvertFrom-Json
+    }
     $sourceImage = [System.Drawing.Image]::FromFile($source)
     try {
         $width = $sourceImage.Width
@@ -176,20 +184,27 @@ foreach ($theme in $Themes) {
                             Draw-Glow $graphics 129 302 8 $cream (120 + [int](70 * [Math]::Sin($phase)))
                         }
                         'biljka' {
-                            for ($i = 0; $i -lt 7; $i++) {
-                                $age = ($progress - 0.008 - $i * 0.087) / (0.42 + ($i % 3) * 0.024)
+                            for ($i = 0; $i -lt 16; $i++) {
+                                $start = (($i * 7) % 16) * 0.025
+                                $lifetime = 0.64 - ($i % 3) * 0.043 - 0.09 * $start
+                                $age = ($progress - $start) / $lifetime
                                 if ($age -le 0 -or $age -ge 1) { continue }
-                                $x = 90 + (($i * 137) % 760) + 12 * [Math]::Sin(2 * [Math]::PI * $age + $i)
-                                $y = 340 + (($i * 193) % 890) + 155 * $age
-                                $alpha = [int]((78 + ($i % 3) * 11) * [Math]::Sin([Math]::PI * $age))
+                                $sway = 2 * [Math]::PI * $age + $i
+                                $x = 90 + (($i * 137) % 760) + 14 * [Math]::Sin($sway)
+                                $y = 290 + (($i * 193) % 965) + (195 + ($i % 4) * 18) * $age
+                                $fade = [Math]::Min(1, [Math]::Min($age / 0.08, (1 - $age) / 0.12))
+                                $alpha = [int]((151 + ($i % 3) * 12) * $fade)
                                 $color = if ($i % 3 -eq 0) { $pink } elseif ($i % 3 -eq 1) { $cream } else { $leaf }
-                                Draw-Oval $graphics $x $y (7 + $i % 3 * 2) (12 + $i % 4 * 2) $color $alpha
+                                $state = $graphics.Save()
+                                try {
+                                    $graphics.TranslateTransform([single]$x, [single]$y)
+                                    $graphics.RotateTransform([single](18 * [Math]::Cos($sway)))
+                                    Draw-Oval $graphics -5 -8 (8 + $i % 3 * 3) (14 + $i % 4 * 3) $color $alpha
+                                } finally { $graphics.Restore($state) }
                             }
-                            # Enter above the lavender, turn beside the planters and leave by the left edge.
-                            $x = 32 - 106 * [Math]::Cos($phase) + 12 * [Math]::Sin(2 * $phase)
-                            $y = 790 - 176 * [Math]::Sin($phase) + 24 * [Math]::Sin(2 * $phase + 0.6)
-                            $wingWidth = 92 - 16 * (1 - [Math]::Cos(9 * $phase))
-                            Draw-Sprite $graphics $sprites['butterfly'] $x $y $wingWidth 65 (10 * [Math]::Sin($phase + 0.6))
+                            $dest = [System.Drawing.RectangleF]::new($centers[$frame][0] - 64, $centers[$frame][1] - 64, 128, 128)
+                            $tile = [System.Drawing.RectangleF]::new(128 * ($frame % 12), 128 * [Math]::Floor($frame / 12), 128, 128)
+                            $graphics.DrawImage($poses, $dest, $tile, [System.Drawing.GraphicsUnit]::Pixel)
                         }
                         'zivotinja' {
                             for ($i = 0; $i -lt 8; $i++) {
@@ -213,7 +228,10 @@ foreach ($theme in $Themes) {
             } finally { $bitmap.Dispose() }
         }
         Write-Output "$theme`: $count transparent frames"
-    } finally { $sourceImage.Dispose() }
+    } finally {
+        $sourceImage.Dispose()
+        if ($poses) { $poses.Dispose() }
+    }
 }
 
 foreach ($sprite in $sprites.Values) { $sprite.Dispose() }

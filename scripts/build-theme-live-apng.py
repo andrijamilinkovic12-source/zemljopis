@@ -118,8 +118,8 @@ def main() -> None:
     if args.base_duration_ms is not None and not 1 <= args.base_duration_ms <= 1000:
         parser.error("Base duration must be between 1 and 1000 ms")
     for theme in args.themes.split(","):
-        frames = args.frames or (144 if theme == "biljka" else 24)
-        duration = args.duration_ms or (83 if theme == "biljka" else 125)
+        frames = args.frames or (240 if theme == "biljka" else 24)
+        duration = args.duration_ms or (50 if theme == "biljka" else 125)
         output = build(theme, frames, duration, args.frame_root, args.asset_root, args.base_duration_ms)
         print(f"{output.name}: {frames + 1} frames, {output.stat().st_size:,} bytes")
 

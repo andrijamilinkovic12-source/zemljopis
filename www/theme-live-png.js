@@ -53,7 +53,7 @@
             if (image.parentElement !== active) active.appendChild(image);
             const source = theme === 'drzava'
                 ? 'assets/theme-live-v3/drzava-live.png?v=13'
-                : `assets/theme-live-v2/${theme}-live.png${theme === 'biljka' ? '?v=2' : ''}`;
+                : `assets/theme-live-v2/${theme}-live.png${theme === 'biljka' ? '?v=3' : ''}`;
             if (image.getAttribute('src') !== source) {
                 image.hidden = true;
                 image.src = source;

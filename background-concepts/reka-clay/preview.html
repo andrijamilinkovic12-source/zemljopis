@@ -16,10 +16,11 @@ button{font:600 14px system-ui;color:white;background:#254449;border:1px solid #
 <nav aria-label="Pregled animacije">
     <button value="0">Od početka</button>
     <button value="16">Skok ribe</button>
+    <button value="174">Tri ribe</button>
     <button value="75">Žarko sunce</button>
 </nav>
 <script src="reka-lily-tracks.js?v=1"></script>
-<script src="reka-live-canvas.js?v=3"></script>
+<script src="reka-live-canvas.js?v=4"></script>
 <script>
 const scene = document.querySelector('main');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,7 +31,8 @@ function sync() {
 document.querySelector('nav').addEventListener('click', event => {
     if (event.target.tagName !== 'BUTTON') return;
     const time = Number(event.target.value);
-    RekaLiveCanvas.seek(time === 16 && motion.matches ? 16.9 : time);
+    const stills = {16: 16.9, 174: 175.35};
+    RekaLiveCanvas.seek(motion.matches ? (stills[time] ?? time) : time);
 });
 document.addEventListener('visibilitychange',sync);
 motion.addEventListener('change',sync);

@@ -7,10 +7,15 @@
         [146, 96, 221, 102, 24], [758, 103, 231, 117, 30],
         [459, 157, 137, 62, 21], [851, 206, 100, 49, 17]
     ];
-    // Start, takeoff X, waterline, horizontal travel and height of each leap.
+    // Upper bend, between the header icons and the central play button.
+    // The two schools follow separate arcs with staggered takeoffs.
     const jumps = [
-        [16,330,1000,178,102], [71,658,838,-142,83], [119,405,1285,205,122],
-        [174,519,952,-162,92], [231,350,1192,193,108], [282,605,818,-147,83]
+        [16,597,500,76,43],
+        [71,678,501,-75,40], [71.55,267,582,-49,45],
+        [119,634,524,47,46],
+        [174,597,497,77,41], [174.48,681,535,-41,45], [174.94,264,583,-51,47],
+        [231,219,579,53,43],
+        [282,676,505,-68,44]
     ];
     const canvas = document.createElement('canvas');
     canvas.width = 588;

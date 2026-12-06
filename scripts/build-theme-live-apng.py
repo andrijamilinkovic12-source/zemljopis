@@ -106,20 +106,22 @@ def build(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--frames", type=int, default=24)
-    parser.add_argument("--duration-ms", type=int, default=125)
+    parser.add_argument("--frames", type=int)
+    parser.add_argument("--duration-ms", type=int)
     parser.add_argument("--base-duration-ms", type=int)
     parser.add_argument("--frame-root", type=Path, default=FRAME_ROOT)
     parser.add_argument("--asset-root", type=Path, default=ASSET_ROOT)
     parser.add_argument("--themes", default=",".join(THEMES))
     args = parser.parse_args()
-    if args.frames < 2 or not 20 <= args.duration_ms <= 1000:
+    if (args.frames is not None and args.frames < 2) or (args.duration_ms is not None and not 20 <= args.duration_ms <= 1000):
         parser.error("Use at least two frames and a duration between 20 and 1000 ms")
     if args.base_duration_ms is not None and not 1 <= args.base_duration_ms <= 1000:
         parser.error("Base duration must be between 1 and 1000 ms")
     for theme in args.themes.split(","):
-        output = build(theme, args.frames, args.duration_ms, args.frame_root, args.asset_root, args.base_duration_ms)
-        print(f"{output.name}: {args.frames + 1} frames, {output.stat().st_size:,} bytes")
+        frames = args.frames or (144 if theme == "biljka" else 24)
+        duration = args.duration_ms or (83 if theme == "biljka" else 125)
+        output = build(theme, frames, duration, args.frame_root, args.asset_root, args.base_duration_ms)
+        print(f"{output.name}: {frames + 1} frames, {output.stat().st_size:,} bytes")
 
 
 if __name__ == "__main__":

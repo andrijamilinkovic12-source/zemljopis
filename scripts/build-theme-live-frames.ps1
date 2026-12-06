@@ -1,13 +1,14 @@
 param(
     [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot),
-    [int]$FrameCount = 24
+    [int]$FrameCount = 24,
+    [string[]]$Themes = @('drzava', 'okean', 'grad', 'planina', 'biljka', 'zivotinja', 'predmet'),
+    [string]$FrameRoot = (Join-Path $ProjectRoot 'tmp/theme-apng-frames')
 )
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
 $assetRoot = Join-Path $ProjectRoot 'www/assets/theme-live-v2'
-$frameRoot = Join-Path $ProjectRoot 'tmp/theme-apng-frames'
 New-Item -ItemType Directory -Path $frameRoot -Force | Out-Null
 
 function New-Brush([System.Drawing.Color]$color, [int]$alpha) {
@@ -99,7 +100,8 @@ foreach ($name in @('plane', 'boat', 'butterfly', 'cloud')) {
     $sprites[$name] = [System.Drawing.Image]::FromFile((Join-Path $spriteRoot "$name.png"))
 }
 
-foreach ($theme in @('drzava', 'okean', 'grad', 'planina', 'biljka', 'zivotinja', 'predmet')) {
+foreach ($theme in $Themes) {
+    $count = if ($theme -eq 'biljka' -and -not $PSBoundParameters.ContainsKey('FrameCount')) { 144 } else { $FrameCount }
     $source = Join-Path $assetRoot "$theme.png"
     $themeDir = Join-Path $frameRoot $theme
     New-Item -ItemType Directory -Path $themeDir -Force | Out-Null
@@ -115,9 +117,9 @@ foreach ($theme in @('drzava', 'okean', 'grad', 'planina', 'biljka', 'zivotinja'
             $base.Save((Join-Path $themeDir 'base.png'), [System.Drawing.Imaging.ImageFormat]::Png)
         } finally { $base.Dispose() }
 
-        for ($frame = 0; $frame -lt $FrameCount; $frame++) {
-            $phase = 2 * [Math]::PI * $frame / $FrameCount
-            $progress = $frame / [double]$FrameCount
+        for ($frame = 0; $frame -lt $count; $frame++) {
+            $phase = 2 * [Math]::PI * $frame / $count
+            $progress = $frame / [double]$count
             $bitmap = [System.Drawing.Bitmap]::new($width, $height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
             try {
                 $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
@@ -174,14 +176,20 @@ foreach ($theme in @('drzava', 'okean', 'grad', 'planina', 'biljka', 'zivotinja'
                             Draw-Glow $graphics 129 302 8 $cream (120 + [int](70 * [Math]::Sin($phase)))
                         }
                         'biljka' {
-                            for ($i = 0; $i -lt 13; $i++) {
-                                $x = 90 + (($i * 137 + 20 * [Math]::Sin($phase + $i)) % 760)
-                                $y = 340 + (($i * 127 + $progress * 430) % 1130)
-                                $alpha = 100 + [int](75 * (0.5 + 0.5 * [Math]::Sin($phase + $i)))
+                            for ($i = 0; $i -lt 7; $i++) {
+                                $age = ($progress - 0.008 - $i * 0.087) / (0.42 + ($i % 3) * 0.024)
+                                if ($age -le 0 -or $age -ge 1) { continue }
+                                $x = 90 + (($i * 137) % 760) + 12 * [Math]::Sin(2 * [Math]::PI * $age + $i)
+                                $y = 340 + (($i * 193) % 890) + 155 * $age
+                                $alpha = [int]((78 + ($i % 3) * 11) * [Math]::Sin([Math]::PI * $age))
                                 $color = if ($i % 3 -eq 0) { $pink } elseif ($i % 3 -eq 1) { $cream } else { $leaf }
-                                Draw-Oval $graphics $x $y (8 + $i % 3 * 3) (14 + $i % 4 * 3) $color $alpha
+                                Draw-Oval $graphics $x $y (7 + $i % 3 * 2) (12 + $i % 4 * 2) $color $alpha
                             }
-                            Draw-Sprite $graphics $sprites['butterfly'] (465 + 200 * [Math]::Cos($phase)) (690 + 85 * [Math]::Sin($phase)) 106 74 (10 * [Math]::Sin($phase))
+                            # Enter above the lavender, turn beside the planters and leave by the left edge.
+                            $x = 32 - 106 * [Math]::Cos($phase) + 12 * [Math]::Sin(2 * $phase)
+                            $y = 790 - 176 * [Math]::Sin($phase) + 24 * [Math]::Sin(2 * $phase + 0.6)
+                            $wingWidth = 92 - 16 * (1 - [Math]::Cos(9 * $phase))
+                            Draw-Sprite $graphics $sprites['butterfly'] $x $y $wingWidth 65 (10 * [Math]::Sin($phase + 0.6))
                         }
                         'zivotinja' {
                             for ($i = 0; $i -lt 8; $i++) {
@@ -204,7 +212,7 @@ foreach ($theme in @('drzava', 'okean', 'grad', 'planina', 'biljka', 'zivotinja'
                 $bitmap.Save((Join-Path $themeDir ('frame-{0:D2}.png' -f $frame)), [System.Drawing.Imaging.ImageFormat]::Png)
             } finally { $bitmap.Dispose() }
         }
-        Write-Output "$theme`: $FrameCount transparent frames"
+        Write-Output "$theme`: $count transparent frames"
     } finally { $sourceImage.Dispose() }
 }
 

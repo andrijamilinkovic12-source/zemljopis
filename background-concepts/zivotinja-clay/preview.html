@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="sr-Latn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Životinje · 3D Soft Clay Mat</title>
+<base href="../../www/">
+<style>
+html,body{margin:0;height:100%;background:#253c30}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center}
+main{align-self:center;height:min(100%,142.44vw);aspect-ratio:1051/1497;background:center/100% 100% url(assets/theme-live-v2/zivotinja.png)}
+canvas{display:block;width:100%;height:100%}canvas[hidden]{display:none}
+main{overflow:hidden}
+main.waterfall-detail canvas{transform-origin:0 0;transform:translate(-26%,-98%) scale(4)}
+nav{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;padding:.5rem}
+button{color:white;background:#395441;border:1px solid #98aa8f;border-radius:1rem;padding:.4rem .8rem;font:600 14px system-ui;cursor:pointer}
+</style>
+<main aria-label="Šumska čistina sa sovom, dve ptice, jelenom, lisicom, ježom i zecom"></main>
+<nav aria-label="Pregled pokreta">
+  <button value="0">Od početka</button><button value="3.6">Sova i ptice</button>
+  <button value="8">Jelen i lisica</button><button value="13.7">Jež i zec</button>
+  <button value="7.5" data-still="9.1">Sovina krila</button>
+  <button value="4.85" data-still="5.37">Treptaj lisice</button>
+  <button id="water-detail" aria-pressed="false">Uvećaj vodopad</button>
+</nav>
+<script src="assets/zivotinja-clay/layout.js?v=3"></script>
+<script src="zivotinja-live-canvas.js?v=6"></script>
+<script>
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+function sync() {
+    ZivotinjaLiveCanvas.hide();
+    if (!document.hidden) ZivotinjaLiveCanvas.show(document.querySelector('main'),!motion.matches);
+}
+document.querySelector('nav').addEventListener('click',event => {
+    if (event.target.tagName === 'BUTTON') {
+        const button = event.target;
+        const main = document.querySelector('main');
+        const zoom = button.id === 'water-detail' && !main.classList.contains('waterfall-detail');
+        main.classList.toggle('waterfall-detail',zoom);
+        const detail = document.getElementById('water-detail');
+        detail.setAttribute('aria-pressed', String(zoom));
+        detail.textContent = zoom ? 'Cela scena' : 'Uvećaj vodopad';
+        if (button === detail) return;
+        ZivotinjaLiveCanvas.seek(Number(motion.matches && button.dataset.still || button.value));
+    }
+});
+document.addEventListener('visibilitychange',sync);
+motion.addEventListener('change',sync);
+sync();
+</script>
+</html>

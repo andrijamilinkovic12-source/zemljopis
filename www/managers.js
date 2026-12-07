@@ -56,7 +56,7 @@ const UIManager = {
                 ucitavanje: 'UČITAVANJE SOLO IGRE'
             },
             multi: {
-                ikona: 'assets/mode-multiplayer-clay-3d-navy-v2.png',
+                ikona: 'assets/mode-multiplayer-clay-3d-navy-v3.png',
                 naziv: 'MULTIPLAYER',
                 ucitavanje: 'UČITAVANJE MULTIPLAYER IGRE'
             },

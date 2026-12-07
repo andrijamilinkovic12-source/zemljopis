@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="sr-Latn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predmet · 3D Soft Clay Mat</title>
+<base href="../../www/">
+<style>
+html,body{margin:0;height:100%;background:#483422}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center}
+main{align-self:center;position:relative;overflow:hidden;height:min(100%,142.44vw);aspect-ratio:1051/1497;background:center/100% 100% url(assets/theme-live-v2/predmet.png)}
+main.shelf{height:min(100%,183.87vw);aspect-ratio:310/570;background-size:339.03% 262.63%;background-position:0 18.34%}
+main.shelf canvas{position:absolute;left:0;top:-29.825%;width:339.03%;height:262.63%}
+canvas{display:block;width:100%;height:100%}canvas[hidden]{display:none}
+nav{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;padding:.5rem}
+button{color:white;background:#64452f;border:1px solid #c8ab8a;border-radius:1rem;padding:.4rem .8rem;font:600 14px system-ui;cursor:pointer}
+</style>
+<main aria-label="Radni sto sa globusom i lampom. Na levoj polici su planine, kompas i vulkan."></main>
+<nav aria-label="Pregled animacije"><button value="0">Od početka</button><button value="30">Druga strana globusa</button><button value="50">Prigušena lampa</button><button value="18.75">Oblaci</button><button id="shelf" aria-pressed="false">Uvećaj levu policu</button></nav>
+<script src="predmet-live-canvas.js?v=2"></script>
+<script>
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+function sync(){
+    PredmetLiveCanvas.hide();
+    if(!document.hidden) PredmetLiveCanvas.show(document.querySelector('main'),!motion.matches);
+}
+document.addEventListener('visibilitychange',sync);
+motion.addEventListener('change',sync);
+document.querySelector('nav').addEventListener('click',e=>{
+    if(e.target.tagName!=='BUTTON') return;
+    if(e.target.id==='shelf'){
+        const active=document.querySelector('main').classList.toggle('shelf');
+        e.target.setAttribute('aria-pressed',String(active));
+        e.target.textContent=active?'Prikaži celu sliku':'Uvećaj levu policu';
+    }else{
+        PredmetLiveCanvas.seek(Number(e.target.value));
+    }
+});
+sync();
+</script>
+</html>

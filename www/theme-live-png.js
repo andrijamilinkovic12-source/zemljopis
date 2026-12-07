@@ -12,7 +12,8 @@
     if (!screens.length) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const clayScenes = {grad: window.GradLiveCanvas, planina: window.PlaninaLiveCanvas, okean: window.RekaLiveCanvas};
+    const clayScenes = {grad: window.GradLiveCanvas, planina: window.PlaninaLiveCanvas,
+        okean: window.RekaLiveCanvas, zivotinja: window.ZivotinjaLiveCanvas, predmet: window.PredmetLiveCanvas};
     const image = document.createElement('img');
     image.className = 'theme-live-png';
     image.alt = '';
@@ -34,12 +35,12 @@
         for (const [id, scene] of Object.entries(clayScenes)) {
             if (!useClayScene || id !== theme) scene?.hide();
         }
-        if (useClayScene && clayScenes[theme]) {
+        if (useClayScene && Object.hasOwn(clayScenes, theme)) {
             window.DrzavaLiveCanvas?.hide();
             image.hidden = true;
             image.removeAttribute('src');
             image.remove();
-            clayScenes[theme].show(active);
+            clayScenes[theme]?.show(active);
             return;
         }
         if (supported && active && !document.hidden && !reducedMotion.matches) {

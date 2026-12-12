@@ -157,13 +157,15 @@ const TopListaManager = {
         plasman.hidden = false;
         plasman.classList.toggle('nije-na-listi', mojIndex === -1);
 
-        const medalja = this.medalje[mojIndex];
-        const ikona = document.createElement(medalja ? 'img' : 'span');
-        if (medalja) {
-            ikona.src = medalja.src;
+        const slika = mojIndex === -1
+            ? 'assets/linijski-grafikon-clay-3d.png'
+            : this.medalje[mojIndex]?.src;
+        const ikona = document.createElement(slika ? 'img' : 'span');
+        if (slika) {
+            ikona.src = slika;
             ikona.alt = '';
         } else {
-            ikona.className = mojIndex === -1 ? 'fa-solid fa-chart-line' : 'zvezda-ikona';
+            ikona.className = 'zvezda-ikona';
         }
         ikona.setAttribute('aria-hidden', 'true');
 

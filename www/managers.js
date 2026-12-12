@@ -564,7 +564,7 @@ const UIManager = {
             if (liveStatsPanel) liveStatsPanel.style.display = 'none'; 
             if (antiCheatStatus) antiCheatStatus.style.display = 'block'; 
             // Vraćamo naslov za Multiplayer
-            if (statsHeader) statsHeader.innerHTML = '<i class="fa-solid fa-chart-simple"></i> Uživo rezultati'; 
+            if (statsHeader) statsHeader.innerHTML = '<i class="grafikon-ikona" aria-hidden="true"></i> Uživo rezultati';
         }
 
         document.getElementById('target-letter').innerText = slovo;

@@ -24,9 +24,13 @@ Ikone prate stil **3D Soft Clay Mat**. Zadržavamo siluetu i prepoznatljivu akce
 
 ## Navigacija
 
-[Strelica Nazad](www/assets/nazad-clay-3d.png) je samostalan krem znak sa zlatnim obodom na providnoj pozadini. Dugmad sa klasom `settings-back-button` već prikazuju strelicu. Za ostalu dugmad za povratak koristimo klasu `nazad-ikona`. Dugme bez vidljivog teksta treba da ima `aria-label` koji opisuje radnju.
+[Strelica Nazad](www/assets/nazad-clay-3d.png) je samostalan krem znak sa zlatnim obodom na providnoj pozadini. Dugmad sa klasom `settings-back-button` već prikazuju strelicu. Klasu `nazad-ikona` koristimo na ostalim dugmadima za povratak i uz uputstvo „Prevuci ulevo za sistem” na kartici Profil u podešavanjima. Dugme bez vidljivog teksta treba da ima `aria-label` koji opisuje radnju.
 
 [Strelica Napred](www/assets/napred-clay-3d.png) je par strelici Nazad. Klasa `napred-ikona` prikazuje je desno od teksta samo kada je dugme aktivno. Koristimo je za ulazak, nastavak igre i prelazak na sledeći prikaz. Strelice između podataka i oznake za prevlačenje zadržavaju svoj oblik.
+
+[Dvostruka strelica](www/assets/levo-desno-clay-3d.png) ima krem lice i zlatni obod kao strelice „Nazad” i „Napred”. Klasa `levo-desno-ikona` prikazuje providni PNG od 192 × 83 px uz „Prevuci levo-desno za detalje” u pregledu runde i u većoj veličini na razmaknici.
+
+[Obriši znak](www/assets/brisanje-clay-3d.png) prikazuje koralni krstić na krem podlozi sa zlatnim obodom i vrhom ulevo. Klasa `brisanje-ikona` koristi providni PNG od 192 × 124 px na latiničnoj i ćiriličnoj tastaturi.
 
 [Igraj ponovo](www/assets/igraj-ponovo-clay-3d.png) je kružna strelica u smeru kazaljke na satu, sa krem licem i zlatnim obodom. Klasa `igraj-ponovo-ikona` dodaje je ispred teksta na dugmetu za novu partiju.
 
@@ -59,6 +63,54 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 ## Munja
 
 [Univerzalna munja](www/assets/munja-clay-3d.png) ima svetložuto lice i zaobljen zlatni obod. Klasa `munja-ikona` koristi isti providni PNG od 192 × 192 px u uvodima Tokena i Zemljopis kviza, na dugmetu „Započni duel”, iznad oznake VS i uz naziv efekta „Električne munje”. Kartica u Riznici zadržava svoju ilustraciju efekta.
+
+## Zaštita od varanja
+
+[Štit](www/assets/stit-clay-3d.png) označava stanje „U igri” na ekranu runde. Mint štit sa zlatnim obodom nosi krem kvačicu po uzoru na ikonu „Potvrdi”. Klasa `stit-ikona` prikazuje providni PNG od 192 × 192 px.
+
+## Potvrda
+
+[Upitnik](www/assets/upitnik-clay-3d.png) ima tamnoplavi znak na zlatnom krugu. Providni PNG od 192 × 192 px stoji iznad naslova prozora za potvrdu. Slika ostaje vidljiva kada igra promeni tekst naslova.
+
+## Upozorenje
+
+[Upozorenje](www/assets/upozorenje-clay-3d.png) je zlatnožuti trougao sa tamnoplavim uzvičnikom. Klasa `upozorenje-ikona` koristi isti providni PNG od 192 × 192 px uz status „Upozorenje” tokom runde i uz naslov „Pravila četa”.
+
+## Zabrana
+
+[Zabrana](www/assets/zabrana-clay-3d.png) je koralnocrveni precrtani krug sa zlatnim obodom. Klasa `zabrana-ikona` prikazuje providni PNG od 192 × 192 px uz status „Izbačen” tokom runde. Opcija „Bez efekta” u Riznici zadržava svoju neutralnu ikonu.
+
+## Rezultati
+
+[Grafikon](www/assets/grafikon-clay-3d.png) ima tri zaobljena stubića. Najviši zlatni stubić je između mint i svetloplavog. Klasa `grafikon-ikona` prikazuje isti providni PNG od 192 × 192 px uz naslove „Uživo rezultati” i „Trenutni poredak”.
+
+[Linijski grafikon](www/assets/linijski-grafikon-clay-3d.png) ima svetloplave ose, mint liniju i zlatnu tačku. Providni PNG od 192 × 192 px prikazujemo u kartici „Tvoj plasman” kada igrača nema na izabranoj Top listi.
+
+## Zemljopis kviz
+
+[Mapa sa pinom](www/assets/mapa-pin-clay-3d.png) stoji iznad naslova „Duel kroz sedam rundi”. Koralni pin označava mesto na plavoj reci između svetlozelenih obala. Providni PNG od 192 × 192 px prikazujemo na ljubičastoj podlozi koja blago lebdi.
+
+[Dva igrača](www/assets/dva-igraca-clay-3d.png) prikazuje mint i zlatnu figuru profila iste veličine. Providni PNG od 192 × 124 px stoji iznad natpisa „1 NA 1” u uvodu i „2 igrača” u prvoj kartici pravila kviza.
+
+[Sedam rundi](www/assets/sedam-rundi-clay-3d.png) prikazuje tamnoplavu sedmicu na krem kartici sa zlatnim obodom. Iza nje se vide mint i ljubičasta kartica. Isti providni PNG od 192 × 192 px koristimo u uvodu i na srednjoj kartici pravila kviza.
+
+[Slagalica](www/assets/slagalica-clay-3d.png) je blago nagnut zlatni deo slagalice sa zaobljenim ivicama. Providni PNG od 192 × 192 px stoji iznad natpisa „Razni izazovi” na trećoj kartici pravila kviza.
+
+[Pin na meti](www/assets/pin-meta-clay-3d.png) označava završnu rundu „Geografski pikado”. Koralni pin sa mape stoji u centru mete sa zlatnim obodom. Providni PNG od 192 × 192 px prikazujemo iznad natpisa „VELIKO FINALE” u uvodu kviza.
+
+## Globalni čet
+
+[Globus](www/assets/globus-clay-3d.png) pored naslova u uvodu četa ima tirkiznu osnovu i izdignute krem linije po uzoru na glavnu ikonu četa. Providni PNG od 192 × 192 px koristi postojeću animaciju `globalChatIntroGlobe`.
+
+[Poruke](www/assets/poruke-clay-3d.png) prikazuju dva oblačića za razgovor. Prednji je tirkizan sa tri krem tačke, a zadnji je krem sa zlatnim obodom. Providni PNG od 192 × 192 px stoji iznad natpisa „PORUKE” u prvoj kartici uvoda četa.
+
+[Papirni avion](www/assets/papirni-avion-clay-3d.png) ima krem krila sa zlatnim obodom i tirkizni pregib. Isti providni PNG od 192 × 192 px koristimo na dugmetu „Pošalji poruku” i iznad natpisa „POŠALJI” u uvodu četa.
+
+[Zajedno](www/assets/dva-igraca-clay-3d.png) koristi iste dve figure kao „2 igrača” u kvizu. Providni PNG od 192 × 124 px na trećoj kartici uvoda četa zadržava izvorne proporcije i istu visinu kao susedne ikone.
+
+## Sat
+
+[Sat](www/assets/sat-clay-3d.png) označava najavljene stavke u odeljku „Šta sledi? (Uskoro)” u Novostima. Ima zlatni obod, krem brojčanik i dve kazaljke, tamnoplavu i koralnu. Klasa `sat-ikona` koristi isti providni PNG od 192 × 192 px za sve tri stavke.
 
 ## Štoperica
 
@@ -132,4 +184,8 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 
 ## Filmska klapa
 
-[Filmska klapa](www/assets/filmska-klapa-clay-3d.png) ima tamnoplavu osnovu, krem pruge i krem-zlatni znak Play. Isti providni PNG od 192 × 192 px koristimo na dugmetu „2× nagrada” u Dnevnom izazovu i u većem formatu tokom testnog prikaza reklame.
+[Filmska klapa](www/assets/filmska-klapa-clay-3d.png) ima tamnoplavu osnovu, krem pruge i krem-zlatni znak Play. Isti providni PNG od 192 × 192 px koristimo na dugmetu „2× nagrada” u Dnevnom izazovu, na dugmetu „5x Intersticijalna” na ekranu konačnog plasmana i u većem formatu tokom testnog prikaza reklame.
+
+## Poklon
+
+[Poklon](www/assets/poklon-clay-3d.png) je koralna kutija sa zlatnom trakom i mašnom. Providni PNG od 192 × 192 px stoji na dugmetu „10x Nagrađena” na ekranu konačnog plasmana. Prikazujemo ga u istoj veličini kao filmsku klapu na susednom dugmetu.

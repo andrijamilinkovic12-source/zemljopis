@@ -1710,7 +1710,7 @@ const Game = {
             
             let tabelaHtml = `<div style="padding: 0 1rem; margin-top: min(0.4rem, 0.8vh); margin-bottom: min(0.4rem, 0.8vh);">
                 <div style="background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: min(0.5rem, 1vh); box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
-                    <div style="color: #38ef7d; font-size: min(0.75rem, 1.5vh); font-weight: 800; text-transform: uppercase; margin-bottom: min(0.4rem, 0.8vh); text-align: center; letter-spacing: 1px;"><i class="fa-solid fa-chart-simple"></i> Trenutni poredak</div>
+                    <div style="color: #38ef7d; font-size: min(0.75rem, 1.5vh); font-weight: 800; text-transform: uppercase; margin-bottom: min(0.4rem, 0.8vh); text-align: center; letter-spacing: 1px;"><i class="grafikon-ikona" aria-hidden="true"></i> Trenutni poredak</div>
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: min(0.4rem, 0.8vh);">`;
             
             trenutnaTabela.forEach((igrac, idx) => {
@@ -2266,11 +2266,11 @@ const Game = {
         if (!statusEl) return;
         
         if (this.kazneniPoeni === 0) {
-            statusEl.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Zaštita od varanja: <span style="color:#38ef7d;">u igri</span>';
+            statusEl.innerHTML = '<i class="stit-ikona" aria-hidden="true"></i> Zaštita od varanja: <span>u igri</span>';
         } else if (this.kazneniPoeni === 1) {
-            statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Zaštita od varanja: <span style="color:#f5af19;">upozorenje</span>';
+            statusEl.innerHTML = '<i class="upozorenje-ikona" aria-hidden="true"></i> Zaštita od varanja: <span style="color:#f5af19;">upozorenje</span>';
         } else {
-            statusEl.innerHTML = '<i class="fa-solid fa-ban"></i> Zaštita od varanja: <span style="color:#ff416c;">izbačen</span>';
+            statusEl.innerHTML = '<i class="zabrana-ikona" aria-hidden="true"></i> Zaštita od varanja: <span style="color:#ff416c;">izbačen</span>';
         }
     }
 };

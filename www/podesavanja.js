@@ -1664,13 +1664,13 @@ const PodesavanjaManager = {
         const tekst = `
             <div style="text-align: left; font-size: 0.9rem; line-height: 1.6;">
                 <b style="color:#38ef7d; font-size: 1.1rem;">Verzija 1.0 (Trenutna)</b><br>
-                <i class="potvrdi-ikona" aria-hidden="true"></i> Lansirana je osnovna igra!<br>
-                <i class="potvrdi-ikona" aria-hidden="true"></i> Dostupan Solo i Multiplayer mod.<br><br>
+                <span class="novosti-stavka"><i class="potvrdi-ikona" aria-hidden="true"></i> Lansirana je osnovna igra!</span>
+                <span class="novosti-stavka"><i class="potvrdi-ikona" aria-hidden="true"></i> Dostupan Solo i Multiplayer mod.</span><br>
                 
                 <b style="color:#f5af19; font-size: 1.1rem;">Šta sledi? (Uskoro)</b><br>
-                <i class="fa-solid fa-clock" style="color:#f5af19;"></i> Dnevni izazovi sa nagradama.<br>
-                <i class="fa-solid fa-clock" style="color:#f5af19;"></i> Proširenje baze reči.<br>
-                <i class="fa-solid fa-clock" style="color:#f5af19;"></i> Nova soft matte tematska proširenja.
+                <span class="novosti-stavka"><i class="sat-ikona" aria-hidden="true"></i> Dnevni izazovi sa nagradama.</span>
+                <span class="novosti-stavka"><i class="sat-ikona" aria-hidden="true"></i> Proširenje baze reči.</span>
+                <span class="novosti-stavka"><i class="sat-ikona" aria-hidden="true"></i> Nova soft matte tematska proširenja.</span>
             </div>
         `;
         UIManager.prikaziObavestenje("🔔 Najnovija Obaveštenja", tekst, null, "Zatvori");

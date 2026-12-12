@@ -148,11 +148,13 @@ const KeyboardManager = {
                 
                 if (key === '{space}') {
                     keyEl.classList.add('kb-special', 'kb-space');
-                    keyEl.innerHTML = '<i class="fa-solid fa-arrows-left-right"></i>';
+                    keyEl.setAttribute('aria-label', this.pismo === 'cirilica' ? 'Размак' : 'Razmak');
+                    keyEl.innerHTML = '<img class="levo-desno-ikona" src="assets/levo-desno-clay-3d.png" alt="" decoding="async">';
                     keyEl.onclick = () => this.handleKeyPress(' ');
                 } else if (key === '{backspace}') {
                     keyEl.classList.add('kb-special');
-                    keyEl.innerHTML = '<i class="fa-solid fa-delete-left"></i>';
+                    keyEl.setAttribute('aria-label', this.pismo === 'cirilica' ? 'Обриши знак' : 'Obriši znak');
+                    keyEl.innerHTML = '<img class="brisanje-ikona" src="assets/brisanje-clay-3d.png" alt="" decoding="async">';
                     keyEl.onclick = () => this.handleBackspace();
                 } else if (key === '{enter}') {
                     keyEl.classList.add('kb-special', 'kb-enter');

@@ -51,7 +51,7 @@ const UIManager = {
             : (tipOnlineModa === 'prijatelji' ? 'prijatelji' : 'multi');
         const podaciModa = {
             solo: {
-                ikona: 'assets/mode-solo-clay-3d-navy-v2.png',
+                ikona: 'assets/mode-solo-clay-3d-navy-v3.png',
                 naziv: 'SOLO',
                 ucitavanje: 'UČITAVANJE SOLO IGRE'
             },
@@ -61,7 +61,7 @@ const UIManager = {
                 ucitavanje: 'UČITAVANJE MULTIPLAYER IGRE'
             },
             prijatelji: {
-                ikona: 'assets/mode-pozovi-prijatelje-clay-3d-navy-v2.png',
+                ikona: 'assets/mode-pozovi-prijatelje-clay-3d-navy-v3.png',
                 naziv: 'POZOVI PRIJATELJE',
                 ucitavanje: 'UČITAVANJE IGRE SA PRIJATELJIMA'
             }

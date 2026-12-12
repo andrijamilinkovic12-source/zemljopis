@@ -214,7 +214,7 @@ const TopListaManager = {
 
         const avatarHtml = (avatarId) => {
             if (typeof PodesavanjaManager === 'undefined') {
-                return '<i class="fa-solid fa-user" aria-hidden="true"></i>';
+                return '<img class="profil-ikona" src="assets/profil-clay-3d.png" alt="" decoding="async">';
             }
 
             const avatar = PodesavanjaManager.avatari.find(a => a.id === avatarId)

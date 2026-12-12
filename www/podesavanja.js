@@ -1395,20 +1395,13 @@ const PodesavanjaManager = {
     azurirajDugmeZvuk: function() {
         const btn = document.getElementById('btn-zvuk');
         const statusTekst = document.getElementById('zvuk-status');
-        const ikona = document.getElementById('ikona-zvuk');
 
-        if (btn && statusTekst && ikona) {
+        if (btn && statusTekst) {
             const ukljucen = Boolean(this.postavke.zvuk);
             btn.classList.toggle('is-on', ukljucen);
             btn.classList.toggle('is-off', !ukljucen);
-
-            if (ukljucen) {
-                statusTekst.innerText = this.formatirajTekst("UKLJ");
-                ikona.className = "fa-solid fa-volume-high";
-            } else {
-                statusTekst.innerText = this.formatirajTekst("ISKLJ");
-                ikona.className = "fa-solid fa-volume-xmark";
-            }
+            btn.setAttribute('aria-pressed', String(ukljucen));
+            statusTekst.innerText = this.formatirajTekst(ukljucen ? "UKLJ" : "ISKLJ");
         }
     },
 
@@ -1603,10 +1596,10 @@ const PodesavanjaManager = {
 
                 const aktivna = this.postavke.tema === tema;
                 const naziv = btn.querySelector('.settings-theme-tile-label');
-                const katanac = btn.querySelector('.settings-theme-lock');
 
                 if (naziv) naziv.textContent = this.formatirajTekst(naziviTema[tema]);
-                if (katanac) katanac.hidden = kupljeno;
+                if (kupljeno) btn.removeAttribute('aria-label');
+                else btn.setAttribute('aria-label', this.formatirajTekst(`${naziviTema[tema]}, zaključana tema`));
                 btn.classList.toggle('active', aktivna);
                 btn.classList.toggle('locked', !kupljeno);
                 btn.setAttribute('aria-pressed', aktivna ? 'true' : 'false');

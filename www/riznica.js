@@ -25,7 +25,7 @@ const RiznicaManager = {
             { id: 'ef_vatromet', naziv: 'Vatromet', cena: 800, kupljeno: false, opremljeno: false, ikona: 'fa-fire', slika: 'assets/riznica-efekat-vatromet-clay-3d-v2.png' },
             { id: 'ef_zvezdana_prasina', naziv: 'Zvezdana prašina', cena: 600, kupljeno: false, opremljeno: false, ikona: 'zvezda-ikona', slika: 'assets/riznica-efekat-zvezdana-prasina-clay-3d-v2.png' },
             { id: 'ef_snezna_mecava', naziv: 'Snežna mećava', cena: 750, kupljeno: false, opremljeno: false, ikona: 'fa-snowflake', slika: 'assets/riznica-efekat-snezna-mecava-clay-3d-v2.png' },
-            { id: 'ef_munje', naziv: 'Električne munje', cena: 1000, kupljeno: false, opremljeno: false, ikona: 'fa-bolt', slika: 'assets/riznica-efekat-munje-clay-3d-v2.png' }
+            { id: 'ef_munje', naziv: 'Električne munje', cena: 1000, kupljeno: false, opremljeno: false, ikona: 'munja-ikona', slika: 'assets/riznica-efekat-munje-clay-3d-v2.png' }
         ],
         tastature: [
             { id: 'tastatura_izvorna', naziv: 'Izvorna', cena: 0, kupljeno: true, opremljeno: true, skin: 'izvorna', boje: ['#12351f', '#38ef7d', '#11998e'] },
@@ -305,7 +305,7 @@ const RiznicaManager = {
         this.podaci.tastature.forEach(artikal => {
             const boje = artikal.boje;
             html += `
-                <div class="tastatura-kartica${artikal.opremljeno ? ' opremljena' : ''}">
+                <div class="tastatura-kartica${artikal.opremljeno ? ' opremljena' : ''}${!this.jeOtkljucano(artikal) ? ' zakljucana' : ''}">
                     <div class="tastatura-preview" style="--kb-preview-bg:${boje[0]}; --kb-preview-key:${boje[1]}; --kb-preview-enter:${boje[2]};">
                         <div class="tastatura-preview-red">${prikaziRed(gornjiRed)}</div>
                         <div class="tastatura-preview-red uvucen">${prikaziRed(srednjiRed)}</div>

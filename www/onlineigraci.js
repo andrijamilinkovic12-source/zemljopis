@@ -98,17 +98,16 @@ const OnlineIgraciManager = {
             
             let actionHtml = '';
             if (vecPrijatelj) {
-                // Ako jeste, prikazujemo zelenu kvačicu
-                actionHtml = `<button class="btn-prijatelj disabled" title="Već ste prijatelji" disabled><i class="fa-solid fa-user-check"></i></button>`;
+                actionHtml = `<button class="btn-prijatelj disabled" title="Već ste prijatelji" aria-label="Već ste prijatelji" disabled><img class="vec-prijatelji-ikona" src="assets/vec-prijatelji-clay-3d.png" alt="" decoding="async"></button>`;
             } else {
                 // Ako nije, prikazujemo "plus" dugme
-                actionHtml = `<button class="btn-prijatelj" id="btn-add-${igrac.id}" onclick="OnlineIgraciManager.posaljiZahtev('${igrac.id}', '${igrac.ime}')" title="Dodaj za prijatelja"><i class="fa-solid fa-user-plus"></i></button>`;
+                actionHtml = `<button class="btn-prijatelj" id="btn-add-${igrac.id}" onclick="OnlineIgraciManager.posaljiZahtev('${igrac.id}', '${igrac.ime}')" title="Dodaj za prijatelja" aria-label="Dodaj za prijatelja"><img class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async"></button>`;
             }
 
             const avatarHtml = typeof SobaPrijateljaManager !== 'undefined'
                 && typeof SobaPrijateljaManager.napraviAvatar === 'function'
                 ? SobaPrijateljaManager.napraviAvatar(igrac.avatar)
-                : '<i class="fa-solid fa-circle-user" aria-hidden="true"></i>';
+                : '<img class="profil-ikona" src="assets/profil-clay-3d.png" alt="" decoding="async">';
 
             kontejner.innerHTML += `
                 <div class="online-igrac-red">
@@ -125,8 +124,12 @@ const OnlineIgraciManager = {
     posaljiZahtev: function(ciljId, ime) {
         // Menjamo izgled dugmeta u "na čekanju"
         const btn = document.getElementById(`btn-add-${ciljId}`);
+        const ikonaDodavanja = btn?.firstElementChild;
+        const naslovDodavanja = btn?.title;
         if (btn) {
-            btn.innerHTML = '<i class="fa-solid fa-hourglass-half"></i>';
+            btn.innerHTML = '<img class="pescani-sat-ikona" src="assets/pescani-sat-clay-3d.png" alt="" decoding="async">';
+            btn.title = 'Zahtev na čekanju';
+            btn.setAttribute('aria-label', btn.title);
             btn.classList.add('pending');
             btn.disabled = true;
         }
@@ -134,7 +137,9 @@ const OnlineIgraciManager = {
         Game.socket.timeout(10000).emit('posaljiZahtevZaPrijateljstvo', { ciljId: ciljId }, (greska, odgovor) => {
             if (greska || !odgovor || !odgovor.uspeh) {
                 if (btn) {
-                    btn.innerHTML = '<i class="fa-solid fa-user-plus"></i>';
+                    if (ikonaDodavanja) btn.replaceChildren(ikonaDodavanja);
+                    btn.title = naslovDodavanja;
+                    btn.setAttribute('aria-label', btn.title);
                     btn.classList.remove('pending');
                     btn.disabled = false;
                 }

@@ -7,7 +7,7 @@
     <title>ZEMLJOPIS</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="vendor/maplibre-gl.css">
-    <link rel="stylesheet" href="style.css?v=44">
+    <link rel="stylesheet" href="style.css?v=67">
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v6.png" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/serbia-heart-clay-soft-matte-v1.png" as="image" type="image/png">
 </head>
@@ -51,7 +51,7 @@
                     <span>Prijavi se preko Google</span>
                 </button>
                 <button type="button" class="profile-setup-guest login-guest-action" id="splash-login-guest" onclick="PodesavanjaManager.prijaviSeKaoGost()">
-                    <i class="fa-solid fa-user"></i>
+                    <img class="profil-ikona" src="assets/profil-clay-3d.png" alt="" decoding="async">
                     <span>Igraj kao gost</span>
                 </button>
                 <p class="profile-setup-hint" id="splash-setup-poruka" aria-live="polite"></p>
@@ -79,10 +79,12 @@
                 <span class="settings-label">Tvoj avatar</span>
                 <button type="button" class="profile-setup-avatar" id="profil-setup-avatar-preview" onclick="PodesavanjaManager.toggleSetupAvatarPicker(event)" title="Izaberi avatar">
                     <span class="profile-setup-avatar-empty" id="profil-setup-avatar-empty">
-                        <i class="fa-solid fa-user-plus"></i>
+                        <img class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async" fetchpriority="low">
                     </span>
                     <span class="avatar-portrait" id="profil-setup-avatar-figura"></span>
-                    <span class="profile-setup-avatar-action"><i class="fa-solid fa-pen"></i></span>
+                    <span class="profile-setup-avatar-action" aria-hidden="true">
+                        <img class="olovka-ikona" src="assets/olovka-clay-3d.png" alt="" decoding="async" fetchpriority="low">
+                    </span>
                 </button>
 
                 <div class="profile-setup-picker" id="profil-setup-avatar-picker" aria-hidden="true">
@@ -97,7 +99,7 @@
 
                 <label class="settings-label" for="profil-setup-nadimak">Ime u igri</label>
                 <div class="profile-setup-name-row">
-                    <i class="fa-solid fa-at"></i>
+                    <img src="assets/nadimak-clay-3d.png" width="24" height="24" alt="" decoding="async" fetchpriority="low">
                     <input id="profil-setup-nadimak" type="text" maxlength="20" autocomplete="off" placeholder="Unesi ime">
                 </div>
                 <p class="profile-setup-hint" id="profil-setup-poruka" aria-live="polite">Ime može imati 2-20 slova ili brojeva.</p>
@@ -189,7 +191,7 @@
                 <div id="player-select-overlay" class="circle-overlay">
                     <button class="close-overlay-btn nazad-ikona" type="button" onclick="hidePlayerSelect()" aria-label="Nazad" title="Nazad"></button>
                     
-                    <span id="player-select-title" style="font-size:0.75rem; font-weight:800; margin-bottom:8px; text-transform:uppercase;">BROJ IGRAČA</span>
+                    <span id="player-select-title" style="font-size:0.75rem; font-weight:800; text-transform:uppercase;">BROJ IGRAČA</span>
                     
                     <div id="multi-bubbles" class="player-bubbles">
                         <button class="bubble-btn" onclick="startGameWithPlayers(2)">2</button>
@@ -198,12 +200,14 @@
                         <button class="bubble-btn" onclick="startGameWithPlayers(5)">5</button>
                     </div>
 
-                    <div id="private-bubbles" class="player-bubbles" style="display:none; gap: 5px; margin-bottom: 5px;">
-                        <button class="invite-btn" style="background:rgba(245, 175, 25, 0.4); border-color:#f5af19; color:#fff;" title="Domaćin"><i class="fa-solid fa-user-ninja"></i></button>
-                        <button class="invite-btn" id="invite-slot-1" onclick="pokaziPrijateljeZaPoziv(1)"><i class="fa-solid fa-plus"></i></button>
-                        <button class="invite-btn" id="invite-slot-2" onclick="pokaziPrijateljeZaPoziv(2)"><i class="fa-solid fa-plus"></i></button>
-                        <button class="invite-btn" id="invite-slot-3" onclick="pokaziPrijateljeZaPoziv(3)"><i class="fa-solid fa-plus"></i></button>
-                        <button class="invite-btn" id="invite-slot-4" onclick="pokaziPrijateljeZaPoziv(4)"><i class="fa-solid fa-plus"></i></button>
+                    <div id="private-bubbles" class="player-bubbles" style="display:none; gap: 5px;">
+                        <span class="invite-btn domacin-sobe" role="img" aria-label="Domaćin" title="Domaćin">
+                            <img src="assets/domacin-clay-3d.png" alt="" decoding="async" fetchpriority="low">
+                        </span>
+                        <button type="button" class="invite-btn plus-ikona" id="invite-slot-1" onclick="pokaziPrijateljeZaPoziv(1)"></button>
+                        <button type="button" class="invite-btn plus-ikona" id="invite-slot-2" onclick="pokaziPrijateljeZaPoziv(2)"></button>
+                        <button type="button" class="invite-btn plus-ikona" id="invite-slot-3" onclick="pokaziPrijateljeZaPoziv(3)"></button>
+                        <button type="button" class="invite-btn plus-ikona" id="invite-slot-4" onclick="pokaziPrijateljeZaPoziv(4)"></button>
                     </div>
                     
                     <div id="friends-dropdown-container" style="width:100%; display:flex; justify-content:center; overflow:hidden; transition: max-height 0.3s ease; max-height: 0;">
@@ -211,7 +215,7 @@
                         </div>
                     </div>
 
-                    <button id="btn-kreiraj-privatnu" class="join-go-btn" style="display:none; margin-top:5px; width:auto; padding: 4px 12px; font-size:0.8rem; border-radius:15px;" onclick="Game.kreirajPrivatnuSobuIPozovi()">
+                    <button id="btn-kreiraj-privatnu" class="join-go-btn" style="display:none; width:auto; padding: 4px 12px; font-size:0.8rem; border-radius:15px;" onclick="Game.kreirajPrivatnuSobuIPozovi()">
                         <i class="potvrdi-ikona" aria-hidden="true"></i> START
                     </button>
                 </div>
@@ -317,7 +321,7 @@
             <div class="soba-prijatelja-add-card">
                 <input class="soba-prijatelja-input" type="text" id="unos-novog-prijatelja" placeholder="Unesi nadimak igrača..." autocomplete="off" autocorrect="off" spellcheck="false">
                 <button class="btn-primary soba-prijatelja-add-btn" onclick="SobaPrijateljaManager.posaljiZahtevPoImenu()">
-                    <i class="fa-solid fa-user-plus"></i> Dodaj
+                    <img class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async" fetchpriority="low"> Dodaj
                 </button>
             </div>
 
@@ -364,7 +368,7 @@
             </div>
 
             <button id="btn-gledaj-reklamu" class="btn-primary tokeni-ad-button" onclick="TokeniManager.pogledajReklamu()">
-                <i class="fa-solid fa-play"></i> Gledaj reklamu (+1)
+                <img class="play-ikona" src="assets/play-clay-3d.png" alt="" decoding="async" fetchpriority="low"> Gledaj reklamu (+1)
             </button>
 
             <p class="tokeni-info-card">
@@ -494,10 +498,13 @@
             <section class="settings-page settings-page-profile" aria-label="Profil">
 
             <div class="settings-panel">
-                <label class="settings-label"><i class="fa-solid fa-id-card"></i> Način igranja</label>
+                <label class="settings-label"><img class="kartica-profila-ikona" src="assets/kartica-profila-clay-3d.png" alt="" decoding="async" fetchpriority="low"> Način igranja</label>
                 <div class="profile-choice-group">
                     <button class="profile-choice active" id="profil-opcija-lokalni" onclick="PodesavanjaManager.izaberiProfilTip('lokalni')">
-                        <span class="profile-choice-icon"><i class="fa-solid fa-user-pen"></i></span>
+                        <span class="profile-choice-icon profil-izmena-ikona" aria-hidden="true">
+                            <img class="profil-ikona" src="assets/profil-clay-3d.png" alt="" decoding="async">
+                            <img class="olovka-ikona" src="assets/olovka-clay-3d.png" alt="" decoding="async" fetchpriority="low">
+                        </span>
                         <span class="profile-choice-copy">
                             <b>Igraj kao gost</b>
                             <small>Ime i avatar na ovom uređaju</small>
@@ -520,7 +527,7 @@
                             <b id="profil-info-tip">Gost profil</b>
                         </span>
                         <button type="button" class="profile-logout-btn" id="profil-odjava-dugme" onclick="PodesavanjaManager.odjaviProfil()">
-                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <img class="odjava-ikona" src="assets/odjava-clay-3d.png" alt="" decoding="async" fetchpriority="low">
                             <span>Odjavi se</span>
                         </button>
                     </div>
@@ -530,7 +537,7 @@
             </div>
             
             <div class="settings-panel settings-profile-panel">
-                <label class="settings-label"><i class="fa-solid fa-user"></i> Tvoj profil</label>
+                <label class="settings-label"><img class="profil-ikona" src="assets/profil-clay-3d.png" alt="" decoding="async"> Tvoj profil</label>
                 <div class="settings-profile-row">
                     <button type="button" class="settings-avatar-preview" id="postavke-avatar-preview" title="Izaberi avatar" onclick="PodesavanjaManager.toggleAvatarPicker(event)">
                         <span class="avatar-portrait" id="postavke-avatar-figura"></span>
@@ -550,27 +557,27 @@
 
             <section class="settings-page settings-page-system" aria-label="Sistem">
             <div class="settings-panel settings-system-panel" style="display: flex; flex-direction: column; gap: min(0.5rem, 1vh);">
-                <label class="settings-label" style="margin-bottom: 2px;"><i class="fa-solid fa-sliders"></i> Sistem</label>
+                <label class="settings-label" style="margin-bottom: 2px;"><img class="klizaci-ikona" src="assets/klizaci-clay-3d.png" alt="" decoding="async" fetchpriority="low"> Sistem</label>
                 
                 <button class="menu-btn" id="btn-zvuk" style="margin-bottom: 0; border: 1px solid transparent; display: flex; justify-content: space-between; align-items: center; width: 100%; padding: min(0.6rem, 1.2vh);" onclick="PodesavanjaManager.toggleZvuk()">
-                    <span style="font-size: min(0.9rem, 2vh);"><i class="fa-solid fa-volume-high" id="ikona-zvuk"></i> Zvuk</span> 
+                    <span style="font-size: min(0.9rem, 2vh);"><span id="ikona-zvuk" aria-hidden="true"></span> Zvuk</span>
                     <span id="zvuk-status" style="font-weight: 800; font-size: min(0.9rem, 2vh);">UKLJ</span>
                 </button>
 
                 <button class="menu-btn" id="btn-pismo" style="margin-bottom: 0; border: 1px solid transparent; display: flex; justify-content: space-between; align-items: center; width: 100%; padding: min(0.6rem, 1.2vh);" onclick="PodesavanjaManager.togglePismo()">
-                    <span style="font-size: min(0.9rem, 2vh);"><i class="fa-solid fa-language" id="ikona-pismo"></i> Pismo</span> 
+                    <span style="font-size: min(0.9rem, 2vh);"><span id="ikona-pismo" aria-hidden="true"></span> Pismo</span>
                     <span id="pismo-status" style="font-weight: 800; font-size: min(0.9rem, 2vh);">LATINICA</span>
                 </button>
 
                 <label class="settings-theme-label" style="display: block; font-size: min(0.7rem, 1.4vh); color: #a0aec0; margin-top: 4px; margin-bottom: 2px; text-transform: uppercase; font-weight: 600;">Izgled aplikacije</label>
                 <div class="settings-theme-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;">
-                    <button class="settings-theme-tile active" id="btn-tema-drzava" data-theme-tile="drzava" type="button" onclick="PodesavanjaManager.promeniTemu('drzava')"><img class="settings-theme-icon" src="assets/riznica-tema-drzava-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Država</span><i class="fa-solid fa-lock settings-theme-lock" aria-hidden="true"></i></button>
-                    <button class="settings-theme-tile" id="btn-tema-grad" data-theme-tile="grad" type="button" onclick="PodesavanjaManager.promeniTemu('grad')"><img class="settings-theme-icon" src="assets/riznica-tema-grad-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Grad</span><i class="fa-solid fa-lock settings-theme-lock" aria-hidden="true"></i></button>
-                    <button class="settings-theme-tile" id="btn-tema-okean" data-theme-tile="okean" type="button" onclick="PodesavanjaManager.promeniTemu('okean')"><img class="settings-theme-icon" src="assets/riznica-tema-reka-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Reka</span><i class="fa-solid fa-lock settings-theme-lock" aria-hidden="true"></i></button>
-                    <button class="settings-theme-tile" id="btn-tema-planina" data-theme-tile="planina" type="button" onclick="PodesavanjaManager.promeniTemu('planina')"><img class="settings-theme-icon" src="assets/riznica-tema-planina-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Planina</span><i class="fa-solid fa-lock settings-theme-lock" aria-hidden="true"></i></button>
-                    <button class="settings-theme-tile" id="btn-tema-biljka" data-theme-tile="biljka" type="button" onclick="PodesavanjaManager.promeniTemu('biljka')"><img class="settings-theme-icon" src="assets/riznica-tema-biljka-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Biljka</span><i class="fa-solid fa-lock settings-theme-lock" aria-hidden="true"></i></button>
-                    <button class="settings-theme-tile" id="btn-tema-zivotinja" data-theme-tile="zivotinja" type="button" onclick="PodesavanjaManager.promeniTemu('zivotinja')"><img class="settings-theme-icon" src="assets/riznica-tema-zivotinja-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Životinja</span><i class="fa-solid fa-lock settings-theme-lock" aria-hidden="true"></i></button>
-                    <button class="settings-theme-tile" id="btn-tema-predmet" data-theme-tile="predmet" type="button" onclick="PodesavanjaManager.promeniTemu('predmet')"><img class="settings-theme-icon" src="assets/riznica-tema-predmet-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Predmet</span><i class="fa-solid fa-lock settings-theme-lock" aria-hidden="true"></i></button>
+                    <button class="settings-theme-tile active" id="btn-tema-drzava" data-theme-tile="drzava" type="button" onclick="PodesavanjaManager.promeniTemu('drzava')"><img class="settings-theme-icon" src="assets/riznica-tema-drzava-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Država</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-grad" data-theme-tile="grad" type="button" onclick="PodesavanjaManager.promeniTemu('grad')"><img class="settings-theme-icon" src="assets/riznica-tema-grad-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Grad</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-okean" data-theme-tile="okean" type="button" onclick="PodesavanjaManager.promeniTemu('okean')"><img class="settings-theme-icon" src="assets/riznica-tema-reka-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Reka</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-planina" data-theme-tile="planina" type="button" onclick="PodesavanjaManager.promeniTemu('planina')"><img class="settings-theme-icon" src="assets/riznica-tema-planina-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Planina</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-biljka" data-theme-tile="biljka" type="button" onclick="PodesavanjaManager.promeniTemu('biljka')"><img class="settings-theme-icon" src="assets/riznica-tema-biljka-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Biljka</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-zivotinja" data-theme-tile="zivotinja" type="button" onclick="PodesavanjaManager.promeniTemu('zivotinja')"><img class="settings-theme-icon" src="assets/riznica-tema-zivotinja-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Životinja</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-predmet" data-theme-tile="predmet" type="button" onclick="PodesavanjaManager.promeniTemu('predmet')"><img class="settings-theme-icon" src="assets/riznica-tema-predmet-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Predmet</span></button>
                 </div>
             </div>
 
@@ -710,7 +717,7 @@
             </div>
 
             <button id="kviz-match-btn" class="kviz-primary-btn" type="button" onclick="KvizManager.traziMec()">
-                <i class="fa-solid fa-bolt" aria-hidden="true"></i> ZAPOČNI DUEL
+                <i class="munja-ikona" aria-hidden="true"></i> ZAPOČNI DUEL
             </button>
             <button id="kviz-cancel-btn" class="kviz-secondary-btn otkazi-dugme" type="button" onclick="KvizManager.otkaziCekanje()" hidden>
                 Odustani od čekanja
@@ -801,7 +808,7 @@
 
     <div id="dnevni-rezime-screen" class="screen">
         <div class="game-header dnevni-rezime-header">
-            <span><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> PREGLED DNEVNOG IZAZOVA</span>
+            <span><img class="kalendar-ikona" src="assets/kalendar-clay-3d.png" alt="" decoding="async" fetchpriority="low"> PREGLED DNEVNOG IZAZOVA</span>
         </div>
 
         <div class="dnevni-rezime-sadrzaj">
@@ -867,7 +874,7 @@
 
     <div id="friend-request-modal" class="modal-overlay">
         <div class="modal-content" style="border-color: #38bdf8; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(56, 189, 248, 0.2);">
-            <h2 style="color: #38bdf8;"><i class="fa-solid fa-user-plus"></i> NOVI ZAHTEV</h2>
+            <h2 style="color: #38bdf8;"><img class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async" fetchpriority="low"> NOVI ZAHTEV</h2>
             <p style="text-align: center; font-size: 1rem; margin-bottom: 1.5rem; color: #cbd5e0;">
                 Igrač <b id="friend-request-name" data-zadrzi-izvorno-pismo="true" style="color: #fff;">Neko</b> želi da postane tvoj prijatelj!
             </p>
@@ -880,7 +887,7 @@
 
     <div id="game-invite-modal" class="modal-overlay">
         <div class="modal-content" style="border-color: #f5af19; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(245, 175, 25, 0.2);">
-            <h2 style="color: #f5af19;"><i class="fa-solid fa-gamepad"></i> POZIV ZA IGRU</h2>
+            <h2 style="color: #f5af19;"><img class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"> POZIV ZA IGRU</h2>
             <p style="text-align: center; font-size: 1rem; margin-bottom: 1.5rem; color: #cbd5e0;">
                 <b id="game-invite-name" data-zadrzi-izvorno-pismo="true" style="color: #fff;">Neko</b> te poziva u svoju sobu!
             </p>
@@ -1017,7 +1024,7 @@
     <div id="ad-preview-overlay" class="ad-preview-overlay" aria-hidden="true">
         <div class="ad-preview-panel" role="status" aria-live="polite">
             <span class="ad-preview-badge">TEST REŽIM</span>
-            <i class="fa-solid fa-clapperboard" aria-hidden="true"></i>
+            <img class="filmska-klapa-ikona" src="assets/filmska-klapa-clay-3d.png" alt="" decoding="async" fetchpriority="low">
             <h2 id="ad-preview-title">REKLAMA</h2>
             <p id="ad-preview-description">Reklama se prikazuje.</p>
             <strong id="ad-preview-time">3s</strong>
@@ -1040,8 +1047,8 @@
                 <img class="dnevni-intro-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" decoding="async">
             </div>
             <div class="dnevni-intro-stats" aria-hidden="true">
-                <span class="dnevni-intro-stat"><i class="fa-solid fa-stopwatch"></i><small>60 SEKUNDI</small></span>
-                <span class="dnevni-intro-stat"><i class="fa-solid fa-list-check"></i><small>7 POJMOVA</small></span>
+                <span class="dnevni-intro-stat"><img src="assets/stoperica-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>60 SEKUNDI</small></span>
+                <span class="dnevni-intro-stat"><img src="assets/lista-pojmova-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small id="dnevni-intro-broj-pojmova">4 POJMA</small></span>
                 <span class="dnevni-intro-stat"><img src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>100 DUKATA</small></span>
             </div>
             <p class="dnevni-intro-copy">BRZO <span>•</span> TAČNO <span>•</span> JEDNOM DNEVNO</p>
@@ -1120,7 +1127,7 @@
             <span class="tokeni-intro-kicker">SPREMAN ZA IGRU</span>
             <div class="tokeni-intro-title">
                 <span class="tokeni-intro-word">TOKENI ZA IGRU</span>
-                <span class="tokeni-intro-bolt" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+                <span class="tokeni-intro-bolt" aria-hidden="true"><i class="munja-ikona"></i></span>
             </div>
             <div class="tokeni-intro-hero" aria-hidden="true">
                 <span class="tokeni-intro-orbit tokeni-intro-orbit-left"></span>
@@ -1128,9 +1135,9 @@
                 <img class="tokeni-intro-icon" src="assets/status-tokeni-clay-3d-v2.png" alt="" decoding="async">
             </div>
             <div class="tokeni-intro-actions" aria-hidden="true">
-                <span class="tokeni-intro-action"><i class="fa-solid fa-calendar-day"></i><small>SVAKI DAN</small></span>
-                <span class="tokeni-intro-action"><i class="fa-solid fa-gamepad"></i><small>1 ZA IGRU</small></span>
-                <span class="tokeni-intro-action"><i class="fa-solid fa-circle-plus"></i><small>DOPUNI</small></span>
+                <span class="tokeni-intro-action"><img class="kalendar-ikona" src="assets/kalendar-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>SVAKI DAN</small></span>
+                <span class="tokeni-intro-action"><img class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>1 ZA IGRU</small></span>
+                <span class="tokeni-intro-action"><img class="dopuni-ikona" src="assets/dopuni-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>DOPUNI</small></span>
             </div>
             <p class="tokeni-intro-copy">IGRAJ <span>•</span> SAKUPI <span>•</span> NASTAVI</p>
             <div class="tokeni-intro-line" aria-hidden="true"></div>
@@ -1142,7 +1149,7 @@
             <span class="online-igraci-intro-kicker">ZAVIRI KO JE U IGRI</span>
             <div class="online-igraci-intro-title">
                 <span class="online-igraci-intro-word">IGRAČI UŽIVO</span>
-                <span class="online-igraci-intro-signal" aria-hidden="true"><i class="fa-solid fa-tower-broadcast"></i></span>
+                <img class="online-igraci-intro-signal" src="assets/antena-clay-3d.png" alt="" decoding="async" fetchpriority="low">
             </div>
             <div class="online-igraci-intro-hero" aria-hidden="true">
                 <span class="online-igraci-intro-orbit online-igraci-intro-orbit-left"></span>
@@ -1150,9 +1157,9 @@
                 <img class="online-igraci-intro-icon" src="assets/status-igraci-uzivo-clay-3d-v2.png" alt="" decoding="async">
             </div>
             <div class="online-igraci-intro-actions" aria-hidden="true">
-                <span class="online-igraci-intro-action"><i class="fa-solid fa-signal"></i><small>NA MREŽI</small></span>
-                <span class="online-igraci-intro-action"><i class="fa-solid fa-user-plus"></i><small>PRIJATELJI</small></span>
-                <span class="online-igraci-intro-action"><i class="fa-solid fa-gamepad"></i><small>IGRAJTE</small></span>
+                <span class="online-igraci-intro-action"><img class="na-mrezi-ikona" src="assets/na-mrezi-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>NA MREŽI</small></span>
+                <span class="online-igraci-intro-action"><img class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>PRIJATELJI</small></span>
+                <span class="online-igraci-intro-action"><img class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>IGRAJTE</small></span>
             </div>
             <p class="online-igraci-intro-copy">UPOZNAJ <span>•</span> POVEŽI SE <span>•</span> ZAIGRAJ</p>
             <div class="online-igraci-intro-line" aria-hidden="true"></div>
@@ -1255,7 +1262,7 @@
             <span class="soba-prijatelja-intro-kicker">SPREMAN ZA DUEL</span>
             <div class="soba-prijatelja-intro-title">
                 <span class="soba-prijatelja-intro-word">ZEMLJOPIS KVIZ</span>
-                <span class="soba-prijatelja-intro-plus" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+                <span class="soba-prijatelja-intro-plus" aria-hidden="true"><i class="munja-ikona"></i></span>
             </div>
             <div class="soba-prijatelja-intro-hero" aria-hidden="true">
                 <span class="soba-prijatelja-intro-orbit soba-prijatelja-intro-orbit-left"></span>
@@ -1280,7 +1287,7 @@
                     <span class="kviz-match-intro-avatar"><img id="kviz-match-intro-moj-avatar" src="assets/avatars/atlas-clay-soft-matte-3d.png" alt="" decoding="async"></span>
                     <strong id="kviz-match-intro-moje-ime">Igrač</strong>
                 </article>
-                <span class="kviz-match-intro-versus" aria-hidden="true"><i class="fa-solid fa-bolt"></i><b>VS</b></span>
+                <span class="kviz-match-intro-versus" aria-hidden="true"><i class="munja-ikona"></i><b>VS</b></span>
                 <article class="kviz-match-intro-player kviz-match-intro-player--rival">
                     <span class="kviz-match-intro-avatar"><img id="kviz-match-intro-protivnik-avatar" src="assets/avatars/atlas-clay-soft-matte-3d.png" alt="" decoding="async"></span>
                     <strong id="kviz-match-intro-protivnik-ime">Igrač</strong>
@@ -1302,24 +1309,24 @@
 
     <script src="bazapodataka.js"></script>
     <script src="kosovo-poruka.js?v=4"></script>
-    <script src="toplista.js?v=2"></script>
+    <script src="toplista.js?v=3"></script>
     <script src="auth.js"></script>
-    <script src="podesavanja.js?v=4"></script>
-    <script src="riznica.js?v=5"></script>
+    <script src="podesavanja.js?v=6"></script>
+    <script src="riznica.js?v=7"></script>
     <script src="trofeji.js?v=4"></script>
-    <script src="tokeni.js?v=1"></script>
-    <script src="onlineigraci.js"></script>
+    <script src="tokeni.js?v=3"></script>
+    <script src="onlineigraci.js?v=5"></script>
     <script src="sobaprijatelja.js?v=2"></script>
     <script src="category-icons.js"></script>
     <script src="daily-challenge-3d.js"></script>
     <script src="clay-theme-3d.js"></script>
-    <script src="dnevniizazov.js?v=4"></script>
+    <script src="dnevniizazov.js?v=6"></script>
     <script src="vendor/maplibre-gl.js"></script>
     <script src="kvartalninivo.js?v=7"></script>
-    <script src="zemljopis-kviz.js?v=2"></script>
+    <script src="zemljopis-kviz.js?v=3"></script>
     <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
     <script src="keyboard.js"></script>
-    <script src="managers.js?v=10"></script>
+    <script src="managers.js?v=11"></script>
     <script src="globalchat.js"></script>
     <script src="sinhronizacija.js"></script>
     <script src="asset-preloader.js?v=17"></script>
@@ -1431,7 +1438,9 @@
                 izabraniPrijateljiZaSobu = [];
                 for(let i=1; i<=4; i++){
                     const slot = document.getElementById('invite-slot-' + i);
-                    slot.innerHTML = '<i class="fa-solid fa-plus"></i>';
+                    slot.textContent = '';
+                    const opis = `Pozovi prijatelja, mesto ${i}`;
+                    slot.setAttribute('aria-label', typeof PodesavanjaManager !== 'undefined' ? PodesavanjaManager.formatirajTekst(opis) : opis);
                     slot.classList.remove('filled');
                     delete slot.dataset.ime;
                 }
@@ -1475,7 +1484,7 @@
             } else {
                 let html = '';
                 onlineFriends.forEach(p => {
-                    html += `<div data-zadrzi-izvorno-pismo="true" style="padding:5px; border-bottom:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer; display:flex; align-items:center; gap:5px;" onclick="izaberiPrijateljaZaSobu('${p.ime}')"><i class="fa-solid fa-user-ninja" style="color:#38ef7d;"></i> ${p.ime}</div>`;
+                    html += `<div data-zadrzi-izvorno-pismo="true" style="padding:5px; border-bottom:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer; display:flex; align-items:center; gap:5px;" onclick="izaberiPrijateljaZaSobu('${p.ime}')"><img src="assets/profil-clay-3d.png" width="16" height="16" alt="" decoding="async"> ${p.ime}</div>`;
                 });
                 dropdown.innerHTML = html;
             }
@@ -1497,9 +1506,8 @@
             }
             slot.dataset.ime = ime;
             
-            // Umesto slika (pošto ih jos nemamo), ispisujemo lepo Inicijal prijatelja!
-            let inicijal = ime.charAt(0).toUpperCase();
-            slot.innerHTML = `<b style="font-size:1.1rem; text-shadow:0 0 5px rgba(0,0,0,0.5);">${inicijal}</b>`; 
+            slot.textContent = ime.charAt(0).toUpperCase();
+            slot.setAttribute('aria-label', ime);
             slot.classList.add('filled');
             
             // Zatvara animaciju ka gore

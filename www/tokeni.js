@@ -63,7 +63,7 @@ const TokeniManager = {
             btnReklama.classList.remove('is-loading', 'is-maxed');
             if (this.reklamaUToku) {
                 btnReklama.disabled = true;
-                btnReklama.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> Reklama se prikazuje...';
+                btnReklama.innerHTML = '<img class="pescani-sat-ikona" src="assets/pescani-sat-clay-3d.png" alt="" decoding="async"> Reklama se prikazuje...';
                 btnReklama.classList.add('is-loading');
             } else if (this.tokeni >= this.maxTokena) {
                 btnReklama.disabled = true;
@@ -71,7 +71,7 @@ const TokeniManager = {
                 btnReklama.classList.add('is-maxed');
             } else {
                 btnReklama.disabled = false;
-                btnReklama.innerHTML = '<i class="fa-solid fa-play"></i> Gledaj reklamu (+1)';
+                btnReklama.innerHTML = '<img class="play-ikona" src="assets/play-clay-3d.png" alt="" decoding="async" fetchpriority="low"> Gledaj reklamu (+1)';
             }
         }
     },

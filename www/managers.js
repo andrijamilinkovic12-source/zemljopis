@@ -183,7 +183,7 @@ const UIManager = {
         ef_vatromet: { klasa: 'winner-effect-fireworks', naziv: 'VATROMET', ikona: 'fa-solid fa-fire' },
         ef_zvezdana_prasina: { klasa: 'winner-effect-stardust', naziv: 'ZVEZDANA PRAŠINA', ikona: 'zvezda-ikona' },
         ef_snezna_mecava: { klasa: 'winner-effect-snowstorm', naziv: 'SNEŽNA MEĆAVA', ikona: 'fa-solid fa-snowflake' },
-        ef_munje: { klasa: 'winner-effect-lightning', naziv: 'ELEKTRIČNE MUNJE', ikona: 'fa-solid fa-bolt' }
+        ef_munje: { klasa: 'winner-effect-lightning', naziv: 'ELEKTRIČNE MUNJE', ikona: 'munja-ikona' }
     },
 
     prikaziEfekatPobednikaRunde: function(pobednici, brojRunde, callback) {

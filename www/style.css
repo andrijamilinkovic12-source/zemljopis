@@ -338,6 +338,11 @@ body {
     color: #38ef7d;
 }
 
+.profile-setup-avatar-empty,
+.profile-setup-avatar .avatar-portrait {
+    grid-area: 1 / 1;
+}
+
 .profile-setup-avatar .avatar-portrait {
     width: 100%;
     height: 100%;
@@ -345,8 +350,8 @@ body {
     border-radius: 50%;
 }
 
-.profile-setup-avatar-empty {
-    font-size: min(2rem, 4vh);
+.profile-setup-avatar-empty .dodaj-prijatelja-ikona {
+    height: min(2.4rem, 5vh);
 }
 
 .profile-setup-avatar-action {
@@ -359,9 +364,14 @@ body {
     display: grid;
     place-items: center;
     background: #38ef7d;
-    color: #06120a;
     border: 3px solid #07170b;
-    font-size: 0.7rem;
+}
+
+.olovka-ikona {
+    width: 18px;
+    height: 18px;
+    filter: drop-shadow(0 1px 1px rgba(8, 10, 44, 0.45));
+    pointer-events: none;
 }
 
 .profile-setup-picker {
@@ -424,10 +434,6 @@ body {
 .profile-setup-name-row:focus-within {
     border-color: #38ef7d;
     box-shadow: 0 0 0 3px rgba(56, 239, 125, 0.1);
-}
-
-.profile-setup-name-row i {
-    color: #38ef7d;
 }
 
 #profil-setup-nadimak {
@@ -1158,9 +1164,37 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     object-fit: cover;
 }
 
-.toplista-avatar > i {
-    color: #eaf7ff;
-    font-size: 1.25rem;
+.profil-ikona {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+    vertical-align: middle;
+    filter: drop-shadow(0 2px 2px rgba(8, 10, 44, 0.32));
+}
+
+.toplista-avatar > .profil-ikona {
+    width: 72%;
+    height: 72%;
+}
+
+.settings-label .profil-ikona {
+    width: 1.5em;
+    height: 1.5em;
+}
+
+.kartica-profila-ikona,
+.klizaci-ikona {
+    width: max(1.25rem, 2.2em);
+    vertical-align: middle;
+    filter: drop-shadow(0 1px 2px rgba(8, 10, 44, 0.32));
+}
+
+.kartica-profila-ikona {
+    aspect-ratio: 16 / 11;
+}
+
+.klizaci-ikona {
+    aspect-ratio: 1;
 }
 
 .toplista-igrac-podaci {
@@ -1357,15 +1391,19 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     gap: min(0.45rem, 0.8vh);
 }
 
-.zvezda-ikona {
+.zvezda-ikona,
+.munja-ikona {
     display: inline-block;
     width: max(1.35em, 0.8rem);
     aspect-ratio: 1;
     vertical-align: middle;
-    background: url("assets/zvezda-dostignuca-clay-3d-192.png") center / contain no-repeat;
+    background: center / contain no-repeat;
     filter: drop-shadow(0 1px 1px rgba(0, 8, 25, 0.5));
     pointer-events: none;
 }
+
+.zvezda-ikona { background-image: url("assets/zvezda-dostignuca-clay-3d-192.png"); }
+.munja-ikona { background-image: url("assets/munja-clay-3d.png"); }
 
 .kruna-ikona {
     display: inline-block;
@@ -1571,6 +1609,24 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     color: #4285f4;
 }
 
+.profil-izmena-ikona {
+    position: relative;
+}
+
+.profil-izmena-ikona .profil-ikona {
+    width: 24px;
+    height: 24px;
+    margin-right: 5px;
+}
+
+.profil-izmena-ikona .olovka-ikona {
+    position: absolute;
+    right: 0;
+    bottom: 2px;
+    width: 15px;
+    height: 15px;
+}
+
 .profile-choice-copy {
     min-width: 0;
     display: flex;
@@ -1675,6 +1731,12 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     font-weight: 800;
     white-space: nowrap;
     cursor: pointer;
+}
+
+.odjava-ikona {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
 }
 
 .profile-logout-btn:disabled {
@@ -1819,6 +1881,28 @@ body[data-tema="svetla"] #postavke-nadimak {
     min-height: 40px;
     padding: min(0.42rem, 0.82vh) 0.65rem !important;
     border-radius: 8px !important;
+}
+
+#ikona-zvuk,
+#ikona-pismo {
+    display: inline-block;
+    width: 24px;
+    height: 18px;
+    vertical-align: middle;
+    background: left center / 200% 100% no-repeat;
+}
+
+#ikona-zvuk {
+    background-image: url("assets/zvuk-clay-3d.png");
+}
+
+#ikona-pismo {
+    background-image: url("assets/pismo-clay-3d.png");
+}
+
+#btn-zvuk.is-off #ikona-zvuk,
+#btn-pismo.is-cyrillic #ikona-pismo {
+    background-position: right center;
 }
 
 #podesavanja-screen .settings-panel .menu-btn {
@@ -4938,18 +5022,6 @@ body.keyboard-open .dnevni-input-group input {
 .dnevni-intro-stat:nth-child(2) { animation-delay: 110ms; }
 .dnevni-intro-stat:nth-child(3) { animation-delay: 220ms; }
 
-.dnevni-intro-stat i {
-    width: 1.42rem;
-    height: 1.42rem;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #a783ed, #6349bd);
-    color: #fff0dc;
-    font-size: 0.72rem;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 3px 5px rgba(8, 10, 44, 0.26);
-}
-
 .dukat-ikona {
     display: inline-block;
     width: clamp(1.25rem, 1.45em, 2rem);
@@ -4957,6 +5029,27 @@ body.keyboard-open .dnevni-input-group input {
     aspect-ratio: 1;
     vertical-align: middle;
     object-fit: contain;
+}
+
+.kalendar-ikona,
+.dzojstik-ikona,
+.dopuni-ikona,
+.dodaj-prijatelja-ikona,
+.vec-prijatelji-ikona,
+.pescani-sat-ikona,
+.play-ikona,
+.filmska-klapa-ikona,
+.na-mrezi-ikona {
+    width: auto;
+    height: 1.52rem;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 2px rgba(8, 10, 44, 0.32));
+}
+
+.tokeni-ad-button .pescani-sat-ikona,
+.tokeni-ad-button .play-ikona {
+    vertical-align: middle;
+    margin-right: 0.25rem;
 }
 
 .dnevni-intro-stat img {
@@ -6272,28 +6365,6 @@ body.keyboard-open .dnevni-input-group input {
 .tokeni-intro-action:nth-child(2) { animation-delay: 80ms; }
 .tokeni-intro-action:nth-child(3) { animation-delay: 150ms; }
 
-.tokeni-intro-action i {
-    display: grid;
-    width: 1.52rem;
-    height: 1.52rem;
-    place-items: center;
-    border-radius: 0.5rem 0.6rem 0.48rem 0.64rem;
-    background: linear-gradient(145deg, #84e6ad, #34af7a);
-    box-shadow: 0 3px 0 rgba(18, 108, 76, 0.55);
-    color: #fff5cc;
-    font-size: 0.72rem;
-}
-
-.tokeni-intro-action:nth-child(2) i {
-    background: linear-gradient(145deg, #7bd8d6, #248aa0);
-    box-shadow: 0 3px 0 rgba(12, 83, 96, 0.58);
-}
-
-.tokeni-intro-action:nth-child(3) i {
-    background: linear-gradient(145deg, #f5d276, #d99a3d);
-    box-shadow: 0 3px 0 rgba(153, 91, 29, 0.58);
-}
-
 .tokeni-intro-action small {
     color: #f4fff8;
     font-family: 'Poppins', sans-serif;
@@ -6542,16 +6613,11 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 .online-igraci-intro-signal {
-    display: grid;
+    flex: none;
     width: 2rem;
     height: 2rem;
-    place-items: center;
-    border: 1px solid rgba(230, 255, 249, 0.64);
-    border-radius: 0.72rem 0.88rem 0.74rem 0.95rem;
-    background: linear-gradient(145deg, #76dfea, #2c9ebe);
-    box-shadow: 0 5px 0 rgba(22, 101, 126, 0.62), 0 10px 20px rgba(0, 13, 33, 0.22);
-    color: #fff2a7;
-    font-size: 0.86rem;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 3px rgba(0, 13, 33, 0.32));
     opacity: 0;
     transform: rotate(-11deg) scale(0.5);
     animation: onlineIgraciIntroSignal var(--online-igraci-intro-ms, 5200ms) cubic-bezier(0.2, 1.3, 0.35, 1) both;
@@ -6622,28 +6688,6 @@ body.keyboard-open .dnevni-input-group input {
 
 .online-igraci-intro-action:nth-child(2) { animation-delay: 80ms; }
 .online-igraci-intro-action:nth-child(3) { animation-delay: 150ms; }
-
-.online-igraci-intro-action i {
-    display: grid;
-    width: 1.52rem;
-    height: 1.52rem;
-    place-items: center;
-    border-radius: 0.5rem 0.6rem 0.48rem 0.64rem;
-    background: linear-gradient(145deg, #7be0ed, #299fbd);
-    box-shadow: 0 3px 0 rgba(16, 94, 119, 0.58);
-    color: #fff5cc;
-    font-size: 0.7rem;
-}
-
-.online-igraci-intro-action:nth-child(2) i {
-    background: linear-gradient(145deg, #9be9bd, #38b27e);
-    box-shadow: 0 3px 0 rgba(18, 104, 72, 0.58);
-}
-
-.online-igraci-intro-action:nth-child(3) i {
-    background: linear-gradient(145deg, #f5d276, #d99a3d);
-    box-shadow: 0 3px 0 rgba(153, 91, 29, 0.58);
-}
 
 .online-igraci-intro-action small {
     color: #f3fcff;
@@ -8056,6 +8100,14 @@ body.keyboard-open .dnevni-input-group input {
 .modal-content { background: linear-gradient(135deg, #0d290d, #143d14); padding: 2rem 1.5rem; border-radius: 20px; text-align: center; width: 100%; max-width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 20px rgba(56, 239, 125, 0.15); border: 1px solid rgba(255, 255, 255, 0.1); transform: scale(0.8); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 .modal-overlay.active .modal-content { transform: scale(1); }
 .modal-content h2 { color: #38ef7d; margin-bottom: 1rem; font-size: 1.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+#game-invite-modal h2,
+#friend-request-modal h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    font-size: min(1.6rem, 5vw);
+}
 .modal-content p { color: #cbd5e0; margin-bottom: 2rem; font-size: 1.05rem; line-height: 1.5; }
 .modal-content .menu-btn { margin-bottom: 0; }
 #confirm-modal .menu-btn {
@@ -10543,9 +10595,8 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     letter-spacing: 0.12rem;
 }
 
-.ad-preview-panel > i {
-    color: var(--theme-accent, #f5af19);
-    font-size: 2.8rem;
+.ad-preview-panel > .filmska-klapa-ikona {
+    height: 3.5rem;
     filter: drop-shadow(0 0 16px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.45));
 }
 
@@ -10764,8 +10815,11 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 }
 
 .dnevni-rezime-header span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     color: #f5af19;
-    font-size: min(1rem, 2vh);
+    font-size: min(1rem, 2vh, 4vw);
     font-weight: 800;
     letter-spacing: 0.04em;
 }
@@ -12971,6 +13025,37 @@ body[data-tema="svetla"] .stat-box { background: #f7fafc; border: 1px solid #e2e
 body[data-tema="svetla"] .stat-box span { color: #4a5568; }
 
 /* --- POZIV PRIJATELJA SLOTOVI --- */
+.circle-overlay.overlay-private {
+    /* Ostavlja prostor za strelicu iznad naslova dok je lista otvorena. */
+    padding-block: clamp(50px, 14vw, 60px) 9%;
+}
+
+#player-select-title {
+    margin-bottom: 8px;
+}
+
+.overlay-private #friends-dropdown-container {
+    margin-block: 5px;
+}
+
+@media (max-height: 630px) {
+    #main-menu .overlay-private .close-overlay-btn {
+        top: 6px;
+    }
+
+    .circle-overlay.overlay-private {
+        padding-top: 44px;
+    }
+
+    .overlay-private #player-select-title {
+        margin-bottom: 2px;
+    }
+
+    .overlay-private #friends-dropdown-container {
+        margin-block: 2px;
+    }
+}
+
 .invite-btn {
     width: min(38px, 9vw);
     height: min(38px, 9vw);
@@ -12986,10 +13071,28 @@ body[data-tema="svetla"] .stat-box span { color: #4a5568; }
     transition: all 0.2s;
     box-shadow: 0 4px 10px rgba(0,0,0,0.2);
 }
-.invite-btn:active {
+.domacin-sobe {
+    cursor: default;
+}
+.domacin-sobe img {
+    width: 84%;
+    aspect-ratio: 1;
+}
+.plus-ikona:empty::before {
+    content: "";
+    display: inline-block;
+    width: min(21px, 5vw);
+    aspect-ratio: 1;
+    background: url("assets/plus-clay-3d.png") center / contain no-repeat;
+}
+
+button.invite-btn:active {
     transform: scale(0.9);
 }
 .invite-btn.filled {
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(0,0,0,0.5);
     background: rgba(56, 239, 125, 0.2);
     border-color: #38ef7d;
     color: #38ef7d;
@@ -13460,6 +13563,9 @@ body[data-tema="svetla"] .stat-box span { color: #4a5568; }
 }
 
 .tastatura-kartica {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     overflow: hidden;
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 14px;
@@ -13676,7 +13782,7 @@ body[data-tema] .overlay-multi .bubble-btn {
 }
 
 body[data-tema] .bubble-btn:active,
-body[data-tema] .invite-btn:active {
+body[data-tema] button.invite-btn:active {
     background: rgba(var(--theme-primary-rgb), 0.18) !important;
     color: var(--theme-text) !important;
 }
@@ -14472,12 +14578,19 @@ body[data-tema] #soba-prijatelja-screen .soba-prijatelja-input:focus {
 }
 
 body[data-tema] #soba-prijatelja-screen .soba-prijatelja-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
     border: 0;
     border-radius: 8px;
-    padding: 0 1rem;
+    padding: 0 0.7rem;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
+}
+
+.soba-prijatelja-add-btn .dodaj-prijatelja-ikona {
+    height: 1.2rem;
 }
 
 body[data-tema] #soba-prijatelja-screen .soba-prijatelja-tabs {
@@ -15132,10 +15245,6 @@ body[data-tema] #podesavanja-screen :is(.settings-label, .settings-theme-label) 
     text-shadow: none !important;
 }
 
-body[data-tema] #podesavanja-screen .settings-label i {
-    color: #fff !important;
-}
-
 body[data-tema] #podesavanja-screen :is(
     .profile-choice,
     .settings-system-panel .menu-btn,
@@ -15299,12 +15408,27 @@ body[data-tema] #podesavanja-screen .settings-theme-tile-label {
     white-space: nowrap;
 }
 
-body[data-tema] #podesavanja-screen .settings-theme-lock {
+.settings-theme-tile.locked::after,
+#riznica-sadrzaj .zakljucana h4::before {
+    content: "";
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    background: url("assets/katanac-clay-3d.png") center / contain no-repeat;
+    pointer-events: none;
+}
+
+#riznica-sadrzaj .zakljucana h4::before {
+    margin-right: 0.2rem;
+    vertical-align: middle;
+}
+
+.settings-theme-tile.locked::after {
     position: absolute;
-    top: 0.24rem;
-    right: 0.24rem;
-    color: #f5d061;
-    font-size: 0.55rem;
+    top: 0.15rem;
+    right: 0.15rem;
+    width: 0.875rem;
+    height: 0.875rem;
 }
 
 body[data-tema] #podesavanja-screen .settings-theme-tile.locked {
@@ -16997,9 +17121,9 @@ body[data-tema] #online-igraci-screen .online-igrac-avatar :is(.avatar-svg, img)
     object-fit: contain;
 }
 
-body[data-tema] #online-igraci-screen .online-igrac-avatar > i {
-    color: #fff !important;
-    font-size: 1.65rem;
+body[data-tema] #online-igraci-screen .online-igrac-avatar > .profil-ikona {
+    width: 72%;
+    height: 72%;
 }
 
 body[data-tema] #online-igraci-screen .btn-prijatelj {
@@ -17456,6 +17580,11 @@ body[data-tema] #main-menu .circle-overlay.active {
 }
 
 .kviz-primary-btn i { margin-right: 0.45rem; }
+.kviz-primary-btn .munja-ikona {
+    width: 1.35rem;
+    margin-right: 0.15rem;
+    filter: drop-shadow(0 1px 1px rgba(75, 36, 12, 0.8));
+}
 .kviz-primary-btn.searching i { animation: kvizSpinner 0.9s linear infinite; }
 .kviz-primary-btn:disabled { cursor: wait; filter: saturate(0.72); opacity: 0.86; }
 .kviz-primary-btn:not(:disabled):active,
@@ -18011,11 +18140,10 @@ body[data-tema] #main-menu .circle-overlay.active {
     animation: kvizMatchIntroCollision 540ms 500ms cubic-bezier(.18,.88,.28,1) both;
 }
 
-.kviz-match-intro-versus i {
+.kviz-match-intro-versus .munja-ikona {
     position: absolute;
-    top: -0.75rem;
-    color: #fff6cf;
-    font-size: 0.96rem;
+    top: -0.95rem;
+    width: 1.55rem;
     filter: drop-shadow(0 2px 4px rgba(97, 30, 34, 0.48));
 }
 

@@ -246,6 +246,10 @@ const DnevniIzazovManager = {
         }
     },
 
+    brojZadataka: function() {
+        return this.dnevniPodaci?.zadaci?.length || 4;
+    },
+
     prikaziIntro: function(preostaloDoStarta, callback, callbackPoZatvaranju = null) {
         const overlay = document.getElementById('dnevni-intro-overlay');
         const trajanje = Math.max(4200, Math.min(6000, Math.ceil(preostaloDoStarta) || this.introTrajanjeMs));
@@ -257,6 +261,13 @@ const DnevniIzazovManager = {
                 if (typeof callbackPoZatvaranju === 'function') callbackPoZatvaranju();
             }, trajanje);
             return;
+        }
+
+        const oznaka = document.getElementById('dnevni-intro-broj-pojmova');
+        if (oznaka) {
+            const broj = this.brojZadataka();
+            const oblik = broj === 1 ? 'POJAM' : broj <= 4 ? 'POJMA' : 'POJMOVA';
+            oznaka.textContent = this.formatirajTekst(`${broj} ${oblik}`);
         }
 
         clearTimeout(this.introTajmer);
@@ -601,11 +612,12 @@ const DnevniIzazovManager = {
             Number(rezultat.ukupnoDukata) || 0
         );
 
-        let poruka = `Pronašao/la si <b>${ukupnoTacnih}/4</b> tačnih pojmova.<br><br>`;
+        const broj = this.brojZadataka();
+        let poruka = `Pronašao/la si <b>${ukupnoTacnih}/${broj}</b> tačnih pojmova.<br><br>`;
 
         if (osvojenoDukata > 0) {
             if (bonusPerfektno > 0) {
-                poruka += `Bonus za 4/4: <b style="color:#38ef7d;">+${bonusPerfektno}</b><br>`;
+                poruka += `Bonus za ${broj}/${broj}: <b style="color:#38ef7d;">+${bonusPerfektno}</b><br>`;
             }
             if (bonusDnevniNiz > 0) {
                 poruka += `Dnevni niz (${dnevniNiz} dana): <b style="color:#38ef7d;">+${bonusDnevniNiz}</b><br>`;
@@ -618,7 +630,7 @@ const DnevniIzazovManager = {
                 poruka += `
                     <span class="dnevni-result-actions">
                         <button type="button" id="dnevni-x2-btn" class="dnevni-result-x2-btn">
-                            <i class="fa-solid fa-clapperboard" aria-hidden="true"></i>
+                            <img class="filmska-klapa-ikona" src="assets/filmska-klapa-clay-3d.png" alt="" decoding="async">
                             <span>2× nagrada</span>
                         </button>
                     </span>
@@ -766,7 +778,7 @@ const DnevniIzazovManager = {
                 <h3>DNEVNI IZAZOV</h3>
                 <p class="solo-summary-count">
                     <span>${opis}</span>
-                    <span>Tačno: <b>${ukupnoTacnih}/${zadaci.length || 4}</b></span>
+                    <span>Tačno: <b>${ukupnoTacnih}/${this.brojZadataka()}</b></span>
                 </p>
                 <div class="solo-answer-review">${redovi}</div>
             `;

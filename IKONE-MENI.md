@@ -55,3 +55,81 @@ Prednji žeton na [ikoni sobe Tokeni](www/assets/status-tokeni-clay-3d-v2.png) s
 [Zvezda dostignuća](www/assets/zvezda-dostignuca-clay-3d.png) je zajednički vizuelni znak za otključano dostignuće. Ima pet zaobljenih krakova, jedan vrh okrenut nagore, krem lice sa blagim reljefom i zlatnu ivicu. U drugim ikonama koristimo isti oblik i boje. Postolje pripada polici u [Sobi trofeja](www/assets/soba-trofeja-clay-3d-navy-v4.png).
 
 Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca-clay-3d-192.png) u uvodima Top liste i Dnevnog izazova, uz poene i uz naziv efekta „Zvezdana prašina”. U odeljku „Tvoj plasman” zvezda označava plasman od četvrtog mesta nadalje. Prva tri mesta imaju medalje.
+
+## Munja
+
+[Univerzalna munja](www/assets/munja-clay-3d.png) ima svetložuto lice i zaobljen zlatni obod. Klasa `munja-ikona` koristi isti providni PNG od 192 × 192 px u uvodima Tokena i Zemljopis kviza, na dugmetu „Započni duel”, iznad oznake VS i uz naziv efekta „Električne munje”. Kartica u Riznici zadržava svoju ilustraciju efekta.
+
+## Štoperica
+
+[Štoperica](www/assets/stoperica-clay-3d.png) označava trajanje Dnevnog izazova uz natpis „60 SEKUNDI”. Ima ljubičasto kućište, zlatne tastere i crvenu kazaljku na krem brojčaniku. Providni PNG od 192 × 192 px prikazujemo u istoj veličini kao dukat u tom redu.
+
+## Lista pojmova
+
+[Lista pojmova](www/assets/lista-pojmova-clay-3d.png) stoji između štoperice i dukata u uvodu Dnevnog izazova. Natpis „4 POJMA” prati broj zadataka koje server pošalje za taj dan. Ljubičasti okvir i zlatna štipaljka prate boje štoperice. Tri zelene kvačice i tamnoplave linije na krem papiru ostaju čitljive i pri malom prikazu. Koristimo providni PNG od 192 × 192 px.
+
+## Kalendar
+
+[Kalendar](www/assets/kalendar-clay-3d.png) ima mint zaglavlje, dve zlatne alke i zelenu kvačicu na krem listu. Isti providni PNG od 192 × 192 px koristimo uz „SVAKI DAN” u uvodu Tokena i uz naslov „PREGLED DNEVNOG IZAZOVA”.
+
+## Džojstik
+
+[Džojstik](www/assets/dzojstik-clay-3d.png) ima tirkizno kućište, tamnoplavi krstić i dva dugmeta u zlatnoj i koralnoj boji. Isti providni PNG od 192 × 144 px koristimo uz „1 ZA IGRU” u Tokenima, uz „IGRAJTE” u uvodu Igrača uživo i u naslovu „POZIV ZA IGRU”.
+
+## Dopuna tokena
+
+[Dopuni](www/assets/dopuni-clay-3d.png) je krem plus na okrugloj zlatnoj podlozi. Providni PNG od 192 × 192 px prikazujemo iznad natpisa „DOPUNI” u uvodu Tokena, u istoj visini kao kalendar i džojstik.
+
+## Na mreži
+
+[Na mreži](www/assets/na-mrezi-clay-3d.png) prikazuje četiri izdignute krem crtice signala na tirkiznoj podlozi. Providni PNG od 192 × 192 px stoji iznad natpisa „NA MREŽI” u uvodu Igrača uživo.
+
+## Profil
+
+[Profil](www/assets/profil-clay-3d.png) je mint figura bez dodatnih oznaka. Providni PNG od 192 × 192 px koristimo na dugmetu „Igraj kao gost”, uz „Tvoj profil” u podešavanjima i kao rezervnu ikonu na Top listi i listi igrača uživo kada prikaz avatara nije dostupan.
+
+[Olovka](www/assets/olovka-clay-3d.png) je zlatnožuta sa koralnom gumicom i tamnoplavim vrhom. U podešavanjima je postavljamo preko desnog ramena mint figure uz „Igraj kao gost”. Isti providni PNG od 192 × 192 px koristimo samostalno na oznaci za izbor avatara.
+
+[Kartica profila](www/assets/kartica-profila-clay-3d.png) stoji uz naslov „Način igranja” u podešavanjima. Na krem podlozi sa zlatnim obodom su mint figura profila i dve tamnoplave linije. Koristimo providni PNG od 192 × 132 px.
+
+[Domaćin privatne sobe](www/assets/domacin-clay-3d.png) je mint figura profila sa zlatnom krunom i mint dijamantom. Providni PNG od 192 × 192 px stoji u prvom kružiću ispred četiri mesta za pozivanje prijatelja. Uz imena prijatelja na listi za pozivanje koristimo figuru profila bez krune.
+
+[Nadimak](www/assets/nadimak-clay-3d.png) je mint znak @ uz polje „Ime u igri” pri kreiranju gostujućeg profila. Providni PNG od 192 × 192 px prikazujemo u veličini 24 × 24 px. Znak ostaje izvan unetog imena.
+
+[Odjava](www/assets/odjava-clay-3d.png) prikazuje krem strelicu sa zlatnim obodom koja izlazi iz mint okvira. Providni PNG od 192 × 192 px prikazujemo na dugmetu „Odjavi se” u podešavanjima profila.
+
+## Sistem
+
+[Klizači](www/assets/klizaci-clay-3d.png) stoje uz naslov „Sistem” unutar panela podešavanja. Tri vodoravne krem trake nose dva mint i jedno zlatno dugme. Koristimo providni PNG od 192 × 192 px. Kartica i uvodni ekran zadržavaju [uspravne klizače sa zupčanikom](www/assets/podesavanja-sistem-clay-soft-3d.png).
+
+[Zvuk](www/assets/zvuk-clay-3d.png) koristi jedan providni PNG od 384 × 144 px. Leva polovina prikazuje uključen zvučnik sa mint talasima, a desna isključen zvučnik sa koralnim znakom ×. Obe polovine prikazujemo u istoj veličini od 24 × 18 px.
+
+[Pismo](www/assets/pismo-clay-3d.png) prikazuje aktivno pismo tamnoplavim slovima na krem kartici sa zlatnim obodom. Leva polovina providnog PNG fajla od 384 × 144 px sadrži latinično „AB”, a desna ćirilično „АБ”. Na dugmetu prikazujemo jednu karticu od 24 × 18 px.
+
+## Zaključan sadržaj
+
+[Katanac](www/assets/katanac-clay-3d.png) je zlatan, sa krem lukom i tamnoplavom ključaonicom. Isti providni PNG od 192 × 192 px prikazujemo u gornjem desnom uglu zaključanih tema u podešavanjima i uz nazive zaključanih tema, efekata i tastatura u Riznici. U besplatnom test režimu svi ovi predmeti su otključani i katanac se ne prikazuje.
+
+## Prijatelji
+
+[Dodaj prijatelja](www/assets/dodaj-prijatelja-clay-3d.png) prikazuje mint figuru sa zlatnim plusom. Isti providni PNG od 192 × 148 px koristimo u uvodu Igrača uživo, na dugmadima za dodavanje prijatelja, uz naslov „NOVI ZAHTEV” i na profilu dok igrač ne izabere avatar.
+
+[Plus](www/assets/plus-clay-3d.png) je samostalni zlatni znak sa ikone „Dodaj prijatelja”. Klasa `plus-ikona` prikazuje providni PNG od 192 × 192 px na praznim dugmadima. U privatnoj sobi svako od četiri mesta prikazuje plus dok igrač ne izabere prijatelja, a zatim njegov inicijal.
+
+[Već ste prijatelji](www/assets/vec-prijatelji-clay-3d.png) prikazuje mint figuru sa krem kvačicom i zlatnim obodom. Na listi igrača uživo ovaj providni PNG od 192 × 148 px označava postojeće prijateljstvo. Dugme uz ime prijatelja tada je neaktivno.
+
+## Antena
+
+[Antena](www/assets/antena-clay-3d.png) stoji desno od naslova „IGRAČI UŽIVO”. Zlatni stub, dva para krem talasa i tirkizna podloga čine jedan providni PNG od 192 × 192 px. Ikona se pri ulasku blago uvećava i ostaje nagnuta 11° ulevo.
+
+## Peščani sat
+
+[Peščani sat](www/assets/pescani-sat-clay-3d.png) ima svetlotirkizno telo i zlatni pesak. Isti providni PNG od 144 × 192 px koristimo za zahtev za prijateljstvo na čekanju i uz poruku „Reklama se prikazuje…” u Tokenima.
+
+## Pokretanje reklame
+
+[Play](www/assets/play-clay-3d.png) je zaobljeni krem trougao sa zlatnim obodom, okrenut udesno. Providni PNG od 152 × 192 px prikazuje se na dugmetu „Gledaj reklamu (+1)” u Tokenima. Dok reklama traje, dugme prikazuje peščani sat. Kada igrač ima sva tri tokena, prikazuje kvačicu.
+
+## Filmska klapa
+
+[Filmska klapa](www/assets/filmska-klapa-clay-3d.png) ima tamnoplavu osnovu, krem pruge i krem-zlatni znak Play. Isti providni PNG od 192 × 192 px koristimo na dugmetu „2× nagrada” u Dnevnom izazovu i u većem formatu tokom testnog prikaza reklame.

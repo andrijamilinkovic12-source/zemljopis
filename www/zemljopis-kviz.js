@@ -1391,7 +1391,7 @@ const KvizManager = {
             dugme.classList.toggle('searching', ceka);
             dugme.innerHTML = ceka
                 ? '<i class="fa-solid fa-spinner" aria-hidden="true"></i> TRAŽIMO...'
-                : '<i class="fa-solid fa-bolt" aria-hidden="true"></i> ZAPOČNI DUEL';
+                : '<i class="munja-ikona" aria-hidden="true"></i> ZAPOČNI DUEL';
         }
         if (otkazi) otkazi.hidden = !ceka;
     },

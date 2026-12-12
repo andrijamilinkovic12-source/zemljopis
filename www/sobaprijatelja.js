@@ -41,7 +41,7 @@ const SobaPrijateljaManager = {
             if (avatar) return PodesavanjaManager.napraviAvatarSvg(avatar);
         }
 
-        return '<img src="assets/soba-prijatelja-prijatelji-clay-soft-3d.png" alt="" aria-hidden="true">';
+        return '<img src="assets/profil-clay-3d.png" width="192" height="192" alt="" aria-hidden="true">';
     },
 
     otvoriEkran: function() {
@@ -150,9 +150,11 @@ const SobaPrijateljaManager = {
                                     onclick="SobaPrijateljaManager.potvrdiBrisanjePrijatelja('${p.playerId}')"
                                     title="Izbriši prijatelja"
                                     aria-label="Izbriši prijatelja ${p.ime}"
-                                    ${brisanje ? 'disabled' : ''}
+                                    ${brisanje ? 'disabled aria-busy="true"' : ''}
                                 >
-                                    <i class="fa-solid ${brisanje ? 'fa-spinner fa-spin' : 'fa-trash-can'}"></i>
+                                    ${brisanje
+                                        ? '<img class="pescani-sat-ikona" src="assets/pescani-sat-clay-3d.png" alt="" decoding="async">'
+                                        : '<img class="korpa-ikona" src="assets/korpa-clay-3d.png" alt="" decoding="async">'}
                                 </button>
                             </div>
                             <div class="prijatelj-stats">
@@ -173,7 +175,7 @@ const SobaPrijateljaManager = {
                     html += `
                         <div class="online-igrac-red soba-prijatelja-zahtev-kartica">
                             <div class="online-igrac-info">
-                                <img class="soba-prijatelja-zahtev-ikona" src="assets/soba-prijatelja-zahtevi-clay-soft-3d.png" alt="" aria-hidden="true">
+                                <img class="soba-prijatelja-zahtev-ikona" src="assets/soba-prijatelja-zahtevi-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async">
                                 <span data-zadrzi-izvorno-pismo="true">${zahtev.ime}</span>
                             </div>
                             <div style="display:flex; gap:0.5rem;">

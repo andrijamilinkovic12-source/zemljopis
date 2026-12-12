@@ -82,6 +82,12 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 
 ## Rezultati
 
+[Top lista](www/assets/top-lista-clay-3d-navy-v3.png) koristi isti PNG postolja sa zvezdom u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
+
+[Globalno](www/assets/toplista-globalno-clay-3d.png) prikazuje plavi globus sa zelenim kontinentima, koralnim pinom i zlatnim lukom na tamnoplavom postolju. Isti providni PNG od 256 × 256 px koristimo na kartici „Globalno” i u uvodu Top liste.
+
+[Prijatelji](www/assets/toplista-prijatelji-clay-3d.png) prikazuju nasmejana lica dvoje prijatelja iz Sobe prijatelja sa koralnim srcem između njih. Isti providni PNG od 256 × 256 px koristimo na kartici „Prijatelji” i u uvodu Top liste.
+
 [Grafikon](www/assets/grafikon-clay-3d.png) ima tri zaobljena stubića. Najviši zlatni stubić je između mint i svetloplavog. Klasa `grafikon-ikona` prikazuje isti providni PNG od 192 × 192 px uz naslove „Uživo rezultati” i „Trenutni poredak”.
 
 [Linijski grafikon](www/assets/linijski-grafikon-clay-3d.png) ima svetloplave ose, mint liniju i zlatnu tačku. Providni PNG od 192 × 192 px prikazujemo u kartici „Tvoj plasman” kada igrača nema na izabranoj Top listi.
@@ -107,6 +113,16 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 [Papirni avion](www/assets/papirni-avion-clay-3d.png) ima krem krila sa zlatnim obodom i tirkizni pregib. Isti providni PNG od 192 × 192 px koristimo na dugmetu „Pošalji poruku” i iznad natpisa „POŠALJI” u uvodu četa.
 
 [Zajedno](www/assets/dva-igraca-clay-3d.png) koristi iste dve figure kao „2 igrača” u kvizu. Providni PNG od 192 × 124 px na trećoj kartici uvoda četa zadržava izvorne proporcije i istu visinu kao susedne ikone.
+
+## Pravila igre
+
+[Otvorena knjiga](www/assets/knjiga-clay-3d.png) ima tamnoplave korice, zlatni obod i krem stranice. Na levoj stranici su dve tamnoplave linije, a na desnoj je mint obeleživač. Isti providni PNG od 192 × 144 px koristimo uz naslov „Pravila igre”, na dugmetu „Pravila” i u uvodu podešavanja.
+
+## Novosti i zvono
+
+[Novosti](www/assets/novosti-clay-3d.png) prikazuju zlatno zvono ispred krem lista sa tamnoplavim okvirom i mint zaglavljem. Isti providni PNG od 192 × 168 px koristimo na dugmetu „Novosti” i u uvodu podešavanja.
+
+[Zvono](www/assets/zvono-clay-3d.png) ima zlatno kućište i koralno klatno. Klasa `zvono-ikona` prikazuje samostalno zvono kao providni PNG od 192 × 192 px uz naslov „Najnovija obaveštenja”.
 
 ## Sat
 
@@ -138,6 +154,8 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 
 ## Profil
 
+[Podešavanja profila](www/assets/podesavanja-profil-clay-3d.png) prikazuju mint figuru sa zlatnim zupčanikom, tamnoplavim prstenom i krem sredinom. Isti providni PNG od 192 × 192 px koristimo na kartici „Profil” i u uvodu podešavanja.
+
 [Profil](www/assets/profil-clay-3d.png) je mint figura bez dodatnih oznaka. Providni PNG od 192 × 192 px koristimo na dugmetu „Igraj kao gost”, uz „Tvoj profil” u podešavanjima i kao rezervnu ikonu na Top listi i listi igrača uživo kada prikaz avatara nije dostupan.
 
 [Olovka](www/assets/olovka-clay-3d.png) je zlatnožuta sa koralnom gumicom i tamnoplavim vrhom. U podešavanjima je postavljamo preko desnog ramena mint figure uz „Igraj kao gost”. Isti providni PNG od 192 × 192 px koristimo samostalno na oznaci za izbor avatara.
@@ -152,11 +170,29 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 
 ## Sistem
 
-[Klizači](www/assets/klizaci-clay-3d.png) stoje uz naslov „Sistem” unutar panela podešavanja. Tri vodoravne krem trake nose dva mint i jedno zlatno dugme. Koristimo providni PNG od 192 × 192 px. Kartica i uvodni ekran zadržavaju [uspravne klizače sa zupčanikom](www/assets/podesavanja-sistem-clay-soft-3d.png).
+[Sistem](www/assets/podesavanja-sistem-clay-3d.png) prikazuje tri uspravna krem klizača sa dva mint i jednim zlatnim dugmetom. Zlatni zupčanik u donjem desnom uglu prati izgled zupčanika na ikoni „Profil”. Isti providni PNG od 192 × 192 px koristimo na kartici „Sistem” i u uvodu podešavanja.
+
+[Klizači](www/assets/klizaci-clay-3d.png) stoje uz naslov „Sistem” unutar panela podešavanja. Tri vodoravne krem trake nose dva mint i jedno zlatno dugme. Koristimo providni PNG od 192 × 192 px.
 
 [Zvuk](www/assets/zvuk-clay-3d.png) koristi jedan providni PNG od 384 × 144 px. Leva polovina prikazuje uključen zvučnik sa mint talasima, a desna isključen zvučnik sa koralnim znakom ×. Obe polovine prikazujemo u istoj veličini od 24 × 18 px.
 
 [Pismo](www/assets/pismo-clay-3d.png) prikazuje aktivno pismo tamnoplavim slovima na krem kartici sa zlatnim obodom. Leva polovina providnog PNG fajla od 384 × 144 px sadrži latinično „AB”, a desna ćirilično „АБ”. Na dugmetu prikazujemo jednu karticu od 24 × 18 px.
+
+## Teme u podešavanjima i Riznici
+
+[Država](www/assets/riznica-tema-drzava-clay-3d.png) prikazuje plavi globus sa zelenim kontinentima, zlatnim lukom, koralnom zastavicom i mint pinom. Isti providni PNG od 256 × 256 px koristimo pri izboru teme u podešavanjima i u Riznici. U Riznici polje `slikaTeme` ima prednost nad ikonom kategorije iz igre.
+
+[Grad](www/assets/riznica-tema-grad-clay-3d.png) prikazuje gradsku većnicu sa koralnom kupolom, zlatnim obodom i lučnim prozorom. Ispred nje je fontana sa tirkiznom vodom. Isti providni PNG od 256 × 256 px koristimo u podešavanjima i Riznici.
+
+[Reka](www/assets/riznica-tema-reka-clay-3d.png) prikazuje tirkiznu reku koja vijuga između zelenih brda. Zlatna kap je na vrhu, a lokvanj sa koralnim cvetom pluta u prvom planu. Isti providni PNG od 256 × 256 px koristimo u podešavanjima i Riznici.
+
+[Planina](www/assets/riznica-tema-planina-clay-3d.png) prikazuje plavi i koralni vrh pod snegom. U podnožju su dve jelke i zlatna staza koja vijuga kroz zelenu livadu. Isti providni PNG od 256 × 256 px koristimo u podešavanjima i Riznici.
+
+[Biljka](www/assets/riznica-tema-biljka-clay-3d.png) prikazuje koralni cvet i pupoljak u saksiji od terakote sa zlatnim obodom. Iza listova je krem luk staklenika. Isti providni PNG od 256 × 256 px koristimo u podešavanjima i Riznici.
+
+[Životinja](www/assets/riznica-tema-zivotinja-clay-3d.png) prikazuje sklupčanu narandžastu lisicu sa krem obrazima i svetlim vrhom repa. Pored repa je koralni cvet sa zlatnom sredinom. Isti providni PNG od 256 × 256 px koristimo u podešavanjima i Riznici.
+
+[Predmet](www/assets/riznica-tema-predmet-clay-3d.png) prikazuje tirkiznu stonu lampu, koralnu knjigu, lupu sa zlatnim obodom i čašu sa dve olovke. Isti providni PNG od 256 × 256 px koristimo u podešavanjima i na poslednjoj, vodoravnoj kartici u Riznici.
 
 ## Zaključan sadržaj
 
@@ -164,11 +200,17 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 
 ## Prijatelji
 
+[Lista prijatelja](www/assets/soba-prijatelja-prijatelji-clay-3d.png) prikazuje dvoje zagrljenih prijatelja u mint dukserici i koralnoj majici. Isti providni PNG od 256 × 256 px koristimo na kartici „Lista”, u uvodu i kao ukras u pozadini Sobe prijatelja. Ako prikaz avatara pojedinačnog igrača nije dostupan, koristimo ikonu [Profil](www/assets/profil-clay-3d.png).
+
+[Zahtevi](www/assets/soba-prijatelja-zahtevi-clay-3d.png) prikazuju mint kovertu sa krem preklopom, koralnim srcem i zlatnim plusom na ljubičastom pečatu. Isti providni PNG od 256 × 256 px koristimo na kartici „Zahtevi”, u uvodu Sobe prijatelja i uz ime pošiljaoca svakog zahteva.
+
 [Dodaj prijatelja](www/assets/dodaj-prijatelja-clay-3d.png) prikazuje mint figuru sa zlatnim plusom. Isti providni PNG od 192 × 148 px koristimo u uvodu Igrača uživo, na dugmadima za dodavanje prijatelja, uz naslov „NOVI ZAHTEV” i na profilu dok igrač ne izabere avatar.
 
 [Plus](www/assets/plus-clay-3d.png) je samostalni zlatni znak sa ikone „Dodaj prijatelja”. Klasa `plus-ikona` prikazuje providni PNG od 192 × 192 px na praznim dugmadima. U privatnoj sobi svako od četiri mesta prikazuje plus dok igrač ne izabere prijatelja, a zatim njegov inicijal.
 
 [Već ste prijatelji](www/assets/vec-prijatelji-clay-3d.png) prikazuje mint figuru sa krem kvačicom i zlatnim obodom. Na listi igrača uživo ovaj providni PNG od 192 × 148 px označava postojeće prijateljstvo. Dugme uz ime prijatelja tada je neaktivno.
+
+[Korpa](www/assets/korpa-clay-3d.png) je koralnocrvena sa zlatnim obodom i tri krem crtice. Providni PNG od 192 × 192 px koristimo na dugmetu „Izbriši prijatelja”. Dok čekamo odgovor servera, dugme je neaktivno i prikazuje [peščani sat](www/assets/pescani-sat-clay-3d.png).
 
 ## Antena
 

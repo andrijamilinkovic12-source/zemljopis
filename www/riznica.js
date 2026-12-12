@@ -11,13 +11,13 @@ const RiznicaManager = {
 
     podaci: {
         teme: [
-            { id: 'tema_drzava', naziv: 'Država', cena: 0, kupljeno: true, opremljeno: true, ikona: 'fa-map-location-dot', slika: 'assets/riznica-tema-drzava-clay-soft-3d.png' },
-            { id: 'tema_grad', naziv: 'Grad', cena: 1000, kupljeno: false, opremljeno: false, ikona: 'fa-city', slika: 'assets/riznica-tema-grad-clay-soft-3d.png' },
-            { id: 'tema_okean', naziv: 'Reka', cena: 800, kupljeno: false, opremljeno: false, ikona: 'fa-water', slika: 'assets/riznica-tema-reka-clay-soft-3d.png' },
-            { id: 'tema_planina', naziv: 'Planina', cena: 900, kupljeno: false, opremljeno: false, ikona: 'fa-mountain', slika: 'assets/riznica-tema-planina-clay-soft-3d.png' },
-            { id: 'tema_biljka', naziv: 'Biljka', cena: 850, kupljeno: false, opremljeno: false, ikona: 'fa-leaf', slika: 'assets/riznica-tema-biljka-clay-soft-3d.png' },
-            { id: 'tema_zivotinja', naziv: 'Životinja', cena: 0, kupljeno: true, opremljeno: false, ikona: 'fa-paw', slika: 'assets/riznica-tema-zivotinja-clay-soft-3d.png' },
-            { id: 'tema_predmet', naziv: 'Predmet', cena: 850, kupljeno: false, opremljeno: false, ikona: 'fa-box-open', slika: 'assets/riznica-tema-predmet-clay-soft-3d.png' }
+            { id: 'tema_drzava', naziv: 'Država', cena: 0, kupljeno: true, opremljeno: true, ikona: 'fa-map-location-dot', slikaTeme: 'assets/riznica-tema-drzava-clay-3d.png' },
+            { id: 'tema_grad', naziv: 'Grad', cena: 1000, kupljeno: false, opremljeno: false, ikona: 'fa-city', slikaTeme: 'assets/riznica-tema-grad-clay-3d.png' },
+            { id: 'tema_okean', naziv: 'Reka', cena: 800, kupljeno: false, opremljeno: false, ikona: 'fa-water', slikaTeme: 'assets/riznica-tema-reka-clay-3d.png' },
+            { id: 'tema_planina', naziv: 'Planina', cena: 900, kupljeno: false, opremljeno: false, ikona: 'fa-mountain', slikaTeme: 'assets/riznica-tema-planina-clay-3d.png' },
+            { id: 'tema_biljka', naziv: 'Biljka', cena: 850, kupljeno: false, opremljeno: false, ikona: 'fa-leaf', slikaTeme: 'assets/riznica-tema-biljka-clay-3d.png' },
+            { id: 'tema_zivotinja', naziv: 'Životinja', cena: 0, kupljeno: true, opremljeno: false, ikona: 'fa-paw', slikaTeme: 'assets/riznica-tema-zivotinja-clay-3d.png' },
+            { id: 'tema_predmet', naziv: 'Predmet', cena: 850, kupljeno: false, opremljeno: false, ikona: 'fa-box-open', slikaTeme: 'assets/riznica-tema-predmet-clay-3d.png' }
         ],
         efekti: [
             { id: 'ef_nista', naziv: 'Bez efekta', cena: 0, kupljeno: true, opremljeno: true, ikona: 'fa-ban', slika: 'assets/riznica-efekat-nista-clay-3d-v2.png' },
@@ -270,7 +270,7 @@ const RiznicaManager = {
             let slika = artikal.slika;
             if (kategorija === 'teme') {
                 const tema = artikal.id === 'tema_okean' ? 'reka' : artikal.id.replace(/^tema_/, '');
-                slika = window.CategoryIcons?.podaci(tema)?.src || slika;
+                slika = artikal.slikaTeme || window.CategoryIcons?.podaci(tema)?.src || slika;
             }
             const ikonaHtml = slika
                 ? `<img class="riznica-artikal-ikona riznica-artikal-slika" src="${slika}" alt="" aria-hidden="true" decoding="async">`

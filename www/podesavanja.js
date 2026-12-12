@@ -1647,7 +1647,7 @@ const PodesavanjaManager = {
 
     prikaziPravila: function() {
         const tekst = `
-            <div style="text-align: left; font-size: 0.9rem; line-height: 1.6;">
+            <div class="pravila-tekst">
                 <b style="color:#38ef7d;">1. CILJ IGRE:</b> Upiši po jedan tačan pojam za svaku kategoriju koji počinje zadatim slovom.<br><br>
                 <b style="color:#38ef7d;">2. SOLO MOD:</b> U solo treningu skupljaš samo tačne odgovore. Poeni se ne računaju.<br><br>
                 <b style="color:#38ef7d;">3. BODOVANJE (Multiplayer):</b><br>
@@ -1657,7 +1657,8 @@ const PodesavanjaManager = {
                 <b style="color:#38ef7d;">4. RUNDA:</b> Traje tačno 2 minuta (120 sekundi).
             </div>
         `;
-        UIManager.prikaziObavestenje("📖 Pravila Igre", tekst, null, "Razumem");
+        const naslov = '<span class="pravila-naslov"><img src="assets/knjiga-clay-3d.png" width="192" height="144" alt="" decoding="async"> Pravila igre</span>';
+        UIManager.prikaziObavestenje(naslov, tekst, null, "Razumem");
     },
 
     prikaziObavestenja: function() {
@@ -1673,7 +1674,8 @@ const PodesavanjaManager = {
                 <span class="novosti-stavka"><i class="sat-ikona" aria-hidden="true"></i> Nova soft matte tematska proširenja.</span>
             </div>
         `;
-        UIManager.prikaziObavestenje("🔔 Najnovija Obaveštenja", tekst, null, "Zatvori");
+        const naslov = '<span class="novosti-naslov"><i class="zvono-ikona" aria-hidden="true"></i> Najnovija</span> Obaveštenja';
+        UIManager.prikaziObavestenje(naslov, tekst, null, "Zatvori");
     }
 };
 

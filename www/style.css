@@ -898,6 +898,15 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     padding-bottom: 0;
 }
 
+#toplista-screen .screen-pattern-icon {
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 6rem;
+    opacity: var(--theme-icon-opacity, 0.15);
+    animation: none;
+}
+
 .toplista-title {
     z-index: 5;
     margin-bottom: 1rem;
@@ -1400,6 +1409,7 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 .zvezda-ikona,
 .munja-ikona,
 .sat-ikona,
+.zvono-ikona,
 .grafikon-ikona,
 .stit-ikona,
 .upozorenje-ikona,
@@ -1416,6 +1426,7 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 .zvezda-ikona { background-image: url("assets/zvezda-dostignuca-clay-3d-192.png"); }
 .munja-ikona { background-image: url("assets/munja-clay-3d.png"); }
 .sat-ikona { background-image: url("assets/sat-clay-3d.png"); }
+.zvono-ikona { background-image: url("assets/zvono-clay-3d.png"); }
 .grafikon-ikona {
     width: 1.25rem;
     background-image: url("assets/grafikon-clay-3d.png");
@@ -5077,6 +5088,7 @@ body.keyboard-open .dnevni-input-group input {
 .dopuni-ikona,
 .dodaj-prijatelja-ikona,
 .vec-prijatelji-ikona,
+.korpa-ikona,
 .pescani-sat-ikona,
 .play-ikona,
 .filmska-klapa-ikona,
@@ -8138,6 +8150,31 @@ body.keyboard-open .dnevni-input-group input {
 }
 .modal-content p { color: #cbd5e0; margin-bottom: 2rem; font-size: 1.05rem; line-height: 1.5; }
 .modal-content .menu-btn { margin-bottom: 0; }
+.novosti-naslov,
+.pravila-naslov {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28em;
+}
+
+.pravila-naslov {
+    font-size: clamp(1.05rem, 5.5vw, 1.6rem);
+}
+
+.pravila-naslov img {
+    width: 1.65em;
+    height: 1.65em;
+    flex: none;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 2px rgba(8, 10, 44, 0.32));
+}
+
+.pravila-tekst {
+    text-align: left;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
 .novosti-stavka {
     display: grid;
     grid-template-columns: 1.35em 1fr;
@@ -8150,16 +8187,36 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 @media (max-width: 375px) {
-    #custom-modal:has(.novosti-stavka) {
+    #custom-modal:has(.novosti-naslov) {
         padding: 1rem;
     }
 
-    #custom-modal:has(.novosti-stavka) .modal-content {
+    #custom-modal:has(.novosti-naslov) .modal-content {
         padding: 1.25rem 1rem;
     }
 
-    #custom-modal:has(.novosti-stavka) #modal-title {
+    #custom-modal:has(.novosti-naslov) #modal-title {
         font-size: 1.3rem;
+    }
+}
+
+@media (max-height: 700px), (max-width: 375px) {
+    #custom-modal:has(.pravila-naslov) {
+        padding: 1rem;
+    }
+
+    #custom-modal:has(.pravila-naslov) .modal-content {
+        max-height: 100%;
+        padding: 1rem;
+    }
+
+    #custom-modal:has(.pravila-naslov) :is(#modal-title, #modal-message) {
+        margin-bottom: 0.75rem;
+    }
+
+    .pravila-tekst {
+        font-size: 0.85rem;
+        line-height: 1.4;
     }
 }
 

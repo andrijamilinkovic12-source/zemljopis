@@ -643,6 +643,7 @@ const UIManager = {
         });
 
         modal.classList.add('active');
+        modal.querySelector('.modal-content').scrollTop = 0;
     },
 
     zatvoriObavestenje: function() {

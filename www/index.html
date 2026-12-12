@@ -7,7 +7,7 @@
     <title>ZEMLJOPIS</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="vendor/maplibre-gl.css">
-    <link rel="stylesheet" href="style.css?v=88">
+    <link rel="stylesheet" href="style.css?v=90">
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v6.png" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/serbia-heart-clay-soft-matte-v1.png" as="image" type="image/png">
 </head>
@@ -308,7 +308,7 @@
 
     <div id="soba-prijatelja-screen" class="screen">
         <div class="menu-pattern">
-            <img class="pattern-icon pattern-img screen-pattern-icon soba-prijatelja-pattern-icon" src="assets/soba-prijatelja-prijatelji-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async" style="top: 20%; left: 50%; font-size: 6rem; transform: translateX(-50%);">
+            <img class="pattern-icon pattern-img screen-pattern-icon soba-prijatelja-pattern-icon" src="assets/soba-prijatelja-prijatelji-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async" style="top: 20%; left: 50%; font-size: 6rem; transform: translateX(-50%);">
         </div>
         
         <div class="page-heading">
@@ -327,11 +327,11 @@
 
             <div class="soba-prijatelja-tabs">
                 <button class="menu-btn soba-prijatelja-tab active" id="tab-lista-prijatelja" onclick="SobaPrijateljaManager.promeniTab('lista')">
-                    <img class="soba-prijatelja-tab-icon" src="assets/soba-prijatelja-prijatelji-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async">
+                    <img class="soba-prijatelja-tab-icon" src="assets/soba-prijatelja-prijatelji-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async">
                     <span>Lista</span>
                 </button>
                 <button class="menu-btn soba-prijatelja-tab" id="tab-zahtevi-prijatelja" onclick="SobaPrijateljaManager.promeniTab('zahtevi')">
-                    <img class="soba-prijatelja-tab-icon" src="assets/soba-prijatelja-zahtevi-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async">
+                    <img class="soba-prijatelja-tab-icon" src="assets/soba-prijatelja-zahtevi-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async">
                     <span>Zahtevi</span>
                     <span id="broj-zahteva" class="soba-prijatelja-badge">0</span>
                 </button>
@@ -437,7 +437,7 @@
     
     <div id="toplista-screen" class="screen">
         <div class="menu-pattern">
-            <img class="pattern-icon pattern-img screen-pattern-icon" src="assets/menu-top-lista.svg" alt="" aria-hidden="true" decoding="async" style="top: 20%; left: 50%; font-size: 6rem; opacity: 0.15; transform: translateX(-50%);">
+            <img class="pattern-icon pattern-img screen-pattern-icon" src="assets/top-lista-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
         </div>
         
         <div class="page-heading">
@@ -448,8 +448,8 @@
         <div class="toplista-shell">
             
             <div class="toplista-group-tabs">
-                <button class="menu-btn toplista-tab active" id="tab-globalno" onclick="TopListaManager.promeniGrupu('globalno')"><img class="toplista-group-tab-icon" src="assets/toplista-globalno-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span>Globalno</span></button>
-                <button class="menu-btn toplista-tab" id="tab-prijatelji" onclick="TopListaManager.promeniGrupu('prijatelji')"><img class="toplista-group-tab-icon" src="assets/toplista-prijatelji-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span>Prijatelji</span></button>
+                <button class="menu-btn toplista-tab active" id="tab-globalno" onclick="TopListaManager.promeniGrupu('globalno')"><img class="toplista-group-tab-icon" src="assets/toplista-globalno-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span>Globalno</span></button>
+                <button class="menu-btn toplista-tab" id="tab-prijatelji" onclick="TopListaManager.promeniGrupu('prijatelji')"><img class="toplista-group-tab-icon" src="assets/toplista-prijatelji-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span>Prijatelji</span></button>
             </div>
 
             <div class="toplista-period-tabs">
@@ -484,11 +484,11 @@
 
         <div class="settings-pager" role="tablist" aria-label="Stranice podešavanja">
             <button type="button" class="settings-page-tab active" data-settings-page-dot="0" role="tab" aria-label="Profil" aria-selected="true" onclick="PodesavanjaManager.idiNaStranicuPodesavanja(0)">
-                <img class="settings-page-tab-icon" src="assets/podesavanja-profil-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async">
+                <img class="settings-page-tab-icon" src="assets/podesavanja-profil-clay-3d.png" width="192" height="192" alt="" aria-hidden="true" decoding="async">
                 <span>Profil</span>
             </button>
             <button type="button" class="settings-page-tab" data-settings-page-dot="1" role="tab" aria-label="Sistem" aria-selected="false" onclick="PodesavanjaManager.idiNaStranicuPodesavanja(1)">
-                <img class="settings-page-tab-icon" src="assets/podesavanja-sistem-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async">
+                <img class="settings-page-tab-icon" src="assets/podesavanja-sistem-clay-3d.png" width="192" height="192" alt="" aria-hidden="true" decoding="async">
                 <span>Sistem</span>
             </button>
         </div>
@@ -571,13 +571,13 @@
 
                 <label class="settings-theme-label" style="display: block; font-size: min(0.7rem, 1.4vh); color: #a0aec0; margin-top: 4px; margin-bottom: 2px; text-transform: uppercase; font-weight: 600;">Izgled aplikacije</label>
                 <div class="settings-theme-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;">
-                    <button class="settings-theme-tile active" id="btn-tema-drzava" data-theme-tile="drzava" type="button" onclick="PodesavanjaManager.promeniTemu('drzava')"><img class="settings-theme-icon" src="assets/riznica-tema-drzava-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Država</span></button>
-                    <button class="settings-theme-tile" id="btn-tema-grad" data-theme-tile="grad" type="button" onclick="PodesavanjaManager.promeniTemu('grad')"><img class="settings-theme-icon" src="assets/riznica-tema-grad-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Grad</span></button>
-                    <button class="settings-theme-tile" id="btn-tema-okean" data-theme-tile="okean" type="button" onclick="PodesavanjaManager.promeniTemu('okean')"><img class="settings-theme-icon" src="assets/riznica-tema-reka-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Reka</span></button>
-                    <button class="settings-theme-tile" id="btn-tema-planina" data-theme-tile="planina" type="button" onclick="PodesavanjaManager.promeniTemu('planina')"><img class="settings-theme-icon" src="assets/riznica-tema-planina-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Planina</span></button>
-                    <button class="settings-theme-tile" id="btn-tema-biljka" data-theme-tile="biljka" type="button" onclick="PodesavanjaManager.promeniTemu('biljka')"><img class="settings-theme-icon" src="assets/riznica-tema-biljka-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Biljka</span></button>
-                    <button class="settings-theme-tile" id="btn-tema-zivotinja" data-theme-tile="zivotinja" type="button" onclick="PodesavanjaManager.promeniTemu('zivotinja')"><img class="settings-theme-icon" src="assets/riznica-tema-zivotinja-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Životinja</span></button>
-                    <button class="settings-theme-tile" id="btn-tema-predmet" data-theme-tile="predmet" type="button" onclick="PodesavanjaManager.promeniTemu('predmet')"><img class="settings-theme-icon" src="assets/riznica-tema-predmet-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Predmet</span></button>
+                    <button class="settings-theme-tile active" id="btn-tema-drzava" data-theme-tile="drzava" type="button" onclick="PodesavanjaManager.promeniTemu('drzava')"><img class="settings-theme-icon" src="assets/riznica-tema-drzava-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Država</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-grad" data-theme-tile="grad" type="button" onclick="PodesavanjaManager.promeniTemu('grad')"><img class="settings-theme-icon" src="assets/riznica-tema-grad-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Grad</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-okean" data-theme-tile="okean" type="button" onclick="PodesavanjaManager.promeniTemu('okean')"><img class="settings-theme-icon" src="assets/riznica-tema-reka-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Reka</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-planina" data-theme-tile="planina" type="button" onclick="PodesavanjaManager.promeniTemu('planina')"><img class="settings-theme-icon" src="assets/riznica-tema-planina-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Planina</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-biljka" data-theme-tile="biljka" type="button" onclick="PodesavanjaManager.promeniTemu('biljka')"><img class="settings-theme-icon" src="assets/riznica-tema-biljka-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Biljka</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-zivotinja" data-theme-tile="zivotinja" type="button" onclick="PodesavanjaManager.promeniTemu('zivotinja')"><img class="settings-theme-icon" src="assets/riznica-tema-zivotinja-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Životinja</span></button>
+                    <button class="settings-theme-tile" id="btn-tema-predmet" data-theme-tile="predmet" type="button" onclick="PodesavanjaManager.promeniTemu('predmet')"><img class="settings-theme-icon" src="assets/riznica-tema-predmet-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span class="settings-theme-tile-label">Predmet</span></button>
                 </div>
             </div>
 
@@ -587,10 +587,10 @@
         <div class="settings-footer">
             <div class="settings-secondary-actions">
                 <button class="menu-btn btn-secondary" style="flex: 1; margin-bottom: 0; font-size: min(0.85rem, 1.8vh); padding: min(0.7rem, 1.4vh);" onclick="PodesavanjaManager.prikaziPravila()">
-                    <img class="settings-footer-action-icon" src="assets/podesavanja-pravila-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"> <span>Pravila</span>
+                    <img class="settings-footer-action-icon" src="assets/knjiga-clay-3d.png" width="192" height="144" alt="" aria-hidden="true" decoding="async"> <span>Pravila</span>
                 </button>
                 <button class="menu-btn" style="flex: 1; margin-bottom: 0; font-size: min(0.85rem, 1.8vh); padding: min(0.7rem, 1.4vh);" onclick="PodesavanjaManager.prikaziObavestenja()">
-                    <img class="settings-footer-action-icon" src="assets/podesavanja-novosti-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"> <span>Novosti</span>
+                    <img class="settings-footer-action-icon" src="assets/novosti-clay-3d.png" width="192" height="168" alt="" aria-hidden="true" decoding="async"> <span>Novosti</span>
                 </button>
             </div>
 
@@ -1205,8 +1205,8 @@
                 <img class="toplista-intro-icon" src="assets/top-lista-clay-3d-navy-v3.png" alt="" decoding="async">
             </div>
             <div class="toplista-intro-scopes" aria-hidden="true">
-                <span class="toplista-intro-scope"><img src="assets/toplista-globalno-clay-soft-3d.png" alt="" decoding="async"><small>GLOBALNO</small></span>
-                <span class="toplista-intro-scope"><img src="assets/toplista-prijatelji-clay-soft-3d.png" alt="" decoding="async"><small>PRIJATELJI</small></span>
+                <span class="toplista-intro-scope"><img src="assets/toplista-globalno-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>GLOBALNO</small></span>
+                <span class="toplista-intro-scope"><img src="assets/toplista-prijatelji-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>PRIJATELJI</small></span>
             </div>
             <div class="toplista-intro-medals" aria-hidden="true">
                 <img src="assets/medalja-srebrna-clay-3d.png" alt="" decoding="async">
@@ -1230,8 +1230,8 @@
                 <img class="soba-prijatelja-intro-icon" src="assets/soba-prijatelja-menu-clay-soft-3d-v2.png" alt="" decoding="async">
             </div>
             <div class="soba-prijatelja-intro-actions" aria-hidden="true">
-                <span class="soba-prijatelja-intro-action"><img src="assets/soba-prijatelja-prijatelji-clay-soft-3d.png" alt="" decoding="async"><small>LISTA</small></span>
-                <span class="soba-prijatelja-intro-action"><img src="assets/soba-prijatelja-zahtevi-clay-soft-3d.png" alt="" decoding="async"><small>ZAHTEVI</small></span>
+                <span class="soba-prijatelja-intro-action"><img src="assets/soba-prijatelja-prijatelji-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>LISTA</small></span>
+                <span class="soba-prijatelja-intro-action"><img src="assets/soba-prijatelja-zahtevi-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>ZAHTEVI</small></span>
             </div>
             <p class="soba-prijatelja-intro-copy">DODAJ <span>•</span> POVEŽI <span>•</span> IGRAJ ZAJEDNO</p>
             <div class="soba-prijatelja-intro-line" aria-hidden="true"></div>
@@ -1251,10 +1251,10 @@
                 <img class="podesavanja-intro-icon" src="assets/podesavanja-clay-3d-navy-v3.png" alt="" decoding="async">
             </div>
             <div class="podesavanja-intro-sections" aria-hidden="true">
-                <span class="podesavanja-intro-section"><img src="assets/podesavanja-profil-clay-soft-3d.png" alt="" decoding="async"><small>PROFIL</small></span>
-                <span class="podesavanja-intro-section"><img src="assets/podesavanja-sistem-clay-soft-3d.png" alt="" decoding="async"><small>SISTEM</small></span>
-                <span class="podesavanja-intro-section"><img src="assets/podesavanja-pravila-clay-soft-3d.png" alt="" decoding="async"><small>PRAVILA</small></span>
-                <span class="podesavanja-intro-section"><img src="assets/podesavanja-novosti-clay-soft-3d.png" alt="" decoding="async"><small>NOVOSTI</small></span>
+                <span class="podesavanja-intro-section"><img src="assets/podesavanja-profil-clay-3d.png" width="192" height="192" alt="" decoding="async"><small>PROFIL</small></span>
+                <span class="podesavanja-intro-section"><img src="assets/podesavanja-sistem-clay-3d.png" width="192" height="192" alt="" decoding="async"><small>SISTEM</small></span>
+                <span class="podesavanja-intro-section"><img src="assets/knjiga-clay-3d.png" width="192" height="144" alt="" decoding="async"><small>PRAVILA</small></span>
+                <span class="podesavanja-intro-section"><img src="assets/novosti-clay-3d.png" width="192" height="168" alt="" decoding="async"><small>NOVOSTI</small></span>
             </div>
             <div class="podesavanja-intro-line" aria-hidden="true"></div>
         </div>
@@ -1314,7 +1314,7 @@
     <script src="kosovo-poruka.js?v=4"></script>
     <script src="toplista.js?v=4"></script>
     <script src="auth.js"></script>
-    <script src="podesavanja.js?v=7"></script>
+    <script src="podesavanja.js?v=10"></script>
     <script src="riznica.js?v=7"></script>
     <script src="trofeji.js?v=4"></script>
     <script src="tokeni.js?v=3"></script>
@@ -1329,7 +1329,7 @@
     <script src="zemljopis-kviz.js?v=3"></script>
     <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
     <script src="keyboard.js?v=3"></script>
-    <script src="managers.js?v=12"></script>
+    <script src="managers.js?v=13"></script>
     <script src="globalchat.js"></script>
     <script src="sinhronizacija.js"></script>
     <script src="asset-preloader.js?v=17"></script>

@@ -732,7 +732,9 @@ const KvizManager = {
                 const tacno = Boolean(stavka.tacno);
                 element.className = `kviz-feedback-item ${tacno ? 'correct' : 'incorrect'}`;
                 const ikona = document.createElement('i');
-                ikona.className = `fa-solid ${tacno ? 'fa-check' : 'fa-xmark'}`;
+                ikona.className = tacno ? 'potvrdi-ikona' : 'otkazi-ikona';
+                ikona.setAttribute('role', 'img');
+                ikona.setAttribute('aria-label', tacno ? 'Tačno' : 'Netačno');
                 if (stavka.oznaka) {
                     const oznaka = document.createElement('span');
                     oznaka.textContent = stavka.oznaka;

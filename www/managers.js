@@ -177,6 +177,15 @@ const UIManager = {
         });
     },
 
+    efektiPlasmana: {
+        ef_nista: { klasa: 'winner-effect-none', naziv: 'BEZ EFEKTA', ikona: 'fa-solid fa-ban' },
+        ef_konfete: { klasa: 'winner-effect-confetti', naziv: 'KONFETE POBEDE', ikona: 'fa-solid fa-wand-magic-sparkles' },
+        ef_vatromet: { klasa: 'winner-effect-fireworks', naziv: 'VATROMET', ikona: 'fa-solid fa-fire' },
+        ef_zvezdana_prasina: { klasa: 'winner-effect-stardust', naziv: 'ZVEZDANA PRAŠINA', ikona: 'zvezda-ikona' },
+        ef_snezna_mecava: { klasa: 'winner-effect-snowstorm', naziv: 'SNEŽNA MEĆAVA', ikona: 'fa-solid fa-snowflake' },
+        ef_munje: { klasa: 'winner-effect-lightning', naziv: 'ELEKTRIČNE MUNJE', ikona: 'fa-solid fa-bolt' }
+    },
+
     prikaziEfekatPobednikaRunde: function(pobednici, brojRunde, callback) {
         const overlay = document.getElementById('round-winner-effect');
         const naslov = document.getElementById('round-winner-title');
@@ -192,35 +201,11 @@ const UIManager = {
         clearTimeout(this.tajmerZatvaranjaEfektaPobednika);
 
         const podaciEfekata = {
+            ...this.efektiPlasmana,
             ef_nista: {
                 klasa: 'winner-effect-none',
                 naziv: 'PRVO MESTO',
-                ikona: 'fa-trophy'
-            },
-            ef_konfete: {
-                klasa: 'winner-effect-confetti',
-                naziv: 'KONFETE POBEDE',
-                ikona: 'fa-wand-magic-sparkles'
-            },
-            ef_vatromet: {
-                klasa: 'winner-effect-fireworks',
-                naziv: 'VATROMET',
-                ikona: 'fa-fire'
-            },
-            ef_zvezdana_prasina: {
-                klasa: 'winner-effect-stardust',
-                naziv: 'ZVEZDANA PRAŠINA',
-                ikona: 'fa-star'
-            },
-            ef_snezna_mecava: {
-                klasa: 'winner-effect-snowstorm',
-                naziv: 'SNEŽNA MEĆAVA',
-                ikona: 'fa-snowflake'
-            },
-            ef_munje: {
-                klasa: 'winner-effect-lightning',
-                naziv: 'ELEKTRIČNE MUNJE',
-                ikona: 'fa-bolt'
+                ikona: 'pehar-ikona'
             }
         };
 
@@ -284,7 +269,7 @@ const UIManager = {
 
             const kruna = document.createElement('div');
             kruna.className = 'round-winner-crown';
-            kruna.innerHTML = '<i class="fa-solid fa-crown" aria-hidden="true"></i>';
+            kruna.innerHTML = '<i class="kruna-ikona" aria-hidden="true"></i>';
 
             const ime = document.createElement('strong');
             ime.className = 'round-winner-name';
@@ -298,7 +283,7 @@ const UIManager = {
             const efekat = document.createElement('span');
             efekat.className = 'round-winner-effect-name';
             const ikona = document.createElement('i');
-            ikona.className = `fa-solid ${podaciEfekta.ikona}`;
+            ikona.className = podaciEfekta.ikona;
             ikona.setAttribute('aria-hidden', 'true');
             efekat.append(ikona, document.createTextNode(` ${podaciEfekta.naziv}`));
 
@@ -342,14 +327,7 @@ const UIManager = {
             return;
         }
 
-        const podaciEfekata = {
-            ef_nista: { klasa: 'winner-effect-none', naziv: 'BEZ EFEKTA', ikona: 'fa-ban' },
-            ef_konfete: { klasa: 'winner-effect-confetti', naziv: 'KONFETE POBEDE', ikona: 'fa-wand-magic-sparkles' },
-            ef_vatromet: { klasa: 'winner-effect-fireworks', naziv: 'VATROMET', ikona: 'fa-fire' },
-            ef_zvezdana_prasina: { klasa: 'winner-effect-stardust', naziv: 'ZVEZDANA PRAŠINA', ikona: 'fa-star' },
-            ef_snezna_mecava: { klasa: 'winner-effect-snowstorm', naziv: 'SNEŽNA MEĆAVA', ikona: 'fa-snowflake' },
-            ef_munje: { klasa: 'winner-effect-lightning', naziv: 'ELEKTRIČNE MUNJE', ikona: 'fa-bolt' }
-        };
+        const podaciEfekata = this.efektiPlasmana;
 
         const napraviCestice = (kontejner, efekatId, brojCestica) => {
             for (let i = 0; i < brojCestica; i++) {
@@ -417,12 +395,13 @@ const UIManager = {
             const oznakaMesta = document.createElement('div');
             oznakaMesta.className = `final-ranking-place place-${Math.min(mesto, 4)}`;
             if (mesto <= 3) {
-                const ikona = document.createElement('i');
-                ikona.className = mesto === 1
-                    ? 'fa-solid fa-crown'
-                    : mesto === 2
-                        ? 'fa-solid fa-medal'
-                        : 'fa-solid fa-award';
+                const ikona = document.createElement(mesto === 1 ? 'i' : 'img');
+                if (mesto === 1) {
+                    ikona.className = 'kruna-ikona';
+                } else {
+                    ikona.src = mesto === 2 ? 'assets/medalja-srebrna-clay-3d.png' : 'assets/medalja-bronzana-clay-3d.png';
+                    ikona.alt = '';
+                }
                 ikona.setAttribute('aria-hidden', 'true');
                 oznakaMesta.appendChild(ikona);
             }
@@ -442,10 +421,10 @@ const UIManager = {
             statistika.className = 'final-ranking-stats';
 
             const poeni = document.createElement('span');
-            poeni.innerHTML = `<i class="fa-solid fa-star" aria-hidden="true"></i> ${Math.max(0, Number(igrac.poeni) || 0)} poena`;
+            poeni.innerHTML = `<i class="zvezda-ikona" aria-hidden="true"></i> ${Math.max(0, Number(igrac.poeni) || 0)} poena`;
 
             const pojmovi = document.createElement('span');
-            pojmovi.innerHTML = `<i class="fa-solid fa-check-double" aria-hidden="true"></i> ${Math.max(0, Number(igrac.tacniPojmovi) || 0)} tačnih`;
+            pojmovi.innerHTML = `<i class="potvrdi-ikona" aria-hidden="true"></i> ${Math.max(0, Number(igrac.tacniPojmovi) || 0)} tačnih`;
 
             statistika.append(poeni, pojmovi);
             podaci.append(ime, statistika);
@@ -453,7 +432,7 @@ const UIManager = {
             const nazivEfekta = document.createElement('span');
             nazivEfekta.className = 'final-ranking-effect-name';
             const efekatIkona = document.createElement('i');
-            efekatIkona.className = `fa-solid ${podaciEfekta.ikona}`;
+            efekatIkona.className = podaciEfekta.ikona;
             efekatIkona.setAttribute('aria-hidden', 'true');
             nazivEfekta.append(efekatIkona, document.createTextNode(` ${podaciEfekta.naziv}`));
 
@@ -471,6 +450,7 @@ const UIManager = {
         btn10x.disabled = baza <= 0;
         btnZavrsi.disabled = false;
         btnZavrsi.textContent = baza > 0 ? 'ZAVRŠI BEZ BONUSA' : 'NAZAD U MENI';
+        btnZavrsi.classList.toggle('nazad-ikona', baza === 0);
 
         btn5x.onclick = () => {
             if (typeof akcije.onPomnozi === 'function') akcije.onPomnozi(5, 'interstitial');
@@ -514,6 +494,7 @@ const UIManager = {
             btn10x.disabled = true;
             btnZavrsi.disabled = false;
             btnZavrsi.textContent = 'PREUZETO - NAZAD U MENI';
+            btnZavrsi.classList.add('nazad-ikona');
             status.className = 'is-success';
             status.textContent = podaci.bonus
                 ? `Uspešno: +${podaci.bonus} bonus pojmova. Ukupna vrednost meča je ${podaci.ukupno}.`
@@ -572,7 +553,7 @@ const UIManager = {
             if (liveStatsPanel) liveStatsPanel.style.display = 'block'; 
             if (antiCheatStatus) antiCheatStatus.style.display = 'none'; 
             // Dinamički menjamo naslov za Solo
-            if (statsHeader) statsHeader.innerHTML = '<i class="fa-solid fa-check-double"></i> TAČNI ODGOVORI'; 
+            if (statsHeader) statsHeader.innerHTML = '<i class="potvrdi-ikona" aria-hidden="true"></i> TAČNI ODGOVORI';
         } else {
             const jeSobaPrijatelja = tipOnlineModa === 'prijatelji';
             gameBoard.classList.add(jeSobaPrijatelja ? 'friends-mode-active' : 'multi-mode-active');
@@ -642,7 +623,10 @@ const UIManager = {
         const btn = document.getElementById('modal-btn');
         
         const novoDugme = btn.cloneNode(true);
-        novoDugme.innerText = tekstDugmeta; 
+        novoDugme.innerText = tekstDugmeta;
+        novoDugme.classList.toggle('nazad-ikona', tekstDugmeta === 'Nazad u meni');
+        novoDugme.classList.toggle('otkazi-dugme', tekstDugmeta === 'Odustani');
+        novoDugme.classList.toggle('napred-ikona', tekstDugmeta === 'Nastavi' || tekstDugmeta === 'Nastavi igru');
         btn.parentNode.replaceChild(novoDugme, btn);
 
         if (typeof PodesavanjaManager !== 'undefined') {
@@ -685,6 +669,7 @@ const UIManager = {
 
         const novoDugmeOdustani = btnOdustani.cloneNode(true);
         novoDugmeOdustani.innerText = tekstOdustani;
+        novoDugmeOdustani.classList.toggle('otkazi-dugme', tekstOdustani === 'Odustani');
         btnOdustani.parentNode.replaceChild(novoDugmeOdustani, btnOdustani);
 
         if (typeof PodesavanjaManager !== 'undefined') {

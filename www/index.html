@@ -7,7 +7,7 @@
     <title>ZEMLJOPIS</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="vendor/maplibre-gl.css">
-    <link rel="stylesheet" href="style.css?v=33">
+    <link rel="stylesheet" href="style.css?v=44">
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v6.png" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/serbia-heart-clay-soft-matte-v1.png" as="image" type="image/png">
 </head>
@@ -88,8 +88,8 @@
                 <div class="profile-setup-picker" id="profil-setup-avatar-picker" aria-hidden="true">
                     <div class="profile-setup-picker-head">
                         <strong>Izaberi lika</strong>
-                        <button type="button" onclick="PodesavanjaManager.zatvoriSetupAvatarPicker()" title="Zatvori">
-                            <i class="fa-solid fa-xmark"></i>
+                        <button type="button" onclick="PodesavanjaManager.zatvoriSetupAvatarPicker()" title="Zatvori" aria-label="Zatvori izbor avatara">
+                            <i class="otkazi-ikona" aria-hidden="true"></i>
                         </button>
                     </div>
                     <div class="avatar-grid profile-setup-avatar-grid" id="profil-setup-avatar-lista" aria-label="Izbor avatara"></div>
@@ -102,9 +102,8 @@
                 </div>
                 <p class="profile-setup-hint" id="profil-setup-poruka" aria-live="polite">Ime može imati 2-20 slova ili brojeva.</p>
 
-                <button type="button" class="profile-setup-submit" id="profil-setup-submit" onclick="PodesavanjaManager.registrujObavezniProfil()">
+                <button type="button" class="profile-setup-submit napred-ikona" id="profil-setup-submit" onclick="PodesavanjaManager.registrujObavezniProfil()">
                     <span>Uđi kao gost</span>
-                    <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </div>
         </div>
@@ -188,7 +187,7 @@
                 </div>
                 
                 <div id="player-select-overlay" class="circle-overlay">
-                    <button class="close-overlay-btn" type="button" onclick="hidePlayerSelect()" aria-label="Nazad" title="Nazad"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+                    <button class="close-overlay-btn nazad-ikona" type="button" onclick="hidePlayerSelect()" aria-label="Nazad" title="Nazad"></button>
                     
                     <span id="player-select-title" style="font-size:0.75rem; font-weight:800; margin-bottom:8px; text-transform:uppercase;">BROJ IGRAČA</span>
                     
@@ -213,7 +212,7 @@
                     </div>
 
                     <button id="btn-kreiraj-privatnu" class="join-go-btn" style="display:none; margin-top:5px; width:auto; padding: 4px 12px; font-size:0.8rem; border-radius:15px;" onclick="Game.kreirajPrivatnuSobuIPozovi()">
-                        <i class="fa-solid fa-check"></i> START
+                        <i class="potvrdi-ikona" aria-hidden="true"></i> START
                     </button>
                 </div>
             </div>
@@ -274,7 +273,7 @@
 
         <div class="settings-footer kvartalni-nivo-footer">
             <button class="menu-btn settings-back-button kvartalni-nivo-back-button" onclick="UIManager.prikaziEkran('main-menu')">
-                <i class="fa-solid fa-arrow-left"></i> Nazad u Meni
+                Nazad u Meni
             </button>
         </div>
     </div>
@@ -298,7 +297,7 @@
 
         <div class="settings-footer">
             <button class="menu-btn settings-back-button online-igraci-back-button" onclick="UIManager.prikaziEkran('main-menu')">
-                <i class="fa-solid fa-arrow-left"></i> Nazad u Meni
+                Nazad u Meni
             </button>
         </div>
     </div>
@@ -341,7 +340,7 @@
 
         <div class="settings-footer">
             <button class="menu-btn settings-back-button" onclick="UIManager.prikaziEkran('main-menu')">
-                <i class="fa-solid fa-arrow-left"></i> Nazad u Meni
+                Nazad u Meni
             </button>
         </div>
     </div>
@@ -376,7 +375,7 @@
 
         <div class="settings-footer">
             <button class="menu-btn settings-back-button tokeni-back-button" onclick="UIManager.prikaziEkran('main-menu')">
-                <i class="fa-solid fa-arrow-left"></i> Nazad u Meni
+                Nazad u Meni
             </button>
         </div>
     </div>
@@ -397,40 +396,37 @@
 
         <div class="settings-footer trofeji-footer">
             <button class="menu-btn settings-back-button trofeji-back-button" onclick="UIManager.prikaziEkran('main-menu')">
-                <i class="fa-solid fa-arrow-left"></i> Nazad u Meni
+                Nazad u Meni
             </button>
         </div>
     </div>
 
     <div id="riznica-screen" class="screen">
-        <div class="menu-pattern">
-            <img class="pattern-icon pattern-img screen-pattern-icon" src="assets/menu-riznica.svg" alt="" aria-hidden="true" decoding="async" style="top: 20%; left: 50%; font-size: 6rem; opacity: 0.15; transform: translateX(-50%);">
-        </div>
-        
-        <div style="z-index: 5; text-align: center; margin-bottom: 1rem;">
-            <div class="page-heading">
-                <img class="page-title-icon" src="assets/riznica-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
-                <h2 class="page-title" style="color: #f5af19; font-size: 1.6rem; text-transform: uppercase; text-shadow: 0 0 15px rgba(245, 175, 25, 0.3);">Riznica</h2>
+        <header class="page-heading">
+            <img class="page-title-icon" src="assets/riznica-clay-3d-navy-v3.png" alt="" decoding="async">
+            <h2 class="page-title">Riznica</h2>
+            <div class="riznica-stanje" role="status">
+                <img src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
+                <div><small>Dukati</small><strong id="riznica-dukati"></strong></div>
             </div>
-        </div>
+        </header>
         
         <div class="riznica-content">
             
-            <div class="riznica-tabs">
-                <button class="menu-btn riznica-tab active" id="tab-teme" onclick="RiznicaManager.promeniKategoriju('teme')"><img class="riznica-tab-ikona" src="assets/riznica-teme-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span>Teme</span></button>
-                <button class="menu-btn riznica-tab" id="tab-efekti" onclick="RiznicaManager.promeniKategoriju('efekti')"><img class="riznica-tab-ikona" src="assets/riznica-efekti-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span>Efekti</span></button>
-                <button class="menu-btn riznica-tab" id="tab-tastature" onclick="RiznicaManager.promeniKategoriju('tastature')"><img class="riznica-tab-ikona" src="assets/riznica-tastature-clay-soft-3d.png" alt="" aria-hidden="true" decoding="async"><span>Tastature</span></button>
-                <button class="menu-btn riznica-tab" id="tab-avatari" onclick="RiznicaManager.promeniKategoriju('avatari')"><img class="riznica-tab-ikona" src="assets/riznica-avatari-clay-soft-3d.png?v=2" alt="" aria-hidden="true" decoding="async"><span>Avatari</span></button>
+            <div class="riznica-tabs" role="group" aria-label="Kategorije">
+                <button class="menu-btn riznica-tab active" id="tab-teme" onclick="RiznicaManager.promeniKategoriju('teme')"><img class="riznica-tab-ikona" src="assets/riznica-teme-clay-3d-navy-v2.png" alt="" aria-hidden="true" decoding="async"><span>Teme</span></button>
+                <button class="menu-btn riznica-tab" id="tab-efekti" onclick="RiznicaManager.promeniKategoriju('efekti')"><img class="riznica-tab-ikona" src="assets/riznica-efekti-clay-3d-navy-v2.png" alt="" aria-hidden="true" decoding="async"><span>Efekti</span></button>
+                <button class="menu-btn riznica-tab" id="tab-tastature" onclick="RiznicaManager.promeniKategoriju('tastature')"><img class="riznica-tab-ikona" src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" aria-hidden="true" decoding="async"><span>Tastature</span></button>
+                <button class="menu-btn riznica-tab" id="tab-avatari" onclick="RiznicaManager.promeniKategoriju('avatari')"><img class="riznica-tab-ikona" src="assets/riznica-avatari-clay-3d-navy-v2.png" alt="" aria-hidden="true" decoding="async"><span>Avatari</span></button>
             </div>
 
-            <div id="riznica-sadrzaj" style="flex: 1; overflow-y: auto; margin-bottom: 1rem; scrollbar-width: none; padding-bottom: 1rem;">
-            </div>
+            <div id="riznica-sadrzaj"></div>
 
         </div>
 
         <div class="settings-footer">
             <button class="menu-btn settings-back-button" onclick="UIManager.prikaziEkran('main-menu')">
-                <i class="fa-solid fa-arrow-left"></i> Nazad u Meni
+                Nazad u Meni
             </button>
         </div>
     </div>
@@ -467,7 +463,7 @@
 
         <div class="settings-footer">
             <button class="menu-btn settings-back-button" onclick="UIManager.prikaziEkran('main-menu')">
-                <i class="fa-solid fa-arrow-left"></i> Nazad u Meni
+                Nazad u Meni
             </button>
         </div>
     </div>
@@ -540,8 +536,8 @@
                         <span class="avatar-portrait" id="postavke-avatar-figura"></span>
                     </button>
                     <input type="text" id="postavke-nadimak" placeholder="Unesi nadimak..." maxlength="20" style="flex: 1; min-width: 0; padding: min(0.6rem, 1.2vh); border-radius: 10px; border: 2px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.3); color: #fff; font-size: min(0.95rem, 2vh); outline: none; transition: border-color 0.3s;" autocomplete="off" autocorrect="off" spellcheck="false">
-                    <button class="btn-primary" style="border: none; border-radius: 10px; padding: 0 min(1.2rem, 4vw); font-weight: 800; cursor: pointer; transition: transform 0.2s;" onclick="PodesavanjaManager.sacuvajNadimak()">
-                        <i class="fa-solid fa-check"></i>
+                    <button class="btn-primary" style="border: none; border-radius: 10px; padding: 0 min(1.2rem, 4vw); font-weight: 800; cursor: pointer; transition: transform 0.2s;" aria-label="Sačuvaj nadimak" onclick="PodesavanjaManager.sacuvajNadimak()">
+                        <i class="potvrdi-ikona" aria-hidden="true"></i>
                     </button>
                 </div>
                 <div class="avatar-picker" id="postavke-avatar-picker" aria-hidden="true">
@@ -592,7 +588,7 @@
             </div>
 
             <button class="menu-btn settings-back-button" onclick="UIManager.prikaziEkran('main-menu')">
-                <i class="fa-solid fa-arrow-left"></i> Nazad u Meni
+                Nazad u Meni
             </button>
         </div>
     </div>
@@ -637,7 +633,7 @@
                 <div class="timer" id="timer-display" aria-live="polite">02:00</div>
             </div>
 
-            <button class="btn-close" onclick="Game.zatraziIzlazIzMeca()" aria-label="Napusti meč"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <button class="btn-close" onclick="Game.zatraziIzlazIzMeca()" aria-label="Napusti meč"><i class="otkazi-ikona" aria-hidden="true"></i></button>
         </div>
 
         <div class="inputs-container">
@@ -692,9 +688,7 @@
         <div class="kviz-map-glow" aria-hidden="true"></div>
 
         <div class="kviz-screen-header">
-            <button class="kviz-back-btn" type="button" onclick="KvizManager.zatraziIzlazak()" aria-label="Izađi iz kviza">
-                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-            </button>
+            <button class="kviz-back-btn nazad-ikona" type="button" onclick="KvizManager.zatraziIzlazak()" aria-label="Izađi iz kviza"></button>
             <div class="kviz-active-brand" aria-label="Zemljopis kviz">
                 <span>ZEMLJOPIS</span><b>KVIZ</b>
             </div>
@@ -718,7 +712,7 @@
             <button id="kviz-match-btn" class="kviz-primary-btn" type="button" onclick="KvizManager.traziMec()">
                 <i class="fa-solid fa-bolt" aria-hidden="true"></i> ZAPOČNI DUEL
             </button>
-            <button id="kviz-cancel-btn" class="kviz-secondary-btn" type="button" onclick="KvizManager.otkaziCekanje()" hidden>
+            <button id="kviz-cancel-btn" class="kviz-secondary-btn otkazi-dugme" type="button" onclick="KvizManager.otkaziCekanje()" hidden>
                 Odustani od čekanja
             </button>
             <p id="kviz-status" class="kviz-status">Spreman si za meč.</p>
@@ -791,7 +785,7 @@
 
         <section id="kviz-kraj" class="kviz-result" hidden aria-live="polite">
             <div class="kviz-result-scroll">
-                <span id="kviz-result-icon" class="kviz-result-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span>
+                <span id="kviz-result-icon" class="kviz-result-icon" aria-hidden="true"><span class="pehar-ikona"></span></span>
                 <p id="kviz-result-eyebrow" class="kviz-eyebrow">REZULTAT MEČA</p>
                 <h3 id="kviz-result-title">Meč je završen</h3>
                 <div id="kviz-final-rounds" class="kviz-final-rounds" aria-label="Rezultati po rundama"></div>
@@ -799,8 +793,8 @@
                 <p id="kviz-result-copy">Dobro odigrano!</p>
             </div>
             <div class="kviz-result-actions" aria-label="Akcije nakon meča">
-                <button class="kviz-primary-btn" type="button" onclick="KvizManager.igrajPonovo()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> IGRAJ PONOVO</button>
-                <button class="kviz-secondary-btn" type="button" onclick="KvizManager.nazadUMeni()">Nazad u meni</button>
+                <button class="kviz-primary-btn igraj-ponovo-ikona" type="button" onclick="KvizManager.igrajPonovo()">IGRAJ PONOVO</button>
+                <button class="kviz-secondary-btn nazad-ikona" type="button" onclick="KvizManager.nazadUMeni()">Nazad u meni</button>
             </div>
         </section>
     </div>
@@ -815,7 +809,7 @@
         </div>
 
         <div class="dnevni-rezime-footer">
-            <button id="dnevni-rezime-dalje" type="button" class="btn-finish">DALJE</button>
+            <button id="dnevni-rezime-dalje" type="button" class="btn-finish napred-ikona">DALJE</button>
         </div>
     </div>
 
@@ -845,7 +839,7 @@
 
         <div class="settings-footer global-chat-footer">
             <button class="menu-btn settings-back-button global-chat-back-button" onclick="UIManager.prikaziEkran('main-menu')">
-                <i class="fa-solid fa-arrow-left"></i> Nazad u Meni
+                Nazad u Meni
             </button>
         </div>
     </div>
@@ -865,7 +859,7 @@
                 <p>Poruku možeš prijaviti, a igrača utišati. Teža ili ponovljena kršenja mogu dovesti do privremenog utišavanja ili trajnog isključenja iz globalnog četa.</p>
             </div>
             <div style="display: flex; gap: 0.5rem;">
-                <button class="menu-btn btn-secondary" style="flex: 1; margin: 0; padding: 0.8rem;" onclick="document.getElementById('chat-rules-modal').classList.remove('active')">Odustani</button>
+                <button class="menu-btn btn-secondary otkazi-dugme" style="flex: 1; margin: 0; padding: 0.8rem;" onclick="document.getElementById('chat-rules-modal').classList.remove('active')">Odustani</button>
                 <button class="menu-btn btn-primary" style="flex: 1; margin: 0; padding: 0.8rem;" onclick="GlobalChatManager.prihvatiPravila()">Prihvatam</button>
             </div>
         </div>
@@ -910,8 +904,8 @@
             <h2 id="confirm-title" style="color: #f5af19;"><i class="fa-solid fa-circle-question"></i> POTVRDA</h2>
             <p id="confirm-message" style="text-align: center; font-size: 0.95rem; margin-bottom: 1.5rem; color: #cbd5e0;">Da li ste sigurni?</p>
             <div style="display: flex; gap: 0.5rem;">
-                <button id="btn-confirm-no" class="menu-btn btn-secondary" style="flex: 1; margin: 0; padding: 0.8rem;">Odustani</button>
-                <button id="btn-confirm-yes" class="menu-btn btn-primary" style="flex: 1; margin: 0; padding: 0.8rem;">Završi rundu</button>
+                <button id="btn-confirm-no" class="menu-btn btn-secondary otkazi-dugme">Odustani</button>
+                <button id="btn-confirm-yes" class="menu-btn btn-primary">Završi rundu</button>
             </div>
         </div>
     </div>
@@ -975,7 +969,7 @@
         <div class="round-winner-stage" role="status" aria-live="polite">
             <span id="round-winner-round" class="round-winner-round">RUNDA 1</span>
             <div class="round-winner-heading">
-                <i class="fa-solid fa-ranking-star" aria-hidden="true"></i>
+                <img class="round-winner-medal" src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async">
                 <h2 id="round-winner-title">NAJBOLJI U RUNDI</h2>
             </div>
             <div id="round-winner-list" class="round-winner-list"></div>
@@ -987,7 +981,7 @@
         <div class="final-ranking-stage">
             <header class="final-ranking-header">
                 <span class="final-ranking-kicker">KRAJ MEČA</span>
-                <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+                <span class="pehar-ikona" aria-hidden="true"></span>
                 <h2>KONAČAN PLASMAN</h2>
             </header>
 
@@ -1038,7 +1032,7 @@
             <span class="dnevni-intro-kicker">IZAZOV ZA DANAS</span>
             <div class="dnevni-intro-title">
                 <span class="dnevni-intro-word">DNEVNI IZAZOV</span>
-                <span class="dnevni-intro-star" aria-hidden="true">✦</span>
+                <span class="dnevni-intro-star" aria-hidden="true"><span class="zvezda-ikona"></span></span>
             </div>
             <div class="dnevni-intro-hero" aria-hidden="true">
                 <span class="dnevni-intro-orbit dnevni-intro-orbit-left"></span>
@@ -1048,7 +1042,7 @@
             <div class="dnevni-intro-stats" aria-hidden="true">
                 <span class="dnevni-intro-stat"><i class="fa-solid fa-stopwatch"></i><small>60 SEKUNDI</small></span>
                 <span class="dnevni-intro-stat"><i class="fa-solid fa-list-check"></i><small>7 POJMOVA</small></span>
-                <span class="dnevni-intro-stat"><img src="assets/status-dukati-clay-3d-v2.png" alt="" decoding="async"><small>100 DUKATA</small></span>
+                <span class="dnevni-intro-stat"><img src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>100 DUKATA</small></span>
             </div>
             <p class="dnevni-intro-copy">BRZO <span>•</span> TAČNO <span>•</span> JEDNOM DNEVNO</p>
             <div class="dnevni-intro-line" aria-hidden="true"></div>
@@ -1082,7 +1076,7 @@
             <span class="kvartalni-nivo-intro-kicker">KRENI U AVANTURU</span>
             <div class="kvartalni-nivo-intro-title">
                 <span class="kvartalni-nivo-intro-word">PUT OKO SVETA</span>
-                <span class="kvartalni-nivo-intro-crown" aria-hidden="true"><i class="fa-solid fa-crown"></i></span>
+                <span class="kvartalni-nivo-intro-crown kruna-ikona" aria-hidden="true"></span>
             </div>
             <div class="kvartalni-nivo-intro-hero" aria-hidden="true">
                 <span class="kvartalni-nivo-intro-orbit kvartalni-nivo-intro-orbit-left"></span>
@@ -1092,7 +1086,7 @@
             <div class="kvartalni-nivo-intro-actions" aria-hidden="true">
                 <span class="kvartalni-nivo-intro-action"><img src="assets/kvartalni-nivo-istrazivac-clay-soft-3d-v1.png" alt="" decoding="async"><small>MOJ PUT</small></span>
                 <span class="kvartalni-nivo-intro-action"><img src="assets/kvartalni-nivo-apsolutni-vladari-clay-soft-3d-v1.png" alt="" decoding="async"><small>REKORDI</small></span>
-                <span class="kvartalni-nivo-intro-action"><img src="assets/kvartalni-nivo-slavni-medalje-clay-soft-3d-v1.png" alt="" decoding="async"><small>SLAVNI</small></span>
+                <span class="kvartalni-nivo-intro-action"><img src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async"><small>SLAVNI</small></span>
             </div>
             <p class="kvartalni-nivo-intro-copy">ISTRAŽUJ <span>•</span> NAPREDUJ <span>•</span> POSTANI LEGENDA</p>
             <div class="kvartalni-nivo-intro-line" aria-hidden="true"></div>
@@ -1104,7 +1098,7 @@
             <span class="trofeji-intro-kicker">TVOJA DOSTIGNUĆA</span>
             <div class="trofeji-intro-title">
                 <span class="trofeji-intro-word">SOBA TROFEJA</span>
-                <span class="trofeji-intro-cup" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span>
+                <span class="trofeji-intro-cup" aria-hidden="true"><span class="pehar-ikona"></span></span>
             </div>
             <div class="trofeji-intro-hero" aria-hidden="true">
                 <span class="trofeji-intro-orbit trofeji-intro-orbit-left"></span>
@@ -1112,9 +1106,9 @@
                 <img class="trofeji-intro-icon" src="assets/soba-trofeja-clay-3d-navy-v4.png" alt="" decoding="async">
             </div>
             <div class="trofeji-intro-medals" aria-hidden="true">
-                <span class="trofeji-intro-medal"><img src="assets/toplista-medalja-zlatna-clay-soft-3d.png" alt="" decoding="async"><small>ZLATO</small></span>
-                <span class="trofeji-intro-medal"><img src="assets/toplista-medalja-srebrna-clay-soft-3d.png" alt="" decoding="async"><small>SREBRO</small></span>
-                <span class="trofeji-intro-medal"><img src="assets/toplista-medalja-bronzana-clay-soft-3d.png" alt="" decoding="async"><small>BRONZA</small></span>
+                <span class="trofeji-intro-medal"><img src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async"><small>ZLATO</small></span>
+                <span class="trofeji-intro-medal"><img src="assets/medalja-srebrna-clay-3d.png" alt="" decoding="async"><small>SREBRO</small></span>
+                <span class="trofeji-intro-medal"><img src="assets/medalja-bronzana-clay-3d.png" alt="" decoding="async"><small>BRONZA</small></span>
             </div>
             <p class="trofeji-intro-copy">OSVOJI <span>•</span> PREUZMI <span>•</span> ZABLISTAJ</p>
             <div class="trofeji-intro-line" aria-hidden="true"></div>
@@ -1170,18 +1164,18 @@
             <span class="riznica-intro-kicker">TVOJA KOLEKCIJA</span>
             <div class="riznica-intro-title">
                 <span class="riznica-intro-word">RIZNICA</span>
-                <span class="riznica-intro-gem" aria-hidden="true"></span>
+                <img class="riznica-intro-gem" src="assets/dijamant-clay-3d.png" alt="" decoding="async" fetchpriority="low">
             </div>
             <div class="riznica-intro-vault" aria-hidden="true">
-                <span class="riznica-intro-orbit riznica-intro-orbit-left"></span>
-                <span class="riznica-intro-orbit riznica-intro-orbit-right"></span>
+                <img class="riznica-intro-orbit riznica-intro-orbit-left" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
+                <img class="riznica-intro-orbit riznica-intro-orbit-right" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
                 <img class="riznica-intro-icon" src="assets/riznica-clay-3d-navy-v3.png" alt="" decoding="async">
             </div>
             <div class="riznica-intro-categories" aria-hidden="true">
-                <span class="riznica-intro-category"><img src="assets/riznica-teme-clay-soft-3d.png" alt="" decoding="async"></span>
-                <span class="riznica-intro-category"><img src="assets/riznica-efekti-clay-soft-3d.png" alt="" decoding="async"></span>
-                <span class="riznica-intro-category"><img src="assets/riznica-tastature-clay-soft-3d.png" alt="" decoding="async"></span>
-                <span class="riznica-intro-category"><img src="assets/riznica-avatari-clay-soft-3d.png?v=2" alt="" decoding="async"></span>
+                <span class="riznica-intro-category"><img src="assets/riznica-teme-clay-3d-navy-v2.png" alt="" decoding="async"></span>
+                <span class="riznica-intro-category"><img src="assets/riznica-efekti-clay-3d-navy-v2.png" alt="" decoding="async"></span>
+                <span class="riznica-intro-category"><img src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" decoding="async"></span>
+                <span class="riznica-intro-category"><img src="assets/riznica-avatari-clay-3d-navy-v2.png" alt="" decoding="async"></span>
             </div>
             <p class="riznica-intro-copy">TEME <span>•</span> EFEKTI <span>•</span> TASTATURE <span>•</span> AVATARI</p>
             <div class="riznica-intro-line" aria-hidden="true"></div>
@@ -1193,7 +1187,7 @@
             <span class="toplista-intro-kicker">NAJBOLJI IGRAČI</span>
             <div class="toplista-intro-title">
                 <span class="toplista-intro-word">TOP LISTA</span>
-                <span class="toplista-intro-star" aria-hidden="true">★</span>
+                <span class="toplista-intro-star zvezda-ikona" aria-hidden="true"></span>
             </div>
             <div class="toplista-intro-podium" aria-hidden="true">
                 <span class="toplista-intro-orbit toplista-intro-orbit-left"></span>
@@ -1205,9 +1199,9 @@
                 <span class="toplista-intro-scope"><img src="assets/toplista-prijatelji-clay-soft-3d.png" alt="" decoding="async"><small>PRIJATELJI</small></span>
             </div>
             <div class="toplista-intro-medals" aria-hidden="true">
-                <img src="assets/toplista-medalja-srebrna-clay-soft-3d.png" alt="" decoding="async">
-                <img src="assets/toplista-medalja-zlatna-clay-soft-3d.png" alt="" decoding="async">
-                <img src="assets/toplista-medalja-bronzana-clay-soft-3d.png" alt="" decoding="async">
+                <img src="assets/medalja-srebrna-clay-3d.png" alt="" decoding="async">
+                <img src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async">
+                <img src="assets/medalja-bronzana-clay-3d.png" alt="" decoding="async">
             </div>
             <div class="toplista-intro-line" aria-hidden="true"></div>
         </div>
@@ -1308,27 +1302,27 @@
 
     <script src="bazapodataka.js"></script>
     <script src="kosovo-poruka.js?v=4"></script>
-    <script src="toplista.js"></script>
+    <script src="toplista.js?v=2"></script>
     <script src="auth.js"></script>
-    <script src="podesavanja.js"></script>
-    <script src="riznica.js"></script> 
-    <script src="trofeji.js"></script>
-    <script src="tokeni.js"></script>
+    <script src="podesavanja.js?v=4"></script>
+    <script src="riznica.js?v=5"></script>
+    <script src="trofeji.js?v=4"></script>
+    <script src="tokeni.js?v=1"></script>
     <script src="onlineigraci.js"></script>
-    <script src="sobaprijatelja.js"></script>
+    <script src="sobaprijatelja.js?v=2"></script>
     <script src="category-icons.js"></script>
     <script src="daily-challenge-3d.js"></script>
     <script src="clay-theme-3d.js"></script>
-    <script src="dnevniizazov.js"></script>
+    <script src="dnevniizazov.js?v=4"></script>
     <script src="vendor/maplibre-gl.js"></script>
-    <script src="kvartalninivo.js"></script>
-    <script src="zemljopis-kviz.js"></script>
+    <script src="kvartalninivo.js?v=7"></script>
+    <script src="zemljopis-kviz.js?v=2"></script>
     <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
     <script src="keyboard.js"></script>
-    <script src="managers.js?v=2"></script>
+    <script src="managers.js?v=10"></script>
     <script src="globalchat.js"></script>
     <script src="sinhronizacija.js"></script>
-    <script src="asset-preloader.js?v=14"></script>
+    <script src="asset-preloader.js?v=17"></script>
     <script>
         window.ZemljopisIntroQuotes = [
             { text: 'Zemlja je ono što nam je svima zajedničko.', author: 'Wendell Berry' },
@@ -1396,7 +1390,7 @@
     <script src="theme-live-png.js?v=22"></script>
     <script src="splash-atmosphere-gsap.js"></script>
     <script type="module" src="splash-logo-3d.js"></script>
-    <script src="game.js"></script>
+    <script src="game.js?v=4"></script>
 
     <script>
         let izabraniPrijateljiZaSobu = [];

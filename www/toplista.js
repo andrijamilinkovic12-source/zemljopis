@@ -1,6 +1,12 @@
 // toplista.js - Upravljanje podacima i prikazom Top liste sa MongoDB integracijom
 
 const TopListaManager = {
+    medalje: [
+        { src: 'assets/medalja-zlatna-clay-3d.png', alt: 'Prvo mesto' },
+        { src: 'assets/medalja-srebrna-clay-3d.png', alt: 'Drugo mesto' },
+        { src: 'assets/medalja-bronzana-clay-3d.png', alt: 'Treće mesto' }
+    ],
+
     // Podaci su sada prazni jer ih čekamo sa servera
     podaci: {
         globalno: { nedeljni: [], mesecni: [], svaVremena: [] },
@@ -151,8 +157,14 @@ const TopListaManager = {
         plasman.hidden = false;
         plasman.classList.toggle('nije-na-listi', mojIndex === -1);
 
-        const ikona = document.createElement('i');
-        ikona.className = mojIndex === -1 ? 'fa-solid fa-chart-line' : 'fa-solid fa-ranking-star';
+        const medalja = this.medalje[mojIndex];
+        const ikona = document.createElement(medalja ? 'img' : 'span');
+        if (medalja) {
+            ikona.src = medalja.src;
+            ikona.alt = '';
+        } else {
+            ikona.className = mojIndex === -1 ? 'fa-solid fa-chart-line' : 'zvezda-ikona';
+        }
         ikona.setAttribute('aria-hidden', 'true');
 
         const sadrzaj = document.createElement('span');
@@ -200,12 +212,6 @@ const TopListaManager = {
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
 
-        const medalje = [
-            { src: 'assets/toplista-medalja-zlatna-clay-soft-3d.png', alt: 'Prvo mesto' },
-            { src: 'assets/toplista-medalja-srebrna-clay-soft-3d.png', alt: 'Drugo mesto' },
-            { src: 'assets/toplista-medalja-bronzana-clay-soft-3d.png', alt: 'Treće mesto' }
-        ];
-
         const avatarHtml = (avatarId) => {
             if (typeof PodesavanjaManager === 'undefined') {
                 return '<i class="fa-solid fa-user" aria-hidden="true"></i>';
@@ -220,8 +226,8 @@ const TopListaManager = {
         let html = '';
         lista.forEach((igrac, index) => {
             let medalja = "";
-            if (index < medalje.length) {
-                const medaljaPodaci = medalje[index];
+            if (index < this.medalje.length) {
+                const medaljaPodaci = this.medalje[index];
                 medalja = `<img class="toplista-medalja" src="${medaljaPodaci.src}" alt="${medaljaPodaci.alt}" decoding="async">`;
             }
             else medalja = `<span class="toplista-redni-broj">${index + 1}.</span>`;

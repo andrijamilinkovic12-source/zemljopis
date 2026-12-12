@@ -995,7 +995,17 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 
 .toplista-moj-plasman[hidden] { display: none; }
 
-.toplista-moj-plasman > i {
+.toplista-moj-plasman > img {
+    width: 100%;
+    filter: drop-shadow(0 2px 2px rgba(0, 10, 25, 0.38));
+}
+
+.toplista-moj-plasman > .zvezda-ikona {
+    width: 1.75rem;
+    justify-self: center;
+}
+
+.toplista-moj-plasman.nije-na-listi > .fa-chart-line {
     width: 1.85rem;
     height: 1.85rem;
     display: grid;
@@ -1003,12 +1013,8 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     border: 1px solid rgba(196, 238, 255, 0.42);
     border-radius: 10px 12px 9px 13px;
     background: rgba(127, 206, 255, 0.16);
-    color: #bceaff;
-    font-size: 0.78rem;
-}
-
-.toplista-moj-plasman.nije-na-listi > i {
     color: rgba(209, 234, 255, 0.78);
+    font-size: 0.78rem;
 }
 
 .toplista-moj-plasman-sadrzaj {
@@ -1349,6 +1355,123 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     flex-shrink: 0;
     flex-direction: column;
     gap: min(0.45rem, 0.8vh);
+}
+
+.zvezda-ikona {
+    display: inline-block;
+    width: max(1.35em, 0.8rem);
+    aspect-ratio: 1;
+    vertical-align: middle;
+    background: url("assets/zvezda-dostignuca-clay-3d-192.png") center / contain no-repeat;
+    filter: drop-shadow(0 1px 1px rgba(0, 8, 25, 0.5));
+    pointer-events: none;
+}
+
+.kruna-ikona {
+    display: inline-block;
+    width: 1.5rem;
+    aspect-ratio: 5 / 4;
+    background: url("assets/kruna-clay-3d.png") center / contain no-repeat;
+    filter: drop-shadow(0 1px 2px rgba(0, 8, 25, 0.52));
+    pointer-events: none;
+}
+
+.pehar-ikona {
+    display: inline-block;
+    width: 1.25em;
+    aspect-ratio: 1;
+    vertical-align: middle;
+    background: url("assets/pehar-clay-3d.png") center / contain no-repeat;
+    filter: drop-shadow(0 2px 2px rgba(0, 8, 25, 0.42));
+    pointer-events: none;
+}
+
+#modal-title .pehar-ikona {
+    display: block;
+    width: 2.75rem;
+    margin: 0 auto 0.35rem;
+}
+
+/* Zajedničke PNG oznake za dugmad i rezultate. */
+.potvrdi-ikona,
+.otkazi-ikona,
+.otkazi-dugme::before,
+.dnevni-potvrdi-unos::before,
+.kviz-round-submit::before {
+    display: inline-block;
+    width: 1.25em;
+    aspect-ratio: 6 / 5;
+    flex: none;
+    vertical-align: middle;
+    background: url("assets/potvrdi-clay-3d.png") center / contain no-repeat;
+    filter: drop-shadow(0 1px 1px rgba(0, 8, 25, 0.5));
+    pointer-events: none;
+}
+
+.otkazi-ikona,
+.otkazi-dugme::before {
+    background-image: url("assets/otkazi-clay-3d.png");
+}
+
+.otkazi-dugme::before,
+.dnevni-potvrdi-unos::before,
+.kviz-round-submit::before {
+    content: "";
+    margin-right: 0.4em;
+}
+
+.otkazi-dugme::before {
+    width: 1.05em;
+    aspect-ratio: 1;
+    margin-right: 0.3em;
+}
+
+.btn-prihvati-zahtev .potvrdi-ikona,
+.btn-odbij-zahtev .otkazi-ikona,
+.profile-setup-picker-head .otkazi-ikona,
+.btn-close .otkazi-ikona,
+#postavke-nadimak + button .potvrdi-ikona {
+    width: 1.35rem;
+}
+
+.solo-answer-status :is(.potvrdi-ikona, .otkazi-ikona) {
+    min-width: 0.88rem;
+}
+
+/* Strelice za navigaciju. Napred je vidljiva samo kada je radnja dostupna. */
+.settings-back-button,
+.nazad-ikona,
+.igraj-ponovo-ikona,
+.napred-ikona {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42em;
+}
+
+:is(.settings-back-button, .nazad-ikona, .igraj-ponovo-ikona)::before,
+.napred-ikona:enabled::after {
+    content: "";
+    display: block;
+    width: clamp(1.25rem, 1.9em, 1.65rem);
+    aspect-ratio: 4 / 3;
+    flex: none;
+    background: center / contain no-repeat;
+    filter: drop-shadow(0 1px 1px rgba(0, 8, 25, 0.55));
+    pointer-events: none;
+}
+
+:is(.settings-back-button, .nazad-ikona)::before {
+    background-image: url("assets/nazad-clay-3d.png");
+}
+
+.napred-ikona:enabled::after {
+    background-image: url("assets/napred-clay-3d.png");
+}
+
+.igraj-ponovo-ikona::before {
+    aspect-ratio: 1;
+    background-image: url("assets/igraj-ponovo-clay-3d.png");
 }
 
 .settings-back-button {
@@ -2785,13 +2908,6 @@ body[data-tema="zivotinja"] #main-menu::before {
     background: rgba(255, 207, 74, 0.34);
     box-shadow: 0 0 0 5px rgba(255, 216, 89, 0.19), 0 0 15px rgba(255, 224, 102, 0.82);
     animation: kvizTargetPulse 850ms ease-in-out infinite alternate;
-}
-
-.kviz-map-target::before {
-    content: '★';
-    color: #fff8c6;
-    font-size: 0.95rem;
-    text-shadow: 0 1px 3px #8b5210;
 }
 
 .kviz-map-status {
@@ -4757,11 +4873,12 @@ body.keyboard-open .dnevni-input-group input {
     place-items: center;
     border-radius: 50%;
     background: linear-gradient(145deg, #f25b96, #c92f69);
-    color: #fff7e7;
-    font-size: 0.92rem;
-    line-height: 1;
     box-shadow: 0 0 0 3px rgba(255, 232, 204, 0.14), 0 0 16px rgba(244, 86, 149, 0.46);
     animation: dnevniSoftIntroStar var(--daily-intro-ms, 5200ms) ease both;
+}
+
+.dnevni-intro-star .zvezda-ikona {
+    width: 92%;
 }
 
 .dnevni-intro-hero {
@@ -4831,6 +4948,15 @@ body.keyboard-open .dnevni-input-group input {
     color: #fff0dc;
     font-size: 0.72rem;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 3px 5px rgba(8, 10, 44, 0.26);
+}
+
+.dukat-ikona {
+    display: inline-block;
+    width: clamp(1.25rem, 1.45em, 2rem);
+    height: auto;
+    aspect-ratio: 1;
+    vertical-align: middle;
+    object-fit: contain;
 }
 
 .dnevni-intro-stat img {
@@ -5428,16 +5554,8 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 .kvartalni-nivo-intro-crown {
-    width: 1.3rem;
-    height: 1.3rem;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #f3b75e, #d67637);
-    color: #fff8df;
-    font-size: 0.72rem;
-    line-height: 1;
-    box-shadow: 0 0 0 3px rgba(255, 232, 204, 0.14), 0 0 16px rgba(240, 162, 74, 0.46);
+    width: 1.85rem;
+    flex: none;
     animation: kvartalniNivoIntroCrown var(--kvartalni-nivo-intro-ms, 5200ms) ease both;
 }
 
@@ -5752,16 +5870,8 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 .trofeji-intro-cup {
-    width: 1.3rem;
-    height: 1.3rem;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #f4c266, #d78337);
-    color: #fff8df;
-    font-size: 0.7rem;
-    line-height: 1;
-    box-shadow: 0 0 0 3px rgba(255, 232, 204, 0.14), 0 0 16px rgba(242, 177, 66, 0.46);
+    display: flex;
+    font-size: 1.35rem;
     animation: trofejiIntroCup var(--trofeji-intro-ms, 5200ms) ease both;
 }
 
@@ -6775,12 +6885,10 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 .riznica-intro-gem {
-    width: 0.72rem;
-    height: 0.72rem;
-    border-radius: 32% 68% 54% 46% / 43% 40% 60% 57%;
-    background: linear-gradient(135deg, #d5c2ff, #7656dd 56%, #3b267f);
-    box-shadow: 0 0 0 3px rgba(255, 233, 203, 0.18), 0 0 16px rgba(151, 118, 255, 0.72);
-    transform: rotate(45deg);
+    width: clamp(1.9rem, 8.5vw, 2.6rem);
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 5px rgba(0, 12, 32, 0.45));
     animation: riznicaIntroGem var(--riznica-intro-ms, 5200ms) ease both;
 }
 
@@ -6805,16 +6913,14 @@ body.keyboard-open .dnevni-input-group input {
 
 .riznica-intro-orbit {
     position: absolute;
-    width: 0.72rem;
-    height: 0.72rem;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff1d2 0 15%, #f76eaa 34%, #b22d69 100%);
-    box-shadow: 0 0 0 3px rgba(255, 234, 203, 0.12), 0 0 16px rgba(250, 91, 155, 0.42);
+    width: 20%;
+    aspect-ratio: 1;
+    filter: drop-shadow(0 3px 4px rgba(0, 12, 32, 0.4));
     animation: riznicaIntroCoin var(--riznica-intro-ms, 5200ms) ease both;
 }
 
-.riznica-intro-orbit-left { left: 0.1rem; top: 54%; }
-.riznica-intro-orbit-right { right: 0.1rem; top: 31%; animation-delay: 140ms; }
+.riznica-intro-orbit-left { left: -18%; top: 54%; }
+.riznica-intro-orbit-right { right: -18%; top: 26%; animation-delay: 140ms; }
 
 .riznica-intro-categories {
     display: flex;
@@ -6902,9 +7008,9 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 @keyframes riznicaIntroGem {
-    0%, 13% { opacity: 0; transform: rotate(-45deg) scale(0.2); }
-    29%, 76% { opacity: 1; transform: rotate(45deg) scale(1); }
-    100% { opacity: 0.9; transform: rotate(135deg) scale(0.8); }
+    0%, 13% { opacity: 0; transform: translateY(-8px) scale(0.6); }
+    29%, 76% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 1; transform: translateY(0) scale(0.98); }
 }
 
 @keyframes riznicaIntroChest {
@@ -6917,7 +7023,7 @@ body.keyboard-open .dnevni-input-group input {
 @keyframes riznicaIntroCoin {
     0%, 18% { opacity: 0; transform: translateY(8px) scale(0.25); }
     34%, 76% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0.65; transform: translateY(-5px) scale(0.9); }
+    100% { opacity: 1; transform: translateY(-5px) scale(1); }
 }
 
 @keyframes riznicaIntroCategory {
@@ -7087,10 +7193,8 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 .toplista-intro-star {
-    color: #ffce62;
-    font-size: 1.28rem;
-    line-height: 1;
-    text-shadow: 0 0 15px rgba(255, 204, 92, 0.72);
+    width: 1.65rem;
+    filter: drop-shadow(0 0 7px rgba(255, 204, 92, 0.65));
     animation: toplistaIntroStar var(--toplista-intro-ms, 5200ms) ease both;
 }
 
@@ -7954,6 +8058,11 @@ body.keyboard-open .dnevni-input-group input {
 .modal-content h2 { color: #38ef7d; margin-bottom: 1rem; font-size: 1.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
 .modal-content p { color: #cbd5e0; margin-bottom: 2rem; font-size: 1.05rem; line-height: 1.5; }
 .modal-content .menu-btn { margin-bottom: 0; }
+#confirm-modal .menu-btn {
+    flex: 1;
+    padding: 0.8rem 0.3rem;
+    font-size: clamp(0.875rem, 4.4vw, 1.1rem);
+}
 .modal-content { max-height: calc(100% - 2rem); overflow-y: auto; scrollbar-width: none; }
 .modal-content::-webkit-scrollbar { display: none; }
 
@@ -9617,9 +9726,9 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     text-align: center;
 }
 
-.round-winner-heading > i {
-    color: var(--theme-accent, #f5af19);
-    font-size: 2rem;
+.round-winner-medal {
+    width: min(2.75rem, 6vh);
+    aspect-ratio: 1;
     filter: drop-shadow(0 0 12px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.6));
     animation: roundWinnerTitlePulse 1.2s ease-in-out infinite;
 }
@@ -9667,7 +9776,6 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 .round-winner-list[data-broj-pobednika="5"] .round-winner-crown {
     width: 38px;
     height: 38px;
-    font-size: 1rem;
 }
 
 .round-winner-list[data-broj-pobednika="5"] .round-winner-name {
@@ -9729,10 +9837,13 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    color: #11180f;
-    font-size: 1.3rem;
-    background: linear-gradient(135deg, #fff2a6, var(--theme-accent, #f5af19));
+    border: 2px solid #ffd478;
+    background: linear-gradient(145deg, #324e73, #19283f);
     box-shadow: 0 0 22px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.48);
+}
+
+.round-winner-crown .kruna-ikona {
+    width: 88%;
 }
 
 .round-winner-name {
@@ -9767,6 +9878,10 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     font-weight: 800;
     letter-spacing: 0.08rem;
     text-align: center;
+}
+
+.round-winner-effect-name .pehar-ikona {
+    width: 1.1rem;
 }
 
 .winner-effect-confetti .round-winner-animation span {
@@ -9968,7 +10083,6 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     .round-winner-list[data-broj-pobednika="5"] .round-winner-crown {
         width: 40px;
         height: 40px;
-        font-size: 1.05rem;
     }
 
     .round-winner-name {
@@ -9984,7 +10098,7 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     .round-winner-effect.active,
     .round-winner-effect.closing,
     .round-winner-player,
-    .round-winner-heading > i,
+    .round-winner-medal,
     .winner-effect-confetti .round-winner-animation span,
     .winner-effect-fireworks .round-winner-animation span,
     .winner-effect-stardust .round-winner-animation span,
@@ -10062,9 +10176,8 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     letter-spacing: 0.18rem;
 }
 
-.final-ranking-header > i {
-    color: var(--theme-accent, #f5af19);
-    font-size: min(2rem, 4vh);
+.final-ranking-header > .pehar-ikona {
+    width: min(2.5rem, 5vh);
     filter: drop-shadow(0 0 13px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.58));
     animation: finalRankingTrophy 1.35s ease-in-out infinite;
 }
@@ -10200,29 +10313,37 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     border: 1px solid rgba(var(--theme-primary-rgb, 56, 239, 125), 0.3);
 }
 
-.final-ranking-place i {
-    font-size: min(1rem, 2vh);
+.final-ranking-place img {
+    width: 59%;
+    aspect-ratio: 1;
+    object-fit: contain;
 }
 
 .final-ranking-place span {
     font-size: min(0.72rem, 1.5vh);
 }
 
+.final-ranking-place:is(.place-1, .place-2, .place-3) {
+    align-content: center;
+    color: #fff;
+    background: linear-gradient(145deg, #324e73, #19283f);
+}
+
 .final-ranking-place.place-1 {
-    color: #16160e;
-    background: linear-gradient(135deg, #fff1a8, var(--theme-accent, #f5af19));
-    border-color: rgba(255, 245, 181, 0.85);
+    border-color: #ffd478;
     box-shadow: 0 0 18px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.42);
 }
 
+.final-ranking-place .kruna-ikona {
+    width: 66%;
+}
+
 .final-ranking-place.place-2 {
-    color: #17202b;
-    background: linear-gradient(135deg, #ffffff, #a8b4c5);
+    border-color: #dbe4f0;
 }
 
 .final-ranking-place.place-3 {
-    color: #1c120d;
-    background: linear-gradient(135deg, #f5bf83, #a75b31);
+    border-color: #df915d;
 }
 
 .final-ranking-player-data {
@@ -10523,7 +10644,7 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 @media (prefers-reduced-motion: reduce) {
     .final-ranking-overlay.active,
     .final-ranking-overlay.closing,
-    .final-ranking-header > i,
+    .final-ranking-header > .pehar-ikona,
     .ad-preview-overlay.active,
     .ad-preview-overlay.closing {
         animation-duration: 0.2s;
@@ -13269,7 +13390,7 @@ body[data-tema="svetla"] .stat-box span { color: #4a5568; }
 
 .riznica-kartica {
     min-width: 0;
-    padding: 1rem 0.5rem;
+    padding: .55rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -13292,10 +13413,11 @@ body[data-tema="svetla"] .stat-box span { color: #4a5568; }
 }
 
 .riznica-artikal-slika {
-    width: clamp(4.45rem, 20vw, 5.6rem);
-    height: clamp(4.45rem, 20vw, 5.6rem);
+    width: clamp(4rem, min(22vw, 9.8vh), 5.75rem);
+    height: auto;
+    aspect-ratio: 1;
     display: block;
-    margin: -0.35rem auto 0.35rem;
+    margin: 0 auto .1rem;
     object-fit: contain;
     filter: drop-shadow(0 0.35rem 0.48rem rgba(0, 10, 25, 0.32));
 }
@@ -13305,7 +13427,7 @@ body[data-tema="svetla"] .stat-box span { color: #4a5568; }
 }
 
 .riznica-artikal-naziv {
-    margin-bottom: 1rem;
+    margin-bottom: .5rem;
     color: var(--theme-text, #fff);
     font-size: 0.85rem;
 }
@@ -13638,16 +13760,11 @@ body[data-tema] .ad-preview-panel p {
     color: var(--theme-muted) !important;
 }
 
-body[data-tema] .final-ranking-place,
+body[data-tema] .final-ranking-place.place-4,
 body[data-tema] .solo-summary-count {
     background: rgba(var(--theme-primary-rgb), 0.12) !important;
     border-color: rgba(var(--theme-primary-rgb), 0.34) !important;
     color: var(--theme-text) !important;
-}
-
-body[data-tema] .final-ranking-place.place-1 {
-    background: linear-gradient(135deg, #fff0bd, var(--theme-accent)) !important;
-    color: var(--theme-on-primary) !important;
 }
 
 body[data-tema] .final-bonus-btn,
@@ -14005,9 +14122,7 @@ body[data-tema] :is(
     #profil-setup-screen .profile-setup-heading,
     #profil-setup-screen .profile-setup-heading *,
     #profil-setup-screen .login-legal-links,
-    #profil-setup-screen .login-legal-links *,
-    #riznica-screen .riznica-avatar-zaglavlje,
-    #riznica-screen .riznica-avatar-zaglavlje *
+    #profil-setup-screen .login-legal-links *
 ) {
     color: var(--tekst-na-pozadini) !important;
     -webkit-text-fill-color: var(--tekst-na-pozadini) !important;
@@ -14545,17 +14660,91 @@ body[data-tema] #soba-prijatelja-screen .btn-prihvati-zahtev {
 /* ========================================================
    RIZNICA I TOP LISTA — referentni obrazac Sobe prijatelja
    ======================================================== */
+body[data-tema] #riznica-screen {
+    --riznica-razmak: clamp(0.45rem, 1.4vh, 0.8rem);
+    --riznica-panel: linear-gradient(150deg, rgba(39, 63, 91, .96), rgba(15, 32, 55, .94));
+    --riznica-reljef: inset 0 2px 1px #fff2, inset 0 -3px 1px #08162c66, 0 3px 6px #0a1f3933;
+}
+
+body[data-tema] #riznica-screen :is(.page-heading, .riznica-content, .settings-footer) {
+    width: min(100%, 29rem);
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: clamp(.6rem, 4vw, 1rem);
+}
+
+body[data-tema] #riznica-screen .page-heading {
+    flex-direction: row;
+    gap: .45rem;
+    margin-bottom: var(--riznica-razmak);
+}
+
+body[data-tema] #riznica-screen .page-title-icon {
+    width: clamp(2.8rem, 14vw, 4rem);
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0;
+}
+
+body[data-tema] #riznica-screen .page-title {
+    font-size: clamp(1.08rem, 6vw, 1.65rem) !important;
+}
+
+.riznica-stanje {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    margin-left: auto;
+    padding: .22rem .85rem .22rem .22rem;
+    background: var(--riznica-panel);
+    box-shadow: var(--riznica-reljef);
+    border-radius: 2rem;
+    border: 1px solid #ffda8c;
+    color: #fff6df;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    min-width: 0;
+}
+
+.riznica-stanje img {
+    width: clamp(2rem, 10vw, 2.6rem);
+    aspect-ratio: 1;
+}
+
+@media (max-width: 360px) {
+    .riznica-stanje {
+        gap: .16rem;
+        padding-right: .55rem;
+        font-size: .8rem;
+    }
+}
+
+body[data-tema] #riznica-screen .riznica-stanje small {
+    display: block;
+    font-size: .6rem;
+    font-weight: 800;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: #ffd478 !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
 body[data-tema] #riznica-screen .riznica-content {
     z-index: 5;
-    width: 100%;
-    max-width: 360px;
-    margin: 0 auto;
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    padding: 0 1rem;
     overflow: hidden;
+}
+
+#riznica-sadrzaj {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    padding-bottom: .4rem;
 }
 
 body[data-tema] #riznica-screen .riznica-tabs {
@@ -14563,10 +14752,9 @@ body[data-tema] #riznica-screen .riznica-tabs {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.3rem;
     flex-shrink: 0;
-    margin-bottom: 1rem;
+    margin-bottom: var(--riznica-razmak);
 }
 
-body[data-tema] #riznica-screen .riznica-tab,
 body[data-tema] #toplista-screen .toplista-tab,
 body[data-tema] #toplista-screen .toplista-period-tab {
     margin: 0;
@@ -14577,11 +14765,63 @@ body[data-tema] #toplista-screen .toplista-period-tab {
     box-shadow: 0 6px 14px rgba(0, 14, 43, 0.2) !important;
 }
 
+body[data-tema] #riznica-screen :is(.riznica-tab, .settings-back-button) {
+    margin: 0;
+    border: 1px solid #a5bad3 !important;
+    border-radius: 1rem !important;
+    background: var(--riznica-panel) !important;
+    box-shadow: var(--riznica-reljef) !important;
+    backdrop-filter: none !important;
+    color: #fff !important;
+    text-shadow: none !important;
+}
+
 body[data-tema] #riznica-screen .riznica-tab {
-    min-height: 4.4rem;
-    padding: 0.42rem 0.18rem;
-    border-radius: 10px !important;
-    font-size: 0.68rem;
+    min-height: clamp(3.6rem, 8.5vh, 4.6rem);
+    padding: .35rem .05rem;
+    font-size: clamp(.6rem, 3vw, .8rem);
+}
+
+body[data-tema] #riznica-screen .riznica-tab.active {
+    border-color: #fff2bb !important;
+    background: linear-gradient(#ffe497, #f6b645) !important;
+    box-shadow: inset 0 2px 1px #fff9, inset 0 -3px 1px #cc7f26, 0 2px 6px #10203c4d !important;
+    color: #19283f !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+body[data-tema] #riznica-screen .settings-back-button {
+    min-height: 2.75rem;
+}
+
+#riznica-screen :is(.riznica-grid, .tastature-grid) {
+    gap: var(--riznica-razmak);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Neparna kolekcija završava se jednom vodoravnom karticom. */
+.riznica-kartica:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: var(--riznica-razmak);
+    padding-block: .28rem;
+}
+
+.riznica-kartica:last-child:nth-child(odd) > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.riznica-kartica:last-child:nth-child(odd) .riznica-artikal-slika {
+    width: clamp(2.8rem, 14vw, 3.8rem);
+    margin: 0;
+}
+
+.riznica-kartica:last-child:nth-child(odd) h4 {
+    margin: 0;
 }
 
 body[data-tema] #riznica-sadrzaj.riznica-sadrzaj--avatari {
@@ -14605,18 +14845,21 @@ body[data-tema] #riznica-screen .riznica-avatari {
 
 body[data-tema] #riznica-screen .riznica-avatar-zaglavlje {
     flex: 0 0 auto;
-    padding: 0 0 0.72rem;
+    padding: .55rem;
+    margin-bottom: .5rem;
+    border-radius: 1rem;
+    background: var(--riznica-panel);
     text-align: center;
 }
 
 body[data-tema] #riznica-screen .riznica-avatari h3,
 body[data-tema] #riznica-screen .riznica-avatari p {
     margin: 0;
-    color: var(--tekst-na-pozadini) !important;
-    -webkit-text-fill-color: var(--tekst-na-pozadini) !important;
+    color: #fff !important;
+    -webkit-text-fill-color: currentColor !important;
     text-align: center;
-    text-shadow: var(--senka-teksta-na-pozadini) !important;
-    -webkit-text-stroke: var(--obrub-teksta-na-pozadini);
+    text-shadow: none !important;
+    -webkit-text-stroke: 0;
     opacity: 1 !important;
 }
 
@@ -14656,22 +14899,22 @@ body[data-tema] #riznica-screen .riznica-avatar-grid {
 
 body[data-tema] #riznica-screen .riznica-avatar-grid .avatar-option {
     aspect-ratio: 0.8;
-    border-radius: 10px;
-    background: rgba(2, 15, 42, 0.68);
-    border-color: rgba(220, 244, 255, 0.32);
+    border-radius: 1rem;
+    background: var(--riznica-panel) !important;
+    border-color: #a2b5ce !important;
+    box-shadow: var(--riznica-reljef) !important;
 }
 
 body[data-tema] #riznica-screen .riznica-avatar-grid .avatar-option.active {
-    border-color: rgba(116, 232, 172, 0.9);
-    background: rgba(116, 232, 172, 0.12);
-    box-shadow: 0 0 14px rgba(116, 232, 172, 0.2);
+    border-color: #85dcc0 !important;
+    background: #205761 !important;
+    box-shadow: inset 0 0 0 2px #85dcc0 !important;
 }
 
 body[data-tema] #riznica-screen .riznica-avatar-grid .avatar-clay-portrait {
     transform: scale(1.1);
 }
 
-body[data-tema] #riznica-screen .riznica-tab.active,
 body[data-tema] #toplista-screen .toplista-tab.active,
 body[data-tema] #toplista-screen .toplista-period-tab.active {
     border-color: rgba(123, 205, 255, 0.92) !important;
@@ -14679,25 +14922,24 @@ body[data-tema] #toplista-screen .toplista-period-tab.active {
     box-shadow: 0 0 16px rgba(87, 187, 255, 0.26) !important;
 }
 
-body[data-tema] #riznica-screen .riznica-tab:active,
 body[data-tema] #toplista-screen .toplista-tab:active,
 body[data-tema] #toplista-screen .toplista-period-tab:active {
     transform: scale(0.97);
 }
 
-body[data-tema] #riznica-screen .riznica-kartica,
-body[data-tema] #riznica-screen .tastatura-kartica {
-    background: linear-gradient(145deg, rgba(7, 29, 67, 0.97), rgba(10, 48, 91, 0.95)) !important;
-    border-color: rgba(255, 255, 255, 0.22) !important;
-    box-shadow: 0 10px 22px rgba(0, 15, 44, 0.28) !important;
+body[data-tema] #riznica-screen :is(.riznica-kartica, .tastatura-kartica) {
+    background: var(--riznica-panel) !important;
+    border: 1px solid #a2b5ce !important;
+    border-radius: 1.25rem;
+    box-shadow: var(--riznica-reljef) !important;
+    backdrop-filter: none !important;
     color: #fff !important;
 }
 
-body[data-tema] #riznica-screen .riznica-kartica.opremljena,
-body[data-tema] #riznica-screen .tastatura-kartica.opremljena {
-    background: linear-gradient(145deg, rgba(7, 39, 70, 0.98), rgba(9, 52, 86, 0.96)) !important;
-    border-color: rgba(116, 232, 172, 0.64) !important;
-    box-shadow: 0 10px 22px rgba(0, 15, 44, 0.28) !important;
+body[data-tema] #riznica-screen :is(.riznica-kartica, .tastatura-kartica).opremljena {
+    background: linear-gradient(155deg, #205761, #122c40) !important;
+    border-color: #85dcc0 !important;
+    box-shadow: inset 0 0 0 2px #85dcc0, 0 3px 6px #0a1f3933 !important;
 }
 
 body[data-tema] #riznica-screen .riznica-artikal-naziv,
@@ -14706,23 +14948,50 @@ body[data-tema] #riznica-screen .tastatura-kartica h4 {
     text-shadow: none !important;
 }
 
-body[data-tema] #riznica-screen .riznica-akcija,
-body[data-tema] #riznica-screen .tastatura-akcija {
-    border: 1px solid rgba(123, 205, 255, 0.62) !important;
-    background: rgba(26, 84, 140, 0.36) !important;
+body[data-tema] #riznica-screen :is(.riznica-akcija, .tastatura-akcija, .riznica-opremljeno, .tastatura-opremljena) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .32rem;
+    min-height: 2.5rem;
+    border: 1px solid #77b7ed !important;
+    border-radius: 1rem !important;
+    background: linear-gradient(#3979ad, #275586) !important;
+    box-shadow: var(--riznica-reljef) !important;
+    backdrop-filter: none !important;
     color: #fff !important;
-    box-shadow: none !important;
+    padding: .25rem;
+    font-size: clamp(.68rem, 3.4vw, .86rem);
+    text-shadow: none !important;
+    -webkit-text-fill-color: currentColor !important;
 }
 
 body[data-tema] #riznica-screen .riznica-kupi,
 body[data-tema] #riznica-screen .tastatura-akcija.kupi {
-    border-color: rgba(255, 208, 111, 0.76) !important;
-    background: rgba(171, 111, 15, 0.34) !important;
-    color: #fff4ca !important;
+    border-color: #ffe8a7 !important;
+    background: linear-gradient(#ffe497, #f6b645) !important;
+    color: #19283f !important;
+}
+
+#riznica-screen :is(.riznica-kupi, .tastatura-akcija.kupi) img {
+    width: 1.85rem;
+    height: 1.85rem;
+    filter: drop-shadow(0 1px 1px rgba(86, 43, 2, .55));
 }
 
 body[data-tema] #riznica-screen :is(.riznica-opremljeno, .tastatura-opremljena) {
-    color: #74e8ac !important;
+    background: #85dcc0 !important;
+    border-color: #aff5df !important;
+    color: #12383b !important;
+}
+
+body[data-tema] #riznica-screen button:active {
+    transform: scale(.97);
+}
+
+body[data-tema] #riznica-screen button:focus-visible {
+    outline: 2px solid #fff2bb;
+    outline-offset: -4px;
 }
 
 body[data-tema] #toplista-screen .toplista-tab {
@@ -14742,9 +15011,7 @@ body[data-tema] :is(
     #soba-prijatelja-screen .soba-prijatelja-add-card,
     #soba-prijatelja-screen .prijatelj-kartica,
     #soba-prijatelja-screen .online-igrac-red,
-    #soba-prijatelja-screen .soba-prijatelja-empty,
-    #riznica-screen .riznica-kartica,
-    #riznica-screen .tastatura-kartica
+    #soba-prijatelja-screen .soba-prijatelja-empty
 ) {
     background: linear-gradient(145deg, rgba(4, 18, 44, 0.82), rgba(8, 35, 70, 0.7)) !important;
     border-color: rgba(220, 244, 255, 0.4) !important;
@@ -14755,7 +15022,6 @@ body[data-tema] :is(
 
 body[data-tema] :is(
     #soba-prijatelja-screen .soba-prijatelja-tab,
-    #riznica-screen .riznica-tab,
     #toplista-screen .toplista-tab,
     #toplista-screen .toplista-period-tab
 ) {
@@ -14768,7 +15034,6 @@ body[data-tema] :is(
 
 body[data-tema] :is(
     #soba-prijatelja-screen .soba-prijatelja-tab.active,
-    #riznica-screen .riznica-tab.active,
     #toplista-screen .toplista-tab.active,
     #toplista-screen .toplista-period-tab.active
 ) {
@@ -14785,20 +15050,6 @@ body[data-tema] #soba-prijatelja-screen .prijatelj-kartica .stat-box {
     -webkit-backdrop-filter: none !important;
 }
 
-body[data-tema] #riznica-screen :is(.riznica-kartica.opremljena, .tastatura-kartica.opremljena) {
-    background: linear-gradient(145deg, rgba(4, 18, 44, 0.82), rgba(8, 35, 70, 0.7)) !important;
-    border-color: rgba(116, 232, 172, 0.64) !important;
-}
-
-body[data-tema] #riznica-screen :is(.riznica-akcija, .tastatura-akcija) {
-    background: rgba(26, 84, 140, 0.24) !important;
-    backdrop-filter: blur(10px) saturate(1.08);
-    -webkit-backdrop-filter: blur(10px) saturate(1.08);
-}
-
-body[data-tema] #riznica-screen :is(.riznica-kupi, .tastatura-akcija.kupi) {
-    background: rgba(171, 111, 15, 0.24) !important;
-}
 
 /* Top-lista shell je samo raspored, da se providnost glavne kartice vidi preko teme. */
 body[data-tema] #toplista-screen .toplista-shell {
@@ -15066,10 +15317,6 @@ body[data-tema] #podesavanja-screen .settings-theme-tile.locked .settings-theme-
 
 body[data-tema] #podesavanja-screen .settings-secondary-actions .menu-btn i {
     color: #fff !important;
-}
-
-body[data-tema] #podesavanja-screen .settings-back-button i {
-    color: currentColor !important;
 }
 
 body[data-tema] #podesavanja-screen .settings-secondary-actions .menu-btn {
@@ -15346,10 +15593,6 @@ body[data-tema] #global-chat-screen .global-chat-back-button {
     font-size: min(0.78rem, 1.45vh);
 }
 
-body[data-tema] #global-chat-screen .global-chat-back-button i {
-    color: currentColor !important;
-}
-
 /* ========================================================
    SOBA TROFEJA — referentni obrazac usklađenih soba
    ======================================================== */
@@ -15528,10 +15771,6 @@ body[data-tema] #trofeji-main-screen .trofeji-back-button {
     padding: min(0.55rem, 1vh) 0.45rem;
     border-radius: 8px;
     font-size: min(0.78rem, 1.45vh);
-}
-
-body[data-tema] #trofeji-main-screen .trofeji-back-button i {
-    color: currentColor !important;
 }
 
 /* ========================================================
@@ -15794,10 +16033,6 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-summary-score span {
     font-size: 0.63rem;
     font-weight: 700;
     text-shadow: none !important;
-}
-
-body[data-tema] #kvartalni-nivo-screen .kvartal-summary-score i {
-    color: #74e8ac !important;
 }
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-level-tabs {
@@ -16114,10 +16349,10 @@ body[data-tema] #kvartalni-nivo-screen .put-linija-prethodna {
     place-items: center;
     border: 1px solid rgba(255, 241, 172, 0.8);
     border-radius: 50%;
-    color: #ffe27a;
-    font-size: 1.8rem;
     box-shadow: 0 0 1.6rem rgba(255, 223, 119, 0.68);
 }
+
+.antarktik-kruna .kruna-ikona { width: 84%; }
 
 .antarktik-dolazak-sadrzaj span { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.16em; color: #b6edff; }
 .antarktik-dolazak-sadrzaj strong { margin-top: 0.45rem; font-size: 1.12rem; line-height: 1.2; }
@@ -16263,8 +16498,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-crown {
     position: absolute;
     top: -0.55rem;
     right: -0.42rem;
-    color: #f5d061 !important;
-    font-size: 0.78rem;
+    width: 1.25rem;
     transform: rotate(15deg);
 }
 
@@ -16342,12 +16576,6 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-explorers-button small {
     font-family: 'Poppins', sans-serif;
     font-size: 0.66rem;
     font-weight: 600;
-}
-
-body[data-tema] #kvartalni-nivo-screen .kvartal-explorers-button > i {
-    flex: 0 0 auto;
-    color: rgba(234, 249, 255, 0.82) !important;
-    font-size: 0.82rem;
 }
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-list-card {
@@ -16546,10 +16774,6 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-medal-count {
     min-width: 2.2rem;
 }
 
-body[data-tema] #kvartalni-nivo-screen .kvartal-medal-count i {
-    font-size: 1.28rem;
-}
-
 body[data-tema] #kvartalni-nivo-screen .kvartal-medal-count-icon {
     display: block;
     width: 1.48rem;
@@ -16565,10 +16789,6 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-medal-count b {
     text-shadow: none !important;
 }
 
-body[data-tema] #kvartalni-nivo-screen .kvartal-medal-count.gold i { color: #f5d061 !important; }
-body[data-tema] #kvartalni-nivo-screen .kvartal-medal-count.silver i { color: #dbe4f0 !important; }
-body[data-tema] #kvartalni-nivo-screen .kvartal-medal-count.bronze i { color: #e1a35d !important; }
-
 body[data-tema] #kvartalni-nivo-screen .kvartal-champion-card {
     display: flex;
     align-items: center;
@@ -16579,12 +16799,6 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-champion-trophy {
     display: grid;
     flex: 0 0 2.45rem;
     place-items: center;
-}
-
-body[data-tema] #kvartalni-nivo-screen .kvartal-champion-trophy i {
-    color: #f5d061 !important;
-    font-size: 1.75rem;
-    text-shadow: 0 0 11px rgba(245, 208, 97, 0.36) !important;
 }
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-champion-trophy-icon {
@@ -16638,10 +16852,6 @@ body[data-tema] #kvartalni-nivo-screen .kvartalni-nivo-back-button {
     border-radius: 8px;
     color: #fff !important;
     font-size: min(0.78rem, 1.45vh);
-}
-
-body[data-tema] #kvartalni-nivo-screen .kvartalni-nivo-back-button i {
-    color: currentColor !important;
 }
 
 /* ========================================================
@@ -16916,10 +17126,6 @@ body[data-tema] :is(#online-igraci-screen .online-igraci-back-button, #tokeni-sc
     font-size: min(0.78rem, 1.45vh);
 }
 
-body[data-tema] :is(#online-igraci-screen .online-igraci-back-button, #tokeni-screen .tokeni-back-button) i {
-    color: currentColor !important;
-}
-
 /* Glavni izbor igre ostaje kao providna clay kartica, da motiv pozadine diše kroz nju. */
 #main-menu .big-circle,
 body[data-tema] #main-menu .big-circle {
@@ -17045,11 +17251,9 @@ body[data-tema] #main-menu .circle-overlay.active {
     transition: transform 160ms ease, filter 160ms ease, background 160ms ease;
 }
 
-#main-menu .close-overlay-btn i {
-    color: inherit !important;
-    font-size: clamp(0.92rem, 2.8vw, 1.08rem);
-    filter: drop-shadow(0 1px 1px rgba(0, 8, 25, 0.72));
-    transform: translateX(-1px);
+#main-menu .close-overlay-btn::before,
+.kviz-back-btn::before {
+    width: 1.7rem;
 }
 
 #main-menu .close-overlay-btn:active {
@@ -17623,7 +17827,8 @@ body[data-tema] #main-menu .circle-overlay.active {
     background: radial-gradient(circle at 35% 25%, #6c9ac3, #193f73 70%);
     box-shadow: 0 10px 28px rgba(0, 6, 28, 0.35), inset 0 1px 0 rgba(255,255,255,0.27);
 }
-.kviz-result-icon.loss { color: #f5bbca; border-color: rgba(255, 193, 211, 0.67); }
+.kviz-result-icon .pehar-ikona { width: 88%; }
+.kviz-result-icon.loss { border-color: rgba(255, 193, 211, 0.67); }
 .kviz-result .kviz-eyebrow { margin-bottom: 0.55rem; }
 .kviz-final-score { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 1.15rem 0 0.1rem; }
 .kviz-final-score b { color: #ffea93; font-size: clamp(2.3rem, 10vw, 3.1rem); line-height: 1; }
@@ -18652,9 +18857,8 @@ body[data-pismo="cirilica"] #kviz-pitanje::before {
 .kviz-feedback-item > strong { min-width: 0; overflow: hidden; font-size: 0.52rem; text-overflow: ellipsis; white-space: nowrap; }
 
 .kviz-feedback-item.correct { border-color: rgba(136, 246, 184, 0.3); color: #d9ffe7; background: linear-gradient(145deg, rgba(72, 150, 113, 0.82), rgba(35, 83, 82, 0.92)); }
-.kviz-feedback-item.correct > i { color: #baffd3; }
+.kviz-feedback-item > :is(.potvrdi-ikona, .otkazi-ikona) { min-width: 0.78rem; }
 .kviz-feedback-item.incorrect { border-color: rgba(255, 174, 194, 0.28); color: #ffe0e7; background: linear-gradient(145deg, rgba(157, 72, 108, 0.84), rgba(89, 41, 83, 0.94)); }
-.kviz-feedback-item.incorrect > i { color: #ffc0cf; }
 .kviz-feedback-item.incorrect > b { text-decoration: line-through; text-decoration-color: rgba(255, 235, 240, 0.58); }
 .kviz-feedback-item.incorrect > strong { color: #bdffd4; }
 

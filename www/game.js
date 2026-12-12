@@ -424,7 +424,7 @@ const Game = {
                 if (typeof TrofejiManager !== 'undefined') TrofejiManager.azurirajNapredak('pobede', 1);
                 
                 UIManager.prikaziObavestenje(
-                    "🏆 AUTOMATSKA POBEDA 🏆", 
+                    '<span class="pehar-ikona" aria-hidden="true"></span>AUTOMATSKA POBEDA',
                     `${podaci.napustioIme ? `<b style='color:#ff416c'>${podaci.napustioIme}</b> je poslednji napustio meč.<br><br>` : ""}Svi protivnici su napustili meč ili su izbačeni.<br><br><b style='color:#38ef7d'>Ostao si jedini igrač i osvojio 1. mesto!</b>`,
                     () => {
                         this.trenutnaSoba = null;
@@ -885,7 +885,7 @@ const Game = {
             if (typeof TrofejiManager !== 'undefined') TrofejiManager.azurirajNapredak('pobede', 1);
 
             UIManager.prikaziObavestenje(
-                "🏆 AUTOMATSKA POBEDA 🏆",
+                '<span class="pehar-ikona" aria-hidden="true"></span>AUTOMATSKA POBEDA',
                 `${dogadjaj.napustioIme ? `<b data-zadrzi-izvorno-pismo="true" style='color:#ff416c'>${dogadjaj.napustioIme}</b> ${poslednjiIzlazak}<br><br>` : ""}Svi protivnici su napustili meč ili su izbačeni.<br><br><b style='color:#38ef7d'>Ostao si jedini igrač i osvojio 1. mesto!</b>`,
                 () => {
                     this.trenutnaSoba = null;
@@ -1752,7 +1752,7 @@ const Game = {
                             ${jeKosovoRezime
                                 ? '<span class="solo-answer-status kosovo-zero-status" aria-label="0 poena"><span>0</span></span>'
                                 : `<span class="solo-answer-status" aria-label="${tacno ? 'Tačno' : 'Netačno'}">
-                                    <i class="fa-solid ${tacno ? 'fa-check' : 'fa-xmark'}" aria-hidden="true"></i>
+                                    <i class="${tacno ? 'potvrdi-ikona' : 'otkazi-ikona'}" aria-hidden="true"></i>
                                     <span class="solo-answer-status-text">${tacno ? 'TAČNO' : 'NETAČNO'}</span>
                                 </span>`}
                         </div>
@@ -1825,13 +1825,15 @@ const Game = {
         btnNext.style.color = '#a0aec0';
         btnNext.style.boxShadow = 'none';
 
-        let tekstDugmeta = (this.trenutnaRunda < 6) ? "Sledeća Runda" : "Završi Igru";
+        const sledecaRunda = this.trenutnaRunda < 6;
+        const tekstDugmeta = sledecaRunda ? "Sledeća Runda" : "Završi Igru";
+        btnNext.classList.toggle('napred-ikona', sledecaRunda);
         const automatskiServerskiStartAt = this.trenutniMod === 'multi'
             ? Number(vremenskiPlan.sledecaRundaPocinjeAt)
             : 0;
         const imaServerskiRaspored = Number.isFinite(automatskiServerskiStartAt)
             && automatskiServerskiStartAt > 0
-            && this.trenutnaRunda < 6;
+            && sledecaRunda;
 
         clearInterval(this.tajmerPregledaRunde);
 

@@ -610,10 +610,10 @@ const DnevniIzazovManager = {
             if (bonusDnevniNiz > 0) {
                 poruka += `Dnevni niz (${dnevniNiz} dana): <b style="color:#38ef7d;">+${bonusDnevniNiz}</b><br>`;
             }
-            poruka += `Osvojena nagrada: <br><b style="color:#f5af19; font-size:1.5rem; text-shadow: 0 0 10px rgba(245,175,25,0.4);">+${osvojenoDukata} <i class="fa-solid fa-coins"></i></b>`;
+            poruka += `Osvojena nagrada: <br><b style="color:#f5af19; font-size:1.5rem; text-shadow: 0 0 10px rgba(245,175,25,0.4);">+${osvojenoDukata} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></b>`;
 
             if (x2Preuzet) {
-                poruka += `<span class="dnevni-result-total">2× bonus: <b>+${x2BonusDukata}</b><br>Ukupno preuzeto: <b>${ukupnoDukata} <i class="fa-solid fa-coins"></i></b></span>`;
+                poruka += `<span class="dnevni-result-total">2× bonus: <b>+${x2BonusDukata}</b><br>Ukupno preuzeto: <b>${ukupnoDukata} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></b></span>`;
             } else {
                 poruka += `
                     <span class="dnevni-result-actions">
@@ -752,7 +752,7 @@ const DnevniIzazovManager = {
                         <span class="solo-answer-category">${kategorijaHtml}</span>
                         <span class="solo-answer-value">${this.escapeHtml(odgovor)}</span>
                         <span class="solo-answer-status" aria-label="${tacno ? 'Tačno' : 'Netačno'}">
-                            <i class="fa-solid ${tacno ? 'fa-check' : 'fa-xmark'}" aria-hidden="true"></i>
+                            <i class="${tacno ? 'potvrdi-ikona' : 'otkazi-ikona'}" aria-hidden="true"></i>
                             <span class="solo-answer-status-text">${tacno ? 'TAČNO' : 'NETAČNO'}</span>
                         </span>
                     </div>

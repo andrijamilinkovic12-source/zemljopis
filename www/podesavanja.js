@@ -489,7 +489,7 @@ const PodesavanjaManager = {
         this.posaljiProfilServeru(nadimak, avatar, (odgovor) => {
             if (dugme) {
                 dugme.disabled = false;
-                dugme.innerHTML = '<span>Uđi kao gost</span><i class="fa-solid fa-arrow-right"></i>';
+                dugme.innerHTML = '<span>Uđi kao gost</span>';
             }
 
             if (!odgovor.uspeh) {
@@ -1555,7 +1555,7 @@ const PodesavanjaManager = {
             if (temaPodaci && !RiznicaManager.jeOtkljucano(temaPodaci)) {
                 UIManager.prikaziObavestenje(
                     "Tema je zaključana", 
-                    `Ova tema mora prvo da se otključa u <b>Riznici</b>.<br><br>Cena: <i class="fa-solid fa-coins" style="color:#f5af19;"></i> <b style="color:#f5af19;">${temaPodaci.cena}</b>`, 
+                    `Ova tema mora prvo da se otključa u <b>Riznici</b>.<br><br>Cena: <b style="color:#f5af19;">${temaPodaci.cena} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></b>`,
                     () => { 
                         UIManager.prikaziEkran('riznica-screen'); 
                         RiznicaManager.promeniKategoriju('teme'); 
@@ -1671,8 +1671,8 @@ const PodesavanjaManager = {
         const tekst = `
             <div style="text-align: left; font-size: 0.9rem; line-height: 1.6;">
                 <b style="color:#38ef7d; font-size: 1.1rem;">Verzija 1.0 (Trenutna)</b><br>
-                <i class="fa-solid fa-check" style="color:#38ef7d;"></i> Lansirana je osnovna igra!<br>
-                <i class="fa-solid fa-check" style="color:#38ef7d;"></i> Dostupan Solo i Multiplayer mod.<br><br>
+                <i class="potvrdi-ikona" aria-hidden="true"></i> Lansirana je osnovna igra!<br>
+                <i class="potvrdi-ikona" aria-hidden="true"></i> Dostupan Solo i Multiplayer mod.<br><br>
                 
                 <b style="color:#f5af19; font-size: 1.1rem;">Šta sledi? (Uskoro)</b><br>
                 <i class="fa-solid fa-clock" style="color:#f5af19;"></i> Dnevni izazovi sa nagradama.<br>

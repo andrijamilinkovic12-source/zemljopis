@@ -177,8 +177,8 @@ const SobaPrijateljaManager = {
                                 <span data-zadrzi-izvorno-pismo="true">${zahtev.ime}</span>
                             </div>
                             <div style="display:flex; gap:0.5rem;">
-                                <button class="btn-prijatelj btn-odbij-zahtev" onclick="SobaPrijateljaManager.odgovoriNaZahtev(${indeks}, false)"><i class="fa-solid fa-xmark"></i></button>
-                                <button class="btn-prijatelj btn-prihvati-zahtev" onclick="SobaPrijateljaManager.odgovoriNaZahtev(${indeks}, true)"><i class="fa-solid fa-check"></i></button>
+                                <button class="btn-prijatelj btn-odbij-zahtev" aria-label="Odbij zahtev za prijateljstvo" onclick="SobaPrijateljaManager.odgovoriNaZahtev(${indeks}, false)"><i class="otkazi-ikona" aria-hidden="true"></i></button>
+                                <button class="btn-prijatelj btn-prihvati-zahtev" aria-label="Prihvati zahtev za prijateljstvo" onclick="SobaPrijateljaManager.odgovoriNaZahtev(${indeks}, true)"><i class="potvrdi-ikona" aria-hidden="true"></i></button>
                             </div>
                         </div>
                     `;

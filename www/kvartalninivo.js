@@ -233,7 +233,7 @@ const KvartalniNivoManager = {
             <img class="antarktik-realisticni-led" src="assets/antarktik-realisticni-led-v1.png" alt="" aria-hidden="true">
             <div class="antarktik-pahulje" aria-hidden="true">✦ ❄ ✧ ❅ ✦ ❄ ✧</div>
             <div class="antarktik-dolazak-sadrzaj">
-                <div class="antarktik-kruna" aria-hidden="true"><i class="fa-solid fa-crown"></i></div>
+                <div class="antarktik-kruna" aria-hidden="true"><i class="kruna-ikona"></i></div>
                 <span>ZAVRŠNA TAČKA</span>
                 <strong>STIGLI STE NA ANTARKTIK</strong>
                 <p>Od Rta dobre nade do ledene krune sveta.</p>
@@ -891,7 +891,7 @@ const KvartalniNivoManager = {
                 </div>
                 <div class="kvartal-summary-score">
                     <strong>${this.statistika.sezonskiPojmovi}</strong>
-                    <span><i class="fa-solid fa-check-double" aria-hidden="true"></i> pojmova</span>
+                    <span><i class="potvrdi-ikona" aria-hidden="true"></i> pojmova</span>
                 </div>
             </section>
         `;
@@ -900,7 +900,7 @@ const KvartalniNivoManager = {
 
         const izabraniNivo = info.trenutni;
         html += `
-            <button type="button" class="menu-btn kvartal-explorers-button" style="--kvartal-nivo-boja: ${izabraniNivo.boja};" onclick="KvartalniNivoManager.otvoriIstraživace()">
+            <button type="button" class="menu-btn kvartal-explorers-button napred-ikona" style="--kvartal-nivo-boja: ${izabraniNivo.boja};" onclick="KvartalniNivoManager.otvoriIstraživace()">
                 <span class="kvartal-explorers-button-copy">
                     <i class="fa-solid fa-users" aria-hidden="true"></i>
                     <span>
@@ -908,7 +908,6 @@ const KvartalniNivoManager = {
                         <small>Rang-lista po pređenom putu</small>
                     </span>
                 </span>
-                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
         `;
 
@@ -936,8 +935,8 @@ const KvartalniNivoManager = {
                         <h3>Istraživači: ${nivo.ime}</h3>
                         <p>Najviše pređenih kilometara je na vrhu liste.</p>
                     </div>
-                    <button type="button" class="menu-btn kvartal-explorer-back" onclick="KvartalniNivoManager.promeniTab('sezona')">
-                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Nazad
+                    <button type="button" class="menu-btn kvartal-explorer-back nazad-ikona" onclick="KvartalniNivoManager.promeniTab('sezona')">
+                        Nazad
                     </button>
                 </header>
         `;
@@ -981,13 +980,13 @@ const KvartalniNivoManager = {
             html += `<div class="kvartal-empty-state">${this.ucitavanje ? 'Učitavanje podataka sa servera...' : 'Još nema upisanih rezultata.'}</div>`;
         } else {
             const medalje = [
-                { src: 'assets/toplista-medalja-zlatna-clay-soft-3d.png', alt: 'Prvo mesto' },
-                { src: 'assets/toplista-medalja-srebrna-clay-soft-3d.png', alt: 'Drugo mesto' },
-                { src: 'assets/toplista-medalja-bronzana-clay-soft-3d.png', alt: 'Treće mesto' }
+                { src: 'assets/medalja-zlatna-clay-3d.png', alt: 'Prvo mesto' },
+                { src: 'assets/medalja-srebrna-clay-3d.png', alt: 'Drugo mesto' },
+                { src: 'assets/medalja-bronzana-clay-3d.png', alt: 'Treće mesto' }
             ];
 
             this.serverPodaci.svaVremena.forEach((igrac, index) => {
-                const kruna = index === 0 ? `<i class="fa-solid fa-crown kvartal-crown" aria-label="Prvo mesto"></i>` : '';
+                const kruna = index === 0 ? '<i class="kruna-ikona kvartal-crown" aria-hidden="true"></i>' : '';
                 const medalja = index < medalje.length
                     ? `<img class="kvartal-all-time-medal" src="${medalje[index].src}" alt="${medalje[index].alt}" decoding="async">`
                     : `<b class="kvartal-ranking-position">${index + 1}.</b>`;
@@ -1014,8 +1013,8 @@ const KvartalniNivoManager = {
     renderSlavniHTML: function() {
         let html = `
             <div class="kvartal-legend-tabs" role="tablist" aria-label="Slavni igrači">
-                <button type="button" class="menu-btn kvartal-tab ${this.aktivniSlavniTab === 'medalje' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniSlavniTab('medalje')"><img class="kvartal-legend-tab-icon" src="assets/kvartalni-nivo-slavni-medalje-clay-soft-3d-v1.png" alt="" aria-hidden="true" decoding="async"> Medalje</button>
-                <button type="button" class="menu-btn kvartal-tab ${this.aktivniSlavniTab === 'sampioni' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniSlavniTab('sampioni')"><img class="kvartal-legend-tab-icon" src="assets/kvartalni-nivo-slavni-sampioni-clay-soft-3d-v1.png" alt="" aria-hidden="true" decoding="async"> Pobednici</button>
+                <button type="button" class="menu-btn kvartal-tab ${this.aktivniSlavniTab === 'medalje' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniSlavniTab('medalje')"><img class="kvartal-legend-tab-icon" src="assets/medalja-zlatna-clay-3d.png" alt="" aria-hidden="true" decoding="async"> Medalje</button>
+                <button type="button" class="menu-btn kvartal-tab ${this.aktivniSlavniTab === 'sampioni' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniSlavniTab('sampioni')"><img class="kvartal-legend-tab-icon" src="assets/pehar-clay-3d.png" alt="" aria-hidden="true" decoding="async"> Pobednici</button>
             </div>
         `;
 
@@ -1034,9 +1033,9 @@ const KvartalniNivoManager = {
                                 <span class="kvartal-player-name">${igrac.ime}</span>
                             </div>
                             <div class="kvartal-medal-counts">
-                                <div class="kvartal-medal-count gold"><img class="kvartal-medal-count-icon" src="assets/toplista-medalja-zlatna-clay-soft-3d.png" alt="Zlatna medalja" decoding="async"><b>${igrac.zlato || 0}</b></div>
-                                <div class="kvartal-medal-count silver"><img class="kvartal-medal-count-icon" src="assets/toplista-medalja-srebrna-clay-soft-3d.png" alt="Srebrna medalja" decoding="async"><b>${igrac.srebro || 0}</b></div>
-                                <div class="kvartal-medal-count bronze"><img class="kvartal-medal-count-icon" src="assets/toplista-medalja-bronzana-clay-soft-3d.png" alt="Bronzana medalja" decoding="async"><b>${igrac.bronza || 0}</b></div>
+                                <div class="kvartal-medal-count gold"><img class="kvartal-medal-count-icon" src="assets/medalja-zlatna-clay-3d.png" alt="Zlatna medalja" decoding="async"><b>${igrac.zlato || 0}</b></div>
+                                <div class="kvartal-medal-count silver"><img class="kvartal-medal-count-icon" src="assets/medalja-srebrna-clay-3d.png" alt="Srebrna medalja" decoding="async"><b>${igrac.srebro || 0}</b></div>
+                                <div class="kvartal-medal-count bronze"><img class="kvartal-medal-count-icon" src="assets/medalja-bronzana-clay-3d.png" alt="Bronzana medalja" decoding="async"><b>${igrac.bronza || 0}</b></div>
                             </div>
                         </article>
                     `;
@@ -1052,7 +1051,7 @@ const KvartalniNivoManager = {
                     html += `
                         <article class="kvartal-champion-card">
                             <div class="kvartal-champion-trophy">
-                                <img class="kvartal-champion-trophy-icon" src="assets/kvartalni-nivo-slavni-sampioni-clay-soft-3d-v1.png" alt="Pehar šampiona" decoding="async">
+                                <img class="kvartal-champion-trophy-icon" src="assets/pehar-clay-3d.png" alt="Pehar šampiona" decoding="async">
                             </div>
                             <div class="kvartal-champion-copy">
                                 <div class="kvartal-champion-cycle">${igrac.ciklus}</div>

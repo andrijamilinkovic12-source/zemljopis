@@ -64,7 +64,7 @@ const TrofejiManager = {
             trofej.napredak = Math.min(trofej.uslov, bezbednaVrednost);
             promena = true;
             if (!bioOtkljucan && trofej.napredak >= trofej.uslov && prikaziObavestenje && typeof UIManager !== 'undefined') {
-                UIManager.prikaziObavestenje('🏆 Novi trofej!', `Otključao si trofej: <b>${trofej.naziv}</b>!<br>Poseti Sobu trofeja da preuzmeš nagradu.`, null, 'Sjajno');
+                UIManager.prikaziObavestenje('<span class="pehar-ikona" aria-hidden="true"></span>Novi trofej!', `Otključao si trofej: <b>${trofej.naziv}</b>!<br>Poseti Sobu trofeja da preuzmeš nagradu.`, null, 'Sjajno');
             }
         });
         return promena;
@@ -141,10 +141,10 @@ const TrofejiManager = {
             const zavrsen = trofej.napredak >= trofej.uslov;
             const procenat = Math.min((trofej.napredak / trofej.uslov) * 100, 100);
             const akcija = zavrsen && !trofej.preuzeto
-                ? `<button type="button" class="trofej-preuzmi" onclick="TrofejiManager.preuzmiNagradu('${trofej.id}')"><i class="fa-solid fa-coins"></i> Pokupi +${trofej.nagrada}</button>`
+                ? `<button type="button" class="trofej-preuzmi" onclick="TrofejiManager.preuzmiNagradu('${trofej.id}')">Pokupi +${trofej.nagrada} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></button>`
                 : trofej.preuzeto
-                    ? '<span class="status-zavrseno trofej-status-zavrsen"><i class="fa-solid fa-check"></i> Završeno</span>'
-                    : `<span class="trofej-nagrada"><i class="fa-solid fa-coins"></i> ${trofej.nagrada}</span>`;
+                    ? '<span class="status-zavrseno trofej-status-zavrsen"><i class="potvrdi-ikona" aria-hidden="true"></i> Završeno</span>'
+                    : `<span class="trofej-nagrada">${trofej.nagrada} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></span>`;
             return `<article class="trofej-kartica${zavrsen ? ' je-otkljucan' : ''}${trofej.preuzeto ? ' je-preuzet' : ''}">
                 <div class="trofej-kartica-zaglavlje"><div class="trofej-kartica-info"><h4 class="trofej-naziv">${trofej.naziv}</h4><p class="trofej-opis">${trofej.opis}</p></div><div class="trofej-akcija">${akcija}</div></div>
                 <div class="trofej-napredak-red"><div class="trofej-napredak" role="progressbar" aria-label="Napredak: ${trofej.naziv}" aria-valuemin="0" aria-valuemax="${trofej.uslov}" aria-valuenow="${trofej.napredak}"><span class="trofej-napredak-popuna${zavrsen ? ' zavrsen' : ''}" style="width: ${procenat}%;"></span></div><span class="trofej-napredak-vrednost">${trofej.napredak}/${trofej.uslov}</span></div>

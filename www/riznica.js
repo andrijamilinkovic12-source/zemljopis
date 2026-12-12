@@ -20,12 +20,12 @@ const RiznicaManager = {
             { id: 'tema_predmet', naziv: 'Predmet', cena: 850, kupljeno: false, opremljeno: false, ikona: 'fa-box-open', slika: 'assets/riznica-tema-predmet-clay-soft-3d.png' }
         ],
         efekti: [
-            { id: 'ef_nista', naziv: 'Bez efekta', cena: 0, kupljeno: true, opremljeno: true, ikona: 'fa-ban', slika: 'assets/riznica-efekat-nista-clay-soft-3d.png' },
-            { id: 'ef_konfete', naziv: 'Konfete pobede', cena: 300, kupljeno: false, opremljeno: false, ikona: 'fa-wand-magic-sparkles', slika: 'assets/riznica-efekat-konfete-clay-soft-3d.png' },
-            { id: 'ef_vatromet', naziv: 'Vatromet', cena: 800, kupljeno: false, opremljeno: false, ikona: 'fa-fire', slika: 'assets/riznica-efekat-vatromet-clay-soft-3d.png' },
-            { id: 'ef_zvezdana_prasina', naziv: 'Zvezdana prašina', cena: 600, kupljeno: false, opremljeno: false, ikona: 'fa-star', slika: 'assets/riznica-efekat-zvezdana-prasina-clay-soft-3d.png' },
-            { id: 'ef_snezna_mecava', naziv: 'Snežna mećava', cena: 750, kupljeno: false, opremljeno: false, ikona: 'fa-snowflake', slika: 'assets/riznica-efekat-snezna-mecava-clay-soft-3d.png' },
-            { id: 'ef_munje', naziv: 'Električne munje', cena: 1000, kupljeno: false, opremljeno: false, ikona: 'fa-bolt', slika: 'assets/riznica-efekat-munje-clay-soft-3d.png' }
+            { id: 'ef_nista', naziv: 'Bez efekta', cena: 0, kupljeno: true, opremljeno: true, ikona: 'fa-ban', slika: 'assets/riznica-efekat-nista-clay-3d-v2.png' },
+            { id: 'ef_konfete', naziv: 'Konfete pobede', cena: 300, kupljeno: false, opremljeno: false, ikona: 'fa-wand-magic-sparkles', slika: 'assets/riznica-efekat-konfete-clay-3d-v2.png' },
+            { id: 'ef_vatromet', naziv: 'Vatromet', cena: 800, kupljeno: false, opremljeno: false, ikona: 'fa-fire', slika: 'assets/riznica-efekat-vatromet-clay-3d-v2.png' },
+            { id: 'ef_zvezdana_prasina', naziv: 'Zvezdana prašina', cena: 600, kupljeno: false, opremljeno: false, ikona: 'zvezda-ikona', slika: 'assets/riznica-efekat-zvezdana-prasina-clay-3d-v2.png' },
+            { id: 'ef_snezna_mecava', naziv: 'Snežna mećava', cena: 750, kupljeno: false, opremljeno: false, ikona: 'fa-snowflake', slika: 'assets/riznica-efekat-snezna-mecava-clay-3d-v2.png' },
+            { id: 'ef_munje', naziv: 'Električne munje', cena: 1000, kupljeno: false, opremljeno: false, ikona: 'fa-bolt', slika: 'assets/riznica-efekat-munje-clay-3d-v2.png' }
         ],
         tastature: [
             { id: 'tastatura_izvorna', naziv: 'Izvorna', cena: 0, kupljeno: true, opremljeno: true, skin: 'izvorna', boje: ['#12351f', '#38ef7d', '#11998e'] },
@@ -203,8 +203,10 @@ const RiznicaManager = {
     },
 
     azurirajPrikazDukata: function() {
-        const meniDukati = document.getElementById('meni-dukati');
-        if (meniDukati) meniDukati.innerText = this.dukati;
+        for (const id of ['meni-dukati', 'riznica-dukati']) {
+            const iznos = document.getElementById(id);
+            if (iznos) iznos.textContent = this.dukati;
+        }
     },
 
     promeniKategoriju: function(novaKategorija) {
@@ -213,9 +215,12 @@ const RiznicaManager = {
         const tabovi = ['teme', 'efekti', 'tastature', 'avatari'];
         tabovi.forEach(tab => {
             const btn = document.getElementById('tab-' + tab);
-            if (btn) btn.classList.toggle('active', tab === novaKategorija);
+            if (!btn) return;
+            btn.classList.toggle('active', tab === novaKategorija);
+            btn.setAttribute('aria-pressed', String(tab === novaKategorija));
         });
         this.osveziPrikaz();
+        document.getElementById('riznica-sadrzaj')?.scrollTo(0, 0);
     },
 
     osveziPrikaz: function() {
@@ -241,23 +246,34 @@ const RiznicaManager = {
         }
     },
 
+    prikaziAkciju: function(kategorija, artikal) {
+        const tastatura = kategorija === 'tastature';
+        const klasa = tastatura ? 'tastatura-akcija' : 'riznica-akcija';
+        if (!this.jeOtkljucano(artikal)) {
+            return `<button class="menu-btn ${klasa} ${tastatura ? 'kupi' : 'riznica-kupi'}"
+                aria-label="Kupi ${artikal.naziv} za ${artikal.cena} dukata"
+                onclick="RiznicaManager.kupiPredmet('${kategorija}', '${artikal.id}')">
+                <img src="assets/dukat-clay-3d.png" alt="">${artikal.cena}</button>`;
+        }
+        if (artikal.opremljeno) {
+            return `<div class="${tastatura ? 'tastatura-opremljena' : 'riznica-opremljeno'}"><i class="potvrdi-ikona" aria-hidden="true"></i> Opremljeno</div>`;
+        }
+        return `<button class="menu-btn ${klasa}" aria-label="Opremi ${artikal.naziv}"
+            onclick="RiznicaManager.opremiPredmet('${kategorija}', '${artikal.id}')">Opremi</button>`;
+    },
+
     generisiHTMLTrgovine: function(kategorija) {
         let html = '<div class="riznica-grid">';
         
         this.podaci[kategorija].forEach(artikal => {
-            let statusHtml = '';
             const otkljucano = this.jeOtkljucano(artikal);
-
-            if (!otkljucano) {
-                statusHtml = `<button class="menu-btn riznica-akcija riznica-kupi" onclick="RiznicaManager.kupiPredmet('${kategorija}', '${artikal.id}')"><i class="fa-solid fa-coins"></i> ${artikal.cena}</button>`;
-            } else if (artikal.opremljeno) {
-                statusHtml = '<div class="riznica-opremljeno"><i class="fa-solid fa-circle-check"></i> Opremljeno</div>';
-            } else {
-                statusHtml = `<button class="menu-btn riznica-akcija" onclick="RiznicaManager.opremiPredmet('${kategorija}', '${artikal.id}')">Opremi</button>`;
+            let slika = artikal.slika;
+            if (kategorija === 'teme') {
+                const tema = artikal.id === 'tema_okean' ? 'reka' : artikal.id.replace(/^tema_/, '');
+                slika = window.CategoryIcons?.podaci(tema)?.src || slika;
             }
-
-            const ikonaHtml = artikal.slika
-                ? `<img class="riznica-artikal-ikona riznica-artikal-slika" src="${artikal.slika}" alt="" aria-hidden="true" decoding="async">`
+            const ikonaHtml = slika
+                ? `<img class="riznica-artikal-ikona riznica-artikal-slika" src="${slika}" alt="" aria-hidden="true" decoding="async">`
                 : `<i class="fa-solid ${artikal.ikona} riznica-artikal-ikona"></i>`;
 
             html += `
@@ -266,7 +282,7 @@ const RiznicaManager = {
                         ${ikonaHtml}
                         <h4 class="riznica-artikal-naziv">${artikal.naziv}</h4>
                     </div>
-                    ${statusHtml}
+                    ${this.prikaziAkciju(kategorija, artikal)}
                 </div>
             `;
         });
@@ -287,17 +303,6 @@ const RiznicaManager = {
         const prikaziRed = (slova) => slova.map(slovo => `<span>${slovo}</span>`).join('');
 
         this.podaci.tastature.forEach(artikal => {
-            const otkljucano = this.jeOtkljucano(artikal);
-            let statusHtml = '';
-
-            if (!otkljucano) {
-                statusHtml = `<button class="menu-btn tastatura-akcija kupi" onclick="RiznicaManager.kupiPredmet('tastature', '${artikal.id}')"><i class="fa-solid fa-coins"></i> ${artikal.cena}</button>`;
-            } else if (artikal.opremljeno) {
-                statusHtml = '<div class="tastatura-opremljena"><i class="fa-solid fa-circle-check"></i> Opremljeno</div>';
-            } else {
-                statusHtml = `<button class="menu-btn tastatura-akcija" onclick="RiznicaManager.opremiPredmet('tastature', '${artikal.id}')">Opremi</button>`;
-            }
-
             const boje = artikal.boje;
             html += `
                 <div class="tastatura-kartica${artikal.opremljeno ? ' opremljena' : ''}">
@@ -308,7 +313,7 @@ const RiznicaManager = {
                     </div>
                     <div class="tastatura-kartica-dno">
                         <h4>${artikal.naziv}</h4>
-                        ${statusHtml}
+                        ${this.prikaziAkciju('tastature', artikal)}
                     </div>
                 </div>`;
         });
@@ -340,7 +345,7 @@ const RiznicaManager = {
                 artikal.kupljeno = true;
                 
                 // Automatski opremi nakon kupovine
-                this.opremiPredmet(kategorija, predmetId, true);
+                this.opremiPredmet(kategorija, predmetId);
                 if (typeof TrofejiManager !== 'undefined') {
                     TrofejiManager.proveriRiznicu();
                 }
@@ -352,7 +357,7 @@ const RiznicaManager = {
         }
     },
 
-    opremiPredmet: function(kategorija, predmetId, preskociOsvezavanje = false) {
+    opremiPredmet: function(kategorija, predmetId) {
         let artikal = this.podaci[kategorija].find(p => p.id === predmetId);
         if (!artikal || !this.jeOtkljucano(artikal)) return;
 
@@ -373,9 +378,7 @@ const RiznicaManager = {
         }
         
         this.snimiStanje();
-        if (!preskociOsvezavanje) {
-            this.osveziPrikaz();
-        }
+        this.osveziPrikaz();
     }
 };
 

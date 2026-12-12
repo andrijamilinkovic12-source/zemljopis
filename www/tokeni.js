@@ -67,7 +67,7 @@ const TokeniManager = {
                 btnReklama.classList.add('is-loading');
             } else if (this.tokeni >= this.maxTokena) {
                 btnReklama.disabled = true;
-                btnReklama.innerHTML = '<i class="fa-solid fa-check"></i> Maksimalan broj tokena';
+                btnReklama.innerHTML = '<i class="potvrdi-ikona" aria-hidden="true"></i> Maksimalan broj tokena';
                 btnReklama.classList.add('is-maxed');
             } else {
                 btnReklama.disabled = false;

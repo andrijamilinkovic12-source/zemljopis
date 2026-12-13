@@ -122,6 +122,14 @@ Pobednik runde se prikazuje preko celog ekrana uz krunu, nadimak i osvojene poen
 
 [Konfete pobede](www/assets/konfete-cestice-clay-3d.png) koriste devet oblika u jednom providnom PNG-u od 288 × 288 px. Svaka čestica ima svoj položaj, brzinu, veličinu i ugao. Prvi talas izleće sa obe strane, a ostale konfete padaju odozgo. „Bez efekta” ne pokreće čestice. Uz smanjeno kretanje prikazujemo rezultate bez animacije čestica.
 
+[Vatromet](www/assets/vatromet-cestice-clay-3d.png) koristi devet zasebnih elemenata u providnom PNG-u od 288 × 288 px. Raketice ostavljaju zlatni trag. Kapljice i kuglice u zlatnoj, koralnoj i tirkiznoj boji šire se uz zvezdice i postepeno padaju. Sedam praskova prati prikaz pobednika runde od 4,6 sekundi. Na konačnom plasmanu sledeći ciklus menja strane i ostavlja mesta za naslov i komande.
+
+Zvezdana prašina prati oblik ikone iz Riznice. [Zajednička zvezda](www/assets/zvezda-dostignuca-clay-3d-192.png) se penje u četiri luka uz tirkiznu traku sa krem ivicom. Kuglice i odsjaji iz [PNG-a čestica](www/assets/vatromet-cestice-clay-3d.png) odvajaju se od trake i gase se pojedinačno. Na kraju runde zvezda lebdi iznad krune. Na konačnom plasmanu putanja je kraća i menja stranu u svakom ciklusu.
+
+[Snežna mećava](www/assets/snezna-mecava-cestice-clay-3d.png) koristi providni PNG od 288 × 288 px sa tri pahulje, dve grudvice, ledenim kristalom i tri odsjaja. Tri sloja snega prate isti vetar uz različite brzine i blago kašnjenje. Pahulja sa plavim kristalom predvodi naizmenične vrtloge pri dnu i pri vrhu. Na konačnom plasmanu vrtlozi ostaju bliže sredini kako bi komande bile vidljive.
+
+[Električne munje](www/assets/munje-cestice-clay-3d.png) koriste dva oblaka i četiri vrste iskri u providnom PNG-u od 384 × 192 px. [Univerzalna zlatna munja](www/assets/munja-clay-3d.png) lebdi između oblaka. Plavi i ljubičasti kraci rastu duž ivica ekrana i zadržavaju oblik dok se gase. Posle četiri naizmenična udara, završni par se spaja ispod poena. Pri izjednačenju i na konačnom plasmanu putanje su uže kako bi imena i poeni ostali čitljivi.
+
 ## Rezultati
 
 [Top lista](www/assets/top-lista-clay-3d-navy-v3.png) koristi isti PNG postolja sa zvezdom u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.

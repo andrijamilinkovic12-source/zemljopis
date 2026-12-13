@@ -898,7 +898,11 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     padding-bottom: 0;
 }
 
-#toplista-screen .screen-pattern-icon {
+#kvartalni-nivo-screen .screen-pattern-icon,
+#trofeji-main-screen .screen-pattern-icon,
+#toplista-screen .screen-pattern-icon,
+#podesavanja-screen .screen-pattern-icon,
+#global-chat-screen .screen-pattern-icon {
     top: 20%;
     left: 50%;
     transform: translateX(-50%);
@@ -2633,19 +2637,6 @@ body[data-tema="svetla"] #postavke-nadimak {
         linear-gradient(to right, rgba(3, 10, 3, 0.48), transparent 24%, transparent 76%, rgba(3, 10, 3, 0.46));
 }
 
-.pattern-map {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    object-fit: cover;
-    opacity: 0.64;
-    filter: drop-shadow(0 0 20px rgba(56, 239, 125, 0.14));
-    animation: atlasDrift 16s ease-in-out infinite alternate;
-}
-
 .pattern-icon {
     position: absolute;
     color: #38ef7d;
@@ -2662,28 +2653,11 @@ body[data-tema="svetla"] #postavke-nadimak {
     object-fit: contain;
 }
 
-.category-bg-icon {
-    display: none !important;
-}
-
 .screen-pattern-icon {
     filter: drop-shadow(0 0 18px rgba(56, 239, 125, 0.22));
 }
 
 .pattern-icon:nth-child(even) { animation-delay: 2s; }
-
-#main-menu .pattern-icon {
-    z-index: 2;
-    animation: patternFloat 5.5s ease-in-out infinite alternate;
-}
-
-#main-menu .pattern-icon:nth-child(3n) { animation-duration: 6.8s; }
-#main-menu .pattern-icon:nth-child(4n) { animation-delay: 1.4s; }
-#main-menu .pattern-icon:nth-child(5n) { animation-delay: 2.3s; }
-
-#main-menu .pattern-img {
-    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 14px rgba(56, 239, 125, 0.24));
-}
 
 #main-menu > .clay-theme-three {
     position: absolute;
@@ -3980,41 +3954,13 @@ body[data-tema="planina"] #main-menu .menu-pattern::after {
     background: var(--theme-vignette);
 }
 
-.pattern-accent-cyan {
-    filter: hue-rotate(64deg) saturate(1.25) brightness(1.08) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px rgba(56, 189, 248, 0.34)) !important;
-}
-
 .pattern-accent-gold {
     filter: hue-rotate(285deg) saturate(1.35) brightness(1.08) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px rgba(245, 175, 25, 0.28)) !important;
-}
-
-.pattern-accent-leaf {
-    filter: hue-rotate(18deg) saturate(1.12) brightness(1.05) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 15px rgba(56, 239, 125, 0.3)) !important;
-}
-
-.pattern-accent-soft {
-    filter: saturate(0.9) brightness(0.96) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.38)) drop-shadow(0 0 12px rgba(217, 255, 232, 0.18)) !important;
 }
 
 @keyframes breathe {
     0% { opacity: calc(var(--pattern-opacity) * var(--theme-icon-opacity, 1) * 0.5); filter: drop-shadow(0 0 5px rgba(56, 239, 125, 0)); }
     100% { opacity: calc(var(--pattern-opacity) * var(--theme-icon-opacity, 1)); filter: drop-shadow(0 0 15px rgba(56, 239, 125, 0.24)); }
-}
-
-@keyframes atlasDrift {
-    0% { opacity: calc(var(--theme-map-opacity, 0.5) * 0.82); }
-    100% { opacity: var(--theme-map-opacity, 0.5); }
-}
-
-@keyframes patternFloat {
-    0% {
-        opacity: calc(var(--pattern-opacity) * var(--theme-icon-opacity, 1) * 0.46);
-        translate: 0 -5px;
-    }
-    100% {
-        opacity: calc(var(--pattern-opacity) * var(--theme-icon-opacity, 1));
-        translate: 0 7px;
-    }
 }
 
 @keyframes rekaCloudLayerDrift {
@@ -8653,31 +8599,7 @@ body.keyboard-open .dnevni-input-group input {
     display: none;
 }
 
-.splash-logo span.svg-letter::before,
-.splash-logo span.svg-letter::after {
-    display: none;
-}
-
-/* POPRAVKA ZA IKONICE: Gradient direktno na <i> element, da praznine ostanu prazne! */
-.splash-logo span.icon-letter i {
-    font-family: "Font Awesome 6 Free" !important;
-    font-weight: 900 !important; /* Forsira pravi oblik planine, sprečava običan emoji */
-    background:
-        radial-gradient(ellipse at 34% 14%, rgba(255, 255, 255, 0.54), transparent 22%),
-        linear-gradient(to bottom, #c3eef5 0%, #5fb5d7 38%, #7fb866 100%);
-    -webkit-background-clip: text; 
-    -webkit-text-fill-color: transparent; 
-    font-size: 0.9em; 
-    vertical-align: baseline;
-    display: inline-block;
-    filter:
-        drop-shadow(0 -1px 0 rgba(255, 246, 220, 0.64))
-        drop-shadow(0 2px 0 rgba(67, 137, 170, 0.62))
-        drop-shadow(0 4px 0 rgba(49, 95, 125, 0.3))
-        drop-shadow(0 8px 6px rgba(38, 56, 72, 0.2));
-}
-
-.splash-logo span.svg-letter {
+.splash-logo span.icon-letter {
     width: 1.17em;
     height: 1em;
     display: inline-flex;
@@ -8686,19 +8608,18 @@ body.keyboard-open .dnevni-input-group input {
     filter: none;
 }
 
-.splash-letter-svg {
+.logo-river-e,
+.logo-mountains-m {
     width: 100%;
     height: 100%;
     display: block;
-    filter: none;
+    object-fit: contain;
+    /* Optičko poravnanje sa izdignutim slovima i njihovom donjom ivicom. */
+    transform: translateY(0.06em);
 }
 
-/* --- KREIRANJE SLOVA M OD 2 PLANINE --- */
 .splash-logo span.custom-m {
     width: 1.52em;
-    height: 1em;
-    align-items: flex-end;
-    overflow: hidden;
 }
 
 .splash-logo span.custom-o {
@@ -8714,20 +8635,6 @@ body.keyboard-open .dnevni-input-group input {
     max-width: none;
     height: auto;
     pointer-events: none;
-}
-
-.custom-m .splash-logo-source {
-    width: 320%;
-    left: -166%;
-    top: -39%;
-}
-
-.splash-m-blue-source {
-    clip-path: polygon(53.7% 27.6%, 63.1% 12.1%, 65.5% 9.6%, 67.8% 12.2%, 76.1% 27.6%);
-}
-
-.splash-m-orange-source {
-    clip-path: polygon(65.9% 28.2%, 73.8% 20.1%, 76.1% 17.8%, 78.4% 20.1%, 84.8% 28.2%);
 }
 
 .custom-o .splash-o-source {
@@ -9307,17 +9214,9 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     min-width: 1.17em;
 }
 
-.door-logo-e .splash-letter-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
 .door-logo-m {
     width: 1.52em;
     min-width: 1.52em;
-    overflow: hidden;
-    align-items: flex-end;
 }
 
 .door-logo-o {
@@ -9334,15 +9233,6 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     height: auto;
     pointer-events: none;
 }
-
-.door-logo-m .door-logo-source {
-    width: 320%;
-    left: -166%;
-    top: -39%;
-}
-
-.door-m-blue-source { clip-path: polygon(53.7% 27.6%, 63.1% 12.1%, 65.5% 9.6%, 67.8% 12.2%, 76.1% 27.6%); }
-.door-m-orange-source { clip-path: polygon(65.9% 28.2%, 73.8% 20.1%, 76.1% 17.8%, 78.4% 20.1%, 84.8% 28.2%); }
 
 .door-logo-o .door-o-source {
     width: 256%;
@@ -11344,12 +11234,8 @@ body[data-tema="tamna"] {
     --theme-pattern-grid: linear-gradient(115deg, rgba(56, 189, 248, 0.11), transparent 32%, rgba(245, 175, 25, 0.1) 68%, transparent), repeating-linear-gradient(90deg, transparent 0 46px, rgba(217, 255, 232, 0.055) 47px 48px), repeating-linear-gradient(0deg, transparent 0 54px, rgba(217, 255, 232, 0.045) 55px 56px);
     --theme-vignette: linear-gradient(to bottom, rgba(3, 10, 3, 0.5), transparent 24%, transparent 68%, rgba(3, 10, 3, 0.64)), linear-gradient(to right, rgba(3, 10, 3, 0.48), transparent 24%, transparent 76%, rgba(3, 10, 3, 0.46));
     --theme-pattern-opacity: 0.75;
-    --theme-map-opacity: 0.64;
-    --theme-map-filter: drop-shadow(0 0 20px rgba(56, 239, 125, 0.14));
     --theme-filter-cyan: hue-rotate(64deg) saturate(1.25) brightness(1.08) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px rgba(56, 189, 248, 0.34));
     --theme-filter-gold: hue-rotate(285deg) saturate(1.35) brightness(1.08) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px rgba(245, 175, 25, 0.28));
-    --theme-filter-leaf: hue-rotate(18deg) saturate(1.12) brightness(1.05) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 15px rgba(56, 239, 125, 0.3));
-    --theme-filter-soft: saturate(0.9) brightness(0.96) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.38)) drop-shadow(0 0 12px rgba(217, 255, 232, 0.18));
 }
 
 body[data-tema="svetla"] {
@@ -11382,12 +11268,8 @@ body[data-tema="svetla"] {
     --theme-pattern-grid: linear-gradient(120deg, rgba(37, 99, 235, 0.1), transparent 34%, rgba(217, 119, 6, 0.11) 70%, transparent), repeating-linear-gradient(90deg, transparent 0 46px, rgba(8, 127, 122, 0.12) 47px 48px), repeating-linear-gradient(0deg, transparent 0 54px, rgba(37, 99, 235, 0.09) 55px 56px);
     --theme-vignette: linear-gradient(to bottom, rgba(255, 255, 255, 0.06), transparent 24%, transparent 74%, rgba(255, 255, 255, 0.1));
     --theme-pattern-opacity: 0.56;
-    --theme-map-opacity: 0.32;
-    --theme-map-filter: saturate(0.92) brightness(1.18) drop-shadow(0 8px 12px rgba(15, 23, 42, 0.08));
     --theme-filter-cyan: hue-rotate(18deg) saturate(1.12) brightness(1.12) drop-shadow(0 8px 13px rgba(37, 99, 235, 0.14));
     --theme-filter-gold: hue-rotate(300deg) saturate(1.15) brightness(1.05) drop-shadow(0 8px 13px rgba(217, 119, 6, 0.18));
-    --theme-filter-leaf: hue-rotate(38deg) saturate(1.06) brightness(1.08) drop-shadow(0 8px 13px rgba(8, 127, 122, 0.14));
-    --theme-filter-soft: saturate(0.75) brightness(1.16) drop-shadow(0 8px 12px rgba(15, 23, 42, 0.1));
 }
 
 body[data-tema="neon"] {
@@ -11420,12 +11302,8 @@ body[data-tema="neon"] {
     --theme-pattern-grid: linear-gradient(115deg, rgba(0, 245, 255, 0.16), transparent 31%, rgba(255, 43, 214, 0.14) 70%, transparent), repeating-linear-gradient(90deg, transparent 0 46px, rgba(0, 245, 255, 0.09) 47px 48px), repeating-linear-gradient(0deg, transparent 0 54px, rgba(255, 43, 214, 0.08) 55px 56px);
     --theme-vignette: linear-gradient(to bottom, rgba(0, 0, 0, 0.62), transparent 24%, transparent 68%, rgba(0, 0, 0, 0.74)), linear-gradient(to right, rgba(0, 0, 0, 0.54), transparent 24%, transparent 76%, rgba(0, 0, 0, 0.5));
     --theme-pattern-opacity: 0.88;
-    --theme-map-opacity: 0.52;
-    --theme-map-filter: hue-rotate(118deg) saturate(1.9) brightness(0.95) drop-shadow(0 0 22px rgba(0, 245, 255, 0.22));
     --theme-filter-cyan: hue-rotate(90deg) saturate(2.2) brightness(1.16) drop-shadow(0 0 20px rgba(0, 245, 255, 0.55));
     --theme-filter-gold: hue-rotate(210deg) saturate(2.4) brightness(1.15) drop-shadow(0 0 22px rgba(250, 255, 0, 0.42));
-    --theme-filter-leaf: hue-rotate(132deg) saturate(2.1) brightness(1.12) drop-shadow(0 0 20px rgba(255, 43, 214, 0.42));
-    --theme-filter-soft: hue-rotate(150deg) saturate(1.7) brightness(1.03) drop-shadow(0 0 18px rgba(255, 43, 214, 0.24));
 }
 
 body[data-tema="okean"] {
@@ -11466,12 +11344,8 @@ body[data-tema="okean"] {
         linear-gradient(to bottom, rgba(109, 157, 191, 0.14), transparent 28%, transparent 70%, rgba(56, 130, 118, 0.18)),
         linear-gradient(to right, rgba(64, 147, 177, 0.12), transparent 24%, transparent 76%, rgba(120, 186, 136, 0.12));
     --theme-pattern-opacity: 0.2;
-    --theme-map-opacity: 0;
-    --theme-map-filter: hue-rotate(152deg) saturate(1.55) brightness(0.95) drop-shadow(0 0 18px rgba(125, 227, 255, 0.16));
     --theme-filter-cyan: hue-rotate(12deg) saturate(1.65) brightness(1.12) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 18px rgba(125, 227, 255, 0.34));
     --theme-filter-gold: hue-rotate(248deg) saturate(1.25) brightness(1.08) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px rgba(255, 211, 106, 0.26));
-    --theme-filter-leaf: hue-rotate(70deg) saturate(1.18) brightness(1.08) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 15px rgba(45, 183, 255, 0.24));
-    --theme-filter-soft: hue-rotate(34deg) saturate(1.06) brightness(1) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.36)) drop-shadow(0 0 12px rgba(125, 227, 255, 0.16));
 }
 
 body[data-tema="zlatna"] {
@@ -11504,12 +11378,8 @@ body[data-tema="zlatna"] {
     --theme-pattern-grid: linear-gradient(115deg, rgba(255, 209, 102, 0.13), transparent 34%, rgba(125, 211, 252, 0.1) 70%, transparent), repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 209, 102, 0.07) 47px 48px), repeating-linear-gradient(0deg, transparent 0 54px, rgba(232, 93, 117, 0.06) 55px 56px);
     --theme-vignette: linear-gradient(to bottom, rgba(18, 7, 12, 0.5), transparent 24%, transparent 68%, rgba(18, 7, 12, 0.68)), linear-gradient(to right, rgba(18, 7, 12, 0.46), transparent 24%, transparent 76%, rgba(18, 7, 12, 0.46));
     --theme-pattern-opacity: 0.76;
-    --theme-map-opacity: 0.52;
-    --theme-map-filter: hue-rotate(250deg) saturate(1.35) brightness(0.95) drop-shadow(0 0 20px rgba(255, 209, 102, 0.18));
     --theme-filter-cyan: hue-rotate(260deg) saturate(1.42) brightness(1.08) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px rgba(125, 211, 252, 0.24));
     --theme-filter-gold: hue-rotate(292deg) saturate(1.58) brightness(1.12) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.44)) drop-shadow(0 0 18px rgba(255, 209, 102, 0.34));
-    --theme-filter-leaf: hue-rotate(214deg) saturate(1.38) brightness(1.04) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px rgba(232, 93, 117, 0.28));
-    --theme-filter-soft: hue-rotate(250deg) saturate(1.05) brightness(0.98) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.36)) drop-shadow(0 0 12px rgba(255, 209, 102, 0.16));
 }
 
 body[data-tema="aurora"] {
@@ -11542,12 +11412,8 @@ body[data-tema="aurora"] {
     --theme-pattern-grid: linear-gradient(115deg, rgba(143, 255, 226, 0.13), transparent 34%, rgba(255, 199, 95, 0.1) 70%, transparent), repeating-linear-gradient(90deg, transparent 0 46px, rgba(91, 189, 255, 0.07) 47px 48px), repeating-linear-gradient(0deg, transparent 0 54px, rgba(143, 255, 226, 0.06) 55px 56px);
     --theme-vignette: linear-gradient(to bottom, rgba(4, 7, 13, 0.5), transparent 24%, transparent 68%, rgba(4, 7, 13, 0.68)), linear-gradient(to right, rgba(4, 7, 13, 0.46), transparent 24%, transparent 76%, rgba(4, 7, 13, 0.46));
     --theme-pattern-opacity: 0.82;
-    --theme-map-opacity: 0.56;
-    --theme-map-filter: hue-rotate(96deg) saturate(1.38) brightness(1.02) drop-shadow(0 0 20px rgba(143, 255, 226, 0.16));
     --theme-filter-cyan: hue-rotate(80deg) saturate(1.46) brightness(1.1) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px rgba(91, 189, 255, 0.34));
     --theme-filter-gold: hue-rotate(276deg) saturate(1.42) brightness(1.1) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px rgba(255, 199, 95, 0.3));
-    --theme-filter-leaf: hue-rotate(112deg) saturate(1.3) brightness(1.08) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 15px rgba(143, 255, 226, 0.3));
-    --theme-filter-soft: hue-rotate(92deg) saturate(1.08) brightness(1.0) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.36)) drop-shadow(0 0 12px rgba(255, 199, 95, 0.18));
 }
 
 body[data-tema="planina"] {
@@ -11583,10 +11449,8 @@ body[data-tema="planina"] {
     --theme-contour-rgb: 127, 168, 199;
     --theme-pattern-hue: 116deg;
     --theme-pattern-saturation: 0.72;
-    --theme-map-brightness: 1.08;
     --theme-contour-alpha: 0;
     --theme-pattern-opacity: 0.22;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
     --theme-pattern-grid:
         radial-gradient(ellipse at 18% 12%, rgba(181, 161, 221, 0.18), transparent 34%),
@@ -11634,10 +11498,8 @@ body[data-tema="drzava"] {
     --theme-contour-rgb: 63, 145, 186;
     --theme-pattern-hue: 142deg;
     --theme-pattern-saturation: 0.72;
-    --theme-map-brightness: 1.08;
     --theme-contour-alpha: 0;
     --theme-pattern-opacity: 0.2;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
     --theme-pattern-grid:
         radial-gradient(ellipse at 18% 12%, rgba(115, 184, 215, 0.16), transparent 34%),
@@ -11685,10 +11547,8 @@ body[data-tema="grad"] {
     --theme-contour-rgb: 95, 145, 201;
     --theme-pattern-hue: 126deg;
     --theme-pattern-saturation: 0.72;
-    --theme-map-brightness: 1.08;
     --theme-contour-alpha: 0;
     --theme-pattern-opacity: 0.18;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
     --theme-pattern-grid:
         radial-gradient(ellipse at 18% 12%, rgba(139, 184, 223, 0.16), transparent 34%),
@@ -11733,10 +11593,8 @@ body[data-tema="sakura"] {
     --theme-contour-rgb: 184, 104, 139;
     --theme-pattern-hue: 286deg;
     --theme-pattern-saturation: 0.65;
-    --theme-map-brightness: 1.1;
     --theme-contour-alpha: 0.16;
     --theme-pattern-opacity: 0.76;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0.18;
     --theme-vignette: linear-gradient(to bottom, rgba(255, 248, 251, 0.08), transparent 26%, transparent 72%, rgba(228, 201, 215, 0.22));
 }
@@ -11771,10 +11629,8 @@ body[data-tema="noir"] {
     --theme-contour-rgb: 190, 190, 190;
     --theme-pattern-hue: 0deg;
     --theme-pattern-saturation: 0;
-    --theme-map-brightness: 0.88;
     --theme-contour-alpha: 0.12;
     --theme-pattern-opacity: 0.82;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0.2;
     --theme-vignette: linear-gradient(to bottom, rgba(5, 5, 5, 0.58), transparent 25%, transparent 68%, rgba(2, 2, 2, 0.84)), linear-gradient(to right, rgba(4, 4, 4, 0.54), transparent 24%, transparent 76%, rgba(4, 4, 4, 0.54));
 }
@@ -11809,10 +11665,8 @@ body[data-tema="tropi"] {
     --theme-contour-rgb: 99, 188, 116;
     --theme-pattern-hue: 54deg;
     --theme-pattern-saturation: 1.1;
-    --theme-map-brightness: 0.94;
     --theme-contour-alpha: 0.14;
     --theme-pattern-opacity: 0.9;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0.24;
     --theme-vignette: linear-gradient(to bottom, rgba(6, 22, 16, 0.5), transparent 25%, transparent 68%, rgba(7, 20, 15, 0.78)), linear-gradient(to right, rgba(6, 22, 16, 0.48), transparent 24%, transparent 76%, rgba(23, 11, 27, 0.48));
 }
@@ -11824,10 +11678,8 @@ body[data-tema="tamna"] {
     --theme-contour-rgb: 92, 171, 131;
     --theme-pattern-hue: 78deg;
     --theme-pattern-saturation: 0.9;
-    --theme-map-brightness: 0.9;
     --theme-contour-alpha: 0.14;
     --theme-pattern-opacity: 0.88;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0.24;
     --theme-vignette: linear-gradient(to bottom, rgba(8, 17, 15, 0.46), transparent 25%, transparent 68%, rgba(8, 17, 15, 0.74)), linear-gradient(to right, rgba(8, 17, 15, 0.48), transparent 24%, transparent 76%, rgba(8, 17, 15, 0.48));
 }
@@ -11838,10 +11690,8 @@ body[data-tema="svetla"] {
     --theme-contour-rgb: 89, 111, 103;
     --theme-pattern-hue: 58deg;
     --theme-pattern-saturation: 0.42;
-    --theme-map-brightness: 1.12;
     --theme-contour-alpha: 0.18;
     --theme-pattern-opacity: 0.82;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0.18;
     --theme-vignette: linear-gradient(to bottom, rgba(244, 245, 242, 0.16), transparent 26%, transparent 72%, rgba(225, 230, 225, 0.2));
 }
@@ -11852,10 +11702,8 @@ body[data-tema="neon"] {
     --theme-contour-rgb: 71, 195, 219;
     --theme-pattern-hue: 128deg;
     --theme-pattern-saturation: 1.05;
-    --theme-map-brightness: 0.96;
     --theme-contour-alpha: 0.14;
     --theme-pattern-opacity: 0.9;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0.22;
     --theme-vignette: linear-gradient(to bottom, rgba(5, 8, 12, 0.56), transparent 25%, transparent 68%, rgba(5, 8, 12, 0.78)), linear-gradient(to right, rgba(5, 8, 12, 0.52), transparent 24%, transparent 76%, rgba(5, 8, 12, 0.5));
 }
@@ -11869,10 +11717,8 @@ body[data-tema="okean"] {
     --theme-contour-rgb: 91, 196, 210;
     --theme-pattern-hue: 128deg;
     --theme-pattern-saturation: 0.72;
-    --theme-map-brightness: 1.08;
     --theme-contour-alpha: 0;
     --theme-pattern-opacity: 0.2;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
     --theme-vignette:
         linear-gradient(to bottom, rgba(109, 157, 191, 0.14), transparent 28%, transparent 70%, rgba(56, 130, 118, 0.18)),
@@ -11885,10 +11731,8 @@ body[data-tema="zlatna"] {
     --theme-contour-rgb: 190, 169, 113;
     --theme-pattern-hue: 8deg;
     --theme-pattern-saturation: 0.72;
-    --theme-map-brightness: 0.92;
     --theme-contour-alpha: 0.13;
     --theme-pattern-opacity: 0.86;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0.2;
     --theme-vignette: linear-gradient(to bottom, rgba(17, 16, 13, 0.52), transparent 25%, transparent 68%, rgba(17, 16, 13, 0.78)), linear-gradient(to right, rgba(17, 16, 13, 0.5), transparent 24%, transparent 76%, rgba(17, 16, 13, 0.5));
 }
@@ -11899,10 +11743,8 @@ body[data-tema="aurora"] {
     --theme-contour-rgb: 127, 169, 182;
     --theme-pattern-hue: 118deg;
     --theme-pattern-saturation: 0.7;
-    --theme-map-brightness: 0.96;
     --theme-contour-alpha: 0.14;
     --theme-pattern-opacity: 0.88;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0.22;
     --theme-vignette: linear-gradient(to bottom, rgba(8, 13, 20, 0.5), transparent 25%, transparent 68%, rgba(8, 13, 20, 0.74)), linear-gradient(to right, rgba(8, 13, 20, 0.48), transparent 24%, transparent 76%, rgba(8, 13, 20, 0.48));
 }
@@ -11941,10 +11783,8 @@ body[data-tema="glina"] {
     --theme-contour-rgb: 255, 190, 160;
     --theme-pattern-hue: 292deg;
     --theme-pattern-saturation: 0.72;
-    --theme-map-brightness: 0.95;
     --theme-contour-alpha: 0.12;
     --theme-pattern-opacity: 0.72;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0.14;
     --theme-vignette:
         linear-gradient(to bottom, rgba(22, 15, 36, 0.52), transparent 25%, transparent 68%, rgba(22, 15, 36, 0.8)),
@@ -11956,11 +11796,8 @@ body[data-tema] {
         repeating-radial-gradient(ellipse 72% 42% at -8% 18%, transparent 0 18px, rgba(var(--theme-contour-rgb), var(--theme-contour-alpha)) 19px 20px, transparent 21px 34px),
         repeating-radial-gradient(ellipse 64% 38% at 108% 76%, transparent 0 22px, rgba(var(--theme-contour-rgb), var(--theme-contour-alpha)) 23px 24px, transparent 25px 40px),
         radial-gradient(ellipse at 52% 42%, transparent 0 22%, rgba(var(--theme-contour-rgb), var(--theme-contour-alpha)) 22.4% 22.9%, transparent 23.3% 31%, rgba(var(--theme-contour-rgb), var(--theme-contour-alpha)) 31.4% 31.9%, transparent 32.3%);
-    --theme-map-filter: grayscale(1) sepia(0.32) hue-rotate(var(--theme-pattern-hue)) saturate(var(--theme-pattern-saturation)) brightness(var(--theme-map-brightness)) contrast(0.92) drop-shadow(0 0 16px rgba(var(--theme-contour-rgb), 0.12));
     --theme-filter-cyan: grayscale(1) sepia(0.32) hue-rotate(var(--theme-pattern-hue)) saturate(var(--theme-pattern-saturation)) brightness(1.02) contrast(0.9) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.34)) drop-shadow(0 0 12px rgba(var(--theme-contour-rgb), 0.18));
     --theme-filter-gold: var(--theme-filter-cyan);
-    --theme-filter-leaf: var(--theme-filter-cyan);
-    --theme-filter-soft: var(--theme-filter-cyan);
 }
 
 body[data-tema="okean"] {
@@ -11970,7 +11807,6 @@ body[data-tema="okean"] {
         linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 48%, rgba(255, 255, 255, 0.08));
     --theme-pattern-opacity: 0.2;
     --theme-contour-alpha: 0;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
 }
 
@@ -11982,7 +11818,6 @@ body[data-tema="planina"] {
         linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 48%, rgba(255, 255, 255, 0.08));
     --theme-pattern-opacity: 0.22;
     --theme-contour-alpha: 0;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
 }
 
@@ -11994,7 +11829,6 @@ body[data-tema="drzava"] {
         linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 48%, rgba(255, 255, 255, 0.08));
     --theme-pattern-opacity: 0.2;
     --theme-contour-alpha: 0;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
 }
 
@@ -12006,7 +11840,6 @@ body[data-tema="grad"] {
         linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 48%, rgba(255, 255, 255, 0.08));
     --theme-pattern-opacity: 0.18;
     --theme-contour-alpha: 0;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
 }
 
@@ -12043,7 +11876,6 @@ body[data-tema="biljka"] {
     --theme-contour-rgb: 114, 173, 72;
     --theme-pattern-hue: 78deg;
     --theme-pattern-saturation: 0.72;
-    --theme-map-brightness: 1.08;
     --theme-contour-alpha: 0;
     --theme-pattern-grid:
         radial-gradient(ellipse at 18% 12%, rgba(132, 196, 100, 0.16), transparent 34%),
@@ -12051,7 +11883,6 @@ body[data-tema="biljka"] {
         radial-gradient(ellipse at 50% 86%, rgba(214, 138, 69, 0.12), transparent 40%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 48%, rgba(255, 255, 255, 0.08));
     --theme-pattern-opacity: 0.18;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
     --theme-vignette:
         linear-gradient(to bottom, rgba(146, 180, 94, 0.12), transparent 28%, transparent 70%, rgba(96, 142, 65, 0.16)),
@@ -12091,7 +11922,6 @@ body[data-tema="zivotinja"] {
     --theme-contour-rgb: 94, 170, 78;
     --theme-pattern-hue: 74deg;
     --theme-pattern-saturation: 0.72;
-    --theme-map-brightness: 1.08;
     --theme-contour-alpha: 0;
     --theme-pattern-grid:
         radial-gradient(ellipse at 18% 12%, rgba(132, 196, 100, 0.16), transparent 34%),
@@ -12099,7 +11929,6 @@ body[data-tema="zivotinja"] {
         radial-gradient(ellipse at 50% 86%, rgba(227, 143, 69, 0.12), transparent 40%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 48%, rgba(255, 255, 255, 0.08));
     --theme-pattern-opacity: 0.18;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
     --theme-vignette:
         linear-gradient(to bottom, rgba(125, 175, 117, 0.12), transparent 28%, transparent 70%, rgba(99, 142, 71, 0.16)),
@@ -12139,7 +11968,6 @@ body[data-tema="predmet"] {
     --theme-contour-rgb: 101, 182, 170;
     --theme-pattern-hue: 156deg;
     --theme-pattern-saturation: 0.66;
-    --theme-map-brightness: 1.08;
     --theme-contour-alpha: 0;
     --theme-pattern-grid:
         radial-gradient(ellipse at 18% 12%, rgba(101, 182, 170, 0.16), transparent 34%),
@@ -12147,7 +11975,6 @@ body[data-tema="predmet"] {
         radial-gradient(ellipse at 50% 86%, rgba(217, 133, 98, 0.12), transparent 40%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 48%, rgba(255, 255, 255, 0.08));
     --theme-pattern-opacity: 0.18;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
     --theme-vignette:
         linear-gradient(to bottom, rgba(185, 141, 83, 0.12), transparent 28%, transparent 70%, rgba(122, 94, 64, 0.16)),
@@ -12201,7 +12028,6 @@ body[data-tema="predmet"] {
     --theme-contour-rgb: 63, 145, 186;
     --theme-pattern-hue: 142deg;
     --theme-pattern-saturation: 0.72;
-    --theme-map-brightness: 1.08;
     --theme-contour-alpha: 0;
     --theme-pattern-grid:
         radial-gradient(ellipse at 18% 12%, rgba(115, 184, 215, 0.14), transparent 34%),
@@ -12212,7 +12038,6 @@ body[data-tema="predmet"] {
         linear-gradient(to bottom, rgba(110, 160, 190, 0.12), transparent 28%, transparent 70%, rgba(98, 142, 106, 0.15)),
         linear-gradient(to right, rgba(94, 139, 173, 0.1), transparent 24%, transparent 76%, rgba(214, 161, 95, 0.1));
     --theme-pattern-opacity: 0.18;
-    --theme-map-opacity: 0;
     --theme-icon-opacity: 0;
 }
 
@@ -12769,18 +12594,7 @@ body[data-tema] #main-menu .menu-pattern::after {
     background: var(--theme-vignette);
 }
 
-body[data-tema] .pattern-map {
-    visibility: hidden;
-}
-
-body[data-tema] #main-menu .pattern-img {
-    filter: var(--theme-filter-soft);
-}
-
-body[data-tema] .pattern-accent-cyan { filter: var(--theme-filter-cyan) !important; }
 body[data-tema] .pattern-accent-gold { filter: var(--theme-filter-gold) !important; }
-body[data-tema] .pattern-accent-leaf { filter: var(--theme-filter-leaf) !important; }
-body[data-tema] .pattern-accent-soft { filter: var(--theme-filter-soft) !important; }
 
 body[data-tema="okean"] #main-menu .menu-pattern::before {
     background: var(--theme-pattern-grid);
@@ -12791,11 +12605,6 @@ body[data-tema="okean"] #main-menu .menu-pattern::before {
 
 body[data-tema="okean"] #main-menu .menu-pattern::after {
     background: var(--theme-vignette);
-}
-
-body[data-tema="okean"] #main-menu .pattern-icon {
-    opacity: 0 !important;
-    animation: none;
 }
 
 body[data-tema="planina"] #main-menu .menu-pattern::before {
@@ -12809,11 +12618,6 @@ body[data-tema="planina"] #main-menu .menu-pattern::after {
     background: var(--theme-vignette);
 }
 
-body[data-tema="planina"] #main-menu .pattern-icon {
-    opacity: 0 !important;
-    animation: none;
-}
-
 body[data-tema="drzava"] #main-menu .menu-pattern::before {
     background: var(--theme-pattern-grid);
     opacity: var(--theme-pattern-opacity);
@@ -12823,11 +12627,6 @@ body[data-tema="drzava"] #main-menu .menu-pattern::before {
 
 body[data-tema="drzava"] #main-menu .menu-pattern::after {
     background: var(--theme-vignette);
-}
-
-body[data-tema="drzava"] #main-menu .pattern-icon {
-    opacity: 0 !important;
-    animation: none;
 }
 
 body[data-tema="grad"] #main-menu .menu-pattern::before {
@@ -12841,11 +12640,6 @@ body[data-tema="grad"] #main-menu .menu-pattern::after {
     background: var(--theme-vignette);
 }
 
-body[data-tema="grad"] #main-menu .pattern-icon {
-    opacity: 0 !important;
-    animation: none;
-}
-
 body[data-tema="zivotinja"] #main-menu .menu-pattern::before {
     background: var(--theme-pattern-grid);
     opacity: var(--theme-pattern-opacity);
@@ -12855,11 +12649,6 @@ body[data-tema="zivotinja"] #main-menu .menu-pattern::before {
 
 body[data-tema="zivotinja"] #main-menu .menu-pattern::after {
     background: var(--theme-vignette);
-}
-
-body[data-tema="zivotinja"] #main-menu .pattern-icon {
-    opacity: 0 !important;
-    animation: none;
 }
 
 body[data-tema="biljka"] #main-menu .menu-pattern::before {
@@ -12873,11 +12662,6 @@ body[data-tema="biljka"] #main-menu .menu-pattern::after {
     background: var(--theme-vignette);
 }
 
-body[data-tema="biljka"] #main-menu .pattern-icon {
-    opacity: 0 !important;
-    animation: none;
-}
-
 body[data-tema="predmet"] #main-menu .menu-pattern::before {
     background: var(--theme-pattern-grid);
     opacity: var(--theme-pattern-opacity);
@@ -12887,11 +12671,6 @@ body[data-tema="predmet"] #main-menu .menu-pattern::before {
 
 body[data-tema="predmet"] #main-menu .menu-pattern::after {
     background: var(--theme-vignette);
-}
-
-body[data-tema="predmet"] #main-menu .pattern-icon {
-    opacity: 0 !important;
-    animation: none;
 }
 
 body[data-tema] #custom-keyboard {
@@ -13356,11 +13135,6 @@ button.invite-btn:active {
         width: min(48px, 13vw);
         height: min(48px, 13vw);
         font-size: min(1.15rem, 4.5vw);
-    }
-
-    #main-menu .menu-pattern .pattern-icon:nth-child(5) {
-        left: 66% !important;
-        font-size: 5.15rem !important;
     }
 
     #game-board .game-header {
@@ -20745,13 +20519,23 @@ body:is(
     background: var(--theme-bg-image) center / 100% 100% no-repeat !important;
 }
 
+/* The WebView and Capacitor can report the same inset. Reserve it once for
+   controls. The body background and its absolute live layer span the padding. */
+body.theme-live-png-enabled {
+    isolation: isolate;
+    padding-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    padding-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+    padding-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+}
+
 body.theme-live-png-enabled :is(
     #main-menu, #kvartalni-nivo-screen, #online-igraci-screen,
     #soba-prijatelja-screen, #tokeni-screen, #trofeji-main-screen,
     #riznica-screen, #toplista-screen, #podesavanja-screen,
     #global-chat-screen
 ) {
-    background: var(--theme-bg-image) center / 100% 100% no-repeat !important;
+    background: transparent !important;
     position: relative;
     isolation: isolate;
 }
@@ -20775,18 +20559,13 @@ body.theme-live-png-enabled :is(
     display: none !important;
 }
 
-body.theme-live-png-enabled :is(
-    #main-menu, #kvartalni-nivo-screen, #online-igraci-screen,
-    #soba-prijatelja-screen, #tokeni-screen, #trofeji-main-screen,
-    #riznica-screen, #toplista-screen, #podesavanja-screen,
-    #global-chat-screen
-) > .theme-live-png {
-    position: absolute !important;
+body.theme-live-png-enabled > .theme-live-png {
+    position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: fill;
-    z-index: -1 !important;
+    z-index: -1;
     pointer-events: none;
 }
 

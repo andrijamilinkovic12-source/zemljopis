@@ -6,6 +6,16 @@ Referentna ikona za materijal, svetlo i prikaz valute je [Dukati](www/assets/sta
 
 Ikone prate stil **3D Soft Clay Mat**. Zadržavamo siluetu i prepoznatljivu akcentnu boju svake postojeće ikone. Predmeti imaju zaobljene ivice i mat površinu. Meko svetlo dolazi odozgo sleva, a kratka kontaktna senka razdvaja predmete od tamnoplave podloge. Za meni izvozimo kvadratni PNG sa providnom površinom oko medaljona. Glavni motiv treba da bude čitljiv i na veličini statusne ikone od oko 40 px.
 
+## Logotip Zemljopis
+
+[Slovo E](www/assets/zemljopis-e-clay-3d.png) ima oblik plave reke sa otvorenom petljom i zaobljenim krajevima. Isti providni PNG od 192 × 128 px koristimo na početnom ekranu i na vratima pri ulasku u igru, na latinici i ćirilici.
+
+[Slovo M](www/assets/zemljopis-m-clay-3d.png) čine dve planine sa krem snežnim vrhovima. Viša plava planina je levo, a niža narandžasta desno. Na početnom ekranu i na vratima koristimo isti providni PNG od 192 × 118 px u oba pisma.
+
+## Pozadina glavnog menija
+
+Svih sedam tema koristi svoje PNG pozadine i žive detalje. Meni više ne učitava skriveni SVG atlas i 11 geografskih simbola. Prazan sloj `.menu-pattern` čuva senčenje za prikaz bez aktivne žive teme.
+
 ## Zajednička paleta
 
 | Uloga | Osnovna boja |
@@ -42,7 +52,13 @@ Ikone prate stil **3D Soft Clay Mat**. Zadržavamo siluetu i prepoznatljivu akce
 
 Prednji žeton na [ikoni sobe Tokeni](www/assets/status-tokeni-clay-3d-v2.png) služi kao uzor za pojedinačni token u celoj igri. Ima svetlozeleno lice, zaobljen smaragdnozeleni obod sa četiri zlatna umetka i izdignut zlatni trougao okrenut udesno. Kada se token pojavi unutar druge ikone, koristimo isti žeton u veličini i perspektivi te scene. Tri preklopljena žetona na tamnoplavoj podlozi čine ikonu sobe Tokeni.
 
+## Put oko sveta
+
+[Put oko sveta](www/assets/put-oko-sveta-clay-3d-navy-v2.png) koristi isti PNG u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
+
 ## Pehar
+
+[Soba trofeja](www/assets/soba-trofeja-clay-3d-navy-v4.png) koristi isti PNG medaljona sa policom u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
 [Univerzalni pehar](www/assets/pehar-clay-3d.png) prati zlatni pehar iz [Sobe trofeja](www/assets/soba-trofeja-clay-3d-navy-v4.png). Ima poklopac, dve uvijene ručke i mint dijamant u zlatnom prstenu. Za samostalni pehar koristimo klasu `pehar-ikona` ili isti PNG na listi šampiona. Medaljon sa policom ostaje oznaka sobe.
 
@@ -105,6 +121,8 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 [Pin na meti](www/assets/pin-meta-clay-3d.png) označava završnu rundu „Geografski pikado”. Koralni pin sa mape stoji u centru mete sa zlatnim obodom. Providni PNG od 192 × 192 px prikazujemo iznad natpisa „VELIKO FINALE” u uvodu kviza.
 
 ## Globalni čet
+
+[Ikona Globalnog četa](www/assets/global-chat-clay-3d-navy-v4.png) prikazuje tirkizni oblačić sa globusom i krem oblačić na tamnoplavoj podlozi. Isti PNG koristimo u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
 [Globus](www/assets/globus-clay-3d.png) pored naslova u uvodu četa ima tirkiznu osnovu i izdignute krem linije po uzoru na glavnu ikonu četa. Providni PNG od 192 × 192 px koristi postojeću animaciju `globalChatIntroGlobe`.
 
@@ -169,6 +187,8 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 [Odjava](www/assets/odjava-clay-3d.png) prikazuje krem strelicu sa zlatnim obodom koja izlazi iz mint okvira. Providni PNG od 192 × 192 px prikazujemo na dugmetu „Odjavi se” u podešavanjima profila.
 
 ## Sistem
+
+[Podešavanja](www/assets/podesavanja-clay-3d-navy-v3.png) koriste isti PNG zupčanika sa klizačima u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
 [Sistem](www/assets/podesavanja-sistem-clay-3d.png) prikazuje tri uspravna krem klizača sa dva mint i jednim zlatnim dugmetom. Zlatni zupčanik u donjem desnom uglu prati izgled zupčanika na ikoni „Profil”. Isti providni PNG od 192 × 192 px koristimo na kartici „Sistem” i u uvodu podešavanja.
 

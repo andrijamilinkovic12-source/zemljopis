@@ -157,7 +157,7 @@ const PodesavanjaManager = {
         this.azurirajAvatarPreview();
 
         // Pokušaj puštanja muzike ako je uključena; browser/WebView može da traži interakciju.
-        this.osluskujPokretanjeMuzike();
+        if (this.postavke.zvuk) this.osluskujPokretanjeMuzike();
         this.upravljajMuzikom().then((pokrenuta) => {
             if (pokrenuta) this.ukloniOsluskivanjeMuzike();
         });
@@ -203,15 +203,20 @@ const PodesavanjaManager = {
     },
 
     upravljajMuzikom: function() {
-        // Inicijalizacija plejera pri prvom pokretanju
+        if (!this.postavke.zvuk && !this.audio1) return Promise.resolve(false);
+        // Rezervni plejer pripremamo tek kada muzika zaista krene.
         if (!this.audio1) {
             this.audio1 = document.getElementById('bg-music');
             if (!this.audio1) return Promise.resolve(false);
 
             // Pronalazimo putanju do pesme i pravimo drugog plejera (klona)
             let izvor = this.audio1.querySelector('source') ? this.audio1.querySelector('source').src : this.audio1.src;
-            this.audio2 = new Audio(izvor);
-            this.audio2.preload = 'auto';
+            this.audio2 = new Audio();
+            this.audio2.preload = 'none';
+            this.audio2.src = izvor;
+            this.audio1.addEventListener('playing', () => {
+                this.audio2.preload = 'auto';
+            }, { once: true });
 
             const vremePreklapanja = 2; // 2 sekunde pred kraj počinje prelaz
             const maxJacina = 0.3;      // Maksimalna jačina tvoje zen muzike

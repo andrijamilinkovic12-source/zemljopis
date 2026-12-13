@@ -65,21 +65,6 @@
         ]
     };
 
-    const EKRAN_DODATNI_ASSETI = {
-        'kvartalni-nivo-screen': [
-            'assets/kvartalni-nivo-istrazivac-clay-soft-3d-v1.png',
-            'assets/kvartalni-nivo-bronza-clay-soft-3d-v1.png',
-            'assets/kvartalni-nivo-srebro-clay-soft-3d-v1.png',
-            'assets/kvartalni-nivo-zlato-clay-soft-3d-v1.png',
-            'assets/kvartalni-nivo-legenda-clay-soft-3d-v1.png',
-            'assets/kvartalni-nivo-apsolutni-vladari-clay-soft-3d-v1.png',
-            'assets/pehar-clay-3d.png',
-            'assets/medalja-zlatna-clay-3d.png',
-            'assets/medalja-srebrna-clay-3d.png',
-            'assets/medalja-bronzana-clay-3d.png'
-        ]
-    };
-
     const TEMATSKI_ASSETI = {
         drzava: ['assets/theme-live-v3/drzava-base-v5.png'],
         okean: ['assets/reka-clay/poster.png?v=3'],
@@ -102,85 +87,47 @@
         return 'drzava';
     }
 
-    function dekodirajSliku(slike) {
-        if (!slike?.src && !slike?.currentSrc) return Promise.resolve();
+    function dekodirajSliku(slika) {
+        if (!slika?.src && !slika?.currentSrc) return Promise.resolve();
 
-        const url = normalizujUrl(slike.currentSrc || slike.src);
+        // Meni se priprema dok je još sakriven. Ostale slike čekaju svoj ekran.
+        slika.decoding = 'async';
+        slika.loading = 'eager';
+        const url = normalizujUrl(slika.currentSrc || slika.src);
         if (STANJE.poslovi.has(url)) return STANJE.poslovi.get(url);
-
-        try {
-            slike.decoding = 'async';
-            slike.fetchPriority = 'high';
-        } catch (_) {
-            // Stariji WebView ignoriše fetchPriority; učitavanje i dalje radi normalno.
-        }
 
         const posao = new Promise(resolve => {
             const zavrsi = () => {
-                if (typeof slike.decode !== 'function') {
+                if (typeof slika.decode === 'function') {
+                    slika.decode().then(resolve, resolve);
+                } else {
                     resolve();
-                    return;
                 }
-                slike.decode().catch(() => undefined).then(resolve);
             };
-
-            if (slike.complete && slike.naturalWidth > 0) {
+            if (slika.complete) {
                 zavrsi();
                 return;
             }
-
-            slike.addEventListener('load', zavrsi, { once: true });
-            slike.addEventListener('error', resolve, { once: true });
+            slika.addEventListener('load', zavrsi, { once: true });
+            slika.addEventListener('error', resolve, { once: true });
         });
-
         STANJE.poslovi.set(url, posao);
         return posao;
     }
 
     function dekodirajUrl(url) {
-        const apsolutniUrl = normalizujUrl(url);
-        if (STANJE.poslovi.has(apsolutniUrl)) return STANJE.poslovi.get(apsolutniUrl);
-
+        const putanja = normalizujUrl(url);
+        if (STANJE.poslovi.has(putanja)) return STANJE.poslovi.get(putanja);
         const slika = new Image();
-        slika.decoding = 'async';
-        try {
-            slika.fetchPriority = 'high';
-        } catch (_) {
-            // Nije potrebno posebno ponašanje ako WebView nema ovu opciju.
-        }
-
-        STANJE.slike.set(apsolutniUrl, slika);
-        const posao = new Promise(resolve => {
-            slika.addEventListener('load', () => {
-                if (typeof slika.decode !== 'function') {
-                    resolve();
-                    return;
-                }
-                slika.decode().catch(() => undefined).then(resolve);
-            }, { once: true });
-            slika.addEventListener('error', resolve, { once: true });
-            slika.src = apsolutniUrl;
-        });
-
-        STANJE.poslovi.set(apsolutniUrl, posao);
-        return posao;
+        STANJE.slike.set(putanja, slika);
+        slika.src = putanja;
+        return dekodirajSliku(slika);
     }
 
-    function sacekajSlobodanTrenutak() {
-        return new Promise(resolve => {
-            if (typeof window.requestIdleCallback === 'function') {
-                window.requestIdleCallback(resolve);
-            } else {
-                setTimeout(resolve, 250);
-            }
-        });
-    }
-
-    async function obradiURedovima(stavke, limit = 3, uPauzama = false) {
+    async function obradiURedovima(stavke, limit = 3) {
         let sledeci = 0;
         const radnik = async () => {
             while (sledeci < stavke.length) {
-                if (uPauzama) await sacekajSlobodanTrenutak();
                 const stavka = stavke[sledeci++];
                 await stavka();
             }
@@ -194,12 +141,7 @@
 
     function pripremiEkran(ekranId) {
         const slike = slikeZaSelektore(EKRAN_SELEKTORI[ekranId]);
-        const dodatniAsseti = EKRAN_DODATNI_ASSETI[ekranId] || [];
-        const zadaci = [
-            ...slike.map(slika => () => dekodirajSliku(slika)),
-            ...dodatniAsseti.map(url => () => dekodirajUrl(url))
-        ];
-        return obradiURedovima(zadaci, 2);
+        return obradiURedovima(slike.map(slika => () => dekodirajSliku(slika)), 2);
     }
 
     function pokreni() {
@@ -212,24 +154,6 @@
             const tema = trenutnaTema();
             const tematskiVizuali = TEMATSKI_ASSETI[tema] || TEMATSKI_ASSETI.drzava;
             await obradiURedovima(tematskiVizuali.map(url => () => dekodirajUrl(url)), 2);
-
-            // Sledeći ekrani se pripremaju posle menija, dok korisnik još bira sledeću akciju.
-            const sledeciEkrani = [
-                'soba-prijatelja-screen',
-                'toplista-screen',
-                'riznica-screen',
-                'podesavanja-screen',
-                'global-chat-screen',
-                'online-igraci-screen',
-                'tokeni-screen',
-                'kvartalni-nivo-screen',
-                'trofeji-main-screen'
-            ];
-            const sledeciZadaci = sledeciEkrani.flatMap(ekranId => [
-                ...slikeZaSelektore(EKRAN_SELEKTORI[ekranId]).map(slika => () => dekodirajSliku(slika)),
-                ...(EKRAN_DODATNI_ASSETI[ekranId] || []).map(url => () => dekodirajUrl(url))
-            ]);
-            await obradiURedovima(sledeciZadaci, 1, true);
         })();
 
         return STANJE.pokretanje;

@@ -27,7 +27,10 @@
 
     const sync = () => {
         const theme = frame.dataset.tema;
-        const active = themes.has(theme) && screens.some(screen => screen.classList.contains('active'));
+        // Isključi stare CSS slojeve pre prvog prikaza menija, čak i tokom prijave.
+        const supported = themes.has(theme);
+        frame.classList.toggle('theme-live-png-ready', supported);
+        const active = supported && screens.some(screen => screen.classList.contains('active'));
         frame.classList.toggle('theme-live-png-enabled', active);
         if (theme === 'drzava' && !canvasFailed && !reducedMotion.matches) {
             window.DrzavaLiveCanvas?.prefetch?.();

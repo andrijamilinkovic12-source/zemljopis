@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
-
 .modal-content.chat-rules-content {
     width: min(640px, calc(100vw - 24px));
     max-width: 640px;
@@ -2119,184 +2117,6 @@ body[data-tema="svetla"] #postavke-nadimak {
     transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-.daily-challenge-three {
-    position: absolute;
-    inset: -4px;
-    display: grid;
-    place-items: center;
-    z-index: 2;
-    pointer-events: none;
-    opacity: 0;
-    transform: scale(0.92);
-    transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.daily-challenge-three-canvas {
-    width: 100% !important;
-    height: 100% !important;
-    display: block;
-}
-
-.daily-challenge-btn.three-daily-ready .daily-challenge-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.treasury-btn.three-treasury-ready .treasury-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.leaderboard-btn.three-leaderboard-ready .leaderboard-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.friend-room-btn.three-friend-room-ready .friend-room-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.settings-btn.three-settings-ready .settings-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.solo-btn.three-solo-ready .solo-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.tournament-btn.three-tournament-ready .tournament-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.multiplayer-icon-slot.three-multiplayer-ready .multiplayer-mode-three,
-.invite-friends-icon-slot.three-invite-friends-ready .invite-friends-mode-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.global-chat-btn.three-global-chat-ready .global-chat-three,
-.quarterly-level-btn.three-quarterly-level-ready .quarterly-level-three,
-.trophy-room-btn.three-trophy-room-ready .trophy-room-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.ducats-status-icon-slot.three-status-ducats-ready .ducats-status-three,
-.tokens-status-icon-slot.three-status-tokens-ready .tokens-status-three,
-.online-status-icon-slot.three-status-online-ready .online-status-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.daily-challenge-btn.three-daily-ready .daily-challenge-icon {
-    opacity: 0;
-}
-
-/* Navy soft-matte candidate uses the cleaned raster instead of the legacy canvas. */
-.daily-challenge-btn.three-daily-ready .daily-challenge-three {
-    display: none;
-}
-
-.daily-challenge-btn.three-daily-ready .daily-challenge-icon {
-    opacity: 1;
-}
-
-.treasury-btn.three-treasury-ready .treasury-icon {
-    opacity: 0;
-}
-
-.leaderboard-btn.three-leaderboard-ready .leaderboard-icon {
-    opacity: 0;
-}
-
-.friend-room-btn.three-friend-room-ready .friend-room-icon {
-    opacity: 0;
-}
-
-.settings-btn.three-settings-ready .settings-icon {
-    opacity: 0;
-}
-
-/* Navy soft-matte bottom-row icons use cleaned raster assets instead of legacy canvases. */
-.treasury-btn.three-treasury-ready .treasury-three,
-.leaderboard-btn.three-leaderboard-ready .leaderboard-three,
-.friend-room-btn.three-friend-room-ready .friend-room-three,
-.settings-btn.three-settings-ready .settings-three {
-    display: none;
-}
-
-.treasury-btn.three-treasury-ready .treasury-icon,
-.leaderboard-btn.three-leaderboard-ready .leaderboard-icon,
-.friend-room-btn.three-friend-room-ready .friend-room-icon,
-.settings-btn.three-settings-ready .settings-icon {
-    opacity: 1;
-}
-
-.solo-btn.three-solo-ready .solo-mode-icon {
-    opacity: 0;
-}
-
-.tournament-btn.three-tournament-ready .tournament-mode-icon {
-    opacity: 0;
-}
-
-/* Navy soft-matte Solo/Turnir icons use cleaned raster assets instead of legacy canvases. */
-.solo-btn.three-solo-ready .solo-three,
-.tournament-btn.three-tournament-ready .tournament-three {
-    display: none;
-}
-
-.solo-btn.three-solo-ready .solo-mode-icon,
-.tournament-btn.three-tournament-ready .tournament-mode-icon {
-    opacity: 1;
-}
-
-.multiplayer-icon-slot.three-multiplayer-ready .multiplayer-mode-icon,
-.invite-friends-icon-slot.three-invite-friends-ready .invite-friends-mode-icon {
-    opacity: 0;
-}
-
-/* Navy soft-matte central action icons use cleaned raster assets instead of legacy canvases. */
-.multiplayer-icon-slot.three-multiplayer-ready .multiplayer-mode-three,
-.invite-friends-icon-slot.three-invite-friends-ready .invite-friends-mode-three {
-    display: none;
-}
-
-.multiplayer-icon-slot.three-multiplayer-ready .multiplayer-mode-icon,
-.invite-friends-icon-slot.three-invite-friends-ready .invite-friends-mode-icon {
-    opacity: 1;
-}
-
-.global-chat-btn.three-global-chat-ready .global-chat-icon,
-.quarterly-level-btn.three-quarterly-level-ready .quarterly-level-icon,
-.trophy-room-btn.three-trophy-room-ready .trophy-room-icon {
-    opacity: 0;
-}
-
-.ducats-status-icon-slot.three-status-ducats-ready .ducats-status-icon,
-.tokens-status-icon-slot.three-status-tokens-ready .tokens-status-icon,
-.online-status-icon-slot.three-status-online-ready .online-status-icon {
-    opacity: 0;
-}
-
-.status-icon-three {
-    inset: -6px;
-}
-
-.global-chat-three,
-.trophy-room-three {
-    inset: -2px;
-}
-
-.quarterly-level-three {
-    inset: 0;
-    z-index: 1;
-}
-
 .menu-action-icon {
     width: 72%;
     height: 72%;
@@ -2331,36 +2151,6 @@ body[data-tema="svetla"] #postavke-nadimak {
 .daily-challenge-btn:active .daily-challenge-icon {
     transform: scale(0.92) rotate(-6deg);
     filter: drop-shadow(0 0 14px rgba(245, 175, 25, 0.48));
-}
-
-.daily-challenge-btn:active .daily-challenge-three {
-    transform: scale(0.96);
-}
-
-.treasury-btn:active .treasury-three {
-    transform: scale(0.96);
-}
-
-.leaderboard-btn:active .leaderboard-three {
-    transform: scale(0.96);
-}
-
-.friend-room-btn:active .friend-room-three {
-    transform: scale(0.96);
-}
-
-.settings-btn:active .settings-three {
-    transform: scale(0.96);
-}
-
-.solo-btn:active .solo-three,
-.sub-mode-wrapper:active .solo-three {
-    transform: scale(0.98);
-}
-
-.tournament-btn:active .tournament-three,
-.sub-mode-wrapper:active .tournament-three {
-    transform: scale(0.98);
 }
 
 .circle-btn:active .menu-action-icon {
@@ -2428,10 +2218,6 @@ body[data-tema="svetla"] #postavke-nadimak {
     margin: 0;
 }
 
-.big-mode-icon-slot .daily-challenge-three {
-    inset: -3px;
-}
-
 .top-half .big-mode-icon {
     margin-bottom: 5px;
 }
@@ -2451,11 +2237,6 @@ body[data-tema="svetla"] #postavke-nadimak {
 
 .big-mode-icon-slot .big-mode-icon {
     margin: 0;
-}
-
-.circle-half:active .multiplayer-mode-three,
-.circle-half:active .invite-friends-mode-three {
-    transform: scale(0.96);
 }
 
 .circle-half:active .big-mode-icon {
@@ -2616,11 +2397,6 @@ body[data-tema="svetla"] #postavke-nadimak {
 .sub-mode-icon.tournament-mode-icon {
     width: 100%;
     height: 100%;
-}
-
-.solo-three,
-.tournament-three {
-    inset: -5px;
 }
 
 .sub-mode-wrapper:active .sub-mode-icon {
@@ -4415,14 +4191,16 @@ body[data-tema="planina"] #main-menu .menu-pattern::after {
 }
 
 .category-icon-img {
-    position: relative;
-    z-index: 1;
-    width: 1.58em;
-    height: 1.58em;
+    /* Providni rub PNG-a ostaje izvan prostora rezervisanog za medaljon. */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 150%;
+    height: auto;
+    max-width: none;
     display: block;
-    object-fit: contain;
-    filter: drop-shadow(0 0 7px rgba(56, 239, 125, 0.22));
-    transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+    pointer-events: none;
 }
 
 .category-label-text {
@@ -4434,34 +4212,13 @@ body[data-tema="planina"] #main-menu .menu-pattern::after {
 
 .category-label--input .category-icon {
     width: 1.78em;
-    height: 1.45em;
+    height: min(2.12em, 3.2vh);
+    margin-block: 0;
 }
 
-.category-icon-three {
-    position: absolute;
-    inset: -0.2em -0.3em;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
-    opacity: 0;
-    transform: scale(0.92);
-    transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-.category-icon-three-canvas {
-    width: 100% !important;
-    height: 100% !important;
-    display: block;
-}
-
-.category-icon.three-category-ready .category-icon-three {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.category-icon.three-category-ready .category-icon-img {
-    opacity: 0;
+.category-label--input .category-icon-img {
+    height: 123%;
+    width: auto;
 }
 
 .category-icon--emoji {
@@ -8287,7 +8044,7 @@ body.keyboard-open .dnevni-input-group input {
     background:
         linear-gradient(180deg, rgba(233, 246, 255, 0.045) 0%, rgba(255, 247, 229, 0.02) 40%, rgba(217, 237, 215, 0.04) 100%),
         radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.025), transparent 48%),
-        url('assets/splash-soft-matte-bg-reka-master-clean-v6.png') center center / cover no-repeat,
+        url('assets/splash-soft-matte-bg-reka-master-clean-v7.png') center / 100% 100% no-repeat,
         linear-gradient(135deg, #dff4ff, #f7ead3, #dbeed2);
     justify-content: center; 
     align-items: center; 
@@ -8301,91 +8058,88 @@ body.keyboard-open .dnevni-input-group input {
         background:
             linear-gradient(180deg, rgba(233, 246, 255, 0.045) 0%, rgba(255, 247, 229, 0.02) 40%, rgba(217, 237, 215, 0.04) 100%),
             radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.025), transparent 48%),
-            url('assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png') center center / cover no-repeat,
+            url('assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png') center / 100% 100% no-repeat,
             linear-gradient(135deg, #dff4ff, #f7ead3, #dbeed2);
     }
 }
 
+/* Paint into the whole WebView. Only the foreground reserves system insets. */
 #splash-screen {
-    position: relative;
+    --s-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    --s-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    --s-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+    --s-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+    position: absolute;
+    inset: 0;
     isolation: isolate;
     overflow: hidden;
 }
 
-#splash-screen > .splash-atmosphere {
+#splash-landscape, #splash-screen::after {
     position: absolute;
     inset: 0;
-    z-index: 2;
-    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     pointer-events: none;
 }
 
-.splash-clouds-gsap,
-.splash-sun-gsap {
-    position: absolute;
-    inset: -8px;
-    pointer-events: none;
-    will-change: transform;
-}
-
-.splash-clouds-gsap {
-    background: url('assets/splash-clouds-layer-clean-v4.png') center center / cover no-repeat;
-}
-
-.splash-sun-gsap {
-    z-index: 1;
-}
-
-.splash-sun-frame {
-    position: absolute;
-    inset: 0;
-    background: center center / cover no-repeat;
-    pointer-events: none;
-    will-change: opacity;
-}
-
-.splash-sun-frame-clean {
-    background-image: url('assets/splash-sun-layer-master-clean-v6.png');
-    opacity: 1;
-}
-
-.splash-sun-frame-warm {
-    background-image: url('assets/splash-sun-layer-orange-v7.png');
-    opacity: 0;
+#splash-screen::after {
+    content: "";
+    background: linear-gradient(180deg, rgba(233,246,255,.045), rgba(255,247,229,.02) 40%, rgba(217,237,215,.04)),
+                radial-gradient(circle at 50% 34%, rgba(255,255,255,.025), transparent 48%);
 }
 
 #splash-screen > .splash-content {
     position: relative;
     z-index: 5;
+    padding: max(1.2rem, var(--s-top)) max(5vw, var(--s-right))
+             max(1.2rem, var(--s-bottom)) max(5vw, var(--s-left));
 }
 
-/* Pravni linkovi nisu deo centralnog flex sadržaja: ostaju precizno na sredini dna ekrana. */
 #splash-screen > .splash-legal-links {
     position: absolute;
-    inset-inline: 0;
-    bottom: max(0.65rem, env(safe-area-inset-bottom));
-    width: min(100% - 1.6rem, 30rem);
+    left: var(--s-left);
+    right: var(--s-right);
+    bottom: calc(0.65rem + var(--s-bottom));
+    width: min(100% - 1.6rem - var(--s-left) - var(--s-right), 30rem);
     margin-inline: auto;
     z-index: 5;
 }
 
-@media (orientation: landscape) {
-    .splash-clouds-gsap {
-        background-image: url('assets/splash-clouds-layer-landscape-clean-v4.png');
-    }
-
-    .splash-sun-gsap {
-        display: none;
-    }
+@media (orientation: portrait) {
+    #splash-screen .splash-quote { width: min(70vw, 410px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .splash-clouds-gsap,
-    .splash-sun-gsap {
-        transform: none !important;
+@media (max-height: 625px) {
+    #splash-screen > .splash-content {
+        padding-top: calc(var(--s-top) + 6px);
+        padding-bottom: calc(var(--s-bottom) + 56px);
     }
+    #splash-screen .splash-logo { margin-bottom: 10px; }
+    #splash-screen .splash-actions { margin-top: 10px; gap: 8px; }
+    #splash-screen .splash-actions button { min-height: 44px; padding-block: 7px; }
+    #splash-screen .splash-quote p { min-height: 0; }
 }
 
+@media (orientation: landscape) and (max-height: 540px) {
+    #splash-screen > .splash-content {
+        padding-bottom: calc(var(--s-bottom) + 46px);
+    }
+    #splash-screen .splash-brand-mark-3d {
+        width: clamp(34px, 100vh - var(--s-top) - var(--s-bottom) - 246px, min(17vh, 88px));
+        margin-bottom: 1.7vh;
+    }
+    #splash-screen .splash-logo { font-size: min(7vh, 32px); margin-bottom: 1.4vh; }
+    #splash-screen .splash-actions { max-width: 45vw; margin-top: 1.4vh; gap: 1.4vh; }
+    #splash-screen .splash-actions button { min-height: 39px; padding: 4px; font-size: 13px; }
+    #splash-screen .profile-setup-hint:empty { display: none; }
+    #splash-screen .splash-quote { width: 46vw; }
+    #splash-screen .splash-quote p { font-size: 12px; line-height: 1.2; }
+    #splash-screen .splash-quote span { margin-top: 2px; }
+    #splash-screen .splash-legal-links { bottom: calc(5px + var(--s-bottom)); }
+    #splash-screen .splash-legal-copy { margin: 0; }
+}
 #splash-screen.leaving {
     opacity: 0;
     transform: translateY(-6px);
@@ -9195,6 +8949,10 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 .door-logo-m {
     width: 1.52em;
     min-width: 1.52em;
+}
+
+.door-overlay:not(.active):not(.opening) .door-category-watermarks {
+    display: none;
 }
 
 .door-category-watermarks {
@@ -10519,11 +10277,7 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 
 /* The city artwork has a visibly larger outer rim than the other medallions. */
 .category-icon--grad .category-icon-img {
-    transform: translateY(-0.5px) scale(0.9);
-}
-
-.category-icon--grad.three-category-ready .category-icon-three {
-    transform: translateY(-0.5px) scale(0.9);
+    transform: translate(-50%, -50%) scale(0.9);
 }
 
 .solo-answer-value {
@@ -11606,7 +11360,7 @@ body[data-tema] #splash-screen {
     background:
         linear-gradient(180deg, rgba(233, 246, 255, 0.045) 0%, rgba(255, 247, 229, 0.02) 40%, rgba(217, 237, 215, 0.04) 100%),
         radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.025), transparent 48%),
-        url('assets/splash-soft-matte-bg-reka-master-clean-v6.png') center center / cover no-repeat,
+        url('assets/splash-soft-matte-bg-reka-master-clean-v7.png') center / 100% 100% no-repeat,
         var(--theme-splash-bg);
 }
 
@@ -11615,7 +11369,7 @@ body[data-tema] #splash-screen {
         background:
             linear-gradient(180deg, rgba(233, 246, 255, 0.045) 0%, rgba(255, 247, 229, 0.02) 40%, rgba(217, 237, 215, 0.04) 100%),
             radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.025), transparent 48%),
-            url('assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png') center center / cover no-repeat,
+            url('assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png') center / 100% 100% no-repeat,
             var(--theme-splash-bg);
     }
 }
@@ -13370,19 +13124,6 @@ body[data-tema][data-tastatura="izvorna"] .kb-enter {
     filter: none;
 }
 
-/* Keep the new raster medallions visible when legacy Three.js icon mounts initialize. */
-#main-menu .top-header-menu .global-chat-btn.three-global-chat-ready .global-chat-three,
-#main-menu .top-header-menu .quarterly-level-btn.three-quarterly-level-ready .quarterly-level-three,
-#main-menu .top-header-menu .trophy-room-btn.three-trophy-room-ready .trophy-room-three {
-    display: none;
-}
-
-#main-menu .top-header-menu .global-chat-btn.three-global-chat-ready .global-chat-icon,
-#main-menu .top-header-menu .quarterly-level-btn.three-quarterly-level-ready .quarterly-level-icon,
-#main-menu .top-header-menu .trophy-room-btn.three-trophy-room-ready .trophy-room-icon {
-    opacity: 1;
-}
-
 /* Compact, centered status icons with values that slide out from the medalion edge. */
 #main-menu .status-bar {
     width: min(328px, 90vw);
@@ -13475,18 +13216,6 @@ body[data-tema][data-tastatura="izvorna"] .kb-enter {
     animation: statusValueRevealLeft 440ms cubic-bezier(0.22, 0.9, 0.32, 1) both;
 }
 
-/* The raster medals have complete circular edges; legacy canvas mounts expanded beyond their bounds. */
-#main-menu .ducats-status-icon-slot.three-status-ducats-ready .ducats-status-three,
-#main-menu .tokens-status-icon-slot.three-status-tokens-ready .tokens-status-three,
-#main-menu .online-status-icon-slot.three-status-online-ready .online-status-three {
-    display: none;
-}
-
-#main-menu .ducats-status-icon-slot.three-status-ducats-ready .ducats-status-icon,
-#main-menu .tokens-status-icon-slot.three-status-tokens-ready .tokens-status-icon,
-#main-menu .online-status-icon-slot.three-status-online-ready .online-status-icon {
-    opacity: 1;
-}
 
 @keyframes statusValueRevealRight {
     from {
@@ -19995,7 +19724,7 @@ body.theme-live-png-enabled {
     padding-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
 }
 
-body.theme-live-png-enabled :is(
+body.theme-live-png-ready :is(
     #main-menu, #kvartalni-nivo-screen, #online-igraci-screen,
     #soba-prijatelja-screen, #tokeni-screen, #trofeji-main-screen,
     #riznica-screen, #toplista-screen, #podesavanja-screen,
@@ -20006,18 +19735,18 @@ body.theme-live-png-enabled :is(
     isolation: isolate;
 }
 
-body.theme-live-png-enabled #main-menu .menu-pattern,
-body.theme-live-png-enabled #main-menu > .clay-theme-three,
-body.theme-live-png-enabled #main-menu > .reka-live-layer,
-body.theme-live-png-enabled #main-menu > .zivotinja-live-layer,
-body.theme-live-png-enabled #main-menu > .zivotinja-owl-gsap,
-body.theme-live-png-enabled #main-menu > .zivotinja-fox-gsap,
-body.theme-live-png-enabled #main-menu > .zivotinja-eyes-gsap,
-body.theme-live-png-enabled #main-menu > .drzava-flags-gsap,
-body.theme-live-png-enabled #main-menu > .drzava-live-routes,
-body.theme-live-png-enabled #main-menu::before,
-body.theme-live-png-enabled #main-menu::after,
-body.theme-live-png-enabled :is(
+body.theme-live-png-ready #main-menu .menu-pattern,
+body.theme-live-png-ready #main-menu > .clay-theme-three,
+body.theme-live-png-ready #main-menu > .reka-live-layer,
+body.theme-live-png-ready #main-menu > .zivotinja-live-layer,
+body.theme-live-png-ready #main-menu > .zivotinja-owl-gsap,
+body.theme-live-png-ready #main-menu > .zivotinja-fox-gsap,
+body.theme-live-png-ready #main-menu > .zivotinja-eyes-gsap,
+body.theme-live-png-ready #main-menu > .drzava-flags-gsap,
+body.theme-live-png-ready #main-menu > .drzava-live-routes,
+body.theme-live-png-ready #main-menu::before,
+body.theme-live-png-ready #main-menu::after,
+body.theme-live-png-ready :is(
     #kvartalni-nivo-screen, #online-igraci-screen, #soba-prijatelja-screen,
     #tokeni-screen, #trofeji-main-screen, #riznica-screen,
     #toplista-screen, #podesavanja-screen, #global-chat-screen

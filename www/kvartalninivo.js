@@ -341,7 +341,8 @@ const KvartalniNivoManager = {
             KeyboardManager.hideKeyboard();
         }
         
-        // Liste učitavamo tokom uvoda. Mapi je potreban vidljiv kontejner.
+        // Biblioteku i liste učitavamo tokom uvoda. Mapi je potreban vidljiv kontejner.
+        this.ucitajMapLibre();
         if (typeof Game !== 'undefined' && Game.socket) {
             this.ucitavanje = true;
             Game.socket.emit('traziKvartalneListe');
@@ -554,8 +555,37 @@ const KvartalniNivoManager = {
         return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     },
 
-    pripremiVektorskuMapu: function(info, kontejner) {
-        if (!kontejner?.isConnected || !window.maplibregl || !kontejner.clientWidth) return;
+    ucitajMapLibre: function() {
+        if (this.ucitavanjeMapLibre) return this.ucitavanjeMapLibre;
+
+        const ucitaj = element => new Promise(resolve => {
+            element.onload = () => resolve(true);
+            element.onerror = () => {
+                element.remove();
+                resolve(false);
+            };
+            // Pravila igre za mapu treba da ostanu posle stilova biblioteke.
+            document.head.insertBefore(element, document.querySelector('link[href^="style.css"]'));
+        });
+        const stil = document.createElement('link');
+        stil.rel = 'stylesheet';
+        stil.href = 'vendor/maplibre-gl.css';
+        const skripta = document.createElement('script');
+        skripta.src = 'vendor/maplibre-gl.js';
+        this.ucitavanjeMapLibre = Promise.all([
+            document.querySelector('link[href="vendor/maplibre-gl.css"]')?.sheet || ucitaj(stil),
+            window.maplibregl || ucitaj(skripta)
+        ]).then(([stilSpreman, skriptaSpremna]) => {
+            const spremno = Boolean(stilSpreman && skriptaSpremna && window.maplibregl);
+            if (!spremno) this.ucitavanjeMapLibre = null;
+            return spremno;
+        });
+        return this.ucitavanjeMapLibre;
+    },
+
+    pripremiVektorskuMapu: async function(info, kontejner) {
+        if (!kontejner?.isConnected || !await this.ucitajMapLibre()) return;
+        if (!kontejner.isConnected || !kontejner.closest('.screen.active') || !kontejner.clientWidth) return;
         if (this.mapLibreInstanca?.getContainer() === kontejner) return;
         this.mapLibreInstanca?.remove();
         const nivo = info.trenutni;

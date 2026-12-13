@@ -6,7 +6,25 @@ Referentna ikona za materijal, svetlo i prikaz valute je [Dukati](www/assets/sta
 
 Ikone prate stil **3D Soft Clay Mat**. Zadržavamo siluetu i prepoznatljivu akcentnu boju svake postojeće ikone. Predmeti imaju zaobljene ivice i mat površinu. Meko svetlo dolazi odozgo sleva, a kratka kontaktna senka razdvaja predmete od tamnoplave podloge. Za meni izvozimo kvadratni PNG sa providnom površinom oko medaljona. Glavni motiv treba da bude čitljiv i na veličini statusne ikone od oko 40 px.
 
+## Veličina PNG ikona glavnog menija
+
+U meniju se prikazuje 15 providnih PNG ikona u punoj boji. Statusni medaljon Dukati koristi 192 × 192 px. Preostalih 14 medaljona koristi 512 × 512 px zbog većih prikaza u uvodima i na vratima. Svaka ikona koristi isti fajl na svim mestima. Pri izmeni uvek treba poći od originala visoke rezolucije. Prvobitne verzije od 1254 × 1254 px nalaze se u Git commitu `134aef4`.
+
+Medaljoni se prikazuju direktno kao PNG slike. U glavnom meniju nema dodatnog WebGL prikaza preko medaljona.
+
+## Sedam kategorija u igri
+
+[CategoryIcons](www/category-icons.js) prikazuje Državu, Grad, Reku, Planinu, Biljku, Životinju i Predmet iz sedam providnih PNG fajlova od 512 × 512 px. Iste slike koristimo uz polja za unos, u dnevnom izazovu, u rezultatima, na vratima igre i kao rezervu za teme u Riznici. Verzije od 1254 × 1254 px dostupne su pod istim nazivima u Git commitu `134aef4`.
+
+Ikone već sadrže obod, svetlo i senku. Prikazujemo ih direktno bez dodatne WebGL obrade. Grad ima nešto širi obod, pa ga prikazujemo na 90% veličine ostalih ikona. Ako se PNG uz naziv kategorije ne učita, prikazujemo odgovarajući lokalni SVG.
+
 ## Logotip Zemljopis
+
+[Živa pozadina početnog ekrana](www/splash-live.js) koristi oba originalna PNG kadra. Koordinate oblaka, planina, zgrada i reke pripadaju tim kadrovima. Duži ekran dobija više prostora u nebu i na tlu, a u vodoravnom prikazu širi se sredina. Sigurne zone ograničavaju sadržaj i kontrole. Pozadina pokriva ceo WebView.
+
+Oblaci prolaze u jednom smeru i vraćaju se tek izvan kadra. Sunce koristi paletu teme Reka u ciklusu od 42 sekunde. Globus na postolju okreće se za 26 sekundi, sa osvetljenjem vezanim za scenu. Reljef kontinenata se obnavlja iz postojeće geografske karte komandom `node scripts/build-splash-relief.mjs`. Zgrade rastu i spuštaju se tokom 21 sekunde, a sneg se otapa i vraća tokom 32 sekunde. Svaka zgrada i svaki vrh imaju svoj trenutak početka. Pri smanjenom kretanju prikazuje se statičan kadar, a izlazak u meni oslobađa platno i čuva vreme animacije.
+
+Početni ekran unapred učitava pozadinu za trenutnu orijentaciju i lebdeći medaljon. Dok traje uvod, [AssetPreloader](www/asset-preloader.js) priprema ikone glavnog menija i izabranu temu. Slike skrivenih ekrana imaju `loading="lazy"`. Biblioteka za mapu učitava se pri ulasku u Put oko sveta, a muzika tek kada je zvuk uključen.
 
 [Lebdeći medaljon](www/assets/zemljopis-splash-logo-clay-3d-v5.png) koristi jedan providni PNG od 512 × 512 px. Oko globusa i osmokrake ruže kompasa nalaze se Grad, Planina, Biljka, Životinja, Predmet i Reka, redom od gornjeg levog polja u smeru kazaljke na satu. [Three.js prikaz](www/splash-logo-3d.js) koristi istu sliku kao teksturu i dodaje reljef oboda, pregrada, globusa i kompasa. PNG ostaje vidljiv dok se 3D prikaz učitava ili ako WebGL nije dostupan. Medaljon lebdi bez rotacije, a uz uključeno smanjeno kretanje miruje.
 

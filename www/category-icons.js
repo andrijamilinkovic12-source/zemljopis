@@ -79,7 +79,7 @@
             .filter(Boolean)
             .join(' ');
 
-        return `<span class="${escapeHtml(klasa)}" data-category-id="${escapeHtml(safeId)}"><img class="category-icon-img" src="${escapeHtml(kategorija.src)}" alt="" aria-hidden="true" decoding="async"></span>`;
+        return `<span class="${escapeHtml(klasa)}" data-category-id="${escapeHtml(safeId)}"><img class="category-icon-img" src="${escapeHtml(kategorija.src)}" alt="" aria-hidden="true" decoding="async" loading="lazy"></span>`;
     }
 
     function labelHtml(id, fallback, opcije = {}) {
@@ -103,6 +103,16 @@
             });
         });
     }
+
+    // Isto pravilo važi za polja na tabli i naknadno generisane rezultate.
+    document.addEventListener('error', event => {
+        const slika = event.target;
+        if (!slika.matches?.('img.category-icon-img')) return;
+        const kategorija = podaci(slika.parentElement?.dataset.categoryId);
+        if (kategorija && slika.getAttribute('src') === kategorija.src) {
+            slika.src = kategorija.fallbackSrc;
+        }
+    }, true);
 
     window.CategoryIcons = {
         categories: kategorije,

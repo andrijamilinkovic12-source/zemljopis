@@ -1,222 +1,102 @@
 import * as THREE from './vendor/three.module.js';
 
-(function () {
-    const LOGO_SRC = 'assets/zemljopis-splash-logo-themes-v4.png';
+// Sve visine su u odnosu na poluprečnik medaljona. UV koordinate ostaju
+// u ravni slike, pa reljef ne pomera kartu ni pregrade između šest polja.
+function napraviReljef() {
+    const geometry = new THREE.RingGeometry(0, 1, 192, 96);
+    const points = geometry.attributes.position;
+    const luk = (d, sirina) => Math.sqrt(Math.max(0, 1 - (d / sirina) ** 2));
 
-    function webglDostupan() {
-        try {
-            const canvas = document.createElement('canvas');
-            return Boolean(
-                window.WebGLRenderingContext
-                && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-            );
-        } catch (error) {
-            return false;
-        }
+    for (let i = 0; i < points.count; i++) {
+        const x = points.getX(i);
+        const y = points.getY(i);
+        const r = Math.hypot(x, y);
+        const ugao = Math.atan2(y, x);
+        const obod = 0.045 * luk(r - 0.955, 0.045);
+        const prsten = 0.038 * luk(r - 0.382, 0.03);
+        const razmak = r * Math.asin(Math.abs(Math.cos(3 * ugao))) / 3;
+        const pregrada = r > 0.38 ? 0.028 * luk(razmak, 0.028) : 0;
+        const globus = 0.046 * luk(r, 0.36);
+
+        // Četiri duža i četiri kraća kraka sa izdignutim središnjim grebenom.
+        const krak = Math.round(ugao / (Math.PI / 4));
+        const duzina = krak % 2 === 0 ? 0.35 : 0.22;
+        const otklon = Math.abs(ugao - krak * Math.PI / 4);
+        const vrh = 1 - r * (Math.cos(otklon) / duzina + Math.sin(otklon) / 0.073);
+        const kompas = globus + 0.06 * Math.max(0, vrh) + 0.022 * luk(r, 0.05);
+        points.setZ(i, Math.max(obod, prsten, pregrada, kompas));
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+}
+
+async function initSplashLogo() {
+    const mark = document.querySelector('.splash-brand-mark-3d');
+    const image = mark?.querySelector('.splash-brand-fallback');
+    const canvas = mark?.querySelector('.splash-logo-canvas');
+    if (!canvas || !image) return;
+
+    // PNG ostaje vidljiv i ako WebGL nije podržan ili se kontekst izgubi.
+    let renderer, bitmap;
+    try {
+        await image.decode();
+        // Three.js čita width i height DOM slike u CSS pikselima. Bitmapa
+        // zadržava punu rezoluciju teksture i pri promeni veličine ekrana.
+        bitmap = await createImageBitmap(image, { imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, powerPreference: 'low-power' });
+    } catch {
+        bitmap?.close();
+        return;
     }
 
-    function initSplashLogo() {
-        const mark = document.querySelector('.splash-brand-mark-3d');
-        const canvas = document.getElementById('splash-logo-canvas');
-        if (!mark || !canvas) return;
+    const texture = new THREE.Texture(bitmap);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearFilter;
+    texture.needsUpdate = true;
+    // Mapiranje 1:1 čuva oštrinu sitnih motiva. Pregledač zajedno skalira
+    // platno i PNG, bez promene bafera pri rotaciji telefona.
+    renderer.setSize(bitmap.width, bitmap.height, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 5);
+    camera.position.z = 2;
+    const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.86 });
+    scene.add(new THREE.Mesh(napraviReljef(), material));
 
-        if (!webglDostupan()) {
-            mark.classList.add('is-fallback');
-            return;
-        }
+    // Ilustracija već sadrži senke. Blago bočno svetlo samo naglašava reljef.
+    const light = new THREE.DirectionalLight(0xffffff, 0.18 * Math.PI);
+    light.position.set(-1, 1, 2);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.91 * Math.PI), light);
 
-        const reducedMotion = window.matchMedia
-            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        let renderer;
-        try {
-            renderer = new THREE.WebGLRenderer({
-                canvas,
-                alpha: true,
-                antialias: true,
-                powerPreference: 'high-performance'
-            });
-        } catch (error) {
-            mark.classList.add('is-fallback');
-            return;
-        }
-
-        renderer.setClearColor(0x000000, 0);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.25));
-        if (THREE.ColorManagement) THREE.ColorManagement.enabled = true;
-        if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
-            renderer.outputColorSpace = THREE.SRGBColorSpace;
-        }
-
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
-        camera.position.set(0, 0, 4.4);
-
-        const group = new THREE.Group();
-        group.rotation.set(0, 0, 0);
-        scene.add(group);
-
-        scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-
-        const keyLight = new THREE.DirectionalLight(0xfff2d8, 1.95);
-        keyLight.position.set(2.8, 3.4, 4.8);
-        scene.add(keyLight);
-
-        const rimLight = new THREE.PointLight(0x74b7d6, 1.45, 7);
-        rimLight.position.set(-2.6, -1.8, 3.2);
-        scene.add(rimLight);
-
-        const softLight = new THREE.PointLight(0x88b96f, 0.95, 7);
-        softLight.position.set(2.4, -2.2, 2.5);
-        scene.add(softLight);
-
-        const clayRim = new THREE.MeshStandardMaterial({
-            color: 0xf2d8ad,
-            metalness: 0.02,
-            roughness: 0.64
-        });
-        const clayGroove = new THREE.MeshStandardMaterial({
-            color: 0xd98562,
-            metalness: 0.01,
-            roughness: 0.72
-        });
-        const claySide = new THREE.MeshStandardMaterial({
-            color: 0xb97958,
-            metalness: 0.01,
-            roughness: 0.74
-        });
-        const glowMaterial = new THREE.MeshBasicMaterial({
-            color: 0x74b7d6,
-            transparent: true,
-            opacity: 0.13,
-            side: THREE.DoubleSide
-        });
-
-        const loader = new THREE.TextureLoader();
-        loader.load(
-            LOGO_SRC,
-            texture => {
-                if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
-                texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-
-                const faceMaterial = new THREE.MeshStandardMaterial({
-                    map: texture,
-                    metalness: 0.01,
-                    roughness: 0.62
-                });
-
-                const coinGeometry = new THREE.CylinderGeometry(1, 1, 0.28, 96, 1, false);
-                coinGeometry.rotateX(Math.PI / 2);
-
-                const coin = new THREE.Mesh(coinGeometry, [claySide, clayRim, clayRim]);
-                coin.scale.set(1, 1, 1);
-                group.add(coin);
-
-                // Cylinder cap UVs rotate the texture when the WebGL canvas replaces
-                // the upright fallback image. A dedicated XY face keeps north at top.
-                const frontFace = new THREE.Mesh(
-                    new THREE.CircleGeometry(0.982, 128),
-                    faceMaterial
-                );
-                frontFace.position.z = 0.146;
-                group.add(frontFace);
-
-                const outerRim = new THREE.Mesh(
-                    new THREE.TorusGeometry(1.02, 0.072, 14, 128),
-                    clayRim
-                );
-                outerRim.position.z = 0.155;
-                group.add(outerRim);
-
-                const innerRim = new THREE.Mesh(
-                    new THREE.TorusGeometry(0.385, 0.024, 10, 96),
-                    clayRim
-                );
-                innerRim.position.z = 0.158;
-                group.add(innerRim);
-
-                const backRim = new THREE.Mesh(
-                    new THREE.TorusGeometry(1.01, 0.064, 12, 128),
-                    clayGroove
-                );
-                backRim.position.z = -0.145;
-                group.add(backRim);
-
-                const halo = new THREE.Mesh(
-                    new THREE.RingGeometry(1.08, 1.22, 128),
-                    glowMaterial
-                );
-                halo.position.z = -0.1;
-                group.add(halo);
-
-                resize();
-                renderer.render(scene, camera);
-                mark.classList.add('is-ready');
-
-                if (reducedMotion) return;
-                requestAnimationFrame(animate);
-            },
-            undefined,
-            () => mark.classList.add('is-fallback')
-        );
-
-        let targetX = 0;
-        let targetY = 0;
-        let currentX = 0;
-        let currentY = 0;
-        let lastTime = 0;
-
-        function resize() {
-            const rect = canvas.getBoundingClientRect();
-            const width = Math.max(1, Math.round(rect.width));
-            const height = Math.max(1, Math.round(rect.height || rect.width));
-            renderer.setSize(width, height, false);
-            camera.aspect = width / height;
-            camera.updateProjectionMatrix();
-        }
-
-        function animate(time) {
-            const splash = document.getElementById('splash-screen');
-            if (!document.body.contains(mark)) return;
-            if (splash && !splash.classList.contains('active') && mark.offsetParent === null) return;
-
-            const seconds = time * 0.001;
-            const delta = lastTime ? Math.min(0.05, (time - lastTime) / 1000) : 0.016;
-            lastTime = time;
-
-            currentX = THREE.MathUtils.lerp(currentX, targetX, 5 * delta);
-            currentY = THREE.MathUtils.lerp(currentY, targetY, 5 * delta);
-
-            group.rotation.x = 0;
-            group.rotation.y = 0;
-            group.rotation.z = 0;
-            group.position.y = Math.sin(seconds * 1.35) * 0.035;
-            keyLight.position.x = 2.8 + currentX * 2.2;
-            keyLight.position.y = 3.4 + currentY * 2.2;
-
-            renderer.render(scene, camera);
-            requestAnimationFrame(animate);
-        }
-
-        mark.addEventListener('pointermove', event => {
-            const rect = mark.getBoundingClientRect();
-            const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-            const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-            targetX = THREE.MathUtils.clamp(x * 0.12, -0.12, 0.12);
-            targetY = THREE.MathUtils.clamp(-y * 0.08, -0.08, 0.08);
-        });
-
-        mark.addEventListener('pointerleave', () => {
-            targetX = 0;
-            targetY = 0;
-        });
-
-        window.addEventListener('resize', resize, { passive: true });
+    // Lebdenje pomera ceo medaljon. Reljef se ponovo iscrtava samo za promene svetla i obnovu konteksta.
+    let frame = 0;
+    function render() {
+        frame = 0;
+        if (renderer.getContext().isContextLost()) return;
+        renderer.render(scene, camera);
+        mark.classList.add('is-ready');
+    }
+    function scheduleRender() {
+        if (!frame) frame = requestAnimationFrame(render);
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initSplashLogo, { once: true });
-    } else {
-        initSplashLogo();
-    }
-})();
+    canvas.addEventListener('webglcontextlost', () => mark.classList.remove('is-ready'));
+    canvas.addEventListener('webglcontextrestored', scheduleRender);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    mark.addEventListener('pointermove', event => {
+        if (reducedMotion.matches) return;
+        const rect = mark.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        light.position.set(-1 + x, 1 - y, 2);
+        scheduleRender();
+    });
+    mark.addEventListener('pointerleave', () => {
+        light.position.set(-1, 1, 2);
+        scheduleRender();
+    });
+    scheduleRender();
+}
+
+initSplashLogo();

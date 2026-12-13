@@ -7,7 +7,7 @@
     <title>ZEMLJOPIS</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="vendor/maplibre-gl.css">
-    <link rel="stylesheet" href="style.css?v=91">
+    <link rel="stylesheet" href="style.css?v=97">
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v6.png" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/serbia-heart-clay-soft-matte-v1.png" as="image" type="image/png">
 </head>
@@ -23,20 +23,20 @@
         </div>
         <div class="splash-content">
             <div class="splash-brand-mark splash-brand-mark-3d" aria-hidden="true">
-                <canvas id="splash-logo-canvas" class="splash-logo-canvas"></canvas>
-                <img class="splash-brand-logo splash-brand-fallback" src="assets/zemljopis-splash-logo-themes-v4.png" alt="" decoding="async">
+                <div class="splash-medallion">
+                    <img class="splash-brand-fallback" src="assets/zemljopis-splash-logo-clay-3d-v5.png" width="512" height="512" alt="" fetchpriority="high" decoding="async">
+                    <canvas id="splash-logo-canvas" class="splash-logo-canvas"></canvas>
+                </div>
             </div>
             <div class="splash-logo" role="img" aria-label="Zemljopis">
-                <span style="--i:1" data-letter="Z" data-splash-letter-latinica="Z" data-splash-letter-cirilica="З">Z</span>
+                <span style="--i:1" class="icon-letter logo-z"></span>
                 <span style="--i:2" class="icon-letter"><img class="logo-river-e" src="assets/zemljopis-e-clay-3d.png" width="192" height="128" alt="" decoding="async"></span>
                 <span style="--i:3" class="icon-letter custom-m"><img class="logo-mountains-m" src="assets/zemljopis-m-clay-3d.png" width="192" height="118" alt="" decoding="async"></span>
-                <span style="--i:4" data-letter="LJ" data-splash-letter-latinica="LJ" data-splash-letter-cirilica="Љ">LJ</span>
-                <span style="--i:5" class="icon-letter custom-o">
-                    <img class="splash-logo-source splash-o-source" src="assets/zemljopis-splash-logo-themes-v4.png" alt="">
-                </span>
-                <span style="--i:6" data-letter="P" data-splash-letter-latinica="P" data-splash-letter-cirilica="П">P</span>
-                <span style="--i:7" data-letter="I" data-splash-letter-latinica="I" data-splash-letter-cirilica="И">I</span>
-                <span style="--i:8" data-letter="S" data-splash-letter-latinica="S" data-splash-letter-cirilica="С">S</span>
+                <span style="--i:4" class="icon-letter logo-lj"></span>
+                <span style="--i:5" class="icon-letter custom-o"><img class="logo-globe-o" src="assets/zemljopis-o-clay-3d.png" width="192" height="192" alt="" decoding="async"></span>
+                <span style="--i:6" class="icon-letter logo-p"></span>
+                <span style="--i:7" class="icon-letter logo-i"></span>
+                <span style="--i:8" class="icon-letter logo-s"></span>
             </div>
             <div class="intro-quote splash-quote" aria-live="polite">
                 <p data-intro-quote-text>„Zemlja je ono što nam je svima zajedničko.”</p>
@@ -44,8 +44,14 @@
             </div>
             <div class="login-actions splash-actions">
                 <button type="button" class="profile-setup-google login-google-action" id="splash-login-google" onclick="GoogleAuthManager.prijaviPostojeciProfil()">
-                    <i class="fa-brands fa-google"></i>
-                    <span>Prijavi se preko Google</span>
+                    <span class="google-login-ready">
+                        <img class="google-signin-ikona" src="assets/google-signin.png" width="30" height="30" alt="" decoding="async">
+                        <span>Prijavi se preko Google</span>
+                    </span>
+                    <span class="google-login-pending">
+                        <img class="pescani-sat-ikona" src="assets/pescani-sat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
+                        <span>Prijavljivanje...</span>
+                    </span>
                 </button>
                 <button type="button" class="profile-setup-guest login-guest-action" id="splash-login-guest" onclick="PodesavanjaManager.prijaviSeKaoGost()">
                     <img class="profil-ikona" src="assets/profil-clay-3d.png" alt="" decoding="async">
@@ -496,7 +502,7 @@
                         <span class="profile-choice-status" id="profil-lokalni-status">AKTIVNO</span>
                     </button>
                     <button class="profile-choice google" id="profil-opcija-google" onclick="PodesavanjaManager.izaberiProfilTip('google')">
-                        <span class="profile-choice-icon"><i class="fa-brands fa-google"></i></span>
+                        <img class="google-signin-ikona" src="assets/google-signin.png" width="30" height="30" alt="" decoding="async">
                         <span class="profile-choice-copy">
                             <b>Google nalog</b>
                             <small>Prijava i profil u oblaku</small>
@@ -908,10 +914,10 @@
         <div class="door door-left">
             <div class="door-panel-content" aria-hidden="true">
                 <div class="door-word-slice door-word-left">
-                    <span class="door-logo-letter door-logo-blue" data-door-letter-latinica="Z" data-door-letter-cirilica="З" data-letter="Z">Z</span>
+                    <span class="door-logo-letter door-logo-icon logo-z"></span>
                     <span class="door-logo-letter door-logo-icon door-logo-e"><img class="logo-river-e" src="assets/zemljopis-e-clay-3d.png" width="192" height="128" alt="" decoding="async"></span>
                     <span class="door-logo-letter door-logo-icon door-logo-m"><img class="logo-mountains-m" src="assets/zemljopis-m-clay-3d.png" width="192" height="118" alt="" decoding="async"></span>
-                    <span class="door-logo-letter door-logo-green" data-door-letter-latinica="L" data-door-letter-cirilica="Љ" data-letter="L">L</span>
+                    <span class="door-logo-letter door-logo-icon logo-l"></span>
                 </div>
                 <div class="door-category-watermarks door-category-watermarks-left" aria-hidden="true">
                     <img class="door-category-watermark watermark-drzava" src="assets/category-drzava-clay-3d.png" alt="" decoding="async">
@@ -925,11 +931,11 @@
         <div class="door door-right">
             <div class="door-panel-content" aria-hidden="true">
                 <div class="door-word-slice door-word-right">
-                    <span class="door-logo-letter door-logo-green" data-door-letter-latinica="J" data-letter="J" data-door-hide-cirilica="true">J</span>
-                    <span class="door-logo-letter door-logo-icon door-logo-o"><img class="door-logo-source door-o-source" src="assets/zemljopis-splash-logo-themes-v4.png" alt="" decoding="async"></span>
-                    <span class="door-logo-letter door-logo-pink" data-door-letter-latinica="P" data-door-letter-cirilica="П" data-letter="P">P</span>
-                    <span class="door-logo-letter door-logo-gold" data-door-letter-latinica="I" data-door-letter-cirilica="И" data-letter="I">I</span>
-                    <span class="door-logo-letter door-logo-purple" data-door-letter-latinica="S" data-door-letter-cirilica="С" data-letter="S">S</span>
+                    <span class="door-logo-letter door-logo-icon logo-j" data-door-hide-cirilica="true"></span>
+                    <span class="door-logo-letter door-logo-icon door-logo-o"><img class="logo-globe-o" src="assets/zemljopis-o-clay-3d.png" width="192" height="192" alt="" decoding="async"></span>
+                    <span class="door-logo-letter door-logo-icon logo-p"></span>
+                    <span class="door-logo-letter door-logo-icon logo-i"></span>
+                    <span class="door-logo-letter door-logo-icon logo-s"></span>
                 </div>
                 <div class="door-category-watermarks door-category-watermarks-right" aria-hidden="true">
                     <img class="door-category-watermark watermark-grad" src="assets/category-grad-clay-3d.png" alt="" decoding="async">
@@ -956,19 +962,19 @@
     </div>
 
     <div id="round-winner-effect" class="round-winner-effect" aria-hidden="true">
-        <div class="round-winner-grid" aria-hidden="true"></div>
         <div class="round-winner-stage" role="status" aria-live="polite">
             <span id="round-winner-round" class="round-winner-round">RUNDA 1</span>
-            <div class="round-winner-heading">
-                <img class="round-winner-medal" src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async">
-                <h2 id="round-winner-title">NAJBOLJI U RUNDI</h2>
+            <div class="round-winner-crown" aria-hidden="true">
+                <i class="zvezda-ikona"></i>
+                <i class="kruna-ikona"></i>
+                <i class="zvezda-ikona"></i>
             </div>
+            <h2 id="round-winner-title">NAJBOLJI U RUNDI</h2>
             <div id="round-winner-list" class="round-winner-list"></div>
         </div>
     </div>
 
     <div id="final-ranking-overlay" class="final-ranking-overlay" aria-hidden="true">
-        <div class="final-ranking-grid" aria-hidden="true"></div>
         <div class="final-ranking-stage">
             <header class="final-ranking-header">
                 <span class="final-ranking-kicker">KRAJ MEČA</span>
@@ -1294,9 +1300,9 @@
     <script src="bazapodataka.js"></script>
     <script src="kosovo-poruka.js?v=4"></script>
     <script src="toplista.js?v=4"></script>
-    <script src="auth.js"></script>
-    <script src="podesavanja.js?v=10"></script>
-    <script src="riznica.js?v=7"></script>
+    <script src="auth.js?v=2"></script>
+    <script src="podesavanja.js?v=12"></script>
+    <script src="riznica.js?v=9"></script>
     <script src="trofeji.js?v=4"></script>
     <script src="tokeni.js?v=3"></script>
     <script src="onlineigraci.js?v=5"></script>
@@ -1310,7 +1316,8 @@
     <script src="zemljopis-kviz.js?v=3"></script>
     <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
     <script src="keyboard.js?v=3"></script>
-    <script src="managers.js?v=13"></script>
+    <script src="efekti-pobede.js?v=1"></script>
+    <script src="managers.js?v=17"></script>
     <script src="globalchat.js"></script>
     <script src="sinhronizacija.js"></script>
     <script src="asset-preloader.js?v=17"></script>
@@ -1380,7 +1387,7 @@
     <script src="predmet-live-canvas.js?v=2"></script>
     <script src="theme-live-png.js?v=23"></script>
     <script src="splash-atmosphere-gsap.js"></script>
-    <script type="module" src="splash-logo-3d.js"></script>
+    <script type="module" src="splash-logo-3d.js?v=5"></script>
     <script src="game.js?v=8"></script>
 
     <script>

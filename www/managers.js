@@ -16,6 +16,7 @@ const UIManager = {
         document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
         const ekran = document.getElementById(ekranId);
         if (!ekran) return;
+        if (ekranId === 'main-menu') this.zaustaviProslavu();
         ekran.classList.add('active');
 
         if (typeof AssetPreloader !== 'undefined') {
@@ -81,14 +82,6 @@ const UIManager = {
         const pismo = typeof PodesavanjaManager !== 'undefined' && PodesavanjaManager.postavke?.pismo === 'cirilica'
             ? 'cirilica'
             : 'latinica';
-
-        overlay.querySelectorAll('[data-door-letter-latinica]').forEach(slovo => {
-            const prikazanoSlovo = slovo.getAttribute(`data-door-letter-${pismo}`);
-            if (prikazanoSlovo) {
-                slovo.setAttribute('data-letter', prikazanoSlovo);
-                slovo.textContent = prikazanoSlovo;
-            }
-        });
 
         overlay.querySelectorAll('[data-door-hide-cirilica]').forEach(slovo => {
             slovo.hidden = pismo === 'cirilica';
@@ -177,13 +170,17 @@ const UIManager = {
         });
     },
 
-    efektiPlasmana: {
-        ef_nista: { klasa: 'winner-effect-none', naziv: 'BEZ EFEKTA', ikona: 'fa-solid fa-ban' },
-        ef_konfete: { klasa: 'winner-effect-confetti', naziv: 'KONFETE POBEDE', ikona: 'fa-solid fa-wand-magic-sparkles' },
-        ef_vatromet: { klasa: 'winner-effect-fireworks', naziv: 'VATROMET', ikona: 'fa-solid fa-fire' },
-        ef_zvezdana_prasina: { klasa: 'winner-effect-stardust', naziv: 'ZVEZDANA PRAŠINA', ikona: 'zvezda-ikona' },
-        ef_snezna_mecava: { klasa: 'winner-effect-snowstorm', naziv: 'SNEŽNA MEĆAVA', ikona: 'fa-solid fa-snowflake' },
-        ef_munje: { klasa: 'winner-effect-lightning', naziv: 'ELEKTRIČNE MUNJE', ikona: 'munja-ikona' }
+    zaustaviProslavu: function() {
+        clearTimeout(this.tajmerEfektaPobednika);
+        clearTimeout(this.tajmerZatvaranjaEfektaPobednika);
+        clearTimeout(this.tajmerZatvaranjaPlasmana);
+        this.zaustaviCestice?.();
+        this.zaustaviCestice = null;
+        for (const id of ['round-winner-effect', 'final-ranking-overlay']) {
+            const overlay = document.getElementById(id);
+            overlay?.classList.remove('active', 'closing');
+            overlay?.setAttribute('aria-hidden', 'true');
+        }
     },
 
     prikaziEfekatPobednikaRunde: function(pobednici, brojRunde, callback) {
@@ -197,80 +194,15 @@ const UIManager = {
             return;
         }
 
-        clearTimeout(this.tajmerEfektaPobednika);
-        clearTimeout(this.tajmerZatvaranjaEfektaPobednika);
-
-        const podaciEfekata = {
-            ...this.efektiPlasmana,
-            ef_nista: {
-                klasa: 'winner-effect-none',
-                naziv: 'PRVO MESTO',
-                ikona: 'pehar-ikona'
-            }
-        };
-
+        this.zaustaviProslavu();
         naslov.textContent = pobednici.length > 1 ? 'DELE PRVO MESTO' : 'NAJBOLJI U RUNDI';
         oznakaRunde.textContent = `RUNDA ${brojRunde}`;
         lista.replaceChildren();
-        lista.dataset.brojPobednika = String(Math.min(pobednici.length, 5));
-        const mnogoPobednika = pobednici.length >= 5;
+        lista.dataset.brojPobednika = String(pobednici.length);
 
-        pobednici.forEach((pobednik, indeks) => {
-            const podaciEfekta = podaciEfekata[pobednik.efekat] || podaciEfekata.ef_nista;
+        for (const pobednik of pobednici) {
             const igrac = document.createElement('div');
-            igrac.className = `round-winner-player ${podaciEfekta.klasa}${pobednik.isMe ? ' is-me' : ''}`;
-            igrac.style.setProperty('--winner-delay', `${indeks * 0.12}s`);
-
-            const animacija = document.createElement('div');
-            animacija.className = 'round-winner-animation';
-            animacija.setAttribute('aria-hidden', 'true');
-
-            const brojCesticaPoEfektu = {
-                ef_konfete: mnogoPobednika ? 12 : 22,
-                ef_vatromet: mnogoPobednika ? 16 : 24,
-                ef_zvezdana_prasina: mnogoPobednika ? 12 : 20,
-                ef_snezna_mecava: mnogoPobednika ? 10 : 18,
-                ef_munje: mnogoPobednika ? 6 : 10
-            };
-            const brojCestica = brojCesticaPoEfektu[pobednik.efekat] || 0;
-
-            for (let i = 0; i < brojCestica; i++) {
-                const cestica = document.createElement('span');
-
-                if (pobednik.efekat === 'ef_konfete') {
-                    cestica.style.setProperty('--particle-x', `${5 + ((i * 17) % 90)}%`);
-                    cestica.style.setProperty('--particle-delay', `${-((i * 0.13) % 1.8)}s`);
-                    cestica.style.setProperty('--particle-drift', `${((i % 5) - 2) * 16}px`);
-                    cestica.style.setProperty('--particle-rotation', `${(i * 47) % 180}deg`);
-                } else if (pobednik.efekat === 'ef_vatromet') {
-                    cestica.style.setProperty('--spark-angle', `${i * 15}deg`);
-                    cestica.style.setProperty('--particle-delay', `${-((i % 4) * 0.18)}s`);
-                } else if (pobednik.efekat === 'ef_zvezdana_prasina') {
-                    cestica.style.setProperty('--particle-x', `${7 + ((i * 29) % 86)}%`);
-                    cestica.style.setProperty('--particle-y', `${8 + ((i * 37) % 78)}%`);
-                    cestica.style.setProperty('--particle-size', `${3 + (i % 4)}px`);
-                    cestica.style.setProperty('--particle-delay', `${-((i * 0.17) % 1.6)}s`);
-                } else if (pobednik.efekat === 'ef_snezna_mecava') {
-                    cestica.textContent = '❄';
-                    cestica.style.setProperty('--particle-x', `${4 + ((i * 23) % 92)}%`);
-                    cestica.style.setProperty('--particle-delay', `${-((i * 0.19) % 2.2)}s`);
-                    cestica.style.setProperty('--particle-drift', `${((i % 7) - 3) * 10}px`);
-                    cestica.style.setProperty('--particle-duration', `${1.8 + (i % 4) * 0.28}s`);
-                } else if (pobednik.efekat === 'ef_munje') {
-                    cestica.style.setProperty('--particle-x', `${12 + ((i * 31) % 76)}%`);
-                    cestica.style.setProperty('--particle-y', `${8 + ((i * 27) % 72)}%`);
-                    cestica.style.setProperty('--bolt-rotation', `${-42 + (i % 5) * 19}deg`);
-                    cestica.style.setProperty('--bolt-length', `${22 + (i % 4) * 9}px`);
-                    cestica.style.setProperty('--particle-delay', `${-((i * 0.13) % 1.1)}s`);
-                }
-
-                animacija.appendChild(cestica);
-            }
-
-            const kruna = document.createElement('div');
-            kruna.className = 'round-winner-crown';
-            kruna.innerHTML = '<i class="kruna-ikona" aria-hidden="true"></i>';
-
+            igrac.className = 'round-winner-player';
             const ime = document.createElement('strong');
             ime.className = 'round-winner-name';
             ime.setAttribute('data-zadrzi-izvorno-pismo', 'true');
@@ -279,22 +211,14 @@ const UIManager = {
             const poeni = document.createElement('span');
             poeni.className = 'round-winner-score';
             poeni.textContent = `+${Math.max(0, Number(pobednik.poeni) || 0)} POENA`;
-
-            const efekat = document.createElement('span');
-            efekat.className = 'round-winner-effect-name';
-            const ikona = document.createElement('i');
-            ikona.className = podaciEfekta.ikona;
-            ikona.setAttribute('aria-hidden', 'true');
-            efekat.append(ikona, document.createTextNode(` ${podaciEfekta.naziv}`));
-
-            igrac.append(animacija, kruna, ime, poeni, efekat);
+            igrac.append(ime, poeni);
             lista.appendChild(igrac);
-        });
+        }
 
-        overlay.classList.remove('active', 'closing');
         overlay.setAttribute('aria-hidden', 'false');
         void overlay.offsetWidth;
         overlay.classList.add('active');
+        this.zaustaviCestice = window.EfektiPobede?.pokreni(overlay, pobednici);
 
         const trajanjePrikaza = 4600;
 
@@ -302,10 +226,8 @@ const UIManager = {
             overlay.classList.add('closing');
 
             this.tajmerZatvaranjaEfektaPobednika = setTimeout(() => {
-                overlay.classList.remove('active', 'closing');
-                overlay.setAttribute('aria-hidden', 'true');
+                this.zaustaviProslavu();
                 lista.replaceChildren();
-
                 if (typeof callback === 'function') callback();
             }, 480);
         }, trajanjePrikaza);
@@ -327,43 +249,8 @@ const UIManager = {
             return;
         }
 
-        const podaciEfekata = this.efektiPlasmana;
-
-        const napraviCestice = (kontejner, efekatId, brojCestica) => {
-            for (let i = 0; i < brojCestica; i++) {
-                const cestica = document.createElement('span');
-
-                if (efekatId === 'ef_konfete') {
-                    cestica.style.setProperty('--particle-x', `${5 + ((i * 19) % 90)}%`);
-                    cestica.style.setProperty('--particle-delay', `${-((i * 0.15) % 1.8)}s`);
-                    cestica.style.setProperty('--particle-drift', `${((i % 5) - 2) * 12}px`);
-                    cestica.style.setProperty('--particle-rotation', `${(i * 43) % 180}deg`);
-                } else if (efekatId === 'ef_vatromet') {
-                    cestica.style.setProperty('--spark-angle', `${i * (360 / brojCestica)}deg`);
-                    cestica.style.setProperty('--particle-delay', `${-((i % 4) * 0.18)}s`);
-                } else if (efekatId === 'ef_zvezdana_prasina') {
-                    cestica.style.setProperty('--particle-x', `${7 + ((i * 29) % 86)}%`);
-                    cestica.style.setProperty('--particle-y', `${8 + ((i * 37) % 78)}%`);
-                    cestica.style.setProperty('--particle-size', `${3 + (i % 4)}px`);
-                    cestica.style.setProperty('--particle-delay', `${-((i * 0.17) % 1.6)}s`);
-                } else if (efekatId === 'ef_snezna_mecava') {
-                    cestica.textContent = '❄';
-                    cestica.style.setProperty('--particle-x', `${4 + ((i * 23) % 92)}%`);
-                    cestica.style.setProperty('--particle-delay', `${-((i * 0.19) % 2.2)}s`);
-                    cestica.style.setProperty('--particle-drift', `${((i % 7) - 3) * 8}px`);
-                    cestica.style.setProperty('--particle-duration', `${1.8 + (i % 4) * 0.28}s`);
-                } else if (efekatId === 'ef_munje') {
-                    cestica.style.setProperty('--particle-x', `${12 + ((i * 31) % 76)}%`);
-                    cestica.style.setProperty('--particle-y', `${8 + ((i * 27) % 72)}%`);
-                    cestica.style.setProperty('--bolt-rotation', `${-42 + (i % 5) * 19}deg`);
-                    cestica.style.setProperty('--bolt-length', `${20 + (i % 4) * 8}px`);
-                    cestica.style.setProperty('--particle-delay', `${-((i * 0.13) % 1.1)}s`);
-                }
-
-                kontejner.appendChild(cestica);
-            }
-        };
-
+        this.zaustaviProslavu();
+        const pobednici = [];
         lista.replaceChildren();
         lista.dataset.brojIgraca = String(Math.min(igraci.length, 5));
 
@@ -375,22 +262,11 @@ const UIManager = {
             prethodniPoeni = igrac.poeni;
             prethodnoMesto = mesto;
 
-            const efekatId = igrac.efekat || 'ef_nista';
-            const podaciEfekta = podaciEfekata[efekatId] || podaciEfekata.ef_nista;
-            const kartica = document.createElement('article');
-            kartica.className = `final-ranking-player ${podaciEfekta.klasa}${igrac.isMe ? ' is-me' : ''}${mesto === 1 ? ' is-winner' : ''}`;
-
-            const animacija = document.createElement('div');
-            animacija.className = 'round-winner-animation';
-            animacija.setAttribute('aria-hidden', 'true');
-            const brojCesticaPoEfektu = {
-                ef_konfete: 14,
-                ef_vatromet: 16,
-                ef_zvezdana_prasina: 14,
-                ef_snezna_mecava: 12,
-                ef_munje: 7
-            };
-            napraviCestice(animacija, efekatId, brojCesticaPoEfektu[efekatId] || 0);
+            if (mesto === 1) pobednici.push(igrac);
+            const red = document.createElement('article');
+            red.className = 'final-ranking-player';
+            red.classList.toggle('is-me', Boolean(igrac.isMe));
+            red.classList.toggle('is-winner', mesto === 1);
 
             const oznakaMesta = document.createElement('div');
             oznakaMesta.className = `final-ranking-place place-${Math.min(mesto, 4)}`;
@@ -429,15 +305,8 @@ const UIManager = {
             statistika.append(poeni, pojmovi);
             podaci.append(ime, statistika);
 
-            const nazivEfekta = document.createElement('span');
-            nazivEfekta.className = 'final-ranking-effect-name';
-            const efekatIkona = document.createElement('i');
-            efekatIkona.className = podaciEfekta.ikona;
-            efekatIkona.setAttribute('aria-hidden', 'true');
-            nazivEfekta.append(efekatIkona, document.createTextNode(` ${podaciEfekta.naziv}`));
-
-            kartica.append(animacija, oznakaMesta, podaci, nazivEfekta);
-            lista.appendChild(kartica);
+            red.append(oznakaMesta, podaci);
+            lista.appendChild(red);
         });
 
         const baza = Math.max(0, Math.floor(Number(mojiTacniPojmovi) || 0));
@@ -467,10 +336,10 @@ const UIManager = {
             status: baza > 0 ? 'spreman' : 'bez_pojmova'
         });
 
-        overlay.classList.remove('closing');
         overlay.setAttribute('aria-hidden', 'false');
         void overlay.offsetWidth;
         overlay.classList.add('active');
+        this.zaustaviCestice = window.EfektiPobede?.pokreni(overlay, pobednici);
     },
 
     azurirajKonacniBonus: function(podaci = {}) {
@@ -528,10 +397,8 @@ const UIManager = {
         if (!overlay) return;
 
         overlay.classList.add('closing');
-        setTimeout(() => {
-            overlay.classList.remove('active', 'closing');
-            overlay.setAttribute('aria-hidden', 'true');
-        }, 360);
+        clearTimeout(this.tajmerZatvaranjaPlasmana);
+        this.tajmerZatvaranjaPlasmana = setTimeout(() => this.zaustaviProslavu(), 360);
     },
 
     podesiTabluZaIgru: function(mod, slovo, tipOnlineModa = '') {

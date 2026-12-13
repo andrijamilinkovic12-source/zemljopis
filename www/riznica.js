@@ -20,8 +20,8 @@ const RiznicaManager = {
             { id: 'tema_predmet', naziv: 'Predmet', cena: 850, kupljeno: false, opremljeno: false, ikona: 'fa-box-open', slikaTeme: 'assets/riznica-tema-predmet-clay-3d.png' }
         ],
         efekti: [
-            { id: 'ef_nista', naziv: 'Bez efekta', cena: 0, kupljeno: true, opremljeno: true, ikona: 'fa-ban', slika: 'assets/riznica-efekat-nista-clay-3d-v2.png' },
-            { id: 'ef_konfete', naziv: 'Konfete pobede', cena: 300, kupljeno: false, opremljeno: false, ikona: 'fa-wand-magic-sparkles', slika: 'assets/riznica-efekat-konfete-clay-3d-v2.png' },
+            { id: 'ef_nista', naziv: 'Bez efekta', cena: 0, kupljeno: true, opremljeno: true, ikona: 'bez-efekta-ikona', slika: 'assets/riznica-efekat-nista-clay-3d-v2.png' },
+            { id: 'ef_konfete', naziv: 'Konfete pobede', cena: 300, kupljeno: false, opremljeno: false, ikona: 'konfete-ikona', slika: 'assets/riznica-efekat-konfete-clay-3d-v2.png' },
             { id: 'ef_vatromet', naziv: 'Vatromet', cena: 800, kupljeno: false, opremljeno: false, ikona: 'fa-fire', slika: 'assets/riznica-efekat-vatromet-clay-3d-v2.png' },
             { id: 'ef_zvezdana_prasina', naziv: 'Zvezdana prašina', cena: 600, kupljeno: false, opremljeno: false, ikona: 'zvezda-ikona', slika: 'assets/riznica-efekat-zvezdana-prasina-clay-3d-v2.png' },
             { id: 'ef_snezna_mecava', naziv: 'Snežna mećava', cena: 750, kupljeno: false, opremljeno: false, ikona: 'fa-snowflake', slika: 'assets/riznica-efekat-snezna-mecava-clay-3d-v2.png' },

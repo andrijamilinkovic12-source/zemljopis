@@ -8,9 +8,29 @@ Ikone prate stil **3D Soft Clay Mat**. Zadržavamo siluetu i prepoznatljivu akce
 
 ## Logotip Zemljopis
 
+[Lebdeći medaljon](www/assets/zemljopis-splash-logo-clay-3d-v5.png) koristi jedan providni PNG od 512 × 512 px. Oko globusa i osmokrake ruže kompasa nalaze se Grad, Planina, Biljka, Životinja, Predmet i Reka, redom od gornjeg levog polja u smeru kazaljke na satu. [Three.js prikaz](www/splash-logo-3d.js) koristi istu sliku kao teksturu i dodaje reljef oboda, pregrada, globusa i kompasa. PNG ostaje vidljiv dok se 3D prikaz učitava ili ako WebGL nije dostupan. Medaljon lebdi bez rotacije, a uz uključeno smanjeno kretanje miruje.
+
+Za početno slovo koristimo [latiničko Z](www/assets/zemljopis-z-latinica-clay-3d.png) i [ćiriličko З](www/assets/zemljopis-z-cirilica-clay-3d.png). Oba tamnoplava slova imaju providnu pozadinu i iste dimenzije od 168 × 192 px. Atribut `data-pismo` na elementu `body` bira isti znak na početnom ekranu i na vratima.
+
 [Slovo E](www/assets/zemljopis-e-clay-3d.png) ima oblik plave reke sa otvorenom petljom i zaobljenim krajevima. Isti providni PNG od 192 × 128 px koristimo na početnom ekranu i na vratima pri ulasku u igru, na latinici i ćirilici.
 
 [Slovo M](www/assets/zemljopis-m-clay-3d.png) čine dve planine sa krem snežnim vrhovima. Viša plava planina je levo, a niža narandžasta desno. Na početnom ekranu i na vratima koristimo isti providni PNG od 192 × 118 px u oba pisma.
+
+Zeleno **LJ** se na početnom ekranu pojavljuje kao celina. Za vrata koristimo [L](www/assets/zemljopis-l-latinica-clay-3d.png) na levom i [J](www/assets/zemljopis-j-latinica-clay-3d.png) na desnom krilu. Oba PNG-a imaju 152 × 192 px. U ćirilici je [Љ](www/assets/zemljopis-lj-cirilica-clay-3d.png) jedan providni PNG od 312 × 192 px koji ostaje na levom krilu, a zasebno J se skriva.
+
+[Slovo O](www/assets/zemljopis-o-clay-3d.png) prikazuje plavi globus sa krem obodom i osmokrakom ružom kompasa po uzoru na središte velikog logotipa. Isti providni PNG od 192 × 192 px koristimo na početnom ekranu i na vratima u oba pisma.
+
+Roze [latiničko P](www/assets/zemljopis-p-latinica-clay-3d.png) i [ćiriličko П](www/assets/zemljopis-p-cirilica-clay-3d.png) koriste providne PNG slike od 176 × 192 px. Na početnom ekranu i na desnom krilu vrata oba znaka zauzimaju isti prostor između globusa i slova I ili И.
+
+Zlatno [latiničko I](www/assets/zemljopis-i-latinica-clay-3d.png) ima providni PNG od 96 × 192 px, a [ćiriličko И](www/assets/zemljopis-i-cirilica-clay-3d.png) od 192 × 192 px. Na početnom ekranu i na desnom krilu vrata slova imaju istu visinu, a širina se prilagođava pismu.
+
+Ljubičasto [latiničko S](www/assets/zemljopis-s-latinica-clay-3d.png) ima 160 × 192 px, a [ćiriličko С](www/assets/zemljopis-s-cirilica-clay-3d.png) 176 × 192 px. Oba završavaju natpis na početnom ekranu i na desnom krilu vrata. Sva slova logotipa prikazujemo kao providne PNG slike.
+
+## Globusi i karte sveta
+
+Za oblik i položaj kopna koristimo [geografske podatke igre](www/assets/world-boundaries.README.md). Na malim ikonama pojednostavljujemo obale i izostavljamo sitna ostrva. Zadržavamo međusobni položaj kontinenata i prikazujemo samo kopno vidljivo iz izabranog ugla.
+
+Za slovo O uzor je pogled na Atlantik sa središtem na 12° severne širine i 28° zapadne dužine. Amerike su levo, Evropa i Afrika desno, a Grenland je iznad severnog Atlantika. Kompas je izdignut iznad karte.
 
 ## Pozadina glavnog menija
 
@@ -74,11 +94,11 @@ Prednji žeton na [ikoni sobe Tokeni](www/assets/status-tokeni-clay-3d-v2.png) s
 
 [Zvezda dostignuća](www/assets/zvezda-dostignuca-clay-3d.png) je zajednički vizuelni znak za otključano dostignuće. Ima pet zaobljenih krakova, jedan vrh okrenut nagore, krem lice sa blagim reljefom i zlatnu ivicu. U drugim ikonama koristimo isti oblik i boje. Postolje pripada polici u [Sobi trofeja](www/assets/soba-trofeja-clay-3d-navy-v4.png).
 
-Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca-clay-3d-192.png) u uvodima Top liste i Dnevnog izazova, uz poene i uz naziv efekta „Zvezdana prašina”. U odeljku „Tvoj plasman” zvezda označava plasman od četvrtog mesta nadalje. Prva tri mesta imaju medalje.
+Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca-clay-3d-192.png) u uvodima Top liste i Dnevnog izazova, uz poene i oko krune pobednika runde. Isti PNG svetluca u efektu „Zvezdana prašina”. U odeljku „Tvoj plasman” zvezda označava plasman od četvrtog mesta nadalje. Prva tri mesta imaju medalje.
 
 ## Munja
 
-[Univerzalna munja](www/assets/munja-clay-3d.png) ima svetložuto lice i zaobljen zlatni obod. Klasa `munja-ikona` koristi isti providni PNG od 192 × 192 px u uvodima Tokena i Zemljopis kviza, na dugmetu „Započni duel”, iznad oznake VS i uz naziv efekta „Električne munje”. Kartica u Riznici zadržava svoju ilustraciju efekta.
+[Univerzalna munja](www/assets/munja-clay-3d.png) ima svetložuto lice i zaobljen zlatni obod. Klasa `munja-ikona` koristi isti providni PNG od 192 × 192 px u uvodima Tokena i Zemljopis kviza, na dugmetu „Započni duel” i iznad oznake VS. Kartica u Riznici zadržava svoju ilustraciju efekta.
 
 ## Zaštita od varanja
 
@@ -95,6 +115,12 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 ## Zabrana
 
 [Zabrana](www/assets/zabrana-clay-3d.png) je koralnocrveni precrtani krug sa zlatnim obodom. Klasa `zabrana-ikona` prikazuje providni PNG od 192 × 192 px uz status „Izbačen” tokom runde. Opcija „Bez efekta” u Riznici zadržava svoju neutralnu ikonu.
+
+## Efekti pobede
+
+Pobednik runde se prikazuje preko celog ekrana uz krunu, nadimak i osvojene poene. Konačan plasman zadržava redosled, mesta, poene i broj tačnih odgovora svih igrača. Na oba ekrana [animacija](www/efekti-pobede.js) prati izabrane efekte osvajača prvog mesta. Pri izjednačenju svaki različit efekat pokrećemo jednom. Nazivi i medaljoni efekata ostaju u Riznici.
+
+[Konfete pobede](www/assets/konfete-cestice-clay-3d.png) koriste devet oblika u jednom providnom PNG-u od 288 × 288 px. Svaka čestica ima svoj položaj, brzinu, veličinu i ugao. Prvi talas izleće sa obe strane, a ostale konfete padaju odozgo. „Bez efekta” ne pokreće čestice. Uz smanjeno kretanje prikazujemo rezultate bez animacije čestica.
 
 ## Rezultati
 
@@ -171,6 +197,8 @@ Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca
 [Na mreži](www/assets/na-mrezi-clay-3d.png) prikazuje četiri izdignute krem crtice signala na tirkiznoj podlozi. Providni PNG od 192 × 192 px stoji iznad natpisa „NA MREŽI” u uvodu Igrača uživo.
 
 ## Profil
+
+Za prijavu i povezivanje profila koristimo [zvanični Google PNG](www/assets/google-signin.png) iz [Google paketa za prijavu](https://developers.google.com/identity/branding-guidelines). Okrugla svetla varijanta za Android i veb prikazuje se u originalnim bojama na 30 × 30 px. Dok je prijava u toku, dugme prikazuje [peščani sat](www/assets/pescani-sat-clay-3d.png) iz igre.
 
 [Podešavanja profila](www/assets/podesavanja-profil-clay-3d.png) prikazuju mint figuru sa zlatnim zupčanikom, tamnoplavim prstenom i krem sredinom. Isti providni PNG od 192 × 192 px koristimo na kartici „Profil” i u uvodu podešavanja.
 

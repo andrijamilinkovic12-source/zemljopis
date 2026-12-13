@@ -226,8 +226,7 @@ body {
     overflow: hidden;
 }
 
-.login-brand-mark img,
-.splash-brand-logo {
+.login-brand-mark img {
     width: 70%;
     height: 70%;
     object-fit: contain;
@@ -503,7 +502,7 @@ body {
 .profile-setup-google {
     width: 100%;
     min-height: 52px;
-    padding: 0.78rem 0.95rem;
+    padding: 0.55rem 0.95rem;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -517,9 +516,21 @@ body {
     cursor: pointer;
 }
 
-.profile-setup-google i {
-    color: #f5af19;
-    font-size: 1rem;
+.google-signin-ikona {
+    flex: none;
+    object-fit: contain;
+}
+
+.google-login-ready,
+.google-login-pending {
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+}
+
+.login-google-action[aria-busy="true"] .google-login-ready,
+.login-google-action:not([aria-busy="true"]) .google-login-pending {
+    display: none;
 }
 
 .profile-setup-google:disabled {
@@ -1412,6 +1423,8 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 
 .zvezda-ikona,
 .munja-ikona,
+.bez-efekta-ikona,
+.konfete-ikona,
 .sat-ikona,
 .zvono-ikona,
 .grafikon-ikona,
@@ -1429,6 +1442,11 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 
 .zvezda-ikona { background-image: url("assets/zvezda-dostignuca-clay-3d-192.png"); }
 .munja-ikona { background-image: url("assets/munja-clay-3d.png"); }
+.bez-efekta-ikona { background-image: url("assets/bez-efekta-clay-3d.png"); }
+.konfete-ikona {
+    width: 1.1rem;
+    background-image: url("assets/konfete-pobede-clay-3d.png");
+}
 .sat-ikona { background-image: url("assets/sat-clay-3d.png"); }
 .zvono-ikona { background-image: url("assets/zvono-clay-3d.png"); }
 .grafikon-ikona {
@@ -1658,11 +1676,6 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     background: rgba(56, 239, 125, 0.12);
     color: #38ef7d;
     font-size: 0.88rem;
-}
-
-.profile-choice.google .profile-choice-icon {
-    background: rgba(66, 133, 244, 0.14);
-    color: #4285f4;
 }
 
 .profil-izmena-ikona {
@@ -8367,82 +8380,41 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 .splash-brand-mark-3d {
-    --splash-logo-glow: rgba(var(--theme-primary-rgb, 63, 145, 186), 0.2);
     width: clamp(106px, 27vw, 154px);
+    position: relative;
     border: 0;
-    border-radius: 50%;
     background: transparent;
     box-shadow: none;
     overflow: visible;
-    position: relative;
-    isolation: isolate;
 }
 
-.splash-brand-mark-3d::before,
-.splash-brand-mark-3d::after {
-    content: "";
+/* Isti prečnik i ista putanja pre i posle učitavanja 3D reljefa. */
+.splash-medallion {
     position: absolute;
-    inset: 8%;
+    inset: -6.5%;
+    overflow: hidden;
     border-radius: 50%;
+    box-shadow: 0 9px 15px rgba(58, 51, 46, 0.22), 0 2px 4px rgba(58, 51, 46, 0.12);
+    animation: splashMedallionFloat 4.65s ease-in-out infinite;
+}
+
+.splash-logo-canvas,
+.splash-brand-fallback {
+    position: absolute;
+    inset: -1.2%;
+    width: 102.4%;
+    height: 102.4%;
+    display: block;
     pointer-events: none;
 }
 
-.splash-brand-mark-3d::before {
-    background:
-        radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.16), transparent 22%),
-        radial-gradient(circle, rgba(var(--theme-primary-rgb, 63, 145, 186), 0.1), transparent 62%);
-    filter: blur(5px);
-    transform: scale(1.18);
-    opacity: 0.72;
-}
-
-.splash-brand-mark-3d::after {
-    border: 1px solid rgba(255, 244, 217, 0.36);
-    box-shadow:
-        0 14px 26px rgba(70, 88, 104, 0.22),
-        0 0 22px var(--splash-logo-glow),
-        inset 0 0 14px rgba(255, 244, 217, 0.1);
-    transform: scale(0.92);
-}
-
 .splash-logo-canvas {
-    position: absolute;
-    inset: -17%;
-    z-index: 2;
-    width: 134%;
-    height: 134%;
-    display: block;
     opacity: 0;
-    transition: opacity 0.35s ease;
-    filter: saturate(1.04) contrast(1.05);
-}
-
-.splash-brand-fallback {
-    position: relative;
-    z-index: 1;
-    width: 96%;
-    height: 96%;
-    border-radius: 50%;
-    object-fit: cover;
-    opacity: 1;
-    transform: translateZ(0);
-    filter:
-        drop-shadow(0 12px 16px rgba(70, 88, 104, 0.24))
-        drop-shadow(0 0 10px rgba(var(--theme-primary-rgb, 63, 145, 186), 0.14));
-    transition: opacity 0.25s ease, transform 0.35s ease;
+    transition: opacity 0.28s ease;
 }
 
 .splash-brand-mark-3d.is-ready .splash-logo-canvas {
     opacity: 1;
-}
-
-.splash-brand-mark-3d.is-ready .splash-brand-fallback {
-    opacity: 0;
-    transform: scale(0.92);
-}
-
-.splash-brand-mark-3d.is-fallback .splash-brand-fallback {
-    animation: splashFallbackFloat 3.6s ease-in-out infinite;
 }
 
 .splash-logo {
@@ -8493,11 +8465,6 @@ body.keyboard-open .dnevni-input-group input {
 
 /* ZAJEDNIČKI STIL ZA SVA SLOVA I IKONICE (Samo animacija i pozicija) */
 .splash-logo span {
-    --clay-highlight: #416b9b;
-    --clay-face: #254e7d;
-    --clay-accent: #183d67;
-    --clay-side: #102f53;
-    --clay-base: #0b243f;
     opacity: 0; 
     transform: translateY(24px) rotateX(34deg) rotateZ(-2deg) scale(0.72); 
     transform-origin: 50% 78%;
@@ -8512,93 +8479,6 @@ body.keyboard-open .dnevni-input-group input {
     animation-delay: calc(var(--i) * 0.3s); 
 }
 
-.splash-logo span:nth-child(1) {
-    --clay-highlight: #416b9b;
-    --clay-face: #254e7d;
-    --clay-accent: #183d67;
-    --clay-side: #102f53;
-    --clay-base: #0b243f;
-}
-
-.splash-logo span:nth-child(4) {
-    --clay-highlight: #42b894;
-    --clay-face: #168f72;
-    --clay-accent: #10765f;
-    --clay-side: #0c604f;
-    --clay-base: #08483f;
-}
-
-.splash-logo span:nth-child(6) {
-    --clay-highlight: #f37d9c;
-    --clay-face: #df4a7c;
-    --clay-accent: #bd376d;
-    --clay-side: #96305f;
-    --clay-base: #72294e;
-}
-
-.splash-logo span:nth-child(7) {
-    --clay-highlight: #ffe2b8;
-    --clay-face: #f3cb91;
-    --clay-accent: #dca869;
-    --clay-side: #b87c4d;
-    --clay-base: #86553d;
-}
-
-.splash-logo span:nth-child(8) {
-    --clay-highlight: #a98ad4;
-    --clay-face: #765ab4;
-    --clay-accent: #5f479a;
-    --clay-side: #493a7c;
-    --clay-base: #362f61;
-}
-
-.splash-logo span:nth-child(9) {
-    --clay-highlight: #d8efc8;
-    --clay-face: #7fb866;
-    --clay-side: #5d9557;
-    --clay-base: #3f684d;
-}
-
-/* GRADIENT ZA OBIČNA SLOVA (Z, L, J, P, I, S) */
-.splash-logo span:not(.icon-letter) {
-    background: linear-gradient(148deg, var(--clay-highlight) 0%, var(--clay-face) 31%, var(--clay-accent) 61%, var(--clay-side) 84%, var(--clay-base) 100%);
-    -webkit-background-clip: text; 
-    background-clip: text;
-    -webkit-text-fill-color: transparent; 
-    color: transparent;
-    text-shadow: none;
-}
-
-.splash-logo span:not(.icon-letter)::before {
-    content: attr(data-letter);
-    position: absolute;
-    inset: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: inherit;
-    font: inherit;
-    font-weight: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
-    pointer-events: none;
-}
-
-.splash-logo span:not(.icon-letter)::before {
-    z-index: -1;
-    color: var(--clay-side);
-    -webkit-text-fill-color: var(--clay-side);
-    transform: translateY(0.085em);
-    text-shadow:
-        0 0.035em 0 var(--clay-base),
-        0 0.08em 0.06em rgba(55, 55, 58, 0.13);
-}
-
-.splash-logo span:not(.icon-letter)::after {
-    content: none;
-    display: none;
-}
-
 .splash-logo span.icon-letter {
     width: 1.17em;
     height: 1em;
@@ -8608,8 +8488,92 @@ body.keyboard-open .dnevni-input-group input {
     filter: none;
 }
 
+.splash-logo span.logo-z,
+.door-logo-letter.logo-z {
+    width: 0.76em;
+    min-width: 0.76em;
+    background: url('assets/zemljopis-z-latinica-clay-3d.png') center calc(50% + 0.06em) / contain no-repeat;
+}
+
+body[data-pismo="cirilica"] .logo-z {
+    background-image: url('assets/zemljopis-z-cirilica-clay-3d.png');
+}
+
+/* LJ ulazi kao jedno slovo, a pri otvaranju vrata svako krilo nosi svoj deo. */
+.splash-logo span.logo-lj,
+.door-logo-letter.logo-l,
+.door-logo-letter.logo-j {
+    --logo-l: url('assets/zemljopis-l-latinica-clay-3d.png');
+    --logo-j: url('assets/zemljopis-j-latinica-clay-3d.png');
+    background-position: center calc(50% + 0.06em);
+    background-repeat: no-repeat;
+    background-size: 0.69em auto;
+}
+
+.splash-logo span.logo-lj {
+    width: 1.44em;
+    min-width: 1.44em;
+    background-image: var(--logo-l), var(--logo-j);
+    background-position-x: left, right;
+}
+
+.door-logo-letter.logo-l,
+.door-logo-letter.logo-j {
+    width: 0.69em;
+    min-width: 0.69em;
+}
+
+.door-logo-letter.logo-l { background-image: var(--logo-l); }
+.door-logo-letter.logo-j { background-image: var(--logo-j); }
+
+body[data-pismo="cirilica"] :is(.logo-lj, .logo-l) {
+    width: 1.42em;
+    min-width: 1.42em;
+    background-image: url('assets/zemljopis-lj-cirilica-clay-3d.png');
+    background-position-x: center;
+    background-size: contain;
+}
+
+.splash-logo span.logo-p,
+.door-logo-letter.logo-p {
+    width: 0.8em;
+    min-width: 0.8em;
+    background: url('assets/zemljopis-p-latinica-clay-3d.png') center calc(50% + 0.06em) / contain no-repeat;
+}
+
+body[data-pismo="cirilica"] .logo-p {
+    background-image: url('assets/zemljopis-p-cirilica-clay-3d.png');
+}
+
+.splash-logo span.logo-i,
+.door-logo-letter.logo-i {
+    width: 0.435em;
+    min-width: 0.435em;
+    background: url('assets/zemljopis-i-latinica-clay-3d.png') center calc(50% + 0.06em) / contain no-repeat;
+}
+
+body[data-pismo="cirilica"] .logo-i {
+    width: 0.87em;
+    min-width: 0.87em;
+    background-image: url('assets/zemljopis-i-cirilica-clay-3d.png');
+}
+
+.splash-logo span.logo-s,
+.door-logo-letter.logo-s {
+    width: 0.725em;
+    min-width: 0.725em;
+    background: url('assets/zemljopis-s-latinica-clay-3d.png') center calc(50% + 0.06em) / contain no-repeat;
+}
+
+body[data-pismo="cirilica"] .logo-s {
+    width: 0.8em;
+    min-width: 0.8em;
+    background-image: url('assets/zemljopis-s-cirilica-clay-3d.png');
+}
+
 .logo-river-e,
-.logo-mountains-m {
+.logo-mountains-m,
+.logo-globe-o {
     width: 100%;
     height: 100%;
     display: block;
@@ -8622,25 +8586,10 @@ body.keyboard-open .dnevni-input-group input {
     width: 1.52em;
 }
 
-.splash-logo span.custom-o {
+.splash-logo span.custom-o,
+.door-logo-o {
     width: 1em;
-    height: 1em;
-    overflow: hidden;
-    border-radius: 50%;
-}
-
-.splash-logo-source {
-    position: absolute;
-    display: block;
-    max-width: none;
-    height: auto;
-    pointer-events: none;
-}
-
-.custom-o .splash-o-source {
-    width: 256%;
-    left: -78.3%;
-    top: -76.2%;
+    min-width: 1em;
 }
 
 @keyframes popInClayLetter {
@@ -8681,9 +8630,9 @@ body.keyboard-open .dnevni-input-group input {
     }
 }
 
-@keyframes splashFallbackFloat {
-    0%, 100% { transform: translateY(0) rotate(-1deg); }
-    50% { transform: translateY(-4px) rotate(1deg); }
+@keyframes splashMedallionFloat {
+    0%, 100% { transform: translateY(1.3%); }
+    50% { transform: translateY(-1.3%); }
 }
 
 @media (max-width: 340px), (max-height: 620px) {
@@ -8694,13 +8643,15 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .splash-brand-mark-3d.is-fallback .splash-brand-fallback {
+    .splash-brand-mark-3d,
+    .splash-medallion {
         animation: none;
+        opacity: 1;
+        transform: none;
     }
 
-    .splash-logo-canvas,
-    .splash-brand-fallback {
-        transition-duration: 0.01ms;
+    .splash-logo-canvas {
+        transition: none;
     }
 }
 
@@ -9157,11 +9108,6 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 .door-word-right { left: var(--door-word-balance); }
 
 .door-logo-letter {
-    --door-clay-highlight: #416b9b;
-    --door-clay-face: #254e7d;
-    --door-clay-accent: #183d67;
-    --door-clay-side: #102f53;
-    --door-clay-base: #0b243f;
     position: relative;
     z-index: 0;
     isolation: isolate;
@@ -9178,35 +9124,6 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     display: none !important;
 }
 
-.door-logo-letter:not(.door-logo-icon) {
-    color: transparent;
-    background: linear-gradient(148deg, var(--door-clay-highlight) 0%, var(--door-clay-face) 31%, var(--door-clay-accent) 61%, var(--door-clay-side) 84%, var(--door-clay-base) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.door-logo-letter:not(.door-logo-icon)::before {
-    content: attr(data-letter);
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: inherit;
-    color: var(--door-clay-side);
-    -webkit-text-fill-color: var(--door-clay-side);
-    transform: translateY(0.085em);
-    text-shadow: 0 0.035em 0 var(--door-clay-base), 0 0.08em 0.06em rgba(55, 55, 58, 0.13);
-}
-
-.door-logo-blue { --door-clay-highlight: #416b9b; --door-clay-face: #254e7d; --door-clay-accent: #183d67; --door-clay-side: #102f53; --door-clay-base: #0b243f; }
-.door-logo-green { --door-clay-highlight: #42b894; --door-clay-face: #168f72; --door-clay-accent: #10765f; --door-clay-side: #0c604f; --door-clay-base: #08483f; }
-.door-logo-pink { --door-clay-highlight: #f37d9c; --door-clay-face: #df4a7c; --door-clay-accent: #bd376d; --door-clay-side: #96305f; --door-clay-base: #72294e; }
-.door-logo-gold { --door-clay-highlight: #ffe2b8; --door-clay-face: #f3cb91; --door-clay-accent: #dca869; --door-clay-side: #b87c4d; --door-clay-base: #86553d; }
-.door-logo-purple { --door-clay-highlight: #a98ad4; --door-clay-face: #765ab4; --door-clay-accent: #5f479a; --door-clay-side: #493a7c; --door-clay-base: #362f61; }
-
 .door-logo-icon { height: 1em; }
 
 .door-logo-e {
@@ -9217,27 +9134,6 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 .door-logo-m {
     width: 1.52em;
     min-width: 1.52em;
-}
-
-.door-logo-o {
-    width: 1em;
-    min-width: 1em;
-    overflow: hidden;
-    border-radius: 50%;
-}
-
-.door-logo-source {
-    position: absolute;
-    display: block;
-    max-width: none;
-    height: auto;
-    pointer-events: none;
-}
-
-.door-logo-o .door-o-source {
-    width: 256%;
-    left: -78.3%;
-    top: -76.2%;
 }
 
 .door-category-watermarks {
@@ -9732,496 +9628,204 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     }
 }
 
-.round-winner-effect {
+.round-winner-effect,
+.final-ranking-overlay {
     position: absolute;
     inset: 0;
     z-index: 10020;
-    display: grid;
-    place-items: center;
     overflow: hidden;
+    isolation: isolate;
     visibility: hidden;
     opacity: 0;
-    pointer-events: none;
-    color: var(--theme-text, #ffffff);
+    color: #fff;
     background:
-        radial-gradient(circle at 50% 44%, rgba(var(--theme-primary-rgb, 56, 239, 125), 0.16), transparent 42%),
-        rgba(3, 10, 7, 0.97);
+        radial-gradient(ellipse at 50% 33%, #265e9b 0%, transparent 53%),
+        radial-gradient(ellipse at 50% 115%, #125265, transparent 50%),
+        linear-gradient(165deg, #132e58, #0d1d40 60%, #091933);
+    text-shadow: 0 2px 6px #071737b3;
+    --pobeda-vrh: max(14px, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    --pobeda-dno: max(14px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
 }
 
-.round-winner-effect.active {
+.round-winner-effect.active,
+.final-ranking-overlay.active {
     visibility: visible;
-    animation: roundWinnerOverlayIn 0.5s ease-out forwards;
+    opacity: 1;
+    animation: pobedaUlaz 0.42s ease-out;
 }
 
-.round-winner-effect.closing {
-    animation: roundWinnerOverlayOut 0.46s ease-in forwards;
-}
+.round-winner-effect.closing { animation: pobedaIzlaz 0.46s ease-in forwards; }
+.final-ranking-overlay.closing { animation: pobedaIzlaz 0.34s ease-in forwards; }
 
-.round-winner-grid {
+@keyframes pobedaUlaz { from { opacity: 0; } }
+@keyframes pobedaIzlaz { to { opacity: 0; } }
+
+.pobeda-cestice {
     position: absolute;
     inset: 0;
-    background-image:
-        linear-gradient(rgba(var(--theme-primary-rgb, 56, 239, 125), 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(var(--theme-primary-rgb, 56, 239, 125), 0.05) 1px, transparent 1px);
-    background-size: 34px 34px;
-    mask-image: radial-gradient(circle at center, #000 12%, transparent 78%);
-    -webkit-mask-image: radial-gradient(circle at center, #000 12%, transparent 78%);
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 52% 31% at center, #0002 15%, #000 98%);
+    -webkit-mask-image: radial-gradient(ellipse 52% 31% at center, #0002 15%, #000 98%);
+}
+
+.round-winner-effect {
+    display: grid;
+    place-items: center;
+    padding: var(--pobeda-vrh) max(16px, env(safe-area-inset-right), var(--safe-area-inset-right, 0px))
+        var(--pobeda-dno) max(16px, env(safe-area-inset-left), var(--safe-area-inset-left, 0px));
 }
 
 .round-winner-stage {
     position: relative;
-    z-index: 2;
-    width: min(760px, calc(100% - 32px));
-    display: grid;
-    justify-items: center;
-    gap: 14px;
-}
-
-.round-winner-round {
-    color: var(--theme-muted, #a8b8af);
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.18rem;
-}
-
-.round-winner-heading {
-    display: grid;
-    justify-items: center;
-    gap: 8px;
+    width: min(100%, 580px);
     text-align: center;
-}
-
-.round-winner-medal {
-    width: min(2.75rem, 6vh);
-    aspect-ratio: 1;
-    filter: drop-shadow(0 0 12px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.6));
-    animation: roundWinnerTitlePulse 1.2s ease-in-out infinite;
-}
-
-.round-winner-heading h2 {
-    margin: 0;
-    color: var(--theme-text, #ffffff);
-    font-size: 1.35rem;
-    line-height: 1.2;
-    letter-spacing: 0.08rem;
-    text-shadow: var(--theme-title-shadow, 0 0 15px rgba(56, 239, 125, 0.35));
-}
-
-.round-winner-list {
-    width: 100%;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.round-winner-list[data-broj-pobednika="1"] {
-    width: min(360px, 100%);
-    grid-template-columns: 1fr;
-}
-
-.round-winner-list[data-broj-pobednika="5"] {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 8px;
-}
-
-.round-winner-list[data-broj-pobednika="5"] .round-winner-player:nth-child(-n + 2) {
-    grid-column: span 3;
-}
-
-.round-winner-list[data-broj-pobednika="5"] .round-winner-player:nth-child(n + 3) {
-    grid-column: span 2;
-}
-
-.round-winner-list[data-broj-pobednika="5"] .round-winner-player {
-    min-height: 158px;
-    gap: 6px;
-    padding: 14px 8px 12px;
-}
-
-.round-winner-list[data-broj-pobednika="5"] .round-winner-crown {
-    width: 38px;
-    height: 38px;
-}
-
-.round-winner-list[data-broj-pobednika="5"] .round-winner-name {
-    font-size: 0.86rem;
-}
-
-.round-winner-list[data-broj-pobednika="5"] .round-winner-score {
-    font-size: 0.96rem;
-}
-
-.round-winner-list[data-broj-pobednika="5"] .round-winner-effect-name {
-    font-size: 0.52rem;
-    line-height: 1.2;
-}
-
-.round-winner-player {
-    position: relative;
-    min-width: 0;
-    min-height: 190px;
-    overflow: hidden;
-    display: grid;
-    align-content: center;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    gap: 8px;
-    padding: 22px 12px 18px;
-    border: 1px solid rgba(var(--theme-primary-rgb, 56, 239, 125), 0.28);
-    border-radius: 8px;
-    background:
-        linear-gradient(145deg, rgba(var(--theme-primary-rgb, 56, 239, 125), 0.13), transparent 52%),
-        var(--theme-panel, rgba(8, 23, 15, 0.92));
-    box-shadow:
-        0 18px 45px rgba(0, 0, 0, 0.38),
-        inset 0 0 30px rgba(var(--theme-primary-rgb, 56, 239, 125), 0.05);
-    opacity: 0;
-    transform: translateY(18px) scale(0.96);
-    animation: roundWinnerPlayerIn 0.55s var(--winner-delay, 0s) cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    gap: clamp(10px, 2.2vh, 24px);
 }
 
-.round-winner-player.is-me {
-    border-color: rgba(var(--theme-accent-rgb, 245, 175, 25), 0.62);
-    box-shadow:
-        0 18px 45px rgba(0, 0, 0, 0.4),
-        0 0 28px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.16),
-        inset 0 0 28px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.06);
+.round-winner-round, .final-ranking-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9em;
+    color: #c0edff;
+    font-size: clamp(0.74rem, 1.7vh, 1rem);
+    font-weight: 800;
+    letter-spacing: 0.18em;
 }
 
-.round-winner-animation {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
+:is(.round-winner-round, .final-ranking-kicker)::before,
+:is(.round-winner-round, .final-ranking-kicker)::after {
+    content: "";
+    width: 3em;
+    height: 2px;
+    background: linear-gradient(to right, transparent, #a8e6ffab);
 }
+
+:is(.round-winner-round, .final-ranking-kicker)::after { transform: scaleX(-1); }
 
 .round-winner-crown {
     position: relative;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 2px solid #ffd478;
-    background: linear-gradient(145deg, #324e73, #19283f);
-    box-shadow: 0 0 22px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3em;
+    font-size: min(9vw, 5vh, 50px);
+    padding-block: 0.4em;
+}
+
+.round-winner-crown::before {
+    content: "";
+    position: absolute;
+    width: 14em;
+    aspect-ratio: 1;
+    background: repeating-conic-gradient(from 5deg, #b5edff21 0deg, transparent 11deg, transparent 20deg);
+    mask-image: radial-gradient(circle, #000 14%, transparent 67%);
+    -webkit-mask-image: radial-gradient(circle, #000 14%, transparent 67%);
+    pointer-events: none;
 }
 
 .round-winner-crown .kruna-ikona {
-    width: 88%;
+    width: 4.2em;
+    filter: drop-shadow(0 6px 3px #061c4066) drop-shadow(0 0 20px #ffcd534a);
 }
 
-.round-winner-name {
+.round-winner-crown .zvezda-ikona { width: 0.84em; transform: rotate(-18deg) translateY(0.55em); }
+.round-winner-crown .zvezda-ikona:last-child { transform: rotate(18deg) translateY(0.55em); }
+
+.round-winner-stage h2 {
     position: relative;
-    z-index: 2;
-    display: block;
-    width: 100%;
-    overflow: hidden;
-    color: var(--theme-text, #ffffff);
-    font-size: 1.08rem;
+    z-index: 1;
+    font-size: clamp(0.85rem, 4.1vw, 1.3rem);
+    letter-spacing: 0.12em;
     line-height: 1.25;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+}
+
+.round-winner-list {
+    width: min(92%, 400px);
+    display: grid;
+    gap: clamp(6px, 1.7vh, 20px);
+}
+
+.round-winner-list[data-broj-pobednika="1"] { width: 100%; }
+
+.round-winner-list:not([data-broj-pobednika="1"]) {
+    position: relative;
+    isolation: isolate;
+}
+
+.round-winner-list:not([data-broj-pobednika="1"])::before {
+    content: "";
+    position: absolute;
+    inset: -22px -35%;
+    background: radial-gradient(ellipse, #10294cbd 38%, transparent 72%);
+    z-index: -1;
+}
+
+.round-winner-player {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    min-width: 0;
+    font-size: clamp(1rem, min(5.2vw, 3vh), 1.6rem);
+    line-height: 1.2;
+}
+
+.round-winner-name, .final-ranking-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: 800;
 }
 
 .round-winner-score {
-    position: relative;
-    z-index: 2;
-    color: var(--theme-primary, #38ef7d);
-    font-size: 1.25rem;
-    font-weight: 900;
-    line-height: 1;
-    text-shadow: 0 0 14px rgba(var(--theme-primary-rgb, 56, 239, 125), 0.52);
-}
-
-.round-winner-effect-name {
-    position: relative;
-    z-index: 2;
-    color: var(--theme-muted, #a8b8af);
-    font-size: 0.65rem;
+    color: #ffdc78;
     font-weight: 800;
-    letter-spacing: 0.08rem;
-    text-align: center;
+    white-space: nowrap;
+    font-size: 0.85em;
 }
 
-.round-winner-effect-name .pehar-ikona {
-    width: 1.1rem;
+.round-winner-list[data-broj-pobednika="1"] .round-winner-player {
+    flex-direction: column;
+    justify-content: center;
+    gap: min(2vh, 20px);
+    font-size: clamp(1.85rem, min(11vw, 6.2vh), 4rem);
 }
 
-.winner-effect-confetti .round-winner-animation span {
-    position: absolute;
-    top: -16px;
-    left: var(--particle-x);
-    width: 7px;
-    height: 13px;
-    border-radius: 2px;
-    background: var(--theme-primary, #38ef7d);
-    transform: rotate(var(--particle-rotation));
-    animation: roundWinnerConfetti 1.8s var(--particle-delay) linear infinite;
+.round-winner-list[data-broj-pobednika="1"] .round-winner-score {
+    font-size: 0.65em;
+    letter-spacing: 0.04em;
 }
 
-.winner-effect-confetti .round-winner-animation span:nth-child(3n + 1) {
-    background: var(--theme-accent, #f5af19);
-}
-
-.winner-effect-confetti .round-winner-animation span:nth-child(3n + 2) {
-    background: var(--theme-secondary, #11998e);
-}
-
-.winner-effect-fireworks .round-winner-animation span {
-    position: absolute;
-    left: 50%;
-    top: 44%;
-    width: 3px;
-    height: 13px;
-    border-radius: 4px;
-    background: var(--theme-accent, #f5af19);
-    box-shadow: 0 0 8px currentColor;
-    transform-origin: center bottom;
-    animation: roundWinnerFirework 1.45s var(--particle-delay) ease-out infinite;
-}
-
-.winner-effect-fireworks .round-winner-animation span:nth-child(3n + 1) {
-    color: var(--theme-primary, #38ef7d);
-    background: currentColor;
-}
-
-.winner-effect-fireworks .round-winner-animation span:nth-child(3n + 2) {
-    color: var(--theme-secondary, #11998e);
-    background: currentColor;
-}
-
-.winner-effect-stardust .round-winner-animation span {
-    position: absolute;
-    left: var(--particle-x);
-    top: var(--particle-y);
-    width: var(--particle-size);
-    height: var(--particle-size);
-    border-radius: 50%;
-    color: #fff3a8;
-    background: currentColor;
-    box-shadow: 0 0 5px currentColor, 0 0 12px currentColor;
-    animation: roundWinnerStardust 1.6s var(--particle-delay) ease-in-out infinite;
-}
-
-.winner-effect-stardust .round-winner-animation span:nth-child(3n + 1) { color: #9fe8ff; }
-.winner-effect-stardust .round-winner-animation span:nth-child(3n + 2) { color: #d7a8ff; }
-.winner-effect-stardust .round-winner-crown { animation: roundWinnerStarCrown 1.6s ease-in-out infinite; }
-
-.winner-effect-snowstorm .round-winner-animation span {
-    position: absolute;
-    top: -24px;
-    left: var(--particle-x);
-    color: #dff7ff;
-    font-size: 11px;
-    line-height: 1;
-    text-shadow: 0 0 8px #79dfff;
-    animation: roundWinnerSnow var(--particle-duration) var(--particle-delay) linear infinite;
-}
-
-.winner-effect-snowstorm .round-winner-animation span:nth-child(3n + 1) { font-size: 15px; opacity: 0.85; }
-.winner-effect-snowstorm .round-winner-animation span:nth-child(3n + 2) { font-size: 8px; opacity: 0.72; }
-.winner-effect-snowstorm .round-winner-crown { box-shadow: 0 0 25px rgba(121, 223, 255, 0.62); }
-
-.winner-effect-lightning .round-winner-animation span {
-    position: absolute;
-    left: var(--particle-x);
-    top: var(--particle-y);
-    width: 2px;
-    height: var(--bolt-length);
-    border-radius: 3px;
-    color: #9cf8ff;
-    background: currentColor;
-    box-shadow: 0 0 5px currentColor, 0 0 13px currentColor;
-    transform: rotate(var(--bolt-rotation)) scaleY(0);
-    animation: roundWinnerLightning 1.1s var(--particle-delay) steps(2, end) infinite;
-}
-
-.winner-effect-lightning .round-winner-animation span:nth-child(3n + 1) { color: #c993ff; }
-.winner-effect-lightning .round-winner-animation span:nth-child(3n + 2) { color: #fff06a; }
-.winner-effect-lightning .round-winner-crown { animation: roundWinnerLightningCrown 1.1s steps(2, end) infinite; }
-
-.winner-effect-none .round-winner-crown {
-    animation: roundWinnerCrownGlow 1.4s ease-in-out infinite;
-}
-
-@keyframes roundWinnerOverlayIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-@keyframes roundWinnerOverlayOut {
-    from { opacity: 1; }
-    to { opacity: 0; }
-}
-
-@keyframes roundWinnerPlayerIn {
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes roundWinnerTitlePulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.08); }
-}
-
-@keyframes roundWinnerCrownGlow {
-    0%, 100% { box-shadow: 0 0 18px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.38); }
-    50% { box-shadow: 0 0 32px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.68); }
-}
-
-@keyframes roundWinnerConfetti {
-    from { transform: translate3d(0, -15px, 0) rotate(var(--particle-rotation)); opacity: 0; }
-    12% { opacity: 1; }
-    to { transform: translate3d(var(--particle-drift), 225px, 0) rotate(calc(var(--particle-rotation) + 420deg)); opacity: 0.25; }
-}
-
-@keyframes roundWinnerFirework {
-    0% {
-        opacity: 0;
-        transform: translate(-50%, -50%) rotate(var(--spark-angle)) translateY(0) scaleY(0.25);
+@media (prefers-reduced-motion: no-preference) {
+    .active .round-winner-crown {
+        animation: pobedaKruna 0.65s cubic-bezier(0.22, 0.92, 0.32, 1.28) both;
     }
-    18% { opacity: 1; }
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) rotate(var(--spark-angle)) translateY(-92px) scaleY(0.05);
+    .active .round-winner-list {
+        animation: pobedaPoeni 0.45s 0.16s ease-out both;
     }
 }
 
-@keyframes roundWinnerStardust {
-    0%, 100% { opacity: 0.18; transform: scale(0.35) rotate(0deg); }
-    48% { opacity: 1; transform: scale(1.7) rotate(90deg); }
-    62% { opacity: 0.65; transform: scale(0.9) rotate(150deg); }
-}
+@keyframes pobedaKruna { from { opacity: 0; transform: translateY(12px) scale(0.66); } }
+@keyframes pobedaPoeni { from { opacity: 0; transform: translateY(12px); } }
 
-@keyframes roundWinnerStarCrown {
-    0%, 100% { box-shadow: 0 0 18px rgba(255, 243, 168, 0.42); transform: scale(1); }
-    50% { box-shadow: 0 0 34px rgba(159, 232, 255, 0.76); transform: scale(1.08); }
-}
-
-@keyframes roundWinnerSnow {
-    from { transform: translate3d(0, -18px, 0) rotate(0deg); opacity: 0; }
-    12% { opacity: 0.95; }
-    to { transform: translate3d(var(--particle-drift), 230px, 0) rotate(300deg); opacity: 0.2; }
-}
-
-@keyframes roundWinnerLightning {
-    0%, 12%, 30%, 100% { opacity: 0; transform: rotate(var(--bolt-rotation)) scaleY(0); }
-    14%, 18% { opacity: 1; transform: rotate(var(--bolt-rotation)) scaleY(1); }
-    22% { opacity: 0.35; transform: rotate(var(--bolt-rotation)) scaleY(0.72); }
-}
-
-@keyframes roundWinnerLightningCrown {
-    0%, 18%, 100% { box-shadow: 0 0 16px rgba(156, 248, 255, 0.28); }
-    20%, 30% { box-shadow: 0 0 34px rgba(201, 147, 255, 0.82); }
-}
-
-@media (max-width: 520px) {
-    .round-winner-stage {
-        width: calc(100% - 24px);
-        gap: 11px;
-    }
-
-    .round-winner-heading h2 {
-        font-size: 1.12rem;
-    }
-
-    .round-winner-player {
-        min-height: 174px;
-        padding: 18px 8px 14px;
-    }
-
-    .round-winner-list[data-broj-pobednika="3"],
-    .round-winner-list[data-broj-pobednika="4"],
-    .round-winner-list[data-broj-pobednika="5"] {
-        gap: 8px;
-    }
-
-    .round-winner-list[data-broj-pobednika="3"] .round-winner-player,
-    .round-winner-list[data-broj-pobednika="4"] .round-winner-player,
-    .round-winner-list[data-broj-pobednika="5"] .round-winner-player {
-        min-height: 152px;
-    }
-
-    .round-winner-list[data-broj-pobednika="3"] .round-winner-crown,
-    .round-winner-list[data-broj-pobednika="4"] .round-winner-crown,
-    .round-winner-list[data-broj-pobednika="5"] .round-winner-crown {
-        width: 40px;
-        height: 40px;
-    }
-
-    .round-winner-name {
-        font-size: 0.9rem;
-    }
-
-    .round-winner-score {
-        font-size: 1.05rem;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .round-winner-effect.active,
-    .round-winner-effect.closing,
-    .round-winner-player,
-    .round-winner-medal,
-    .winner-effect-confetti .round-winner-animation span,
-    .winner-effect-fireworks .round-winner-animation span,
-    .winner-effect-stardust .round-winner-animation span,
-    .winner-effect-snowstorm .round-winner-animation span,
-    .winner-effect-lightning .round-winner-animation span,
-    .winner-effect-stardust .round-winner-crown,
-    .winner-effect-lightning .round-winner-crown,
-    .winner-effect-none .round-winner-crown {
-        animation-duration: 0.2s;
-        animation-delay: 0s;
-    }
-}
-
-/* --- KONAČAN PLASMAN I BONUS POSLE REKLAME --- */
-.final-ranking-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 10030;
-    overflow: hidden;
-    visibility: hidden;
-    opacity: 0;
-    color: var(--theme-text, #ffffff);
-    background:
-        radial-gradient(circle at 50% 24%, rgba(var(--theme-accent-rgb, 245, 175, 25), 0.13), transparent 34%),
-        radial-gradient(circle at 50% 62%, rgba(var(--theme-primary-rgb, 56, 239, 125), 0.1), transparent 46%),
-        rgba(3, 10, 7, 0.98);
-}
-
-.final-ranking-overlay.active {
-    visibility: visible;
-    animation: finalRankingIn 0.5s ease-out forwards;
-}
-
-.final-ranking-overlay.closing {
-    animation: finalRankingOut 0.34s ease-in forwards;
-}
-
-.final-ranking-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(rgba(var(--theme-primary-rgb, 56, 239, 125), 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(var(--theme-primary-rgb, 56, 239, 125), 0.045) 1px, transparent 1px);
-    background-size: 34px 34px;
-    mask-image: linear-gradient(to bottom, #000, transparent 92%);
-    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 92%);
+.final-ranking-overlay { z-index: 10030; }
+.final-ranking-overlay .pobeda-cestice {
+    mask-image: radial-gradient(ellipse 60% 50% at 50% 48%, #0001 25%, #0008 76%, #000 100%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 48%, #0001 25%, #0008 76%, #000 100%);
 }
 
 .final-ranking-stage {
     position: relative;
-    z-index: 2;
-    width: min(760px, 100%);
+    width: min(620px, 100%);
     height: 100%;
     margin: 0 auto;
-    padding:
-        max(16px, env(safe-area-inset-top))
-        16px
-        max(14px, env(safe-area-inset-bottom));
+    padding: var(--pobeda-vrh) max(5%, env(safe-area-inset-right), var(--safe-area-inset-right, 0px))
+        var(--pobeda-dno) max(5%, env(safe-area-inset-left), var(--safe-area-inset-left, 0px));
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto auto;
     gap: min(14px, 1.5vh);
@@ -10230,233 +9834,99 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 .final-ranking-header {
     display: grid;
     justify-items: center;
-    gap: 4px;
+    gap: min(5px, 0.6vh);
     text-align: center;
-}
-
-.final-ranking-kicker {
-    color: var(--theme-muted, #a8b8af);
-    font-size: min(0.7rem, 1.4vh);
-    font-weight: 800;
-    letter-spacing: 0.18rem;
 }
 
 .final-ranking-header > .pehar-ikona {
-    width: min(2.5rem, 5vh);
-    filter: drop-shadow(0 0 13px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.58));
-    animation: finalRankingTrophy 1.35s ease-in-out infinite;
+    width: min(5rem, 9vh);
+    filter: drop-shadow(0 4px 6px #0c173a77);
 }
 
 .final-ranking-header h2 {
-    margin: 0;
-    color: var(--theme-text, #ffffff);
-    font-size: min(1.35rem, 2.7vh);
-    letter-spacing: 0.06rem;
-    line-height: 1.15;
+    font-size: min(1.55rem, 3.2vh, 6.2vw);
+    letter-spacing: 0.06em;
 }
 
 .final-ranking-list {
-    min-height: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: minmax(0, 1fr);
-    gap: min(10px, 1vh);
-}
-
-.final-ranking-list[data-broj-igraca="1"] {
-    width: min(390px, 100%);
-    justify-self: center;
-    grid-template-columns: 1fr;
-}
-
-.final-ranking-list[data-broj-igraca="3"] .final-ranking-player:last-child {
-    grid-column: 1 / -1;
-}
-
-.final-ranking-list[data-broj-igraca="5"] {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-}
-
-.final-ranking-list[data-broj-igraca="5"] .final-ranking-player:nth-child(-n + 2) {
-    grid-column: span 3;
-}
-
-.final-ranking-list[data-broj-igraca="5"] .final-ranking-player:nth-child(n + 3) {
-    grid-column: span 2;
-}
-
-.final-ranking-list[data-broj-igraca="5"] .final-ranking-player {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    justify-items: center;
-    align-content: center;
-    row-gap: min(6px, 0.65vh);
-    padding: min(9px, 1vh) 5px;
-    text-align: center;
-}
-
-.final-ranking-list[data-broj-igraca="5"] .final-ranking-place {
-    width: min(42px, 9vw);
-}
-
-.final-ranking-list[data-broj-igraca="5"] .final-ranking-player-data {
-    width: 100%;
-    justify-items: center;
-    gap: min(4px, 0.45vh);
-}
-
-.final-ranking-list[data-broj-igraca="5"] .final-ranking-name {
-    width: 100%;
-    font-size: min(0.84rem, 1.65vh);
-}
-
-.final-ranking-list[data-broj-igraca="5"] .final-ranking-stats {
-    width: 100%;
+    display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-}
-
-.final-ranking-list[data-broj-igraca="5"] .final-ranking-stats span {
-    font-size: min(0.58rem, 1.15vh);
-}
-
-.final-ranking-list[data-broj-igraca="5"] .final-ranking-effect-name {
-    grid-column: auto;
-    width: 100%;
-    font-size: min(0.5rem, 1vh);
-    letter-spacing: 0.03rem;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
 }
 
 .final-ranking-player {
-    position: relative;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
+    display: flex;
+    flex: 0 0 auto;
     align-items: center;
-    column-gap: min(12px, 2.5vw);
-    padding: min(14px, 1.5vh) min(12px, 2.5vw);
-    border: 1px solid rgba(var(--theme-primary-rgb, 56, 239, 125), 0.24);
-    border-radius: 8px;
-    background:
-        linear-gradient(145deg, rgba(var(--theme-primary-rgb, 56, 239, 125), 0.1), transparent 54%),
-        var(--theme-panel, rgba(8, 23, 15, 0.94));
-    box-shadow: inset 0 0 26px rgba(var(--theme-primary-rgb, 56, 239, 125), 0.04);
+    gap: clamp(6px, 3vw, 20px);
+    min-height: min(8vh, 80px);
+    padding-block: min(1vh, 12px);
 }
 
-.final-ranking-player.is-me {
-    border-color: rgba(var(--theme-accent-rgb, 245, 175, 25), 0.72);
-    box-shadow:
-        0 0 22px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.14),
-        inset 0 0 24px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.05);
-}
-
-.final-ranking-player.is-winner {
-    background:
-        linear-gradient(145deg, rgba(var(--theme-accent-rgb, 245, 175, 25), 0.15), transparent 50%),
-        var(--theme-panel, rgba(8, 23, 15, 0.94));
-}
+.final-ranking-player:first-child { margin-top: auto; }
+.final-ranking-player:last-child { margin-bottom: auto; }
+.final-ranking-player + .final-ranking-player { border-top: 1px solid #b8deff38; }
 
 .final-ranking-place {
-    position: relative;
-    z-index: 2;
-    align-self: center;
-    display: grid;
-    place-items: center;
-    width: min(54px, 11vw);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    color: var(--theme-text, #ffffff);
-    font-weight: 900;
-    line-height: 1;
-    background: rgba(var(--theme-primary-rgb, 56, 239, 125), 0.12);
-    border: 1px solid rgba(var(--theme-primary-rgb, 56, 239, 125), 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.3em;
+    width: min(14vw, 4rem);
+    flex: none;
+    font-weight: 800;
+    color: #cde6ff;
+    font-size: clamp(0.8rem, 1.9vh, 1rem);
 }
 
-.final-ranking-place img {
-    width: 59%;
-    aspect-ratio: 1;
-    object-fit: contain;
-}
-
-.final-ranking-place span {
-    font-size: min(0.72rem, 1.5vh);
-}
-
-.final-ranking-place:is(.place-1, .place-2, .place-3) {
-    align-content: center;
-    color: #fff;
-    background: linear-gradient(145deg, #324e73, #19283f);
-}
-
-.final-ranking-place.place-1 {
-    border-color: #ffd478;
-    box-shadow: 0 0 18px rgba(var(--theme-accent-rgb, 245, 175, 25), 0.42);
-}
-
+.final-ranking-place img,
 .final-ranking-place .kruna-ikona {
-    width: 66%;
-}
-
-.final-ranking-place.place-2 {
-    border-color: #dbe4f0;
-}
-
-.final-ranking-place.place-3 {
-    border-color: #df915d;
+    width: min(8vw, 4vh, 2.2rem);
+    height: auto;
 }
 
 .final-ranking-player-data {
-    position: relative;
-    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
     min-width: 0;
-    display: grid;
-    gap: min(7px, 0.8vh);
+    gap: 0.55rem;
 }
 
 .final-ranking-name {
-    overflow: hidden;
-    color: var(--theme-text, #ffffff);
-    font-size: min(1rem, 2vh);
+    font-size: clamp(0.88rem, min(4.3vw, 2.25vh), 1.25rem);
     line-height: 1.2;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+}
+
+.final-ranking-player.is-winner :is(.final-ranking-name, .final-ranking-place) {
+    color: #ffdb78;
+}
+
+.final-ranking-player.is-me .final-ranking-name {
+    text-decoration: underline #72eed7 2px;
+    text-underline-offset: 0.25em;
 }
 
 .final-ranking-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.final-ranking-stats span {
-    color: var(--theme-muted, #a8b8af);
-    font-size: min(0.68rem, 1.35vh);
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.final-ranking-stats span:first-child {
-    color: var(--theme-primary, #38ef7d);
-}
-
-.final-ranking-effect-name {
-    position: relative;
-    z-index: 2;
-    grid-column: 1 / -1;
-    overflow: hidden;
-    color: var(--theme-muted, #a8b8af);
-    font-size: min(0.6rem, 1.2vh);
+    display: grid;
+    gap: 0.1rem;
+    flex: none;
     font-weight: 800;
-    letter-spacing: 0.06rem;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(0.74rem, 1.85vh, 1rem);
+}
+
+.final-ranking-stats span:last-child { font-size: 0.82em; color: #c2e2f9; }
+
+@media (max-height: 700px) {
+    .final-ranking-player { padding-block: 3px; min-height: 7vh; }
+    .final-ranking-header { gap: 2px; }
+    .final-ranking-header > .pehar-ikona { width: 6vh; }
+    .round-winner-stage { gap: 8px; }
+    .round-winner-crown { font-size: min(7vw, 4vh); }
 }
 
 .final-bonus-panel {
@@ -10464,10 +9934,8 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: center;
     gap: 12px;
-    padding: min(13px, 1.4vh);
-    border: 1px solid rgba(var(--theme-secondary-rgb, 56, 189, 248), 0.3);
-    border-radius: 8px;
-    background: var(--theme-panel-strong, rgba(5, 15, 11, 0.96));
+    padding-top: min(13px, 1.4vh);
+    border-top: 1px solid #b8deff52;
 }
 
 .final-bonus-copy {
@@ -10661,15 +10129,8 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     to { opacity: 0; }
 }
 
-@keyframes finalRankingTrophy {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-2px) scale(1.06); }
-}
-
-@media (max-width: 520px) {
+@media (max-width: 620px) {
     .final-ranking-stage {
-        padding-left: 10px;
-        padding-right: 10px;
         gap: min(10px, 1.1vh);
     }
 
@@ -10682,35 +10143,19 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
         text-align: center;
     }
 
-    .final-ranking-player {
-        column-gap: 7px;
-        padding-left: 8px;
-        padding-right: 8px;
-    }
-
-    .final-ranking-place {
-        width: min(46px, 10vw);
-    }
 }
 
 @media (max-height: 700px) {
-    .final-ranking-effect-name {
-        display: none;
-    }
-
-    .final-ranking-header {
-        gap: 2px;
-    }
-
     .final-bonus-copy h3 {
         margin: 2px 0;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .round-winner-effect.active,
+    .round-winner-effect.closing,
     .final-ranking-overlay.active,
     .final-ranking-overlay.closing,
-    .final-ranking-header > .pehar-ikona,
     .ad-preview-overlay.active,
     .ad-preview-overlay.closing {
         animation-duration: 0.2s;
@@ -12532,7 +11977,6 @@ body[data-tema] .profile-choice.google {
     border-color: rgba(var(--theme-secondary-rgb), 0.34);
 }
 
-body[data-tema] .profile-choice.google .profile-choice-icon,
 body[data-tema] .online-igrac-info i,
 body[data-tema] .btn-prijatelj {
     color: var(--theme-secondary);
@@ -13662,8 +13106,6 @@ body[data-tema] #toplista-sadrzaj > div,
 body[data-tema] #kvartalni-nivo-sadrzaj > div,
 body[data-tema] .summary-card,
 body[data-tema] .solo-summary-card,
-body[data-tema] .final-ranking-player,
-body[data-tema] .final-bonus-panel,
 body[data-tema] .ad-preview-panel,
 body[data-tema] .tastatura-kartica,
 body[data-tema] .riznica-kartica {
@@ -13756,7 +13198,6 @@ body[data-tema] .prijatelj-header {
     border-bottom-color: var(--theme-soft-border) !important;
 }
 
-body[data-tema] .final-ranking-overlay,
 body[data-tema] .ad-preview-overlay {
     color: var(--theme-text);
     background:
@@ -13765,14 +13206,6 @@ body[data-tema] .ad-preview-overlay {
         rgba(223, 244, 255, 0.84) !important;
 }
 
-body[data-tema] .final-ranking-grid {
-    background-image:
-        linear-gradient(rgba(var(--theme-primary-rgb), 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(var(--theme-primary-rgb), 0.07) 1px, transparent 1px);
-}
-
-body[data-tema] .final-ranking-header h2,
-body[data-tema] .final-ranking-name,
 body[data-tema] .final-bonus-copy h3,
 body[data-tema] .ad-preview-panel h2,
 body[data-tema] .summary-card h3,
@@ -13780,15 +13213,11 @@ body[data-tema] .summary-card h3 {
     color: var(--theme-text) !important;
 }
 
-body[data-tema] .final-ranking-kicker,
-body[data-tema] .final-ranking-stats span,
-body[data-tema] .final-ranking-effect-name,
 body[data-tema] #final-bonus-status,
 body[data-tema] .ad-preview-panel p {
     color: var(--theme-muted) !important;
 }
 
-body[data-tema] .final-ranking-place.place-4,
 body[data-tema] .solo-summary-count {
     background: rgba(var(--theme-primary-rgb), 0.12) !important;
     border-color: rgba(var(--theme-primary-rgb), 0.34) !important;
@@ -14092,8 +13521,6 @@ body[data-tema] #toplista-sadrzaj > div,
 body[data-tema] #kvartalni-nivo-sadrzaj > div,
 body[data-tema] .summary-card,
 body[data-tema] .solo-summary-card,
-body[data-tema] .final-ranking-player,
-body[data-tema] .final-bonus-panel,
 body[data-tema] .ad-preview-panel,
 body[data-tema] .tastatura-kartica,
 body[data-tema] .riznica-kartica,
@@ -14134,8 +13561,7 @@ body[data-tema] :is(h1, h2, h3, h4, p, label, small, .sub-mode-label, .stat-valu
     .dnevni-aktivni-pojam, .online-igrac-info, .prijatelj-ime, .modal-content p,
     .settings-label, .settings-theme-label, .profile-choice-copy small,
     .dnevni-aktivni-redni, .opponent-player, .stat-box span, .chat-tekst,
-    .chat-msg.tudja .chat-ime, .final-ranking-kicker, .final-ranking-stats span,
-    .final-ranking-effect-name, #final-bonus-status, .ad-preview-panel p) {
+    .chat-msg.tudja .chat-ime, #final-bonus-status, .ad-preview-panel p) {
     color: var(--theme-text) !important;
     text-shadow: 0 2px 8px rgba(0, 13, 35, 0.72);
 }
@@ -15204,10 +14630,6 @@ body[data-tema] #podesavanja-screen #btn-pismo.is-cyrillic {
 body[data-tema] #podesavanja-screen .profile-choice-icon {
     background: rgba(255, 255, 255, 0.08) !important;
     color: #fff !important;
-}
-
-body[data-tema] #podesavanja-screen .profile-choice.google .profile-choice-icon {
-    color: #8ab4f8 !important;
 }
 
 body[data-tema] #podesavanja-screen .profile-choice-copy :is(b, small),

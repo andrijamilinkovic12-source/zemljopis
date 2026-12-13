@@ -1436,7 +1436,8 @@ const PodesavanjaManager = {
         "Ć":"Ћ", "U":"У", "F":"Ф", "H":"Х", "C":"Ц", "Č":"Ч", "Š":"Ш", "Q":"К", "W":"В", "X":"КС", "Y":"И"
     },
 
-    cirilicniRegex: /nj|Nj|NJ|lj|Lj|LJ|dž|Dž|DŽ|[a-zđžćčšA-ZĐŽĆČŠ]/g,
+    // Naziv Google ostaje u izvornom pismu i u dinamičkim porukama o prijavi.
+    cirilicniRegex: /\bGoogle\b|nj|Nj|NJ|lj|Lj|LJ|dž|Dž|DŽ|[a-zđžćčšA-ZĐŽĆČŠ]/g,
 
     presloviUCirilicu: function(tekst) {
         let vrednost = tekst === null || typeof tekst === 'undefined' ? "" : String(tekst);
@@ -1609,7 +1610,6 @@ const PodesavanjaManager = {
 
     primeniPostavkeGlobalno: function() {
         document.body.setAttribute('data-pismo', this.postavke.pismo === "cirilica" ? "cirilica" : "latinica");
-        this.azurirajSplashLogoPismo();
         this.osveziTekstovePisma();
 
         const myPlayerName = document.getElementById('my-player-name');
@@ -1624,18 +1624,6 @@ const PodesavanjaManager = {
             nadimak.textContent = ` ${this.postavke.nadimak}`;
             myPlayerName.appendChild(nadimak);
         }
-    },
-
-    // Pseudo-elementi splash logotipa prikazuju vrednost iz data-letter,
-    // pa im je potrebno zasebno zadati izabrano pismo.
-    azurirajSplashLogoPismo: function() {
-        const pismo = this.postavke.pismo === "cirilica" ? "cirilica" : "latinica";
-        const atribut = `data-splash-letter-${pismo}`;
-
-        document.querySelectorAll('[data-splash-letter-latinica]').forEach(slovo => {
-            const prikazanoSlovo = slovo.getAttribute(atribut);
-            if (prikazanoSlovo) slovo.setAttribute('data-letter', prikazanoSlovo);
-        });
     },
 
     snimiULokalnuMemoriju: function() {

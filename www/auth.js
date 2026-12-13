@@ -280,15 +280,13 @@ const GoogleAuthManager = {
         if (this.povezivanjeUToku) return;
         this.povezivanjeUToku = true;
         const dugmad = Array.from(document.querySelectorAll('.login-google-action'));
-        const postaviDugmad = (zakljucano, html) => {
+        const postaviDugmad = zakljucano => {
             dugmad.forEach(dugme => {
                 dugme.disabled = zakljucano;
-                dugme.innerHTML = html;
+                dugme.setAttribute('aria-busy', String(zakljucano));
             });
         };
-        if (dugmad.length) {
-            postaviDugmad(true, '<i class="fa-solid fa-spinner fa-spin"></i><span>Prijavljivanje...</span>');
-        }
+        postaviDugmad(true);
 
         try {
             if (typeof PodesavanjaManager !== 'undefined') {
@@ -341,9 +339,7 @@ const GoogleAuthManager = {
             }
         } finally {
             this.povezivanjeUToku = false;
-            if (dugmad.length) {
-                postaviDugmad(false, '<i class="fa-brands fa-google"></i><span>Prijavi se preko Google</span>');
-            }
+            postaviDugmad(false);
         }
     }
 };

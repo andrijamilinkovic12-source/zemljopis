@@ -154,7 +154,6 @@ const PodesavanjaManager = {
         }
 
         this.poveziAvatarPicker();
-        this.renderujAvatare();
         this.azurirajAvatarPreview();
 
         // Pokušaj puštanja muzike ako je uključena; browser/WebView može da traži interakciju.
@@ -406,7 +405,6 @@ const PodesavanjaManager = {
         const input = document.getElementById('profil-setup-nadimak');
         if (input) input.value = this.postavke.nadimak || "";
 
-        this.renderujAvatare();
         this.azurirajAvatarPreview();
         this.zatvoriSetupAvatarPicker();
         this.postaviSetupPoruku("Izaberi avatar i ime da uđeš kao gost.");
@@ -464,6 +462,7 @@ const PodesavanjaManager = {
     registrujObavezniProfil: async function() {
         const input = document.getElementById('profil-setup-nadimak');
         const dugme = document.getElementById('profil-setup-submit');
+        if (dugme?.disabled) return;
         const nadimak = input ? input.value.trim().replace(/\s+/g, " ") : "";
         const avatar = this.postavke.avatar;
 
@@ -478,19 +477,12 @@ const PodesavanjaManager = {
             return;
         }
 
+        if (dugme) dugme.disabled = true;
+        this.postaviSetupPoruku("Proveravamo da li je nadimak slobodan...");
         await this.osigurajStabilniProfilKljuc();
 
-        if (dugme) {
-            dugme.disabled = true;
-            dugme.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Provera imena...</span>';
-        }
-        this.postaviSetupPoruku("Proveravamo da li je nadimak slobodan...");
-
         this.posaljiProfilServeru(nadimak, avatar, (odgovor) => {
-            if (dugme) {
-                dugme.disabled = false;
-                dugme.innerHTML = '<span>Uđi kao gost</span>';
-            }
+            if (dugme) dugme.disabled = false;
 
             if (!odgovor.uspeh) {
                 this.postaviSetupPoruku(odgovor.poruka || "Nadimak nije moguće sačuvati.", "error");
@@ -635,7 +627,6 @@ const PodesavanjaManager = {
             inputNadimak.blur();
         }
         this.poveziAvatarPicker();
-        this.renderujAvatare();
         this.azurirajAvatarPreview();
         this.azurirajProfilOpcije();
         this.zatvoriAvatarPicker();
@@ -780,17 +771,15 @@ const PodesavanjaManager = {
         });
     },
 
-    renderujAvatare: function() {
-        const html = this.avatari.map(avatar => `
-            <button type="button" class="avatar-option ${avatar.id === this.postavke.avatar ? 'active' : ''}" title="${avatar.naziv}" data-avatar="${avatar.id}" onclick="PodesavanjaManager.izaberiAvatar('${avatar.id}')">
+    renderujAvatare: function(listaId) {
+        const lista = document.getElementById(listaId);
+        if (!lista || lista.childElementCount) return;
+        lista.innerHTML = this.avatari.map(avatar => `
+            <button type="button" class="avatar-option ${avatar.id === this.postavke.avatar ? 'active' : ''}" title="${avatar.naziv}" aria-label="${avatar.naziv}" aria-pressed="${avatar.id === this.postavke.avatar}" data-avatar="${avatar.id}" onclick="PodesavanjaManager.izaberiAvatar('${avatar.id}')">
                 ${this.napraviAvatarSvg(avatar)}
+                <span class="avatar-ime">${avatar.naziv}</span>
             </button>
         `).join('');
-
-        ['postavke-avatar-lista', 'profil-setup-avatar-lista', 'riznica-avatar-lista'].forEach(id => {
-            const kontejner = document.getElementById(id);
-            if (kontejner) kontejner.innerHTML = html;
-        });
     },
 
     izaberiProfilTip: function(tip) {
@@ -878,6 +867,9 @@ const PodesavanjaManager = {
         this.postavke.avatar = id;
         this.snimiULokalnuMemoriju();
         this.azurirajAvatarPreview();
+        if (document.querySelector('#riznica-screen.active #riznica-avatar-lista')) {
+            RiznicaManager.prikaziPutnika();
+        }
         this.azurirajProfilOpcije();
         this.primeniPostavkeGlobalno();
         this.zatvoriAvatarPicker();
@@ -931,6 +923,11 @@ const PodesavanjaManager = {
         const picker = document.getElementById('postavke-avatar-picker');
         if (picker) {
             const otvoren = picker.classList.toggle('active');
+            if (otvoren) {
+                this.renderujAvatare('postavke-avatar-lista');
+                const izbor = picker.querySelector('.avatar-option.active');
+                picker.scrollTop = izbor ? izbor.offsetTop - (picker.clientHeight - izbor.offsetHeight) / 2 : 0;
+            }
             picker.setAttribute('aria-hidden', otvoren ? 'false' : 'true');
         }
     },
@@ -951,8 +948,8 @@ const PodesavanjaManager = {
 
         const picker = document.getElementById('profil-setup-avatar-picker');
         if (!picker) return;
-        this.renderujAvatare();
         const otvoren = picker.classList.toggle('active');
+        if (otvoren) this.renderujAvatare('profil-setup-avatar-lista');
         picker.setAttribute('aria-hidden', otvoren ? 'false' : 'true');
     },
 
@@ -980,6 +977,7 @@ const PodesavanjaManager = {
         document.querySelectorAll('.avatar-option').forEach(btn => {
             const aktivan = btn.getAttribute('data-avatar') === this.postavke.avatar;
             btn.classList.toggle('active', aktivan);
+            btn.setAttribute('aria-pressed', String(aktivan));
         });
     },
 

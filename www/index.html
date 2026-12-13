@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#dff4ff">
     <title>ZEMLJOPIS</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="vendor/maplibre-gl.css">
-    <link rel="stylesheet" href="style.css?v=97">
+    <link rel="stylesheet" href="style.css?v=109">
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v6.png" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/serbia-heart-clay-soft-matte-v1.png" as="image" type="image/png">
 </head>
@@ -108,7 +107,8 @@
                 <p class="profile-setup-hint" id="profil-setup-poruka" aria-live="polite">Ime može imati 2-20 slova ili brojeva.</p>
 
                 <button type="button" class="profile-setup-submit napred-ikona" id="profil-setup-submit" onclick="PodesavanjaManager.registrujObavezniProfil()">
-                    <span>Uđi kao gost</span>
+                    <span class="profile-setup-enter">Uđi kao gost</span>
+                    <span class="profile-setup-check"><img class="lupa-ikona" src="assets/lupa-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> Provera imena...</span>
                 </button>
             </div>
         </div>
@@ -649,7 +649,7 @@
             <div class="stats-panel" id="live-stats-panel">
                 <div class="stats-header"><i class="grafikon-ikona" aria-hidden="true"></i> Uživo rezultati</div>
                 <div class="player-stat current-player">
-                    <span class="player-name" id="my-player-name">👤 Igrač</span>
+                    <span class="player-name" id="my-player-name"><span class="player-identity is-me">Igrač</span></span>
                     <span class="player-score" id="my-player-score">0</span>
                 </div>
                 <div id="opponents-stats">
@@ -709,7 +709,8 @@
             </div>
 
             <button id="kviz-match-btn" class="kviz-primary-btn" type="button" onclick="KvizManager.traziMec()">
-                <i class="munja-ikona" aria-hidden="true"></i> ZAPOČNI DUEL
+                <span class="kviz-duel-start"><i class="munja-ikona" aria-hidden="true"></i> ZAPOČNI DUEL</span>
+                <span class="kviz-duel-search"><img class="lupa-ikona" src="assets/lupa-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> TRAŽIMO...</span>
             </button>
             <button id="kviz-cancel-btn" class="kviz-secondary-btn otkazi-dugme" type="button" onclick="KvizManager.otkaziCekanje()" hidden>
                 Odustani od čekanja
@@ -720,7 +721,7 @@
         <section id="kviz-igra" class="kviz-game" hidden aria-live="polite">
             <div class="kviz-duel-bar">
                 <div class="kviz-player kviz-player-me">
-                    <img id="kviz-moj-avatar" class="kviz-duel-avatar" src="assets/avatars/atlas-clay-soft-matte-3d.png" alt="">
+                    <img id="kviz-moj-avatar" class="kviz-duel-avatar" alt="">
                     <div class="kviz-player-identity">
                         <strong id="kviz-moje-ime">Igrač</strong>
                     </div>
@@ -730,7 +731,7 @@
                     <strong id="kviz-tajmer">30</strong>
                 </div>
                 <div class="kviz-player kviz-player-rival">
-                    <img id="kviz-protivnik-avatar" class="kviz-duel-avatar" src="assets/avatars/orion-clay-soft-matte-3d.png" alt="">
+                    <img id="kviz-protivnik-avatar" class="kviz-duel-avatar" alt="">
                     <div class="kviz-player-identity">
                         <strong id="kviz-protivnik-ime">...</strong>
                     </div>
@@ -1230,7 +1231,7 @@
             <span class="podesavanja-intro-kicker">PRILAGODI SVOJU IGRU</span>
             <div class="podesavanja-intro-title">
                 <span class="podesavanja-intro-word">PODEŠAVANJA</span>
-                <span class="podesavanja-intro-gear" aria-hidden="true">⚙</span>
+                <img class="podesavanja-intro-gear" src="assets/zupcanik-clay-3d.png" width="192" height="192" alt="" decoding="async">
             </div>
             <div class="podesavanja-intro-hero" aria-hidden="true">
                 <span class="podesavanja-intro-orbit podesavanja-intro-orbit-left"></span>
@@ -1274,12 +1275,12 @@
             <p class="kviz-match-intro-kicker">DUEL JE SPREMAN</p>
             <div class="kviz-match-intro-players">
                 <article class="kviz-match-intro-player kviz-match-intro-player--mine">
-                    <span class="kviz-match-intro-avatar"><img id="kviz-match-intro-moj-avatar" src="assets/avatars/atlas-clay-soft-matte-3d.png" alt="" decoding="async"></span>
+                    <span class="kviz-match-intro-avatar"><img id="kviz-match-intro-moj-avatar" alt="" decoding="async"></span>
                     <strong id="kviz-match-intro-moje-ime">Igrač</strong>
                 </article>
                 <span class="kviz-match-intro-versus" aria-hidden="true"><i class="munja-ikona"></i><b>VS</b></span>
                 <article class="kviz-match-intro-player kviz-match-intro-player--rival">
-                    <span class="kviz-match-intro-avatar"><img id="kviz-match-intro-protivnik-avatar" src="assets/avatars/atlas-clay-soft-matte-3d.png" alt="" decoding="async"></span>
+                    <span class="kviz-match-intro-avatar"><img id="kviz-match-intro-protivnik-avatar" alt="" decoding="async"></span>
                     <strong id="kviz-match-intro-protivnik-ime">Igrač</strong>
                 </article>
             </div>
@@ -1301,8 +1302,9 @@
     <script src="kosovo-poruka.js?v=4"></script>
     <script src="toplista.js?v=4"></script>
     <script src="auth.js?v=2"></script>
-    <script src="podesavanja.js?v=12"></script>
-    <script src="riznica.js?v=9"></script>
+    <script src="putnici.js?v=3"></script>
+    <script src="podesavanja.js?v=15"></script>
+    <script src="riznica.js?v=12"></script>
     <script src="trofeji.js?v=4"></script>
     <script src="tokeni.js?v=3"></script>
     <script src="onlineigraci.js?v=5"></script>
@@ -1312,15 +1314,15 @@
     <script src="clay-theme-3d.js"></script>
     <script src="dnevniizazov.js?v=6"></script>
     <script src="vendor/maplibre-gl.js"></script>
-    <script src="kvartalninivo.js?v=7"></script>
-    <script src="zemljopis-kviz.js?v=3"></script>
+    <script src="kvartalninivo.js?v=12"></script>
+    <script src="zemljopis-kviz.js?v=5"></script>
     <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
     <script src="keyboard.js?v=3"></script>
-    <script src="efekti-pobede.js?v=5"></script>
-    <script src="managers.js?v=17"></script>
+    <script src="efekti-pobede.js?v=6"></script>
+    <script src="managers.js?v=19"></script>
     <script src="globalchat.js"></script>
     <script src="sinhronizacija.js"></script>
-    <script src="asset-preloader.js?v=17"></script>
+    <script src="asset-preloader.js?v=18"></script>
     <script>
         window.ZemljopisIntroQuotes = [
             { text: 'Zemlja je ono što nam je svima zajedničko.', author: 'Wendell Berry' },
@@ -1388,7 +1390,7 @@
     <script src="theme-live-png.js?v=23"></script>
     <script src="splash-atmosphere-gsap.js"></script>
     <script type="module" src="splash-logo-3d.js?v=5"></script>
-    <script src="game.js?v=8"></script>
+    <script src="game.js?v=9"></script>
 
     <script>
         let izabraniPrijateljiZaSobu = [];

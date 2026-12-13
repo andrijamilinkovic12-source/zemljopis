@@ -13,6 +13,11 @@ const UIManager = {
             return;
         }
 
+        if (ekranId !== 'kvartalni-nivo-screen' && typeof KvartalniNivoManager !== 'undefined'
+            && KvartalniNivoManager.mapLibreInstanca) {
+            KvartalniNivoManager.mapLibreInstanca.remove();
+            KvartalniNivoManager.mapLibreInstanca = null;
+        }
         document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
         const ekran = document.getElementById(ekranId);
         if (!ekran) return;
@@ -572,11 +577,15 @@ const UIManager = {
                 ? PodesavanjaManager.postavke.nadimak || 'Gost'
                 : 'Gost';
             const mojeImeEl = document.getElementById('my-player-name');
-            mojeImeEl.replaceChildren(document.createTextNode('👤 Ti ('));
+            const igrac = document.createElement('span');
+            igrac.className = 'player-identity is-me';
+            const oznaka = document.createElement('span');
             const nadimak = document.createElement('span');
             nadimak.setAttribute('data-zadrzi-izvorno-pismo', 'true');
             nadimak.textContent = mojeIme;
-            mojeImeEl.append(nadimak, document.createTextNode(')'));
+            oznaka.append('Ti (', nadimak, ')');
+            igrac.append(oznaka);
+            mojeImeEl.replaceChildren(igrac);
             document.getElementById('my-player-score').innerText = trenutniSkor;
         }
         
@@ -588,12 +597,19 @@ const UIManager = {
             // Nova logika: podaciProtivnika je niz objekata { ime: "Pera", poeni: 20 }
             if (Array.isArray(podaciProtivnika) && podaciProtivnika.length > 0 && typeof podaciProtivnika[0] === 'object') {
                 podaciProtivnika.forEach(protivnik => {
-                    opponentsContainer.innerHTML += `
-                        <div class="player-stat opponent-player">
-                            <span class="player-name" data-zadrzi-izvorno-pismo="true">🌍 ${protivnik.ime}</span>
-                            <span class="player-score">${protivnik.poeni}</span>
-                        </div>
-                    `;
+                    const red = document.createElement('div');
+                    red.className = 'player-stat opponent-player';
+                    const ime = document.createElement('span');
+                    ime.className = 'player-name player-identity';
+                    const nadimak = document.createElement('span');
+                    nadimak.setAttribute('data-zadrzi-izvorno-pismo', 'true');
+                    nadimak.textContent = protivnik.ime;
+                    ime.append(nadimak);
+                    const skor = document.createElement('span');
+                    skor.className = 'player-score';
+                    skor.textContent = protivnik.poeni;
+                    red.append(ime, skor);
+                    opponentsContainer.append(red);
                 });
             } else {
                 // Odbrojavanje praznih mesta (dok se igra ne učita / ako je poslat samo broj igrača)

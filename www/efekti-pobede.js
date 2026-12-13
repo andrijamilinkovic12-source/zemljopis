@@ -68,17 +68,7 @@ window.EfektiPobede = (() => {
         }
     }
 
-    function sneznaMecava(k, finale) {
-        const atlas = slika('assets/snezna-mecava-cestice-clay-3d.png');
-        const izmaglica = document.createElement('canvas');
-        izmaglica.width = izmaglica.height = 64;
-        const slojMagle = izmaglica.getContext('2d');
-        const plavo = slojMagle.createRadialGradient(32, 32, 0, 32, 32, 32);
-        plavo.addColorStop(0, '#e0faff');
-        plavo.addColorStop(0.42, '#99e4ff80');
-        plavo.addColorStop(1, '#84cbff00');
-        slojMagle.fillStyle = plavo;
-        slojMagle.fillRect(0, 0, 64, 64);
+    function napraviSneg(k) {
         // Udaljeni sneg, sitni kristali i krupne pahulje prolaze različitim brzinama.
         const sneg = [];
         function sloj(broj, polja, dubina, velicina) {
@@ -98,6 +88,43 @@ window.EfektiPobede = (() => {
         sloj(92, [3, 4, 3, 3, 7], 0.39, 6);
         sloj(40, [2, 3, 1, 5, 7, 4, 8, 3], 0.69, 15);
         sloj(14, [0, 1, 2, 0, 1], 1, 36);
+        return sneg;
+    }
+
+    function pokreniAntarktik(overlay) {
+        const atlas = slika('assets/snezna-mecava-cestice-clay-3d.png');
+        const sneg = napraviSneg(0.85);
+        function crtajSneg(ctx, t, w, h, mera) {
+            if (!atlas.naturalWidth) return;
+            const rub = 32 * mera;
+            const vetar = 0.035 * t + 0.05 * Math.sin(t * 1.35);
+            for (const p of sneg) {
+                const faza = p.faza + t * (0.95 + p.z * 0.5);
+                const u = p.x + p.z * (vetar + 0.04 * Math.sin(faza));
+                const x = (u - Math.floor(u)) * (w + 2 * rub) - rub;
+                const y = (p.y + t * p.pad * 0.72) % 1 * (h + 2 * rub) - rub;
+                const ugao = p.polje < 3 ? p.faza + p.obrt * t * 0.5 + 0.2 * Math.sin(faza) : 0;
+                const sjaj = p.polje >= 6 ? 0.65 + 0.35 * Math.cos(faza * 2) : 1;
+                ctx.globalAlpha = Math.min(1, p.z * 0.95) * sjaj;
+                nacrtajCesticu(ctx, atlas, p.polje, x, y, p.d * mera, ugao);
+            }
+            ctx.globalAlpha = 1;
+        }
+        return pokreniPlatno(overlay, 'antarktik-pahulje', () => [crtajSneg]);
+    }
+
+    function sneznaMecava(k, finale) {
+        const atlas = slika('assets/snezna-mecava-cestice-clay-3d.png');
+        const izmaglica = document.createElement('canvas');
+        izmaglica.width = izmaglica.height = 64;
+        const slojMagle = izmaglica.getContext('2d');
+        const plavo = slojMagle.createRadialGradient(32, 32, 0, 32, 32, 32);
+        plavo.addColorStop(0, '#e0faff');
+        plavo.addColorStop(0.42, '#99e4ff80');
+        plavo.addColorStop(1, '#84cbff00');
+        slojMagle.fillStyle = plavo;
+        slojMagle.fillRect(0, 0, 64, 64);
+        const sneg = napraviSneg(k);
 
         const vrtlog = Array.from({ length: Math.round(84 * k) }, (_, i) => ({
             polje: i % 26 === 0 ? 6 : [3, 4, 3, 7, 8][i % 5],
@@ -609,14 +636,20 @@ window.EfektiPobede = (() => {
     function pokreni(overlay, pobednici) {
         const ids = [...new Set(pobednici.map(p => p.efekat))].filter(id => efekti.has(id));
         if (!ids.length) return;
+        const finale = overlay.classList.contains('final-ranking-overlay');
+        return pokreniPlatno(overlay, 'pobeda-cestice', () =>
+            ids.map(id => efekti.get(id)(1 / Math.sqrt(ids.length), finale, pobednici.length > 1))
+        );
+    }
+
+    function pokreniPlatno(overlay, klasa, napraviSlojeve) {
         const canvas = document.createElement('canvas');
-        canvas.className = 'pobeda-cestice';
+        canvas.className = klasa;
         canvas.setAttribute('aria-hidden', 'true');
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
+        const slojevi = napraviSlojeve();
         overlay.prepend(canvas);
-        const finale = overlay.classList.contains('final-ranking-overlay');
-        const slojevi = ids.map(id => efekti.get(id)(1 / Math.sqrt(ids.length), finale, pobednici.length > 1));
         const mirno = matchMedia('(prefers-reduced-motion: reduce)');
         let frame, vreme = 0, prethodno = 0;
         function crtaj(sada) {
@@ -650,5 +683,5 @@ window.EfektiPobede = (() => {
             canvas.remove();
         };
     }
-    return { pokreni };
+    return { pokreni, pokreniAntarktik };
 })();

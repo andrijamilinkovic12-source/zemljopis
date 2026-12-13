@@ -76,6 +76,18 @@ Prednji žeton na [ikoni sobe Tokeni](www/assets/status-tokeni-clay-3d-v2.png) s
 
 [Put oko sveta](www/assets/put-oko-sveta-clay-3d-navy-v2.png) koristi isti PNG u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
+Svaki od 24 avatara ima ime iz `PodesavanjaManager.avatari` i [providni PNG za hod](www/assets/putnici). U Riznici se pri izboru prikazuju ime lika i kratak hod. Na mapi se prikazuje nadimak igrača u izvornom pismu, uz „Gost” kao zamenu za prazno polje. Na svih šest etapa [Putnici](www/putnici.js) učitava samo izabrani lik i prelazi poslednje tri deonice do osvojene pozicije. Dodir na nadimak ponavlja osvojeni deo od početka etape. Na startu i pri smanjenom kretanju lik miruje.
+
+[Originalni portreti](www/assets/avatars) od 432 × 432 px daju teksture lica, kose i prednjeg dela odeće. Za svaki lik su ručno zadate tačke koje prate lice, donji rub kose, kragnu i ramena. Ako se kadriranje portreta promeni, treba prilagoditi te tačke pre izvoza. Ruke, noge, obuća i rekviziti su zasebni delovi modela. Aplikacija koristi izvezene PNG kadrove, pa tokom hoda ne učitava 3D scenu.
+
+[3D modeli](scripts/putnici-3d.mjs) koriste Three.js. Za ponovni izvoz uz Playwright, Chromium i Sharp pokreni `node scripts/render-putnici.cjs` za sve likove ili dodaj njihove identifikatore, recimo `node scripts/render-putnici.cjs atlas mila`. Svaki PNG ima 5 × 4 polja od 120 × 168 px. Prvih 16 prikazuje dva koraka, a preostala četiri mirovanje i okret.
+
+[Istraživači](www/assets/istrazivaci-clay-3d.png) prikazuju mint figuru ispred plave i zlatne. Providni PNG od 192 × 124 px stoji na dugmetu za rang-listu trenutne etape u kartici „Moj put”.
+
+U prikazima „Istraživači”, „Rekordi”, „Medalje” i „Pobednici” [mint figura profila](www/assets/profil-clay-3d.png) zamenjuje avatar ako nedostaje, nije prepoznat ili se slika ne učita. Zauzima 72% prečnika unutrašnjeg kruga. Kruna rekordera ostaje iznad avatara.
+
+Pri dolasku na Antarktik koristimo [PNG čestice Snežne mećave](www/assets/snezna-mecava-cestice-clay-3d.png). Sitan sneg, kristali i krupne pahulje padaju u tri sloja uz blag vetar. Sneg je prigušen oko krune i poruke. Kada je uključeno smanjeno kretanje, prikazujemo miran kontinent i krunu bez snega.
+
 ## Pehar
 
 [Soba trofeja](www/assets/soba-trofeja-clay-3d-navy-v4.png) koristi isti PNG medaljona sa policom u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
@@ -132,6 +144,8 @@ Zvezdana prašina prati oblik ikone iz Riznice. [Zajednička zvezda](www/assets/
 
 ## Rezultati
 
+U trenutnom poretku i pregledu odgovora [mint figura profila](www/assets/profil-clay-3d.png) označava tvoj red, a [tirkizni globus](www/assets/globus-clay-3d.png) protivnike. Panel statistike koristi iste oznake. Obe ikone prikazujemo odvojeno od nadimka, koji zadržava izvorno pismo. Kod dugih imena mesto i poeni ostaju vidljivi.
+
 [Top lista](www/assets/top-lista-clay-3d-navy-v3.png) koristi isti PNG postolja sa zvezdom u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
 [Globalno](www/assets/toplista-globalno-clay-3d.png) prikazuje plavi globus sa zelenim kontinentima, koralnim pinom i zlatnim lukom na tamnoplavom postolju. Isti providni PNG od 256 × 256 px koristimo na kartici „Globalno” i u uvodu Top liste.
@@ -144,6 +158,8 @@ Zvezdana prašina prati oblik ikone iz Riznice. [Zajednička zvezda](www/assets/
 
 ## Zemljopis kviz
 
+[Lupa](www/assets/lupa-clay-3d.png) ima zlatni obod, tirkizno staklo i plavu dršku po uzoru na ikonu teme Predmet. Tokom traženja protivnika providni PNG od 192 × 192 px blago se pomera uz „TRAŽIMO...”. Uz smanjeno kretanje lupa miruje. Po završetku pretrage dugme ponovo prikazuje zlatnu munju.
+
 [Mapa sa pinom](www/assets/mapa-pin-clay-3d.png) stoji iznad naslova „Duel kroz sedam rundi”. Koralni pin označava mesto na plavoj reci između svetlozelenih obala. Providni PNG od 192 × 192 px prikazujemo na ljubičastoj podlozi koja blago lebdi.
 
 [Dva igrača](www/assets/dva-igraca-clay-3d.png) prikazuje mint i zlatnu figuru profila iste veličine. Providni PNG od 192 × 124 px stoji iznad natpisa „1 NA 1” u uvodu i „2 igrača” u prvoj kartici pravila kviza.
@@ -153,6 +169,8 @@ Zvezdana prašina prati oblik ikone iz Riznice. [Zajednička zvezda](www/assets/
 [Slagalica](www/assets/slagalica-clay-3d.png) je blago nagnut zlatni deo slagalice sa zaobljenim ivicama. Providni PNG od 192 × 192 px stoji iznad natpisa „Razni izazovi” na trećoj kartici pravila kviza.
 
 [Pin na meti](www/assets/pin-meta-clay-3d.png) označava završnu rundu „Geografski pikado”. Koralni pin sa mape stoji u centru mete sa zlatnim obodom. Providni PNG od 192 × 192 px prikazujemo iznad natpisa „VELIKO FINALE” u uvodu kviza.
+
+Na karti Geografskog pikada izbor igrača označava [koralni pin](www/assets/theme-live-v3/drzava-sprites/pin-coral.png), a u prikazu rešenja koristimo [zlatni pin](www/assets/theme-live-v3/drzava-sprites/pin-gold.png). Oba providna PNG-a od 188 × 188 px delimo sa temom Država. Položaj računamo u odnosu na sliku karte. Uz ivice okrećemo pin ka unutrašnjosti oko njegovog vrha, koji ostaje na odabranoj tački.
 
 ## Globalni čet
 
@@ -206,6 +224,8 @@ Zvezdana prašina prati oblik ikone iz Riznice. [Zajednička zvezda](www/assets/
 
 ## Profil
 
+Svih 24 portreta u [kolekciji avatara](www/assets/avatars) su providne PNG slike od 432 × 432 px. Originali od 512 × 512 px dostupni su u Git reviziji `aa69360`. Pri pokretanju prikazujemo izabrani portret ili podrazumevani Atlas. Listu pravimo pri otvaranju izbora u profilu, podešavanjima ili Riznici. U duelu koristimo portrete iz podataka o meču.
+
 Za prijavu i povezivanje profila koristimo [zvanični Google PNG](www/assets/google-signin.png) iz [Google paketa za prijavu](https://developers.google.com/identity/branding-guidelines). Okrugla svetla varijanta za Android i veb prikazuje se u originalnim bojama na 30 × 30 px. Dok je prijava u toku, dugme prikazuje [peščani sat](www/assets/pescani-sat-clay-3d.png) iz igre.
 
 [Podešavanja profila](www/assets/podesavanja-profil-clay-3d.png) prikazuju mint figuru sa zlatnim zupčanikom, tamnoplavim prstenom i krem sredinom. Isti providni PNG od 192 × 192 px koristimo na kartici „Profil” i u uvodu podešavanja.
@@ -220,9 +240,13 @@ Za prijavu i povezivanje profila koristimo [zvanični Google PNG](www/assets/goo
 
 [Nadimak](www/assets/nadimak-clay-3d.png) je mint znak @ uz polje „Ime u igri” pri kreiranju gostujućeg profila. Providni PNG od 192 × 192 px prikazujemo u veličini 24 × 24 px. Znak ostaje izvan unetog imena.
 
+Dok traje provera nadimka, dugme „Uđi kao gost” prikazuje „Provera imena...” i istu [lupu](www/assets/lupa-clay-3d.png) kao pri traženju protivnika u kvizu. Lupa miruje kada je uključeno smanjeno kretanje. Posle odgovora servera vraća se strelica.
+
 [Odjava](www/assets/odjava-clay-3d.png) prikazuje krem strelicu sa zlatnim obodom koja izlazi iz mint okvira. Providni PNG od 192 × 192 px prikazujemo na dugmetu „Odjavi se” u podešavanjima profila.
 
 ## Sistem
+
+[Zupčanik](www/assets/zupcanik-clay-3d.png) uz naslov uvoda „Podešavanja” prati zlatni zupčanik sa ikona „Profil” i „Sistem”. Providni PNG od 192 × 192 px ima osam zaobljenih zubaca, tamnoplavi prsten i krem sredinu. Veličina prati slova naslova na oba pisma.
 
 [Podešavanja](www/assets/podesavanja-clay-3d-navy-v3.png) koriste isti PNG zupčanika sa klizačima u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
@@ -233,6 +257,12 @@ Za prijavu i povezivanje profila koristimo [zvanični Google PNG](www/assets/goo
 [Zvuk](www/assets/zvuk-clay-3d.png) koristi jedan providni PNG od 384 × 144 px. Leva polovina prikazuje uključen zvučnik sa mint talasima, a desna isključen zvučnik sa koralnim znakom ×. Obe polovine prikazujemo u istoj veličini od 24 × 18 px.
 
 [Pismo](www/assets/pismo-clay-3d.png) prikazuje aktivno pismo tamnoplavim slovima na krem kartici sa zlatnim obodom. Leva polovina providnog PNG fajla od 384 × 144 px sadrži latinično „AB”, a desna ćirilično „АБ”. Na dugmetu prikazujemo jednu karticu od 24 × 18 px.
+
+## Ikone u Riznici
+
+Četiri ikone kategorija imaju 192 × 192 px, a šest ikona efekata 384 × 384 px. Pri standardnoj veličini teksta to pokriva prikaz do 42 i 92 CSS piksela pri gustini 4×. Sve su providni PNG fajlovi u punoj boji. Izvornici od 1254 × 1254 px dostupni su u Git reviziji `aa69360` pod istim imenima u `www/assets`.
+
+Kartice „Teme”, „Efekti”, „Tastature” i „Avatari” koriste iste lokalne PNG ikone kao uvod u Riznicu. Ako slika teme nedostaje, prikazujemo odgovarajuću PNG ikonu kategorije iz igre. Za nedostupnu sliku efekta koristimo ikonu kartice „Efekti”, a za nedostupan portret mint figuru profila i ime avatara. Pregledi tastatura prikazuju tastere u bojama izabrane tastature i na aktivnom pismu.
 
 ## Teme u podešavanjima i Riznici
 

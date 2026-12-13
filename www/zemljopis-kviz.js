@@ -403,6 +403,16 @@ const KvizManager = {
         this.dodajDugmeZaSlanje(forma, 'PROVERI ANAGRAM', () => this.posaljiOdgovor({ tekstovi: odgovori.map(odgovor => odgovor.join('')) }));
     },
 
+    postaviPin: function(pin, { x, y }) {
+        // Uz ivice okreni telo pina ka unutrašnjosti karte, oko nepomičnog vrha.
+        const bok = x < 5 ? 1 : x > 95 ? -1 : 0;
+        const ugao = y < 20 ? 180 - bok * 45 : bok * 45;
+        pin.style.left = `${x}%`;
+        pin.style.top = `${y}%`;
+        pin.style.transform = `rotate(${ugao}deg)`;
+        pin.hidden = false;
+    },
+
     renderujPikado: function(kontejner, runda) {
         const forma = this.napraviFormu(kontejner, 'kviz-pikado-form');
         const koordinate = Array((runda.izazovi || []).length).fill(null);
@@ -446,13 +456,12 @@ const KvizManager = {
             status.className = 'kviz-map-status';
             status.textContent = `Postavi pin za grad: ${izazov.grad}.`;
             mapa.addEventListener('click', dogadjaj => {
-                const okvir = mapa.getBoundingClientRect();
+                const okvir = slika.getBoundingClientRect();
+                if (!okvir.width || !okvir.height) return;
                 const x = Math.min(100, Math.max(0, ((dogadjaj.clientX - okvir.left) / okvir.width) * 100));
                 const y = Math.min(100, Math.max(0, ((dogadjaj.clientY - okvir.top) / okvir.height) * 100));
                 koordinate[indeks] = { x, y };
-                pin.hidden = false;
-                pin.style.left = `${x}%`;
-                pin.style.top = `${y}%`;
+                this.postaviPin(pin, koordinate[indeks]);
                 zakljucaj.disabled = !koordinate.every(Boolean);
                 status.textContent = `Pin za ${izazov.grad} je postavljen.`;
             });
@@ -1249,8 +1258,7 @@ const KvizManager = {
                 mapa.querySelector('.kviz-map-target')?.remove();
                 const cilj = document.createElement('span');
                 cilj.className = 'kviz-map-target';
-                cilj.style.left = `${resenje.cilj.x}%`;
-                cilj.style.top = `${resenje.cilj.y}%`;
+                this.postaviPin(cilj, resenje.cilj);
                 cilj.setAttribute('aria-label', `Tačna lokacija: ${resenje.grad || ''}`);
                 mapa.appendChild(cilj);
             }
@@ -1389,9 +1397,6 @@ const KvizManager = {
         if (dugme) {
             dugme.disabled = ceka;
             dugme.classList.toggle('searching', ceka);
-            dugme.innerHTML = ceka
-                ? '<i class="fa-solid fa-spinner" aria-hidden="true"></i> TRAŽIMO...'
-                : '<i class="munja-ikona" aria-hidden="true"></i> ZAPOČNI DUEL';
         }
         if (otkazi) otkazi.hidden = !ceka;
     },

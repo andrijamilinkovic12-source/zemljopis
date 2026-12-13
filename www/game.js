@@ -1410,7 +1410,7 @@ const Game = {
             let tacnihOveRunde = 0; 
             let prikaziKosovoPoruku = false;
             let pregledIgraca = {
-                'ja': { ime: `👤 ${mojNadimak}`, ukupnoPoena: 0, ukupnoTacnih: 0, odgovori: [], isMe: true }
+                'ja': { ime: mojNadimak, ukupnoPoena: 0, ukupnoTacnih: 0, odgovori: [], isMe: true }
             };
             
             inputs.forEach(input => {
@@ -1508,8 +1508,7 @@ const Game = {
         odgovoriSobeSaServera.forEach(p => {
             let isMe = p.idIgraca === this.socket.id;
             pregledIgraca[p.idIgraca] = {
-                ime: isMe ? `👤 ${p.ime}` : `🌍 ${p.ime}`,
-                nadimak: p.ime,
+                ime: p.ime,
                 ukupnoPoena: 0,
                 odgovori: [],
                 isMe: isMe,
@@ -1636,7 +1635,7 @@ const Game = {
         const pobedniciRunde = Object.keys(scoreOveRunde)
             .filter(socketId => scoreOveRunde[socketId] === najboljiRezultat)
             .map(socketId => ({
-                ime: pregledIgraca[socketId].nadimak,
+                ime: pregledIgraca[socketId].ime,
                 poeni: scoreOveRunde[socketId],
                 efekat: pregledIgraca[socketId].efekat,
                 isMe: pregledIgraca[socketId].isMe
@@ -1683,6 +1682,10 @@ const Game = {
         return odgovoriIgraca;
     },
 
+    imeIgracaZaRezime: function(igrac) {
+        return `<span class="player-identity${igrac.isMe ? ' is-me' : ''}"><span data-zadrzi-izvorno-pismo="true">${this.escapeHtml(igrac.ime)}</span></span>`;
+    },
+
     prikaziRezimeRunde: function(pregledIgraca, tacnihOveRunde, vremenskiPlan = {}) {
         UIManager.prikaziEkran('round-summary-screen');
         
@@ -1701,17 +1704,17 @@ const Game = {
         if (this.trenutniMod === 'multi') {
             let trenutnaTabela = [];
             let mojNadimak = typeof PodesavanjaManager !== 'undefined' ? PodesavanjaManager.postavke.nadimak : "Igrač";
-            trenutnaTabela.push({ ime: `👤 ${mojNadimak}`, poeni: this.ukupanScore, isMe: true });
+            trenutnaTabela.push({ ime: mojNadimak, poeni: this.ukupanScore, isMe: true });
             
             for (let socketId in this.rezultatiProtivnika) {
-                trenutnaTabela.push({ ime: `🌍 ${this.rezultatiProtivnika[socketId].ime}`, poeni: this.rezultatiProtivnika[socketId].poeni, isMe: false });
+                trenutnaTabela.push({ ime: this.rezultatiProtivnika[socketId].ime, poeni: this.rezultatiProtivnika[socketId].poeni, isMe: false });
             }
             trenutnaTabela.sort((a, b) => b.poeni - a.poeni);
             
             let tabelaHtml = `<div style="padding: 0 1rem; margin-top: min(0.4rem, 0.8vh); margin-bottom: min(0.4rem, 0.8vh);">
                 <div style="background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: min(0.5rem, 1vh); box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
                     <div style="color: #38ef7d; font-size: min(0.75rem, 1.5vh); font-weight: 800; text-transform: uppercase; margin-bottom: min(0.4rem, 0.8vh); text-align: center; letter-spacing: 1px;"><i class="grafikon-ikona" aria-hidden="true"></i> Trenutni poredak</div>
-                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: min(0.4rem, 0.8vh);">`;
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: min(0.4rem, 0.8vh);">`;
             
             trenutnaTabela.forEach((igrac, idx) => {
                 let bgBoja = igrac.isMe ? 'rgba(56,239,125,0.15)' : 'rgba(255,255,255,0.05)';
@@ -1721,7 +1724,7 @@ const Game = {
                 
                 tabelaHtml += `
                     <div style="background: ${bgBoja}; color: ${bojaTeksta}; font-weight: ${fw}; border: ${border}; font-size: min(0.75rem, 1.5vh); padding: min(0.3rem, 0.6vh) min(0.5rem, 1vw); border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
-                        <span data-zadrzi-izvorno-pismo="true" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${idx + 1}. ${igrac.ime}</span>
+                        <span class="round-player-rank">${idx + 1}. ${this.imeIgracaZaRezime(igrac)}</span>
                         <span>${igrac.poeni}</span>
                     </div>`;
             });
@@ -1800,7 +1803,7 @@ const Game = {
 
             let cardHtml = `
                 <div class="summary-card">
-                    <h3 data-zadrzi-izvorno-pismo="true">${igrac.ime}</h3>
+                    <h3>${this.imeIgracaZaRezime(igrac)}</h3>
                     <p style="text-align: center; color: #38ef7d; font-weight: 800; font-size: min(0.9rem, 1.8vh); margin-bottom: min(0.3rem, 0.6vh); padding-bottom: min(0.3rem, 0.6vh); border-bottom: 1px solid rgba(56,239,125,0.2);">
                         ${this.trenutniMod === 'solo' ? `Tačno u rundi: ${tacnihOveRunde}/7` : `Osvojeno: +${igrac.ukupnoPoena} poena`}
                     </p>

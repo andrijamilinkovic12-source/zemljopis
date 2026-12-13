@@ -11,21 +11,21 @@ const RiznicaManager = {
 
     podaci: {
         teme: [
-            { id: 'tema_drzava', naziv: 'Država', cena: 0, kupljeno: true, opremljeno: true, ikona: 'fa-map-location-dot', slikaTeme: 'assets/riznica-tema-drzava-clay-3d.png' },
-            { id: 'tema_grad', naziv: 'Grad', cena: 1000, kupljeno: false, opremljeno: false, ikona: 'fa-city', slikaTeme: 'assets/riznica-tema-grad-clay-3d.png' },
-            { id: 'tema_okean', naziv: 'Reka', cena: 800, kupljeno: false, opremljeno: false, ikona: 'fa-water', slikaTeme: 'assets/riznica-tema-reka-clay-3d.png' },
-            { id: 'tema_planina', naziv: 'Planina', cena: 900, kupljeno: false, opremljeno: false, ikona: 'fa-mountain', slikaTeme: 'assets/riznica-tema-planina-clay-3d.png' },
-            { id: 'tema_biljka', naziv: 'Biljka', cena: 850, kupljeno: false, opremljeno: false, ikona: 'fa-leaf', slikaTeme: 'assets/riznica-tema-biljka-clay-3d.png' },
-            { id: 'tema_zivotinja', naziv: 'Životinja', cena: 0, kupljeno: true, opremljeno: false, ikona: 'fa-paw', slikaTeme: 'assets/riznica-tema-zivotinja-clay-3d.png' },
-            { id: 'tema_predmet', naziv: 'Predmet', cena: 850, kupljeno: false, opremljeno: false, ikona: 'fa-box-open', slikaTeme: 'assets/riznica-tema-predmet-clay-3d.png' }
+            { id: 'tema_drzava', naziv: 'Država', cena: 0, kupljeno: true, opremljeno: true, slikaTeme: 'assets/riznica-tema-drzava-clay-3d.png' },
+            { id: 'tema_grad', naziv: 'Grad', cena: 1000, kupljeno: false, opremljeno: false, slikaTeme: 'assets/riznica-tema-grad-clay-3d.png' },
+            { id: 'tema_okean', naziv: 'Reka', cena: 800, kupljeno: false, opremljeno: false, slikaTeme: 'assets/riznica-tema-reka-clay-3d.png' },
+            { id: 'tema_planina', naziv: 'Planina', cena: 900, kupljeno: false, opremljeno: false, slikaTeme: 'assets/riznica-tema-planina-clay-3d.png' },
+            { id: 'tema_biljka', naziv: 'Biljka', cena: 850, kupljeno: false, opremljeno: false, slikaTeme: 'assets/riznica-tema-biljka-clay-3d.png' },
+            { id: 'tema_zivotinja', naziv: 'Životinja', cena: 0, kupljeno: true, opremljeno: false, slikaTeme: 'assets/riznica-tema-zivotinja-clay-3d.png' },
+            { id: 'tema_predmet', naziv: 'Predmet', cena: 850, kupljeno: false, opremljeno: false, slikaTeme: 'assets/riznica-tema-predmet-clay-3d.png' }
         ],
         efekti: [
-            { id: 'ef_nista', naziv: 'Bez efekta', cena: 0, kupljeno: true, opremljeno: true, ikona: 'bez-efekta-ikona', slika: 'assets/riznica-efekat-nista-clay-3d-v2.png' },
-            { id: 'ef_konfete', naziv: 'Konfete pobede', cena: 300, kupljeno: false, opremljeno: false, ikona: 'konfete-ikona', slika: 'assets/riznica-efekat-konfete-clay-3d-v2.png' },
-            { id: 'ef_vatromet', naziv: 'Vatromet', cena: 800, kupljeno: false, opremljeno: false, ikona: 'fa-fire', slika: 'assets/riznica-efekat-vatromet-clay-3d-v2.png' },
-            { id: 'ef_zvezdana_prasina', naziv: 'Zvezdana prašina', cena: 600, kupljeno: false, opremljeno: false, ikona: 'zvezda-ikona', slika: 'assets/riznica-efekat-zvezdana-prasina-clay-3d-v2.png' },
-            { id: 'ef_snezna_mecava', naziv: 'Snežna mećava', cena: 750, kupljeno: false, opremljeno: false, ikona: 'fa-snowflake', slika: 'assets/riznica-efekat-snezna-mecava-clay-3d-v2.png' },
-            { id: 'ef_munje', naziv: 'Električne munje', cena: 1000, kupljeno: false, opremljeno: false, ikona: 'munja-ikona', slika: 'assets/riznica-efekat-munje-clay-3d-v2.png' }
+            { id: 'ef_nista', naziv: 'Bez efekta', cena: 0, kupljeno: true, opremljeno: true, slika: 'assets/riznica-efekat-nista-clay-3d-v2.png' },
+            { id: 'ef_konfete', naziv: 'Konfete pobede', cena: 300, kupljeno: false, opremljeno: false, slika: 'assets/riznica-efekat-konfete-clay-3d-v2.png' },
+            { id: 'ef_vatromet', naziv: 'Vatromet', cena: 800, kupljeno: false, opremljeno: false, slika: 'assets/riznica-efekat-vatromet-clay-3d-v2.png' },
+            { id: 'ef_zvezdana_prasina', naziv: 'Zvezdana prašina', cena: 600, kupljeno: false, opremljeno: false, slika: 'assets/riznica-efekat-zvezdana-prasina-clay-3d-v2.png' },
+            { id: 'ef_snezna_mecava', naziv: 'Snežna mećava', cena: 750, kupljeno: false, opremljeno: false, slika: 'assets/riznica-efekat-snezna-mecava-clay-3d-v2.png' },
+            { id: 'ef_munje', naziv: 'Električne munje', cena: 1000, kupljeno: false, opremljeno: false, slika: 'assets/riznica-efekat-munje-clay-3d-v2.png' }
         ],
         tastature: [
             { id: 'tastatura_izvorna', naziv: 'Izvorna', cena: 0, kupljeno: true, opremljeno: true, skin: 'izvorna', boje: ['#12351f', '#38ef7d', '#11998e'] },
@@ -242,7 +242,8 @@ const RiznicaManager = {
         kontejner.innerHTML = html;
 
         if (this.aktivnaKategorija === 'avatari' && typeof PodesavanjaManager !== 'undefined') {
-            PodesavanjaManager.renderujAvatare();
+            PodesavanjaManager.renderujAvatare('riznica-avatar-lista');
+            this.prikaziPutnika();
         }
     },
 
@@ -264,22 +265,22 @@ const RiznicaManager = {
 
     generisiHTMLTrgovine: function(kategorija) {
         let html = '<div class="riznica-grid">';
+        const ikonaKategorije = document.querySelector(`#tab-${kategorija} img`)?.getAttribute('src')
+            || 'assets/upitnik-clay-3d.png';
         
         this.podaci[kategorija].forEach(artikal => {
             const otkljucano = this.jeOtkljucano(artikal);
-            let slika = artikal.slika;
+            let rezerva = ikonaKategorije;
             if (kategorija === 'teme') {
                 const tema = artikal.id === 'tema_okean' ? 'reka' : artikal.id.replace(/^tema_/, '');
-                slika = artikal.slikaTeme || window.CategoryIcons?.podaci(tema)?.src || slika;
+                rezerva = window.CategoryIcons?.podaci(tema)?.src || ikonaKategorije;
             }
-            const ikonaHtml = slika
-                ? `<img class="riznica-artikal-ikona riznica-artikal-slika" src="${slika}" alt="" aria-hidden="true" decoding="async">`
-                : `<i class="fa-solid ${artikal.ikona} riznica-artikal-ikona"></i>`;
+            const slika = artikal.slikaTeme || artikal.slika || rezerva;
 
             html += `
                 <div class="riznica-kartica${artikal.opremljeno ? ' opremljena' : ''}${!otkljucano ? ' zakljucana' : ''}">
                     <div>
-                        ${ikonaHtml}
+                        <img class="riznica-artikal-slika" src="${slika}" data-rezerva="${rezerva}" alt="" aria-hidden="true" decoding="async">
                         <h4 class="riznica-artikal-naziv">${artikal.naziv}</h4>
                     </div>
                     ${this.prikaziAkciju(kategorija, artikal)}
@@ -322,12 +323,23 @@ const RiznicaManager = {
         return html;
     },
 
+    prikaziPutnika: function() {
+        const prikaz = document.getElementById('riznica-putnik');
+        if (!prikaz) return;
+        const avatar = PodesavanjaManager.getAvatarPodaci();
+        prikaz.querySelector('h3').textContent = PodesavanjaManager.formatirajTekst(avatar.naziv);
+        window.Putnici?.pregled(prikaz.querySelector('canvas'), avatar.id);
+    },
+
     generisiHTMLAvatara: function() {
         return `
-            <section class="riznica-avatari" aria-labelledby="riznica-avatari-naslov">
-                <header class="riznica-avatar-zaglavlje">
-                    <h3 id="riznica-avatari-naslov">Izaberi avatar</h3>
-                    <p>Tvoj avatar se prikazuje u profilu i tokom svake igre.</p>
+            <section class="riznica-avatari" aria-label="Izaberi avatar">
+                <header class="riznica-avatar-zaglavlje" id="riznica-putnik">
+                    <canvas width="120" height="168" aria-hidden="true"></canvas>
+                    <div aria-live="polite">
+                        <h3></h3>
+                        <p>Tvoj avatar u igri Put oko sveta</p>
+                    </div>
                 </header>
                 <div class="riznica-avatar-kolekcija">
                     <div class="avatar-grid riznica-avatar-grid" id="riznica-avatar-lista" aria-label="Izbor avatara"></div>
@@ -383,5 +395,15 @@ const RiznicaManager = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('riznica-sadrzaj')?.addEventListener('error', ({ target: slika }) => {
+        if (slika.matches('.avatar-option > img.avatar-clay-portrait')) {
+            slika.className = 'profil-ikona';
+            slika.src = 'assets/profil-clay-3d.png';
+        } else if (slika.matches('img.riznica-artikal-slika')) {
+            const rezerva = slika.dataset.rezerva;
+            if (rezerva && rezerva !== slika.getAttribute('src')) slika.src = rezerva;
+            else slika.style.visibility = 'hidden';
+        }
+    }, true);
     RiznicaManager.init();
 });

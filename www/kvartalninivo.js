@@ -248,7 +248,7 @@ const KvartalniNivoManager = {
         overlay.setAttribute('aria-live', 'assertive');
         overlay.innerHTML = `
             <div class="antarktik-ledeni-sjaj"></div>
-            <img class="antarktik-realisticni-led" src="assets/antarktik-realisticni-led-v1.png" alt="" aria-hidden="true">
+            <img class="antarktik-realisticni-led" src="assets/antarktik-led-v2.png" alt="" decoding="async" fetchpriority="high">
             <div class="antarktik-dolazak-sadrzaj">
                 <div class="antarktik-kruna" aria-hidden="true"><i class="kruna-ikona"></i></div>
                 <span>ZAVRŠNA TAČKA</span>
@@ -681,9 +681,15 @@ const KvartalniNivoManager = {
         
         let html = `
             <div class="kvartal-main-tabs" role="tablist" aria-label="Put oko sveta">
-                <button type="button" class="menu-btn kvartal-tab ${this.aktivniTab === 'sezona' || this.aktivniTab === 'istrazivaci' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniTab('sezona')">Moj put</button>
-                <button type="button" class="menu-btn kvartal-tab ${this.aktivniTab === 'svaVremena' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniTab('svaVremena')">Rekordi</button>
-                <button type="button" class="menu-btn kvartal-tab ${this.aktivniTab === 'slavni' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniTab('slavni')">Dvorana slavnih</button>
+                <button type="button" class="menu-btn kvartal-tab ${this.aktivniTab === 'sezona' || this.aktivniTab === 'istrazivaci' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniTab('sezona')">
+                    <img src="assets/put-moj-kompas-clay-3d.png" alt="" decoding="async">Moj put
+                </button>
+                <button type="button" class="menu-btn kvartal-tab ${this.aktivniTab === 'svaVremena' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniTab('svaVremena')">
+                    <img src="assets/put-rekordi-clay-3d.png" alt="" decoding="async">Rekordi
+                </button>
+                <button type="button" class="menu-btn kvartal-tab ${this.aktivniTab === 'slavni' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniTab('slavni')">
+                    <img src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async">Dvorana slavnih
+                </button>
             </div>
         `;
 
@@ -806,7 +812,7 @@ const KvartalniNivoManager = {
     renderSvaVremenaHTML: function() {
         let html = `
             <div class="kvartal-heading">
-                <img class="kvartal-all-time-icon" src="assets/kvartalni-nivo-apsolutni-vladari-clay-soft-3d-v1.png" alt="" aria-hidden="true" decoding="async">
+                <img class="kvartal-all-time-icon" src="assets/put-rekordi-clay-3d.png" alt="" aria-hidden="true" decoding="async">
                 <h3>Svetski rekorderi</h3>
                 <p>Najviše pogođenih pojmova u istoriji igre.</p>
             </div>

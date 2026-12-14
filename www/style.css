@@ -5466,16 +5466,15 @@ body.keyboard-open .dnevni-input-group input {
 
 .kvartalni-nivo-intro-orbit {
     position: absolute;
-    width: 0.68rem;
-    height: 0.68rem;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff0d8 0 15%, #ef679d 35%, #a23a7b 100%);
-    box-shadow: 0 0 0 3px rgba(255, 235, 203, 0.12), 0 0 16px rgba(238, 96, 155, 0.42);
+    width: 1.12rem;
+    aspect-ratio: 1;
+    background: url("assets/zvezda-dostignuca-clay-3d-192.png") center / contain no-repeat;
+    filter: drop-shadow(0 0 0.4rem rgba(255, 196, 71, 0.45));
     animation: kvartalniNivoIntroOrbit var(--kvartalni-nivo-intro-ms, 5200ms) ease both;
 }
 
-.kvartalni-nivo-intro-orbit-left { left: 0.04rem; top: 57%; }
-.kvartalni-nivo-intro-orbit-right { right: 0.04rem; top: 27%; animation-delay: 140ms; }
+.kvartalni-nivo-intro-orbit-left { left: -0.65rem; top: 57%; }
+.kvartalni-nivo-intro-orbit-right { right: -0.65rem; top: 27%; animation-delay: 140ms; }
 
 .kvartalni-nivo-intro-actions {
     display: flex;
@@ -5486,7 +5485,7 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 .kvartalni-nivo-intro-action {
-    width: 3.58rem;
+    width: 4.6rem;
     display: grid;
     justify-items: center;
     gap: 0.12rem;
@@ -5502,15 +5501,15 @@ body.keyboard-open .dnevni-input-group input {
 .kvartalni-nivo-intro-action:nth-child(3) { animation-delay: 220ms; }
 
 .kvartalni-nivo-intro-action img {
-    width: 1.42rem;
-    height: 1.42rem;
+    width: 2.85rem;
+    height: 2.1rem;
     object-fit: contain;
     filter: drop-shadow(0 3px 3px rgba(15, 8, 48, 0.28));
 }
 
 .kvartalni-nivo-intro-action small {
     color: #fff1dc;
-    font-size: 0.39rem;
+    font-size: 0.55rem;
     font-weight: 900;
     letter-spacing: 0.03em;
 }
@@ -5624,8 +5623,19 @@ body.keyboard-open .dnevni-input-group input {
     .kvartalni-nivo-intro-hero { width: 7.55rem; height: 7.15rem; }
     .kvartalni-nivo-intro-icon { width: 6.7rem; height: 6.7rem; }
     .kvartalni-nivo-intro-title { margin-top: 0.54rem; }
-    .kvartalni-nivo-intro-action { width: 3.22rem; }
-    .kvartalni-nivo-intro-action small { font-size: 0.35rem; }
+    .kvartalni-nivo-intro-action { width: 4.05rem; }
+    .kvartalni-nivo-intro-action img { width: 2.45rem; height: 1.8rem; }
+    .kvartalni-nivo-intro-action small { font-size: 0.5rem; }
+}
+
+@media (max-height: 400px) {
+    .kvartalni-nivo-intro-overlay {
+        padding-block: max(0.5rem, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))
+                       max(0.5rem, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    }
+    .kvartalni-nivo-intro-hero { width: min(7.55rem, 28vh); height: min(7.15rem, 26vh); }
+    .kvartalni-nivo-intro-icon { width: min(6.7rem, 25vh); height: min(6.7rem, 25vh); }
+    .kvartalni-nivo-intro-word { font-size: 1.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -15210,11 +15220,35 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-tab i {
     color: #fff !important;
 }
 
-body[data-tema] #kvartalni-nivo-screen .kvartal-legend-tabs .kvartal-tab {
+body[data-tema] #kvartalni-nivo-screen :is(.kvartal-main-tabs, .kvartal-legend-tabs) .kvartal-tab {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.28rem;
+}
+
+body[data-tema] #kvartalni-nivo-screen .kvartal-main-tabs .kvartal-tab {
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.16rem;
+    padding: 0.25rem 0.1rem;
+}
+
+body[data-tema] #kvartalni-nivo-screen .kvartal-main-tabs .kvartal-tab:last-child {
+    flex-grow: 1.3;
+}
+
+body[data-tema] #kvartalni-nivo-screen .kvartal-main-tabs img {
+    width: 2.15rem;
+    height: 1.5rem;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+    body[data-tema] #kvartalni-nivo-screen .kvartal-main-tabs .kvartal-tab {
+        flex-direction: row;
+    }
 }
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-legend-tab-icon {
@@ -15572,14 +15606,19 @@ body[data-tema] #kvartalni-nivo-screen .put-linija-prethodna {
 }
 
 .antarktik-dolazak-overlay {
-    --pomak-krune: min(10.5rem, 22vh);
+    --velicina-leda: min(90vw, 47vh, 32rem);
+    --centar-poruke: 50% calc(50% - var(--velicina-leda) / 2);
     position: fixed;
     z-index: 10050;
     inset: 0;
     display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
     place-items: center;
     overflow: hidden;
-    padding: 1.4rem;
+    padding: max(1rem, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))
+             max(5vw, env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px))
+             max(5vh, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))
+             max(5vw, env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
     background: radial-gradient(circle at 50% 42%, rgba(143, 230, 255, 0.28), transparent 32%), linear-gradient(160deg, rgba(4, 19, 48, 0.98), rgba(8, 68, 112, 0.96));
     opacity: 0;
     pointer-events: none;
@@ -15590,9 +15629,9 @@ body[data-tema] #kvartalni-nivo-screen .put-linija-prethodna {
 
 .antarktik-ledeni-sjaj,
 .antarktik-realisticni-led {
-    position: absolute;
-    bottom: max(5vh, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
-    width: min(90vw, 47vh, 32rem);
+    grid-area: 2 / 1;
+    width: var(--velicina-leda);
+    max-width: 100%;
     aspect-ratio: 1;
 }
 
@@ -15612,12 +15651,13 @@ body[data-tema] #kvartalni-nivo-screen .put-linija-prethodna {
 
 .antarktik-pahulje {
     z-index: 2;
-    --maska-snega: radial-gradient(ellipse 13rem 8rem at 50% calc(50% - var(--pomak-krune)), transparent 42%, #0002 68%, #000 100%);
+    --maska-snega: radial-gradient(ellipse 13rem 8rem at var(--centar-poruke), transparent 42%, #0002 68%, #000 100%);
     -webkit-mask-image: var(--maska-snega);
     mask-image: var(--maska-snega);
 }
 
 .antarktik-dolazak-sadrzaj {
+    grid-area: 1 / 1;
     position: relative;
     z-index: 3;
     display: grid;
@@ -15626,7 +15666,6 @@ body[data-tema] #kvartalni-nivo-screen .put-linija-prethodna {
     color: #fff;
     font-family: 'Poppins', sans-serif;
     text-align: center;
-    transform: translateY(calc(-1 * var(--pomak-krune)));
     text-shadow: 0 0.18rem 0.65rem rgba(2, 22, 58, 0.85);
 }
 
@@ -15646,6 +15685,16 @@ body[data-tema] #kvartalni-nivo-screen .put-linija-prethodna {
 .antarktik-dolazak-sadrzaj span { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.16em; color: #b6edff; }
 .antarktik-dolazak-sadrzaj strong { margin-top: 0.45rem; font-size: 1.12rem; line-height: 1.2; }
 .antarktik-dolazak-sadrzaj p { margin: 0.6rem 0 0; color: rgba(230, 249, 255, 0.78); font-size: 0.72rem; }
+
+@media (orientation: landscape) and (max-height: 600px) {
+    .antarktik-dolazak-overlay {
+        --velicina-leda: min(38vw, 64vh, 20rem);
+        --centar-poruke: 27.5% 50%;
+        grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+    }
+    .antarktik-ledeni-sjaj,
+    .antarktik-realisticni-led { grid-area: 1 / 2; }
+}
 
 @keyframes antarktikSjaj { 50% { transform: scale(1.12); opacity: 0.6; } }
 @keyframes antarktikKontinent { from { opacity: 0; transform: translateY(4rem) scale(0.86); } to { opacity: 0.94; transform: translateY(0) scale(1); } }

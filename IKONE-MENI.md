@@ -20,6 +20,8 @@ Ikone već sadrže obod, svetlo i senku. Prikazujemo ih direktno bez dodatne Web
 
 ## Logotip Zemljopis
 
+Na uspravnom i vodoravnom kadru tri zastavice imaju nepomičan rub uz jarbol i sopstvenu fazu talasa. Svetlotirkizni i plavi odsjaji prate krivine reke. Na zelenoj obali u uspravnom kadru nalazi se [lupa iz teme Predmet](www/assets/splash-predmet-detail.png). Njen izvor je deo slike `theme-live-v2/predmet.png` od tačke (192, 1288), širine 212 i visine 164 piksela. Igra učitava samo taj deo i iscrtava senku na travi.
+
 [Živa pozadina početnog ekrana](www/splash-live.js) koristi oba originalna PNG kadra. Koordinate oblaka, planina, zgrada i reke pripadaju tim kadrovima. Duži ekran dobija više prostora u nebu i na tlu, a u vodoravnom prikazu širi se sredina. Sigurne zone ograničavaju sadržaj i kontrole. Pozadina pokriva ceo WebView.
 
 Oblaci prolaze u jednom smeru i vraćaju se tek izvan kadra. Sunce koristi paletu teme Reka u ciklusu od 42 sekunde. Globus na postolju okreće se za 26 sekundi, sa osvetljenjem vezanim za scenu. Reljef kontinenata se obnavlja iz postojeće geografske karte komandom `node scripts/build-splash-relief.mjs`. Zgrade rastu i spuštaju se tokom 21 sekunde, a sneg se otapa i vraća tokom 32 sekunde. Svaka zgrada i svaki vrh imaju svoj trenutak početka. Pri smanjenom kretanju prikazuje se statičan kadar, a izlazak u meni oslobađa platno i čuva vreme animacije.
@@ -66,6 +68,8 @@ Svih sedam tema koristi svoje PNG pozadine i žive detalje. Meni više ne učita
 
 ## Dukat i dijamant
 
+Obe samostalne ikone koristimo kao providne PNG slike u punoj boji od 192 × 192 px. U uvodu Riznice i uz iznose prikazuju se do približno 42 CSS piksela, pa imaju dovoljno detalja i pri četvorostrukoj gustini ekrana. Za buduće izmene koristimo izvorne fajlove od 1254 × 1254 px iz commita `9a22bd4`.
+
 [Dukat](www/assets/dukat-clay-3d.png) je zlatnik sa zaobljenim obodom i izdignutom zlatnom kartom sveta. Pojedinačni PNG koristimo uz iznose, cene i nagrade. U glavnom meniju ostaje medaljon sa više dukata i dijamantom. Na svim vidljivim licima novčića ponavljamo isti raspored kontinenata, prilagođen uglu gledanja.
 
 [Dijamant](www/assets/dijamant-clay-3d.png) je brušen mint kamen sa širokom gornjom plohom, jasnim fasetama i suženim donjim delom. Zadržava istu boju i oblik u svim veličinama. U uvodu Riznice vrh je okrenut nadole.
@@ -94,6 +98,8 @@ Prednji žeton na [ikoni sobe Tokeni](www/assets/status-tokeni-clay-3d-v2.png) s
 
 [Put oko sveta](www/assets/put-oko-sveta-clay-3d-navy-v2.png) koristi isti PNG u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
+Uvod i glavna dugmad dele tri providne PNG ikone. [Zlatni kompas](www/assets/put-moj-kompas-clay-3d.png) označava „Moj put”, [tirkizni znak beskonačnosti sa krunom](www/assets/put-rekordi-clay-3d.png) označava „Rekorde”, a [zlatna medalja](www/assets/medalja-zlatna-clay-3d.png) označava „Dvoranu slavnih”. Znak za rekorde se prikazuje i iznad naslova „Svetski rekorderi”. Uz globus u uvodu su dve [zvezde dostignuća](www/assets/zvezda-dostignuca-clay-3d-192.png).
+
 Svaki od 24 avatara ima ime iz `PodesavanjaManager.avatari` i [providni PNG za hod](www/assets/putnici). U Riznici se pri izboru prikazuju ime lika i kratak hod. Na mapi se prikazuje nadimak igrača u izvornom pismu, uz „Gost” kao zamenu za prazno polje. Na svih šest etapa [Putnici](www/putnici.js) učitava samo izabrani lik i prelazi poslednje tri deonice do osvojene pozicije. Dodir na nadimak ponavlja osvojeni deo od početka etape. Na startu i pri smanjenom kretanju lik miruje.
 
 [Originalni portreti](www/assets/avatars) od 432 × 432 px daju teksture lica, kose i prednjeg dela odeće. Za svaki lik su ručno zadate tačke koje prate lice, donji rub kose, kragnu i ramena. Ako se kadriranje portreta promeni, treba prilagoditi te tačke pre izvoza. Ruke, noge, obuća i rekviziti su zasebni delovi modela. Aplikacija koristi izvezene PNG kadrove, pa tokom hoda ne učitava 3D scenu.
@@ -104,7 +110,7 @@ Svaki od 24 avatara ima ime iz `PodesavanjaManager.avatari` i [providni PNG za h
 
 U prikazima „Istraživači”, „Rekordi”, „Medalje” i „Pobednici” [mint figura profila](www/assets/profil-clay-3d.png) zamenjuje avatar ako nedostaje, nije prepoznat ili se slika ne učita. Zauzima 72% prečnika unutrašnjeg kruga. Kruna rekordera ostaje iznad avatara.
 
-Pri dolasku na Antarktik koristimo [PNG čestice Snežne mećave](www/assets/snezna-mecava-cestice-clay-3d.png). Sitan sneg, kristali i krupne pahulje padaju u tri sloja uz blag vetar. Sneg je prigušen oko krune i poruke. Kada je uključeno smanjeno kretanje, prikazujemo miran kontinent i krunu bez snega.
+[Antarktik](www/assets/antarktik-led-v2.png) od 1024 × 1024 px učitava se tek pri dolasku. Na uspravnom ekranu led je ispod poruke, a na niskom vodoravnom ekranu desno od nje. [PNG čestice Snežne mećave](www/assets/snezna-mecava-cestice-clay-3d.png) čine tri sloja snega, kristala i krupnih pahulja koje nosi blag vetar. Sneg je prigušen oko krune i poruke. Kada je uključeno smanjeno kretanje, prikazujemo miran kontinent i krunu bez snega.
 
 ## Pehar
 

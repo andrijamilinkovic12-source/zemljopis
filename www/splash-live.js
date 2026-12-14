@@ -249,11 +249,136 @@
                 }
                 const amount=alpha*smooth((visible-19)/6);
                 if(!amount) continue;
-                g.fillStyle=i%4===0?'rgba(0,91,165,'+amount+')':'rgba(223,255,255,'+amount*1.9+')';
+                g.fillStyle=i%4===0?'rgba(0,156,241,'+amount*1.4+')':'rgba(118,246,255,'+amount*2.1+')';
                 g.fill();
             }
         };
     }
+    // Attachment x, projected width (signed), cloth edge samples from mast
+    // to tip, material, phase. Positions are in the original artwork.
+    const pennants = [
+        [122, 34, [560,564,567,570,574], [588,591,590,586,579], 'gold', 0],
+        [789,-22, [610,610,611,611,612], [627,626,623,619,614], 'rust', 1.8],
+        [600, 39, [1190,1187,1191,1195,1198], [1220,1220,1218,1212,1203], 'gold', 3.4],
+        [207, 56, [421,421,425,430,435], [459,458,451,445,439], 'green', 0],
+        [1264,41, [154,156,159,163,167], [185,182,179,174,170], 'gold', 3.4],
+        [1475,32, [431,433,435,438,440], [454,453,450,446,443], 'gold', 1.8]
+    ];
+
+    function edgeAt(edge,u) {
+        const pos=u*4, i=Math.min(3,Math.floor(pos)), f=pos-i;
+        const a=edge[Math.max(0,i-1)], b=edge[i], c=edge[i+1], d=edge[Math.min(4,i+2)];
+        return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)));
+    }
+
+    // Reveal the local surface behind each pennant. Use the colours just
+    // outside its silhouette and leave the pole and its finial intact.
+    function underFlag(base,x,width,top,bottom) {
+        const left=Math.min(x,x+width)-4, y=Math.min(...top)-6;
+        const w=Math.abs(width)+8, h=Math.max(...bottom)-y+6;
+        const tile=buffer(w,h);
+        tile.drawImage(base,left,y,w,h,0,0,w,h);
+        const img=tile.getImageData(0,0,w,h), data=img.data;
+        const original=data.slice();
+        for(let col=0;col<w;col++) {
+            const u=(col+left+.5-x)/width;
+            if(u<.105 || u>1.085) continue;
+            const a=Math.floor(edgeAt(top,clamp(u))-y)-3;
+            const b=Math.ceil(edgeAt(bottom,clamp(u))-y)+2;
+            // Smooth the sampled edge across the grass / sand boundary.
+            const sample=(row,c)=>{
+                let sum=0;
+                for(let d=-3;d<=3;d++) {
+                    const neighbor=Math.min(w-1,Math.max(0,col+d));
+                    const v=clamp((neighbor+left+.5-x)/width);
+                    const r=row===a ? Math.floor(edgeAt(top,v)-y)-3 : Math.ceil(edgeAt(bottom,v)-y)+2;
+                    sum+=original[4*(r*w+neighbor)+c]*(4-Math.abs(d));
+                }
+                return sum/16;
+            };
+            for(let c=0;c<3;c++) {
+                const above=sample(a,c), below=sample(b,c);
+                for(let row=a+1;row<b;row++) {
+                    const f=smooth((row-a)/(b-a));
+                    const k=4*(row*w+col)+c;
+                    const weight=clamp(Math.min(row-a,b-row)*.5);
+                    data[k]=original[k]*(1-weight)+(above*(1-f)+below*f)*weight;
+                }
+            }
+        }
+        tile.putImageData(img,0,0);
+        return {left,y,w,h,image:tile.canvas};
+    }
+
+    function makeFlag(base, [x,width,top,bottom,material,offset]) {
+        const patch=underFlag(base,x,width,top,bottom);
+        const colors={
+            gold: [241,157,6], green: [59,130,23], rust: [179,83,10]
+        }[material];
+        const length=Math.abs(width), height=bottom[0]-top[0];
+        const cloth=buffer(2*patch.w,2*(patch.h+16));
+        const samples=length*2;
+        const upper=new Float32Array(samples+1), lower=new Float32Array(samples+1);
+        const shade=new Float32Array(samples+1);
+        for(let k=0;k<=samples;k++) {
+            upper[k]=edgeAt(top,k/samples)-patch.y+8;
+            lower[k]=edgeAt(bottom,k/samples)-patch.y+8;
+            shade[k]=35*Math.exp(-14*k/samples);
+        }
+        // As on the city tower, wind travels outwards with a second,
+        // smaller wave. Depth changes the projection and the light on each fold.
+        const pixels=cloth.createImageData(cloth.canvas.width,cloth.canvas.height);
+        const rgba=pixels.data;
+        return time=>{
+            const phase=tau*time/2.15+offset+.18*Math.sin(time*1.61+offset);
+            const breeze=.84+.16*Math.sin(time*1.27+offset);
+            rgba.fill(0);
+            for(let k=0;k<=samples;k++) {
+                const u=k/samples, wave=7.4*u-phase, ripple=13*u-2*phase;
+                const depth=u*(Math.sin(wave)+.19*Math.sin(ripple));
+                const normal=u*(Math.cos(wave)+.26*Math.cos(ripple));
+                const dy=height*breeze*(.19*depth+.085*u*Math.sin(phase-.6));
+                const tip=Math.min(2,lower[k]-upper[k]-.6)*smooth((u-.94)/.06);
+                const a=2*(upper[k]+dy)+tip, b=2*(lower[k]+dy)-tip;
+                const col=width>0?8+k:2*patch.w-9-k;
+                const fold=27*normal-shade[k];
+                for(let j=Math.floor(a);j<b;j++) {
+                    const v=clamp((j+.5-a)/(b-a));
+                    const light=fold+55*clamp(1-v*3.4)**3-38*v*v;
+                    const p=4*(j*cloth.canvas.width+col);
+                    rgba[p]=colors[0]+light;
+                    rgba[p+1]=colors[1]+light;
+                    rgba[p+2]=colors[2]+light*.64;
+                    rgba[p+3]=255*clamp(Math.min(j+1-a,b-j));
+                }
+            }
+            cloth.putImageData(pixels,0,0);
+            g.drawImage(patch.image,patch.left,patch.y);
+            g.drawImage(cloth.canvas,patch.left,patch.y-8,patch.w,patch.h+16);
+        };
+    }
+
+    // The unscaled texture tile is taken from the desk in theme-live-v2/predmet.png
+    // at (192,1288), 212 × 164. Only the glass, rim and handle touch the bank.
+    function deskLens(texture) {
+        const tile=buffer(240,196);
+        const outline=new Path2D('M64 51 C64 26 95 6 134 6 C173 6 204 26 204 51 L204 68 C204 95 167 115 133 115 Q112 115 96 108 L34 155 C16 165 -4 134 12 121 L68 85 Q64 78 64 69 Z');
+        tile.translate(14,10);
+        tile.fillStyle='#7a4a14';
+        tile.shadowColor='rgba(61,47,12,.49)';
+        tile.shadowOffsetY=7;
+        tile.shadowOffsetX=-4;
+        tile.shadowBlur=9;
+        tile.fill(outline);
+        tile.shadowBlur=3;
+        tile.shadowOffsetY=3;
+        tile.fill(outline);
+        tile.shadowColor='transparent';
+        tile.clip(outline);
+        tile.drawImage(texture,0,0);
+        return tile.canvas;
+    }
+
     // Atlas rectangle, centre in the original scene, seconds to cross the sky.
     // Use a complete cloud for the one that was cut off by the left edge.
     const sky = [
@@ -293,7 +418,7 @@
     }
 
     function compose(wide,art) {
-        const [base,clouds,sun,warm,relief]=art;
+        const [base,clouds,sun,warm,relief,lensTexture]=art;
         const aspect=screen.clientWidth/screen.clientHeight;
         const w=base.width, h=base.height;
         // Allocate integer edge-to-edge bands. Protect the spherical globe
@@ -324,6 +449,10 @@
         };
         const rivers=(wide?courses.slice(3):courses.slice(0,3)).map(c=>stream(c,project,water));
         const globe=relief && makeGlobe(relief,wide?105:60);
+        const flags=(wide?pennants.slice(3):pennants.slice(0,3)).map(spec=>({
+            x:spec[0], y:spec[2][0], draw:makeFlag(base,spec)
+        }));
+        const lens=lensTexture && deskLens(lensTexture);
         function local(x,y,draw) {
             const [a,b]=project(x,y);
             g.save();
@@ -352,6 +481,10 @@
             g.drawImage(warm,718,143,164,142,sx-82,sy-71,164,142);
             g.globalAlpha=1;
             drawSky(wide,clouds,project,still?0:time,sx,sy);
+            if(lens) {
+                const [cx,cy]=project(827,1347);
+                g.drawImage(lens,cx-108,cy-88,216,176);
+            }
             if(still) return;
             local(190,280,()=>{
                 summit(peaks[wide?3:0],time);
@@ -365,6 +498,7 @@
                 for(let i=wide?5:0;i<(wide?9:5);i++) grow(buildings[i],base,time);
             });
             for(const river of rivers) river(time);
+            for(const flag of flags) local(flag.x,flag.y,()=>flag.draw(time));
             if (globe) globe(...(wide?project(418,208):project(100,725)),time);
         };
     }
@@ -398,7 +532,8 @@
                 load(wide?'soft-matte-bg-landscape-reka-master-clean-v6':'soft-matte-bg-reka-master-clean-v7'),
                 load('clouds-layer-'+(wide?'landscape-':'')+'clean-v4'),
                 load('sun-layer-master-clean-v6'), load('sun-layer-orange-v7'),
-                load('globe-relief').catch(()=>null)
+                load('globe-relief').catch(()=>null),
+                wide?null:load('predmet-detail').catch(()=>null)
             ]);
         }
         const request=loading;

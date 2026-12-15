@@ -211,7 +211,7 @@ const GradoviProsireneEvrope = [
     "KARS", "KARTEPE", "KASKELEN", "KASPIJSK", "KASTAMONU", "KEMBRIDŽ", "KEMEROVO", "KENTAU",
     "KENTERBERI", "KERČ", "KFAR SAVA", "KILIS", "KINGSTON NA HALU", "KIRIKALE", "KIRJAT ATA", "KIRJAT GAT",
     "KIRJAT MOCKIN", "KIRKLARELI", "KIROV", "KIROVOGRAD", "KIRŠEHIR", "KIZILORDA", "KIZILTEPE", "KOKŠETAU",
-    "KOLČESTER", "KOLOMIJA", "KONIJA", "KONOTOP", "KOPEJSK", "KORFEZ", "KOROSTEN", "KOSOVSKA MITROVICA",
+    "KOLČESTER", "KOLOMIJA", "KONIJA", "KONOTOP", "KOPEJSK", "KORFEZ", "KOROSTEN",
     "KOSTANAJ", "KOSTJANTINJIVKA", "KOVELJ", "KOVENTRI", "KOZAN", "KRAMATORSK", "KRASNODAR", "KRASNOJARSK",
     "KREMENČUG", "KRIMSK", "KRISTIANSAND", "KRIVI ROG", "KURGAN", "KURSK", "KUŠADASI", "KUTAHJA",
     "KUTAISI", "LANKASTER", "LESTER", "LIDS", "LINKOLN", "LISBERN", "LISIČANSK", "LOD",
@@ -224,10 +224,10 @@ const GradoviProsireneEvrope = [
     "NIŽNJI TAGIL", "NJUKASL NA TAJNU", "NJUPORT", "NOJABRSK", "NORIČ", "NOTINGEM", "NOVI URENGOJ", "NOVOČEBOKSARSK",
     "NOVOČERKASK", "NOVOGRAD-VOLINSKI", "NOVOKUJBIŠEVSK", "NOVOMOSKOVSK", "NOVOROSIJSK", "NOVOŠAHTINSK", "NOVOSIBIRSK", "NUSAJBIN",
     "OBNINSK", "OKSFORD", "OKTJABRSKI", "OLEKSANDRIJA", "OMSK", "ORAL", "ORDU", "ORENBURG",
-    "ORSK", "OSKEMEN", "OSMANIJE", "PATNOS", "PAVLODAR", "PAVLOGRAD", "PEĆ", "PENZA",
+    "ORSK", "OSKEMEN", "OSMANIJE", "PATNOS", "PAVLODAR", "PAVLOGRAD", "PENZA",
     "PERM", "PERVOMAJSK", "PERVOURALJSK", "PETAH TIKVA", "PETROPAVLOVSK", "PETROZAVODSK", "PINSK", "PITERBORO",
     "PJATIGORSK", "PLIMUT", "POKROVSK", "POLATLI", "POLTAVA", "PORTSMUT", "PRESTON", "PRILUKI",
-    "PRIZREN", "PSKOV", "QONAYEV", "RAHAT", "RAMAT GAN", "RAMLA", "RANANA", "REHOVOT",
+    "PSKOV", "QONAYEV", "RAHAT", "RAMAT GAN", "RAMLA", "RANANA", "REHOVOT",
     "REYHANLI", "RIBINSK", "RIŠON LECION", "RIZE", "RJAZANJ", "ROŠ HAJIN", "ROSTOV NA DONU", "ROTERAM",
     "ROVNO", "RUBCOVSK", "RUBIŽNE", "RUDNI", "RUSTAVI", "ŠAHTI", "SALAVAT", "SAMANDAG",
     "SAMAR", "SAMARA", "SAMSUN", "SANDERLAND", "SANDNES", "SANDVIKA", "SANKT GALEN", "ŠANLIJURFA",
@@ -240,10 +240,10 @@ const GradoviProsireneEvrope = [
     "TATVAN", "TEKIRDAG", "TELFORD", "TEMIRTAU", "TERNOPOLJ", "TIRASPOLJ", "TIRE", "TJUMENJ",
     "TOKAT", "TOLJATI", "TOMSK", "TONSBERG", "TRAPEZUNT", "TROICK", "TRONDHEJM", "TUAPSE",
     "TULA", "TURGUTLU", "TURKESTAN", "TVER", "ULAN UDE", "ULJANOVSK", "UM EL FAM", "UMANJ",
-    "UNYE", "URLA", "UROŠEVAC", "UŠAK", "UŽGOROD", "UZUNKOPRU", "VALONA", "VAN",
+    "UNYE", "URLA", "UŠAK", "UŽGOROD", "UZUNKOPRU", "VALONA", "VAN",
     "VEJKFILD", "VELIKI NOVGOROD", "VEST BROMVIČ", "VIGAN", "VINTERTUR", "VIRANSEHIR", "VITEPSK", "VLADIMIR",
     "VLADIVOSTOK", "VOLGOGRAD", "VOLŽSKI", "VORINGTON", "VORONJEŽ", "VULVERHEMPTON", "VUSTER", "WREXHAM",
-    "YOZGAT", "ZAPOROŽJE", "ŽELJEZNOGORSK", "ZEMUN", "ŽESKAZGAN", "ŽITOMIR", "ZLATOUST", "ZONGULDAK"
+    "YOZGAT", "ZAPOROŽJE", "ŽELJEZNOGORSK", "ŽESKAZGAN", "ŽITOMIR", "ZLATOUST", "ZONGULDAK"
 ];
 
 // Gradovi Azije, Afrike, Severne i Južne Amerike i Okeanije.
@@ -8321,16 +8321,46 @@ const AlijasiZivotinjaSveta = {
     "KORNJAČA ZELENA": "ZELENA KORNJAČA"
 };
 
+// Član 16 Zakona o teritorijalnoj organizaciji RS. Sprečava ispravke poput
+// Negotin → Negotino. Tačan naziv istoimenog grada u drugoj državi ima prednost.
+const OpstineSrbije = [
+    "ADA", "ALEKSANDROVAC", "ALEKSINAC", "ALIBUNAR", "APATIN", "ARANĐELOVAC",
+    "ARILJE", "BABUŠNICA", "BAJINA BAŠTA", "BATOČINA", "BAČ", "BAČKA PALANKA",
+    "BAČKA TOPOLA", "BAČKI PETROVAC", "BELA PALANKA", "BELA CRKVA", "BEOČIN", "BEČEJ",
+    "BLACE", "BOGATIĆ", "BOJNIK", "BOLJEVAC", "BOSILEGRAD", "BRUS",
+    "BUJANOVAC", "VARVARIN", "VELIKA PLANA", "VELIKO GRADIŠTE", "VITINA", "VLADIMIRCI",
+    "VLADIČIN HAN", "VLASOTINCE", "VRBAS", "VRNJAČKA BANJA", "VUČITRN", "GADŽIN HAN",
+    "GLOGOVAC", "GNJILANE", "GOLUBAC", "GORA", "GORNJI MILANOVAC", "DESPOTOVAC",
+    "DEČANI", "DIMITROVGRAD", "DOLJEVAC", "ĐAKOVICA", "ŽABALJ", "ŽABARI",
+    "ŽAGUBICA", "ŽITIŠTE", "ŽITORAĐA", "ZVEČAN", "ZUBIN POTOK", "IVANJICA",
+    "INĐIJA", "IRIG", "ISTOK", "KANJIŽA", "KAČANIK", "KLADOVO",
+    "KLINA", "KNIĆ", "KNJAŽEVAC", "KOVAČICA", "KOVIN", "KOSJERIĆ",
+    "KOSOVO POLJE", "KOSOVSKA KAMENICA", "KOSOVSKA MITROVICA", "KOCELJEVA", "KRUPANJ", "KULA",
+    "KURŠUMLIJA", "KUČEVO", "LAJKOVAC", "LAPOVO", "LEBANE", "LEPOSAVIĆ",
+    "LIPLJAN", "LUČANI", "LJIG", "LJUBOVIJA", "MAJDANPEK", "MALI ZVORNIK",
+    "MALI IĐOŠ", "MALO CRNIĆE", "MEDVEĐA", "MEROŠINA", "MIONICA", "NEGOTIN",
+    "NOVA VAROŠ", "NOVA CRNJA", "NOVI BEČEJ", "NOVI KNEŽEVAC", "NOVO BRDO", "OBILIĆ",
+    "OPOVO", "ORAHOVAC", "OSEČINA", "ODŽACI", "PARAĆIN", "PETROVAC NA MLAVI",
+    "PEĆ", "PEĆINCI", "PLANDIŠTE", "PODUJEVO", "POŽEGA", "PREŠEVO",
+    "PRIBOJ", "PRIZREN", "PRIJEPOLJE", "RAŽANJ", "RAČA", "RAŠKA",
+    "REKOVAC", "RUMA", "SVILAJNAC", "SVRLJIG", "SENTA", "SEČANJ",
+    "SJENICA", "SMEDEREVSKA PALANKA", "SOKOBANJA", "SRBICA", "SRBOBRAN", "SREMSKI KARLOVCI",
+    "STARA PAZOVA", "SUVA REKA", "SURDULICA", "TEMERIN", "TITEL", "TOPOLA",
+    "TRGOVIŠTE", "TRSTENIK", "TUTIN", "ĆIĆEVAC", "ĆUPRIJA", "UB",
+    "UROŠEVAC", "CRNA TRAVA", "ČAJETINA", "ČOKA", "ŠID", "ŠTIMLJE",
+    "ŠTRPCE"
+];
+
 const BazaPodataka = {
     reci: {
         drzava: [
             "ALBANIJA", "ALŽIR", "ANDORA", "ANGOLA", "ANTIGVA I BARBUDA", "ARGENTINA", 
-            "AUSTRALIJA", "AUSTRIJA", "AVGANISTAN", "AZERBEJDŽAN", "BAHAME", "BAHAMI", 
+            "AUSTRALIJA", "AUSTRIJA", "AVGANISTAN", "AZERBEJDŽAN", "BAHAMI",
             "BAHREIN", "BANGLADEŠ", "BARBADOS", "BELGIJA", "BELIZE", "BELORUSIJA", 
-            "BENIN", "BIH", "BOCVANA", "BOLIVIJA", "BOSNA I HERCEGOVINA", "BRAZIL", 
+            "BENIN", "BOCVANA", "BOLIVIJA", "BOSNA I HERCEGOVINA", "BRAZIL",
             "BRUNEJ", "BUGARSKA", "BURKINA FASO", "BURUNDI", "BUTAN",
             "CENTRALNOAFRIČKA REPUBLIKA", "CRNA GORA", "ČAD", "ČEŠKA", "ČILE", 
-            "DANSKA", "DEMOKRATSKA REPUBLIKA KONGO", "DOMINIKA", "DOMINIKANA", 
+            "DANSKA", "DEMOKRATSKA REPUBLIKA KONGO", "DOMINIKA",
             "DOMINIKANSKA REPUBLIKA", "DŽIBUTI", "EGIPAT", "EKVADOR", "EKVATORIJALNA GVINEJA", 
             "ENGLESKA", "ERITREJA", "ESTONIJA", "ESVATINI", "ETIOPIJA", "FIDŽI", 
             "FILIPINI", "FINSKA", "FRANCUSKA", "GABON", "GAMBIJA", "GANA", "GRENADA", 
@@ -8339,27 +8369,27 @@ const BazaPodataka = {
             "IRAK", "IRAN", "IRSKA", "ISLAND", "ISTOČNI TIMOR", "ITALIJA", "IZRAEL", 
             "JAMAJKA", "JAPAN", "JEMEN", "JERMENIJA", "JORDAN", "JUŽNA KOREJA", 
             "JUŽNI SUDAN", "JUŽNOAFRIČKA REPUBLIKA", "KAMBODŽA", "KAMERUN", "KANADA", 
-            "KATAR", "KAZAHSTAN", "KENIJA", "KINA", "KIPAR", "KIRGISTAN", "KIRGIZIJA", 
+            "KATAR", "KAZAHSTAN", "KENIJA", "KINA", "KIPAR", "KIRGISTAN",
             "KIRIBATI", "KOLUMBIJA", "KOMORI", "KONGO", "KOSTARIKA", "KUBA", "KUVAJT",
             "LAOS", "LESOTO", "LETONIJA", "LIBAN", "LIBERIJA", "LIBIJA", "LIHTENŠTAJN", 
             "LITVANIJA", "LUKSEMBURG", "MADAGASKAR", "MAĐARSKA",
             "MALAVI", "MALDIVI", "MALEZIJA", "MALI", "MALTA", "MAROKO", "MARŠALSKA OSTRVA", 
-            "MAURICIJUS", "MAURITANIJA", "MEKSIKO", "MIJANMAR", "MIKRONEZIJA", "MJANMAR", 
+            "MAURICIJUS", "MAURITANIJA", "MEKSIKO", "MJANMAR", "MIKRONEZIJA",
             "MOLDAVIJA", "MONAKO", "MONGOLIJA", "MOZAMBIK", "NAMIBIJA", "NAURU", 
             "NEMAČKA", "NEPAL", "NIGER", "NIGERIJA", "NIKARAGVA", "NORVEŠKA", 
             "NOVI ZELAND", "OBALA SLONOVAČE", "OMAN", "PAKISTAN", "PALAU", "PALESTINA", "PANAMA",
-            "PAPUA NOVA GVINEJA", "PARAGVAJ", "PERU", "POLJSKA", "PORTUGAL", 
-            "PORTUGALIJA", "RUANDA", "RUMUNIJA", "RUSIJA", "SAD",
-            "SALVADOR", "SAMOA", "SAN MARINO", "SAO TOME I PRINCIPE", "SAO TOME I PRINSIPE", 
+            "PAPUA NOVA GVINEJA", "PARAGVAJ", "PERU", "POLJSKA",
+            "PORTUGALIJA", "RUANDA", "RUMUNIJA", "RUSIJA",
+            "SALVADOR", "SAMOA", "SAN MARINO", "SAO TOME I PRINSIPE",
             "SAUDIJSKA ARABIJA", "SEJŠELI", "SENEGAL", "SENT KITS I NEVIS", "SEVERNA IRSKA", 
             "SEVERNA KOREJA", "SEVERNA MAKEDONIJA", "SIJERA LEONE", "SINGAPUR", "SIRIJA", 
             "SJEDINJENE AMERIČKE DRŽAVE", "SLOVAČKA", "SLOVENIJA", "SOLOMONSKA OSTRVA", 
             "SOMALIJA", "SRBIJA", "SUDAN", "SURINAM", "SVETA LUCIJA", "SVETI VINSENT I GRENADINI", 
             "ŠKOTSKA", "ŠPANIJA", "ŠRI LANKA", "ŠVAJCARSKA", "ŠVEDSKA", "TADŽIKISTAN", 
             "TAJLAND", "TANZANIJA", "TOGO", "TONGA", "TRINIDAD I TOBAGO", "TUNIS", 
-            "TURKMENISTAN", "TURKMENIJA", "TURSKA", "TUVALU", "UAE", "UGANDA", 
+            "TURKMENISTAN", "TURSKA", "TUVALU", "UGANDA",
             "UJEDINJENI ARAPSKI EMIRATI", "UJEDINJENO KRALJEVSTVO", "UKRAJINA", 
-            "URUGVAJ", "UZBEKISTAN", "VANUATU", "VATIKAN", "VELIKA BRITANIJA", "VELS", "VENECUELA", 
+            "URUGVAJ", "UZBEKISTAN", "VANUATU", "VATIKAN", "VELS", "VENECUELA",
             "VIJETNAM", "ZAMBIJA", "ZELENORTSKA OSTRVA", "ZIMBABVE"
         ],
         grad: [
@@ -8773,7 +8803,8 @@ const BazaPodataka = {
         ]
     },
 
-    // Zakon o teritorijalnoj organizaciji RS, čl. 20 i Grad Beograd kao posebna teritorijalna jedinica.
+    opstineSrbije: OpstineSrbije,
+    // Zakon o teritorijalnoj organizaciji RS, čl. 20–22 i 28.
     // Ovaj spisak služi kao izvor istine: među srpskim unosima u kategoriji „Grad“ priznaju se samo ovi nazivi.
     gradoviSaStatusomGradaUSrbiji: [
         "BEOGRAD", "BOR", "VALJEVO", "VRANJE", "VRŠAC", "ZAJEČAR", "ZRENJANIN", "JAGODINA",
@@ -8813,7 +8844,9 @@ const BazaPodataka = {
             "SAD": "SJEDINJENE AMERIČKE DRŽAVE",
             "TURKMENIJA": "TURKMENISTAN",
             "UAE": "UJEDINJENI ARAPSKI EMIRATI",
-            "MJANMAR": "MIJANMAR",
+            "UK": "UJEDINJENO KRALJEVSTVO",
+            "VELIKA BRITANIJA": "UJEDINJENO KRALJEVSTVO",
+            "MIJANMAR": "MJANMAR",
             "PORTUGAL": "PORTUGALIJA"
         },
         grad: {
@@ -9346,7 +9379,6 @@ const BazaPodataka = {
             "ESKISEHIR": "ESKIŠEHIR",
             "EXETER": "EKSETER",
             "FEODOSIIA": "FEODOSIJA",
-            "FERIZAJ": "UROŠEVAC",
             "FIER": "FJER",
             "GANJA": "GANDŽA",
             "GATCHINA": "GATČINA",
@@ -9437,7 +9469,6 @@ const BazaPodataka = {
             "MELITOPOL": "MELITOPOLJ",
             "MIDDLESBROUGH": "MIDLSBRO",
             "MILTON KEYNES": "MILTON KINS",
-            "MITROVICA": "KOSOVSKA MITROVICA",
             "MODI'IN-MACCABIM-RE'UT": "MODIN",
             "MOSCOW": "MOSKVA",
             "MUKACHEVO": "MUKAČEVE",
@@ -9477,7 +9508,6 @@ const BazaPodataka = {
             "OSMANIYE": "OSMANIJE",
             "OXFORD": "OKSFORD",
             "PAVLOHRAD": "PAVLOGRAD",
-            "PEJA": "PEĆ",
             "PERVOMAISK": "PERVOMAJSK",
             "PERVOURALSK": "PERVOURALJSK",
             "PETERBOROUGH": "PITERBORO",
@@ -10000,12 +10030,12 @@ const BazaPodataka = {
     },
 
     /**
-     * Strogi kanonski režim važi za sve kategorije osim država.
+     * Strogi kanonski režim važi za sve kategorije u igri.
      * Prihvata se samo srpski kanonski oblik i izričito navedeni,
      * nedvosmisleni srpski skraćeni oblik istog pojma.
      */
     dozvoljavaStrogiKanonskiRezim: function(kategorija) {
-        return ["predmet", "zivotinja", "biljka", "grad", "reka", "planina"].includes(kategorija);
+        return ["drzava", "predmet", "zivotinja", "biljka", "grad", "reka", "planina"].includes(kategorija);
     },
 
     dozvoljeniKanonskiOblici: {
@@ -10017,7 +10047,7 @@ const BazaPodataka = {
             "SKOPJE": "SKOPLJE", "BITOLA": "BITOLJ", "STIP": "ŠTIP", "SHTIP": "ŠTIP",
             "KICEVO": "KIČEVO", "KOPER": "KOPAR", "BANJALUKA": "BANJA LUKA",
             "BIJELOPOLJE": "BIJELO POLJE", "BELO POLJE": "BIJELO POLJE", "NIKSIC": "NIKŠIĆ",
-            "PULA": "PULA-POLA"
+            "PULA": "PULA-POLA", "ROVINJ": "ROVINJ-ROVIGNO"
         },
         biljka: {
             // Postojeći regionalni i stručni nazivi biljaka.
@@ -10043,76 +10073,63 @@ const BazaPodataka = {
     // trenutnu proveru kanonskog oblika, bez prolaska kroz hiljade pojmova.
     indeksiStrogihKanonskihOblika: {},
 
-    pronadjiStrogiKanonskiOblik: function(kategorija, rec, normalizovanaRec) {
+    // Digrafi su jedno slovo na oba pisma. Tekst je već bez dijakritika.
+    slovaZaPoredjenje: function(tekst) {
+        return tekst.toUpperCase().replace(/LJ/g, "Љ").replace(/NJ/g, "Њ").replace(/DZ/g, "Џ").replace(/DJ/g, "Ђ");
+    },
+
+    // Prag se računa prema tačnom nazivu, bez razmaka i interpunkcije.
+    jednaGreska: function(unos, cilj) {
+        if (Math.abs(unos.length - cilj.length) > 1 || cilj.replace(/[^A-ZЉЊЏЂ]/g, "").length < 5) return false;
+        let i = 0;
+        while (i < unos.length && unos[i] === cilj[i]) i++;
+        if (unos.length > cilj.length) return unos.slice(i + 1) === cilj.slice(i);
+        if (unos.length < cilj.length) return unos.slice(i) === cilj.slice(i + 1);
+        return unos.slice(i + 1) === cilj.slice(i + 1) ||
+            (unos[i] === cilj[i + 1] && unos[i + 1] === cilj[i] && unos.slice(i + 2) === cilj.slice(i + 2));
+    },
+
+    indeksPojmova: function(kategorija) {
         if (!this.indeksiStrogihKanonskihOblika[kategorija]) {
-            const indeks = Object.create(null);
-            const dozvoljeniOblici = this.dozvoljeniKanonskiOblici[kategorija] || {};
-
-            (this.reci[kategorija] || []).forEach(kanonski => {
-                indeks[kanonski] = kanonski;
-                indeks[this.normalizujBezDijakritika(kanonski)] = kanonski;
-            });
-            Object.keys(dozvoljeniOblici).forEach(oblik => {
-                indeks[oblik] = oblik;
-                indeks[this.normalizujBezDijakritika(oblik)] = oblik;
-            });
-
-            this.indeksiStrogihKanonskihOblika[kategorija] = indeks;
-        }
-
-        const indeks = this.indeksiStrogihKanonskihOblika[kategorija];
-        return indeks[rec] || indeks[normalizovanaRec] || null;
-    },
-
-    /**
-     * Pravilo kanonskog naziva i početnog slova važi za sve kategorije
-     * strogog kanonskog režima. Svi dozvoljeni oblici dele kanonski bodovni ključ.
-     */
-    primenjujePraviloKanonskogNazivaIPocetnogSlova: function(kategorija) {
-        return this.dozvoljavaStrogiKanonskiRezim(kategorija);
-    },
-
-    /**
-     * Algoritam za računanje broja grešaka (Damerau-Levenshtein distance)
-     */
-    izracunajUdaljenost: function(a, b) {
-        if (a.length === 0) return b.length;
-        if (b.length === 0) return a.length;
-
-        let matrix = [];
-        for (let i = 0; i <= b.length; i++) {
-            matrix[i] = [i];
-        }
-        for (let j = 0; j <= a.length; j++) {
-            matrix[0][j] = j;
-        }
-
-        for (let i = 1; i <= b.length; i++) {
-            for (let j = 1; j <= a.length; j++) {
-                if (b.charAt(i - 1) === a.charAt(j - 1)) {
-                    matrix[i][j] = matrix[i - 1][j - 1];
-                } else {
-                    matrix[i][j] = Math.min(
-                        matrix[i - 1][j - 1] + 1, // zamena
-                        matrix[i][j - 1] + 1,     // ubacivanje
-                        matrix[i - 1][j] + 1      // brisanje
-                    );
-                    // Provera za permutaciju (zamena mesta za dva susedna slova)
-                    if (i > 1 && j > 1 && b.charAt(i - 1) === a.charAt(j - 2) && b.charAt(i - 2) === a.charAt(j - 1)) {
-                        matrix[i][j] = Math.min(matrix[i][j], matrix[i - 2][j - 2] + 1);
-                    }
-                }
+            const tacni = new Map(), grupe = new Map();
+            const oblici = this.dozvoljeniKanonskiOblici[kategorija] || {};
+            for (const naziv of [...this.reci[kategorija], ...Object.keys(oblici)]) {
+                const tekst = this.normalizujBezDijakritika(naziv);
+                tacni.set(naziv, naziv);
+                tacni.set(tekst, naziv);
+                const slova = this.slovaZaPoredjenje(tekst);
+                const grupa = this.slovoZaProveru(naziv);
+                if (!grupe.has(grupa)) grupe.set(grupa, []);
+                grupe.get(grupa).push({ naziv, slova, kljuc: oblici[naziv] || naziv });
             }
+            this.indeksiStrogihKanonskihOblika[kategorija] = { tacni, grupe };
         }
-        return matrix[b.length][a.length];
+        return this.indeksiStrogihKanonskihOblika[kategorija];
     },
 
-    /**
-     * Traži reč u bazi uz toleranciju na greške u kucanju
-     */
+    // U starijim spiskovima DJ i DZ su se već proveravali pod Đ i DŽ.
+    slovoZaProveru: function(naziv) {
+        if (naziv.startsWith("DJ")) return "Đ";
+        if (naziv.startsWith("DZ")) return "DŽ";
+        return this.pocetnoSlovoPojma(naziv);
+    },
+
+    // Pravilo igre za državu važi i pre pokušaja automatske ispravke.
+    iskljucenNazivDrzave: function(unos) {
+        const naziv = this.normalizujBezDijakritika(String(unos)).replace(/[^A-Z]/g, "");
+        return /^(?:REPUBLIKA)?KOS(?:S|Z)?O[VW](?:O|A|E|AS)$/.test(naziv);
+    },
+
+    izuzetIzIspravkeGrada: function(unos) {
+        const naziv = this.normalizujBezDijakritika(String(unos)).replace(/\s+/g, " ");
+        return bezIspravkeGrada.has(naziv) && !this.indeksPojmova("grad").tacni.has(naziv);
+    },
+
     pronadjiPojamUBazi: function(kategorija, unetaRec, zadatoSlovo) {
+        if (!Array.isArray(this.reci[kategorija])) return null;
         if (this.imaRastavljeniCirilicniDigraf(unetaRec)) return null;
-        let rec = this.presloviULatinicu(unetaRec.trim().toUpperCase());
+        let rec = this.presloviULatinicu(unetaRec.trim().toUpperCase().normalize("NFC")).replace(/\s+/g, " ");
+        if (kategorija === "drzava" && this.iskljucenNazivDrzave(rec)) return null;
         let slovo = this.presloviULatinicu(zadatoSlovo.toUpperCase());
         let normalizovanaRec = this.normalizujBezDijakritika(rec);
         let pocetnoSlovoReci = this.normalizujPocetnoSlovo(rec);
@@ -10120,7 +10137,9 @@ const BazaPodataka = {
 
         // Početno slovo mora biti tačno, uz toleranciju na izostavljene dijakritike
         // (npr. Cacak je prihvatljiv odgovor za zadato slovo Č, ali Džibuti nije za D).
-        if (pocetnoSlovoReci !== pocetnoZadatoSlovo) {
+        const trazeno = this.slovoZaProveru(slovo);
+        if (pocetnoSlovoReci !== pocetnoZadatoSlovo ||
+            (/^[ČĆŠŽĐ]/.test(rec) && rec[0] !== trazeno)) {
             return null;
         }
 
@@ -10134,98 +10153,29 @@ const BazaPodataka = {
             return null;
         }
 
-        // Strogi kanonski režim namerno ne prolazi kroz rečnik lokalnih/stranih
-        // naziva niti kroz fuzzy pretragu. Tolerancija bez dijakritika ostaje
-        // samo za kanonske srpske oblike i izričito dozvoljene skraćene oblike.
-        if (this.dozvoljavaStrogiKanonskiRezim(kategorija)) {
-            return this.pronadjiStrogiKanonskiOblik(kategorija, rec, normalizovanaRec);
+        const { tacni, grupe } = this.indeksPojmova(kategorija);
+        const tacan = tacni.get(rec) || tacni.get(normalizovanaRec);
+        if (tacan) {
+            const kljuc = this.dozvoljeniKanonskiOblici[kategorija]?.[tacan] || tacan;
+            if (this.slovoZaProveru(tacan) !== trazeno &&
+                this.slovoZaProveru(kljuc) !== trazeno) return null;
+            return tacan;
         }
 
-        // 1. Direktna provera (Glavni niz)
-        if (this.reci[kategorija] && this.reci[kategorija].includes(rec)) {
-            return rec;
+        if (kategorija === "grad" && bezIspravkeGrada.has(normalizovanaRec)) return null;
+
+        // Ne vraćaj izričito nedozvoljen strani naziv preko ispravke greške.
+        if (Object.hasOwn(this.alijasi[kategorija] || {}, rec)) return null;
+        const unos = this.slovaZaPoredjenje(normalizovanaRec);
+        let pogodak = null;
+        for (const kandidat of grupe.get(trazeno) || []) {
+            if (!this.jednaGreska(unos, kandidat.slova)) continue;
+            if (pogodak && pogodak.kljuc !== kandidat.kljuc) return null;
+            pogodak = kandidat;
         }
-
-        // 2. Direktna provera (Alijasi)
-        if (this.alijasi[kategorija] && this.alijasi[kategorija].hasOwnProperty(rec)) {
-            return rec;
-        }
-
-        // 3. Direktna provera bez dijakritika, za ekavski/ijekavski i regionalne tastature.
-        if (this.reci[kategorija]) {
-            let pojamBezDijakritika = this.reci[kategorija].find(bazaRec => (
-                this.normalizujBezDijakritika(bazaRec) === normalizovanaRec
-            ));
-            if (pojamBezDijakritika) {
-                return pojamBezDijakritika;
-            }
-        }
-
-        if (this.alijasi[kategorija]) {
-            let alijasBezDijakritika = Object.keys(this.alijasi[kategorija]).find(alijas => (
-                this.normalizujBezDijakritika(alijas) === normalizovanaRec
-            ));
-            if (alijasBezDijakritika) {
-                return alijasBezDijakritika;
-            }
-        }
-
-        // 4. Tolerancija na greške (Fuzzy search)
-        let najboljiKandidat = null;
-        let najmanjaUdaljenost = Infinity;
-
-        // Dinamička tolerancija na osnovu dužine reči
-        let dozvoljenaUdaljenost = 0;
-        if (rec.length >= 5 && rec.length <= 7) dozvoljenaUdaljenost = 1;
-        if (rec.length > 7) dozvoljenaUdaljenost = 2;
-
-        if (dozvoljenaUdaljenost > 0) {
-            // Provera u glavnom nizu
-            if (this.reci[kategorija]) {
-                for (let i = 0; i < this.reci[kategorija].length; i++) {
-                    let bazaRec = this.reci[kategorija][i];
-                    if (bazaRec.startsWith(slovo)) {
-                        
-                        // OPTIMIZACIJA: Preskoči reči sa prevelikom razlikom u dužini
-                        if (Math.abs(rec.length - bazaRec.length) > dozvoljenaUdaljenost) {
-                            continue;
-                        }
-
-                        let udaljenost = this.izracunajUdaljenost(rec, bazaRec);
-                        if (udaljenost <= dozvoljenaUdaljenost && udaljenost < najmanjaUdaljenost) {
-                            najmanjaUdaljenost = udaljenost;
-                            najboljiKandidat = bazaRec;
-                        }
-                    }
-                }
-            }
-            
-            // Provera u alijasima
-            if (this.alijasi[kategorija]) {
-                for (let alijas in this.alijasi[kategorija]) {
-                    if (alijas.startsWith(slovo)) {
-                        
-                        // OPTIMIZACIJA ZA ALIJASE: Preskoči reči sa prevelikom razlikom u dužini
-                        if (Math.abs(rec.length - alijas.length) > dozvoljenaUdaljenost) {
-                            continue;
-                        }
-
-                        let udaljenost = this.izracunajUdaljenost(rec, alijas);
-                        if (udaljenost <= dozvoljenaUdaljenost && udaljenost < najmanjaUdaljenost) {
-                            najmanjaUdaljenost = udaljenost;
-                            najboljiKandidat = alijas;
-                        }
-                    }
-                }
-            }
-        }
-
-        return najboljiKandidat; // Vraća ispravljenu reč ili null
+        return pogodak?.naziv || null;
     },
 
-    /**
-     * Proverava da li je uneta reč tačna i da li počinje pravim slovom
-     */
     proveriPojam: function(kategorija, unetaRec, zadatoSlovo) {
         if (!unetaRec) return false;
         let pronadjeno = this.pronadjiPojamUBazi(kategorija, unetaRec, zadatoSlovo);
@@ -10243,28 +10193,21 @@ const BazaPodataka = {
         
         let pravaRec = this.pronadjiPojamUBazi(kategorija, unetaRec, zadatoSlovo);
         
-        if (pravaRec) {
-            if (this.dozvoljavaStrogiKanonskiRezim(kategorija)) {
-                const dozvoljeniOblici = this.dozvoljeniKanonskiOblici[kategorija] || {};
-                return dozvoljeniOblici[pravaRec] || pravaRec;
-            }
-
-            // Kategorije sa pravilom dele bodovni ključ samo kada alijas i glavni
-            // pojam počinju istim slovom srpske azbuke.
-            if (this.alijasi[kategorija] && this.alijasi[kategorija][pravaRec]) {
-                const glavniPojam = this.alijasi[kategorija][pravaRec];
-                const istoPocetnoSlovo = this.pocetnoSlovoPojma(pravaRec) === this.pocetnoSlovoPojma(glavniPojam);
-                if (this.primenjujePraviloKanonskogNazivaIPocetnogSlova(kategorija) && !istoPocetnoSlovo) {
-                    return pravaRec;
-                }
-                return glavniPojam;
-            }
-            return pravaRec;
-        }
-        
+        if (pravaRec) return this.dozvoljeniKanonskiOblici[kategorija]?.[pravaRec] || pravaRec;
         return this.presloviULatinicu(unetaRec.trim().toUpperCase());
     }
 };
+
+const bezIspravkeGrada = new Set([
+    ...OpstineSrbije,
+    "BARAJEVO", "VOŽDOVAC", "VRAČAR", "GROCKA", "ZVEZDARA", "ZEMUN", "LAZAREVAC",
+    "MLADENOVAC", "NOVI BEOGRAD", "OBRENOVAC", "PALILULA", "RAKOVICA", "SAVSKI VENAC",
+    "SOPOT", "STARI GRAD", "SURČIN", "ČUKARICA", "CRVENI KRST", "MEDIJANA", "NIŠKA BANJA",
+    "PANTELEJ", "KOSTOLAC", "SEVOJNO", "VRANJSKA BANJA",
+    "PRISHTINA", "PRISHTINË", "KALI", "SALI", "SARAJ"
+].map(naziv => BazaPodataka.normalizujBezDijakritika(naziv)));
+
+BazaPodataka.dozvoljeniKanonskiOblici.drzava = BazaPodataka.alijasi.drzava;
 
 // Životinje, kao i Biljke, koriste strogi kanonski režim. Alijasi se zato
 // uključuju u poseban indeks za prepoznavanje i standardizaciju bodovanja.

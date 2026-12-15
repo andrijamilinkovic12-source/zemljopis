@@ -157,10 +157,12 @@ const RiznicaManager = {
         this.prikaziIntro(() => {
             UIManager.prikaziEkran('riznica-screen');
             this.azurirajPrikazDukata();
-            this.promeniKategoriju('teme');
             this.pokreniBlagiUlazakUSobu();
             this.otvaranjeUToku = false;
         });
+
+        // Slike prve kartice učitavaju se iza uvoda. Ostale čekaju izbor igrača.
+        this.promeniKategoriju('teme');
     },
 
     prikaziIntro: function(callback) {
@@ -264,9 +266,19 @@ const RiznicaManager = {
     },
 
     generisiHTMLTrgovine: function(kategorija) {
-        let html = '<div class="riznica-grid">';
+        let html = `<div class="riznica-grid${kategorija === 'teme' ? ' riznica-grid-teme' : ''}">`;
         const ikonaKategorije = document.querySelector(`#tab-${kategorija} img`)?.getAttribute('src')
             || 'assets/upitnik-clay-3d.png';
+
+        if (kategorija === 'teme') {
+            html += `
+                <div class="riznica-kartica riznica-teme-uvod">
+                    <img src="${ikonaKategorije}" alt="" decoding="async">
+                    <h4>${this.podaci.teme.length} tema</h4>
+                    <p>Izaberi onu koja ti se najviše sviđa.</p>
+                </div>
+            `;
+        }
         
         this.podaci[kategorija].forEach(artikal => {
             const otkljucano = this.jeOtkljucano(artikal);
@@ -307,10 +319,14 @@ const RiznicaManager = {
             const boje = artikal.boje;
             html += `
                 <div class="tastatura-kartica${artikal.opremljeno ? ' opremljena' : ''}${!this.jeOtkljucano(artikal) ? ' zakljucana' : ''}">
-                    <div class="tastatura-preview" style="--kb-preview-bg:${boje[0]}; --kb-preview-key:${boje[1]}; --kb-preview-enter:${boje[2]};">
+                    <div class="tastatura-preview" aria-hidden="true" style="--kb-preview-bg:${boje[0]}; --kb-preview-key:${boje[1]}; --kb-preview-enter:${boje[2]};">
                         <div class="tastatura-preview-red">${prikaziRed(gornjiRed)}</div>
                         <div class="tastatura-preview-red uvucen">${prikaziRed(srednjiRed)}</div>
-                        <div class="tastatura-preview-red donji"><span></span><span></span><span class="enter">OK</span></div>
+                        <div class="tastatura-preview-red donji">
+                            <span><img src="assets/brisanje-clay-3d.png" alt="" decoding="async"></span>
+                            <span class="razmak"><img src="assets/levo-desno-clay-3d.png" alt="" decoding="async"></span>
+                            <span class="enter">OK</span>
+                        </div>
                     </div>
                     <div class="tastatura-kartica-dno">
                         <h4>${artikal.naziv}</h4>

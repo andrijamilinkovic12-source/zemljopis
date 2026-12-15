@@ -1,5 +1,6 @@
 # Ignoriši teške foldere sa bibliotekama
 node_modules/
+__pycache__/
 
 # Ignoriši privremene Android fajlove (ostaju samo tvoji kodovi)
 android/build/

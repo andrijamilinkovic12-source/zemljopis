@@ -4,7 +4,7 @@ from PIL import Image, ImageChops, ImageFilter
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "www" / "assets"
+ASSETS = ROOT / "background-concepts" / "legacy-assets"
 FLAGS = ASSETS / "drzava-flags-gsap"
 
 BASE_PATH = ASSETS / "drzava-static-geo-complete-v1.png"
@@ -20,7 +20,7 @@ FLAG_SHEETS = (
     (662, 694, FLAGS / "wind-sheets-v1" / "flag-asia-wind-sheet-v1.png", FLAGS / "wind-sheets-v1" / "flag-asia-wind-sheet-v1.png", 5),
     (255, 917, FLAGS / "wind-sheets-v1" / "flag-sa-wind-sheet-v1.png", FLAGS / "wind-sheets-v1" / "flag-sa-wind-sheet-v1.png", 5),
     # Originalna podloga ima plavu afričku zastavu. Njena v1 maska je
-    # geometrijski tačna; v2 koralna animacija ostaje aktivni prikaz u aplikaciji.
+    # geometrijski tačna za ovu verziju sa koralnom animacijom.
     (
         598,
         1016,

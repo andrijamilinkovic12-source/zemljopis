@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "www" / "assets"
+ASSETS = ROOT / "background-concepts" / "legacy-assets"
 
 BASE_PATH = ASSETS / "drzava-static-geo-complete-v1.png"
 MASK_REFERENCE_PATH = ASSETS / "drzava-static-geo-flags-open-v10.png"

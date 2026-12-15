@@ -6,6 +6,19 @@ const TrofejiManager = {
     ulazakTajmer: null,
     otvaranjeUToku: false,
 
+    // Slike ne ulaze u sačuvani napredak igrača.
+    ikone: {
+        r1: 'dijamant-clay-3d.png',
+        r2: 'zvezda-dostignuca-clay-3d-192.png',
+        r3: 'riznica-clay-3d-navy-v3.png',
+        r4: 'riznica-teme-clay-3d-navy-v2.png',
+        r5: 'riznica-efekti-clay-3d-navy-v2.png',
+        r6: 'riznica-tastature-clay-3d-navy-v2.png',
+        d1: 'medalja-bronzana-clay-3d.png',
+        d2: 'medalja-srebrna-clay-3d.png',
+        d3: 'medalja-zlatna-clay-3d.png'
+    },
+
     // Nagrade su namerno manje od najjeftinijeg artikla u Riznici (300 dukata).
     // Tako trofej ubrzava napredak, ali ne preskače sledeći cenovni nivo.
     podaci: [
@@ -146,7 +159,14 @@ const TrofejiManager = {
                     ? '<span class="status-zavrseno trofej-status-zavrsen"><i class="potvrdi-ikona" aria-hidden="true"></i> Završeno</span>'
                     : `<span class="trofej-nagrada">${trofej.nagrada} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></span>`;
             return `<article class="trofej-kartica${zavrsen ? ' je-otkljucan' : ''}${trofej.preuzeto ? ' je-preuzet' : ''}">
-                <div class="trofej-kartica-zaglavlje"><div class="trofej-kartica-info"><h4 class="trofej-naziv">${trofej.naziv}</h4><p class="trofej-opis">${trofej.opis}</p></div><div class="trofej-akcija">${akcija}</div></div>
+                <div class="trofej-kartica-zaglavlje">
+                    <img class="trofej-ikona" src="assets/${this.ikone[trofej.id] || 'pehar-clay-3d.png'}" alt="" decoding="async" fetchpriority="low">
+                    <div class="trofej-kartica-info">
+                        <h4 class="trofej-naziv">${trofej.naziv}</h4>
+                        <p class="trofej-opis">${trofej.opis}</p>
+                    </div>
+                    <div class="trofej-akcija">${akcija}</div>
+                </div>
                 <div class="trofej-napredak-red"><div class="trofej-napredak" role="progressbar" aria-label="Napredak: ${trofej.naziv}" aria-valuemin="0" aria-valuemax="${trofej.uslov}" aria-valuenow="${trofej.napredak}"><span class="trofej-napredak-popuna${zavrsen ? ' zavrsen' : ''}" style="width: ${procenat}%;"></span></div><span class="trofej-napredak-vrednost">${trofej.napredak}/${trofej.uslov}</span></div>
             </article>`;
         }).join('');

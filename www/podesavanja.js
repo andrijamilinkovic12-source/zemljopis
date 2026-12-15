@@ -647,6 +647,7 @@ const PodesavanjaManager = {
             this.pokreniBlagiUlazakUSobu();
             this.otvaranjeUToku = false;
         });
+        window.AssetPreloader?.pripremiEkran('podesavanja-screen');
     },
 
     prikaziIntro: function(callback) {
@@ -778,13 +779,21 @@ const PodesavanjaManager = {
 
     renderujAvatare: function(listaId) {
         const lista = document.getElementById(listaId);
-        if (!lista || lista.childElementCount) return;
-        lista.innerHTML = this.avatari.map(avatar => `
+        if (!lista) return;
+        if (!lista.childElementCount) lista.innerHTML = this.avatari.map(avatar => `
             <button type="button" class="avatar-option ${avatar.id === this.postavke.avatar ? 'active' : ''}" title="${avatar.naziv}" aria-label="${avatar.naziv}" aria-pressed="${avatar.id === this.postavke.avatar}" data-avatar="${avatar.id}" onclick="PodesavanjaManager.izaberiAvatar('${avatar.id}')">
                 ${this.napraviAvatarSvg(avatar)}
                 <span class="avatar-ime">${avatar.naziv}</span>
             </button>
         `).join('');
+
+        // Pomeramo samo listu, bez skrolovanja ekrana ispod izbora.
+        const izbor = lista.querySelector('.avatar-option.active');
+        const okvir = lista.closest('.profile-setup-avatar-grid, .avatar-picker, .riznica-avatar-kolekcija');
+        if (okvir && izbor) {
+            const vrh = izbor.getBoundingClientRect().top - okvir.getBoundingClientRect().top;
+            okvir.scrollTop += vrh - (okvir.clientHeight - izbor.offsetHeight) / 2;
+        }
     },
 
     izaberiProfilTip: function(tip) {
@@ -928,11 +937,7 @@ const PodesavanjaManager = {
         const picker = document.getElementById('postavke-avatar-picker');
         if (picker) {
             const otvoren = picker.classList.toggle('active');
-            if (otvoren) {
-                this.renderujAvatare('postavke-avatar-lista');
-                const izbor = picker.querySelector('.avatar-option.active');
-                picker.scrollTop = izbor ? izbor.offsetTop - (picker.clientHeight - izbor.offsetHeight) / 2 : 0;
-            }
+            if (otvoren) this.renderujAvatare('postavke-avatar-lista');
             picker.setAttribute('aria-hidden', otvoren ? 'false' : 'true');
         }
     },
@@ -975,7 +980,7 @@ const PodesavanjaManager = {
         const setupPrazno = document.getElementById('profil-setup-avatar-empty');
         const avatarIzabran = this.avatari.some(a => a.id === this.postavke.avatar);
         if (setupFigura) {
-            setupFigura.innerHTML = avatarIzabran ? this.napraviAvatarSvg(this.getAvatarPodaci()) : "";
+            setupFigura.innerHTML = avatarIzabran ? this.napraviAvatarSvg(this.getAvatarPodaci(), { veliki: true }) : "";
         }
         if (setupPrazno) setupPrazno.style.display = avatarIzabran ? "none" : "grid";
 
@@ -1062,11 +1067,13 @@ const PodesavanjaManager = {
         return this.avatari.find(a => a.id === this.getAvatarId()) || this.avatari[0];
     },
 
-    napraviAvatarSvg: function(avatar) {
+    napraviAvatarSvg: function(avatar, { veliki = false } = {}) {
         const a = avatar || this.avatari[0];
         const claySlika = this.avatarClaySlike[a.id];
         if (claySlika) {
-            return `<img class="avatar-svg avatar-clay-portrait" src="${claySlika}" alt="" aria-hidden="true" decoding="async">`;
+            const src = veliki ? claySlika : `assets/avatars/mini/${a.id}.png`;
+            const atributi = veliki ? 'loading="lazy"' : `data-portret="${claySlika}"`;
+            return `<img class="avatar-svg avatar-clay-portrait" ${atributi} src="${src}" alt="" aria-hidden="true" decoding="async">`;
         }
         const kosa = a.kosa || "#243044";
         const koza = a.koza || "#ffd0a8";
@@ -1671,5 +1678,18 @@ const PodesavanjaManager = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Pre rezervne ikone sobe probaj original ako minijatura nije dostupna.
+    document.addEventListener('error', dogadjaj => {
+        const slika = dogadjaj.target;
+        if (!slika.matches?.('img.avatar-clay-portrait')) return;
+        if (slika.dataset.portret) {
+            dogadjaj.stopPropagation();
+            slika.src = slika.dataset.portret;
+            delete slika.dataset.portret;
+        } else if (!slika.closest('.kvartal-avatar, #riznica-sadrzaj')) {
+            slika.classList.remove('avatar-clay-portrait');
+            slika.src = 'assets/profil-clay-3d.png';
+        }
+    }, true);
     PodesavanjaManager.init();
 });

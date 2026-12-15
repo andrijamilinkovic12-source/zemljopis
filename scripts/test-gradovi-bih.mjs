@@ -28,7 +28,7 @@ assert.deepEqual(gradoviBiH, new Set([...ocekivaniGradoviFBiH, ...ocekivaniGrado
 
 for (const grad of gradoviBiH) {
     assert.ok(BazaPodataka.reci.grad.includes(grad), `${grad} mora biti priznat u kategoriji Grad.`);
-    assert.equal(BazaPodataka.proveriPojam('grad', grad, grad.charAt(0)), true);
+    assert.equal(BazaPodataka.proveriPojam('grad', grad, BazaPodataka.pocetnoSlovoPojma(grad)), true);
 }
 
 const naziviKojiNisuGradovi = new Set(BazaPodataka.naziviKojiNisuGradoviUBosniIHercegovini);

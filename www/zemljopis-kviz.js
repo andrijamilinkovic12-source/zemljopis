@@ -112,7 +112,7 @@ const KvizManager = {
 
         this.cekanjeUToku = true;
         this.prikaziCekanje(true);
-        this.postaviStatus('Tražimo protivnika za duel od sedam rundi...', false);
+        this.postaviStatus('', false);
 
         this.socket.emit('kviz:traziMec', (odgovor = {}) => {
             if (odgovor.uspeh) return;
@@ -127,7 +127,7 @@ const KvizManager = {
         this.socket?.emit('kviz:otkaziCekanje');
         this.cekanjeUToku = false;
         this.prikaziCekanje(false);
-        this.postaviStatus('Odustao/la si od čekanja. Spreman/na si za novi duel.', false);
+        this.postaviStatus('Pretraga je zaustavljena.', false);
     },
 
     primiPronadjenMec: function(podaci) {
@@ -228,7 +228,7 @@ const KvizManager = {
             uljez: 'Izaberi uljeza — prvi tačan odgovor donosi +1.',
             misterija: 'Pogodi pojam na osnovu tragova.',
             emoji: 'Prepoznaj pojam — prvi tačan odgovor donosi +1.',
-            pikado: 'Postavi pin što bliže traženom gradu.'
+            pikado: 'Položaj možeš da promeniš pre nego što zaključaš pin.'
         };
         return uputstva[tip] || 'Odgovori pre isteka vremena.';
     },
@@ -376,7 +376,9 @@ const KvizManager = {
                 dugme.type = 'button';
                 dugme.className = 'kviz-anagram-tile';
                 dugme.style.setProperty('--kviz-wave-delay', `${(indeks + (indeksIzazova * 5)) * 85}ms`);
-                dugme.textContent = slovo;
+                const znak = document.createElement('span');
+                znak.textContent = slovo;
+                dugme.append(znak);
                 dugme.addEventListener('click', () => {
                     odgovor.push(slovo);
                     dugme.disabled = true;
@@ -454,7 +456,7 @@ const KvizManager = {
             mapa.append(slika, pin);
             const status = document.createElement('p');
             status.className = 'kviz-map-status';
-            status.textContent = `Postavi pin za grad: ${izazov.grad}.`;
+            status.textContent = 'Dodirni mapu da postaviš pin.';
             mapa.addEventListener('click', dogadjaj => {
                 const okvir = slika.getBoundingClientRect();
                 if (!okvir.width || !okvir.height) return;
@@ -463,7 +465,7 @@ const KvizManager = {
                 koordinate[indeks] = { x, y };
                 this.postaviPin(pin, koordinate[indeks]);
                 zakljucaj.disabled = !koordinate.every(Boolean);
-                status.textContent = `Pin za ${izazov.grad} je postavljen.`;
+                status.textContent = 'Pin je postavljen.';
             });
             kartica.append(mapa, status);
         });
@@ -522,7 +524,7 @@ const KvizManager = {
             polje.type = 'text';
             polje.maxLength = 60;
             polje.autocomplete = 'off';
-            polje.placeholder = `Rešenje za ${izazov.naziv}`;
+            polje.placeholder = 'Upiši rešenje';
             this.zadrziFokusUKvizEkranu(polje);
             kartica.append(tragovi, polje);
             polja.push(polje);
@@ -544,7 +546,7 @@ const KvizManager = {
             polje.type = 'text';
             polje.maxLength = 60;
             polje.autocomplete = 'off';
-            polje.placeholder = `Naziv ${izazov.naziv.toLowerCase()}`;
+            polje.placeholder = 'Upiši pojam';
             this.zadrziFokusUKvizEkranu(polje);
             kartica.append(emoji, polje);
             polja.push(polje);
@@ -769,37 +771,61 @@ const KvizManager = {
         return true;
     },
 
+    runde: {
+        brzopotezne: {
+            naziv: 'BRZOPOTEZNE TROJKE', kratko: 'Trojke', slika: 'munja-clay-3d.png', varijanta: 'speed',
+            objasnjenje: 'U svakoj od četiri oblasti upiši tri različita pojma. Svaki tačan pojam donosi bod, a pojam koji protivnik nema donosi bonus.'
+        },
+        spojnice: {
+            naziv: 'GEOGRAFSKE SPOJNICE', kratko: 'Spojnice', slika: 'kviz-spojnice-clay-3d.png', varijanta: 'links',
+            objasnjenje: 'Poveži pojmove iz dve kolone. Isti zadatak rešavate istovremeno, a svaki tačno spojen par donosi bod.'
+        },
+        anagram: {
+            naziv: 'MUTNA VODA', kratko: 'Mutna voda', slika: 'kviz-voda-clay-3d.png', varijanta: 'water',
+            objasnjenje: 'Složi ispretumbana slova u tačan pojam. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
+        },
+        uljez: {
+            naziv: 'PRONAĐI ULJEZA', kratko: 'Uljez', slika: 'lupa-clay-3d.png', varijanta: 'odd',
+            objasnjenje: 'Od četiri ponuđena pojma pronađi onaj koji ne pripada istoj grupi kao ostala tri. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
+        },
+        misterija: {
+            naziv: 'KO SAM JA?', kratko: 'Ko sam ja?', slika: 'upitnik-clay-3d.png', varijanta: 'mystery',
+            objasnjenje: 'Pogodi pojam na osnovu tragova. Raniji pogodak donosi više poena.'
+        },
+        emoji: {
+            naziv: 'EMODŽI GEOGRAFIJA', kratko: 'Emodži', slika: 'kviz-emoji-clay-3d.png', varijanta: 'emoji',
+            objasnjenje: 'Pročitaj emodžije kao tragove i upiši pojam koji predstavljaju. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
+        },
+        pikado: {
+            naziv: 'GEOGRAFSKI PIKADO', kratko: 'Geografski pikado', slika: 'pin-meta-clay-3d.png', varijanta: 'dart',
+            objasnjenje: 'Postavi pin što bliže traženom mestu na karti. Što si bliže, osvajaš više poena.'
+        }
+    },
+
+    napraviPregledRundi: function() {
+        const lista = document.getElementById('kviz-runde');
+        if (!lista || lista.childElementCount) return;
+        Object.entries(this.runde).forEach(([tip, opis], indeks) => {
+            const dugme = document.createElement('button');
+            dugme.type = 'button';
+            dugme.className = 'kviz-round-link';
+            dugme.setAttribute('aria-label', `Runda ${indeks + 1}. ${opis.naziv}. Pravila`);
+            const slika = new Image();
+            slika.src = 'assets/' + opis.slika;
+            slika.alt = '';
+            slika.decoding = 'async';
+            const oznaka = document.createElement('small');
+            oznaka.textContent = tip === 'pikado' ? '7 · FINALE' : 'RUNDA ' + (indeks + 1);
+            const ime = document.createElement('b');
+            ime.textContent = opis.kratko;
+            dugme.append(slika, oznaka, ime);
+            dugme.addEventListener('click', () => this.prikaziInfoRunde(tip));
+            lista.append(dugme);
+        });
+    },
+
     opisRunde: function(tip, naziv) {
-        const opisi = {
-            brzopotezne: {
-                naziv: 'BRZOPOTEZNE TROJKE', slika: 'kviz-round-brzopotezne-v1.png', varijanta: 'speed',
-                objasnjenje: 'Dobijaš četiri oblasti. U svakoj upiši tri različita tačna pojma; svaki donosi bod, a originalan pojam koji protivnik nema donosi bonus.'
-            },
-            spojnice: {
-                naziv: 'GEOGRAFSKE SPOJNICE', slika: 'kviz-round-spojnice-v1.png', varijanta: 'links',
-                objasnjenje: 'Poveži pojmove iz dve kolone. Isti zadatak rešavate istovremeno, a svaki tačno spojen par donosi bod.'
-            },
-            anagram: {
-                naziv: 'MUTNA VODA', slika: 'kviz-round-mutna-voda-v1.png', varijanta: 'water',
-                objasnjenje: 'Složi ispretumbana slova u tačan pojam. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
-            },
-            uljez: {
-                naziv: 'PRONAĐI ULJEZA', slika: 'kviz-round-uljez-v1.png', varijanta: 'odd',
-                objasnjenje: 'Od četiri ponuđena pojma pronađi onaj koji ne pripada istoj grupi kao ostala tri. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
-            },
-            misterija: {
-                naziv: 'KO SAM JA?', slika: 'kviz-round-misterija-v1.png', varijanta: 'mystery',
-                objasnjenje: 'Pogodi pojam na osnovu tragova. Raniji pogodak donosi više poena.'
-            },
-            emoji: {
-                naziv: 'EMODŽI GEOGRAFIJA', slika: 'kviz-round-emoji-v1.png', varijanta: 'emoji',
-                objasnjenje: 'Pročitaj emodžije kao tragove i upiši pojam koji predstavljaju. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
-            },
-            pikado: {
-                naziv: 'GEOGRAFSKI PIKADO', slika: 'kviz-round-pikado-v1.png', varijanta: 'dart',
-                objasnjenje: 'Postavi pin što bliže traženom gradu na prikazanoj mapi. Što si bliže, osvajaš više poena.'
-            }
-        };
+        const opisi = this.runde;
         const podrazumevano = opisi.misterija;
         return {
             naziv: naziv || opisi[tip]?.naziv || 'ZEMLJOPIS KVIZ',
@@ -821,11 +847,11 @@ const KvizManager = {
         if (dugme) dugme.setAttribute('aria-label', `Pravila runde: ${opis.naziv}`);
     },
 
-    prikaziInfoRunde: function() {
-        const opis = this.opisRunde(this.aktivnaRunda?.tip, this.aktivnaRunda?.naziv);
-        if (typeof UIManager !== 'undefined' && typeof UIManager.prikaziObavestenje === 'function') {
-            UIManager.prikaziObavestenje(opis.naziv, opis.objasnjenje, null, 'RAZUMEM');
-        }
+    prikaziInfoRunde: function(tip = this.mecUToku ? this.aktivnaRunda?.tip : null) {
+        const opis = this.runde[tip];
+        const naslov = opis?.naziv || 'ZEMLJOPIS KVIZ';
+        const pravila = opis?.objasnjenje || 'Za duel je potreban jedan token po igraču. Oba igrača rešavaju iste zadatke u sedam rundi. Pošalji odgovor pre isteka vremena. U finalu postavi pin što bliže traženom mestu. Pobeđuje igrač sa više poena.';
+        UIManager.prikaziObavestenje(naslov, pravila, null, 'RAZUMEM');
     },
 
     postaviIkonuRunde: function(element, opis, dodatnaKlasa = '') {
@@ -852,22 +878,6 @@ const KvizManager = {
         const watermarkIkona = document.getElementById('kviz-pauza-watermark-ikona');
         if (watermarkIkona) watermarkIkona.src = `assets/${opis.slika}`;
         this.postaviTekst('kviz-pauza-igra-naziv', opis.naziv);
-    },
-
-    napraviKrajnjiTokenRunde: function(opis, poeni, oznaka) {
-        const token = document.createElement('div');
-        token.className = `kviz-final-round-token kviz-round-icon--${opis.varijanta}`;
-        token.setAttribute('aria-label', `${oznaka}: ${poeni} poena`);
-        const slika = document.createElement('img');
-        slika.className = 'kviz-round-icon-image';
-        slika.src = `assets/${opis.slika}`;
-        slika.alt = '';
-        slika.setAttribute('aria-hidden', 'true');
-        slika.draggable = false;
-        const rezultat = document.createElement('b');
-        rezultat.textContent = String(poeni);
-        token.append(slika, rezultat);
-        return token;
     },
 
     izvorAvatara: function(avatar) {
@@ -994,21 +1004,17 @@ const KvizManager = {
             red.className = 'kviz-final-round-row';
             red.style.setProperty('--kviz-final-delay', `${260 + redniBroj * 60}ms`);
             red.setAttribute('aria-label', `Runda ${indeks + 1}, ${opis.naziv}: ${Number(ja.poeniRunde) || 0} prema ${Number(protivnik.poeniRunde) || 0}`);
-            const naziv = document.createElement('div');
+            const ikona = new Image();
+            ikona.src = 'assets/' + opis.slika;
+            ikona.alt = '';
+            const naziv = document.createElement('span');
             naziv.className = 'kviz-final-round-name';
-            const broj = document.createElement('span');
-            broj.textContent = `RUNDA ${indeks + 1}`;
-            const tekst = document.createElement('b');
-            tekst.textContent = opis.naziv;
-            naziv.append(broj, tekst);
-            const poeni = document.createElement('div');
-            poeni.className = 'kviz-final-round-points';
-            poeni.append(
-                this.napraviKrajnjiTokenRunde(opis, Number(ja.poeniRunde) || 0, this.mojeIme || 'Igrač'),
-                Object.assign(document.createElement('span'), { textContent: ':' }),
-                this.napraviKrajnjiTokenRunde(opis, Number(protivnik.poeniRunde) || 0, this.protivnik?.ime || 'Igrač')
-            );
-            red.append(naziv, poeni);
+            naziv.textContent = this.runde[podaciRunde.tip]?.kratko || opis.naziv;
+            const moji = document.createElement('b');
+            moji.textContent = Number(ja.poeniRunde) || 0;
+            const njihovi = document.createElement('b');
+            njihovi.textContent = Number(protivnik.poeniRunde) || 0;
+            red.append(moji, ikona, naziv, njihovi);
             tabela.appendChild(red);
         });
     },
@@ -1252,7 +1258,7 @@ const KvizManager = {
         else if (tip === 'uljez') tekst.textContent = `${resenje.uljez || ''}. ${resenje.objasnjenje || ''}`;
         else if (tip === 'misterija' || tip === 'emoji' || tip === 'anagram') tekst.textContent = `Odgovor: ${resenje.odgovor || ''}.`;
         else if (tip === 'pikado') {
-            tekst.textContent = `Tačna lokacija grada ${resenje.grad || ''} je označena zlatnim pinom.`;
+            tekst.textContent = `Zlatni pin pokazuje gde se nalazi ${resenje.grad || 'traženo mesto'}.`;
             const mapa = kontejner.querySelector('.kviz-map-picker');
             if (mapa && resenje.cilj) {
                 mapa.querySelector('.kviz-map-target')?.remove();
@@ -1278,16 +1284,18 @@ const KvizManager = {
         const protivnik = rezultati.find(rezultat => rezultat.playerId !== this.igracId()) || {};
         const jeNereseno = podaci.nereseno || ja.ukupnoPoena === protivnik.ukupnoPoena;
         const pobedio = podaci.pobednikPlayerIds?.includes(this.igracId());
-        const naslov = jeNereseno ? 'Nerešeno!' : (pobedio ? 'Pobeda!' : 'Ovog puta je protivnik uspešniji');
+        const naslov = jeNereseno ? 'Nerešeno!' : (pobedio ? 'Pobeda!' : 'Poraz');
 
         this.prikaziSekciju('kraj');
         this.postaviTekst('kviz-final-moji', String(ja.ukupnoPoena || 0));
         this.postaviTekst('kviz-final-protivnik', String(protivnik.ukupnoPoena || 0));
         this.postaviTekst('kviz-result-title', naslov);
         this.postaviTekst('kviz-result-copy', jeNereseno
-            ? 'Isti broj poena nakon svih sedam rundi.'
-            : (pobedio ? `Savladao/la si ${protivnik.ime || 'protivnika'}!` : `Čestitaj ${protivnik.ime || 'protivniku'} na pobedi.`));
+            ? 'Imate isti broj poena.'
+            : `Pobednik duela je ${pobedio ? this.mojeIme : protivnik.ime || this.protivnik?.ime || 'protivnik'}.`);
         this.postaviTekst('kviz-result-eyebrow', podaci.razlog === 'predaja' ? 'PROTIVNIK JE NAPUSTIO MEČ' : 'REZULTAT SEDAM RUNDI');
+        this.postaviTekst('kviz-final-ja', this.mojeIme);
+        this.postaviTekst('kviz-final-rival', protivnik.ime || this.protivnik?.ime || 'Protivnik');
         this.prikaziKrajnjuTabeluRundi();
         const ikona = document.getElementById('kviz-result-icon');
         if (ikona) ikona.classList.toggle('loss', !jeNereseno && !pobedio);
@@ -1350,7 +1358,8 @@ const KvizManager = {
         this.resetujStanje();
         this.prikaziSekciju('lobi');
         this.prikaziCekanje(false);
-        this.postaviStatus('Spreman si za duel kroz sedam rundi.', false);
+        this.napraviPregledRundi();
+        this.postaviStatus('', false);
         this.ocistiSadrzajRunde();
         const progress = document.getElementById('kviz-progress-fill');
         if (progress) progress.style.width = '0%';
@@ -1387,8 +1396,8 @@ const KvizManager = {
             const sekcija = document.getElementById(id);
             if (sekcija) sekcija.hidden = ime !== naziv;
         });
-        const ekran = document.getElementById('zemljopis-kviz-screen');
-        if (ekran) ekran.classList.toggle('kviz-showing-result', naziv === 'kraj');
+        document.getElementById('kviz-round-info-icon').src = 'assets/knjiga-clay-3d.png';
+        document.getElementById('kviz-round-info-btn').setAttribute('aria-label', 'Pravila kviza');
     },
 
     prikaziCekanje: function(ceka) {
@@ -1399,6 +1408,8 @@ const KvizManager = {
             dugme.classList.toggle('searching', ceka);
         }
         if (otkazi) otkazi.hidden = !ceka;
+        document.getElementById('kviz-runde').inert = ceka;
+        document.getElementById('kviz-round-info-btn').disabled = ceka;
     },
 
     pokreniTajmer: function() {
@@ -1564,6 +1575,8 @@ const KvizManager = {
         const popuna = document.getElementById('kviz-progress-fill');
         const brojUkupno = Math.max(1, Number(ukupno) || 1);
         const brojZavrsenih = Math.max(0, Number(redniBroj) || 0);
+        this.postaviTekst('kviz-redni-broj', brojZavrsenih ? `Runda ${this.indeksRunde + 1} / ${Object.keys(this.runde).length}` : '');
+        this.postaviTekst('kviz-broj-pitanja', brojZavrsenih ? `Pitanje ${brojZavrsenih} / ${brojUkupno}` : '');
         if (popuna) popuna.style.width = `${Math.min(100, (brojZavrsenih / brojUkupno) * 100)}%`;
     },
 

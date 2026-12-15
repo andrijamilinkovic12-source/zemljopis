@@ -7,7 +7,7 @@
     <title>ZEMLJOPIS</title>
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v7.png" media="(orientation: portrait)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
-    <link rel="stylesheet" href="style.css?v=115">
+    <link rel="stylesheet" href="style.css?v=120">
     <script defer src="splash-live.js?v=3"></script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&amp;display=swap" media="print" onload="this.media='all'">
@@ -678,40 +678,34 @@
     </div>
 
     <div id="zemljopis-kviz-screen" class="screen kviz-screen">
-        <div class="kviz-map-glow" aria-hidden="true"></div>
-
         <div class="kviz-screen-header">
             <button class="kviz-back-btn nazad-ikona" type="button" onclick="KvizManager.zatraziIzlazak()" aria-label="Izađi iz kviza"></button>
             <div class="kviz-active-brand" aria-label="Zemljopis kviz">
                 <span>ZEMLJOPIS</span><b>KVIZ</b>
             </div>
-            <button id="kviz-round-info-btn" class="kviz-header-icon kviz-round-info-btn" type="button" onclick="KvizManager.prikaziInfoRunde()" aria-label="Pravila aktivne runde">
-                <img loading="lazy" id="kviz-round-info-icon" src="assets/kviz-round-brzopotezne-v1.png" alt="">
+            <button id="kviz-round-info-btn" class="kviz-header-icon kviz-round-info-btn" type="button" onclick="KvizManager.prikaziInfoRunde()" aria-label="Pravila kviza">
+                <img loading="lazy" id="kviz-round-info-icon" src="assets/knjiga-clay-3d.png" alt="">
             </button>
         </div>
         <p id="kviz-connection-notice" class="kviz-connection-notice" role="status" hidden></p>
 
         <section id="kviz-lobi" class="kviz-lobi" aria-live="polite">
-            <div class="kviz-hero-icon" aria-hidden="true">
-                <img loading="lazy" src="assets/mapa-pin-clay-3d.png" alt="" decoding="async" fetchpriority="low">
+            <div class="kviz-lobby-heading">
+                <img loading="lazy" class="kviz-globe" src="assets/kviz-duel-clay-3d.png" alt="" decoding="async">
+                <h3>Duel kroz sedam rundi</h3>
+                <p>Dodirni rundu da vidiš kako se igra.</p>
             </div>
-            <h3>Duel kroz sedam rundi</h3>
-            <p>Trojke, spojnice, mutna voda, uljez, misterija, emodži i veliko finale Geografski pikado — svaki duel prolazi kroz svih sedam izazova.</p>
-
-            <div class="kviz-rules" aria-label="Pravila kviza">
-                <span><img loading="lazy" src="assets/dva-igraca-clay-3d.png" width="192" height="124" alt="" decoding="async" fetchpriority="low"> 2 igrača</span>
-                <span><img loading="lazy" src="assets/sedam-rundi-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> 7 rundi</span>
-                <span><img loading="lazy" src="assets/slagalica-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> Razni izazovi</span>
+            <div id="kviz-runde" class="kviz-round-list" role="group" aria-label="Pravila po rundama"></div>
+            <div class="kviz-lobby-actions">
+                <button id="kviz-match-btn" class="kviz-primary-btn" type="button" onclick="KvizManager.traziMec()">
+                    <span class="kviz-duel-start"><i class="munja-ikona" aria-hidden="true"></i> ZAPOČNI DUEL <span class="kviz-cost">1 <img src="assets/status-tokeni-clay-3d-v2.png" alt="token" loading="lazy" decoding="async"></span></span>
+                    <span class="kviz-duel-search"><img loading="lazy" class="lupa-ikona" src="assets/lupa-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> TRAŽIMO...</span>
+                </button>
+                <button id="kviz-cancel-btn" class="kviz-secondary-btn otkazi-dugme" type="button" onclick="KvizManager.otkaziCekanje()" hidden>
+                    Odustani od čekanja
+                </button>
+                <p id="kviz-status" class="kviz-status" role="status"></p>
             </div>
-
-            <button id="kviz-match-btn" class="kviz-primary-btn" type="button" onclick="KvizManager.traziMec()">
-                <span class="kviz-duel-start"><i class="munja-ikona" aria-hidden="true"></i> ZAPOČNI DUEL</span>
-                <span class="kviz-duel-search"><img loading="lazy" class="lupa-ikona" src="assets/lupa-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> TRAŽIMO...</span>
-            </button>
-            <button id="kviz-cancel-btn" class="kviz-secondary-btn otkazi-dugme" type="button" onclick="KvizManager.otkaziCekanje()" hidden>
-                Odustani od čekanja
-            </button>
-            <p id="kviz-status" class="kviz-status">Spreman si za meč.</p>
         </section>
 
         <section id="kviz-igra" class="kviz-game" hidden aria-live="polite">
@@ -735,6 +729,7 @@
                 </div>
             </div>
 
+            <div class="kviz-step"><span id="kviz-redni-broj"></span><span id="kviz-broj-pitanja"></span></div>
             <div class="kviz-progress" aria-hidden="true"><span id="kviz-progress-fill"></span></div>
             <p id="kviz-kategorija" class="kviz-category">GEOGRAFIJA</p>
             <h3 id="kviz-pitanje" class="kviz-question">Pitanje se učitava...</h3>
@@ -747,7 +742,7 @@
                     <img loading="lazy" src="assets/mode-kviz-clay-3d-navy-v2.png" alt="">
                 </div>
                 <div class="kviz-break-round-watermark" aria-hidden="true">
-                    <img loading="lazy" id="kviz-pauza-watermark-ikona" src="assets/kviz-round-brzopotezne-v1.png" alt="">
+                    <img loading="lazy" id="kviz-pauza-watermark-ikona" src="assets/munja-clay-3d.png" alt="">
                 </div>
                 <h4 id="kviz-pauza-naslov">RUNDA JE ZAVRŠENA</h4>
                 <p id="kviz-pauza-podnaslov" class="kviz-break-subtitle">Zemljopis kviz</p>
@@ -756,21 +751,21 @@
                 <section id="kviz-pauza-tabela" class="kviz-round-scoreboard" hidden aria-label="Tabela rezultata po rundama"></section>
                 <section id="kviz-pauza-povratna" class="kviz-question-feedback" hidden aria-label="Potezi oba igrača"></section>
                 <div class="kviz-break-game-table" aria-hidden="true">
-                    <span id="kviz-pauza-igra-ikona" class="kviz-round-icon kviz-round-icon--default"><img loading="lazy" class="kviz-round-icon-image" src="assets/kviz-round-brzopotezne-v1.png" alt="" aria-hidden="true"></span>
+                    <span id="kviz-pauza-igra-ikona" class="kviz-round-icon kviz-round-icon--default"><img loading="lazy" class="kviz-round-icon-image" src="assets/munja-clay-3d.png" alt="" aria-hidden="true"></span>
                     <span id="kviz-pauza-igra-naziv">ZEMLJOPIS KVIZ</span>
                 </div>
                 <div class="kviz-break-scores">
                     <div class="kviz-break-player">
                         <span id="kviz-pauza-moji-oznaka"></span>
-                        <div id="kviz-pauza-moja-ikona" class="kviz-break-score-icon kviz-round-icon--default"><img loading="lazy" class="kviz-round-icon-image" src="assets/kviz-round-brzopotezne-v1.png" alt="" aria-hidden="true"><b id="kviz-pauza-moji-runda">+0</b></div>
+                        <div id="kviz-pauza-moja-ikona" class="kviz-break-score-icon kviz-round-icon--default"><img loading="lazy" class="kviz-round-icon-image" src="assets/munja-clay-3d.png" alt="" aria-hidden="true"><b id="kviz-pauza-moji-runda">+0</b></div>
                     </div>
                     <div class="kviz-break-player kviz-break-rival">
                         <span id="kviz-pauza-protivnik-oznaka"></span>
-                        <div id="kviz-pauza-protivnik-ikona" class="kviz-break-score-icon kviz-round-icon--default"><img loading="lazy" class="kviz-round-icon-image" src="assets/kviz-round-brzopotezne-v1.png" alt="" aria-hidden="true"><b id="kviz-pauza-protivnik-runda">+0</b></div>
+                        <div id="kviz-pauza-protivnik-ikona" class="kviz-break-score-icon kviz-round-icon--default"><img loading="lazy" class="kviz-round-icon-image" src="assets/munja-clay-3d.png" alt="" aria-hidden="true"><b id="kviz-pauza-protivnik-runda">+0</b></div>
                     </div>
                 </div>
                 <div id="kviz-pauza-sazetak-rundi" class="kviz-break-round-history" hidden>
-                    <p><span>RUNDA 1 · BRZOPOZOTEZNE</span><strong id="kviz-pauza-runda-1">0 : 0</strong></p>
+                    <p><span>RUNDA 1 · BRZOPOTEZNE</span><strong id="kviz-pauza-runda-1">0 : 0</strong></p>
                     <p><span>RUNDA 2 · SPOJNICE</span><strong id="kviz-pauza-runda-2">0 : 0</strong></p>
                 </div>
                 <p class="kviz-break-total"><span id="kviz-pauza-ukupno-oznaka">UKUPNO</span> <strong id="kviz-pauza-ukupno">0 : 0</strong></p>
@@ -784,12 +779,15 @@
                 <span id="kviz-result-icon" class="kviz-result-icon" aria-hidden="true"><span class="pehar-ikona"></span></span>
                 <p id="kviz-result-eyebrow" class="kviz-eyebrow">REZULTAT MEČA</p>
                 <h3 id="kviz-result-title">Meč je završen</h3>
-                <div id="kviz-final-rounds" class="kviz-final-rounds" aria-label="Rezultati po rundama"></div>
+                <div class="kviz-final-table">
+                    <div class="kviz-final-names"><b id="kviz-final-ja"></b><b id="kviz-final-rival"></b></div>
+                    <div id="kviz-final-rounds" class="kviz-final-rounds" aria-label="Rezultati po rundama"></div>
+                </div>
                 <div class="kviz-final-score"><b id="kviz-final-moji">0</b><span>:</span><b id="kviz-final-protivnik">0</b></div>
                 <p id="kviz-result-copy">Dobro odigrano!</p>
             </div>
             <div class="kviz-result-actions" aria-label="Akcije nakon meča">
-                <button class="kviz-primary-btn igraj-ponovo-ikona" type="button" onclick="KvizManager.igrajPonovo()">IGRAJ PONOVO</button>
+                <button class="kviz-primary-btn igraj-ponovo-ikona" type="button" onclick="KvizManager.igrajPonovo()">IGRAJ PONOVO <span class="kviz-cost">1 <img src="assets/status-tokeni-clay-3d-v2.png" alt="token" loading="lazy" decoding="async"></span></button>
                 <button class="kviz-secondary-btn nazad-ikona" type="button" onclick="KvizManager.nazadUMeni()">Nazad u meni</button>
             </div>
         </section>
@@ -1021,19 +1019,19 @@
         </div>
     </div>
 
-    <div id="dnevni-intro-overlay" class="dnevni-intro-overlay" aria-hidden="true">
+    <div id="dnevni-intro-overlay" class="uvod-sobe dnevni-intro-overlay" aria-hidden="true">
         <div class="dnevni-intro-stage" role="status" aria-live="polite">
             <span class="dnevni-intro-kicker">IZAZOV ZA DANAS</span>
             <div class="dnevni-intro-title">
                 <span class="dnevni-intro-word">DNEVNI IZAZOV</span>
                 <span class="dnevni-intro-star" aria-hidden="true"><span class="zvezda-ikona"></span></span>
             </div>
-            <div class="dnevni-intro-hero" aria-hidden="true">
+            <div class="uvod-medaljon dnevni-intro-hero" aria-hidden="true">
                 <span class="dnevni-intro-orbit dnevni-intro-orbit-left"></span>
                 <span class="dnevni-intro-orbit dnevni-intro-orbit-right"></span>
                 <img loading="lazy" class="dnevni-intro-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" decoding="async">
             </div>
-            <div class="dnevni-intro-stats" aria-hidden="true">
+            <div class="uvod-stavke dnevni-intro-stats" aria-hidden="true">
                 <span class="dnevni-intro-stat"><img loading="lazy" src="assets/stoperica-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>60 SEKUNDI</small></span>
                 <span class="dnevni-intro-stat"><img loading="lazy" src="assets/lista-pojmova-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small id="dnevni-intro-broj-pojmova">4 POJMA</small></span>
                 <span class="dnevni-intro-stat"><img loading="lazy" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>100 DUKATA</small></span>
@@ -1043,19 +1041,19 @@
         </div>
     </div>
 
-    <div id="global-chat-intro-overlay" class="global-chat-intro-overlay" aria-hidden="true">
+    <div id="global-chat-intro-overlay" class="uvod-sobe global-chat-intro-overlay" aria-hidden="true">
         <div class="global-chat-intro-stage" role="status" aria-live="polite">
             <span class="global-chat-intro-kicker">POVEŽI SE SA SVIMA</span>
             <div class="global-chat-intro-title">
                 <span class="global-chat-intro-word" data-pismo-tekst-latinica="GLOBAL CHAT" data-pismo-tekst-cirilica="ГЛОБАЛНИ ЧЕТ">GLOBAL CHAT</span>
                 <img loading="lazy" class="global-chat-intro-globe" src="assets/globus-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low">
             </div>
-            <div class="global-chat-intro-hero" aria-hidden="true">
+            <div class="uvod-medaljon global-chat-intro-hero" aria-hidden="true">
                 <span class="global-chat-intro-orbit global-chat-intro-orbit-left"></span>
                 <span class="global-chat-intro-orbit global-chat-intro-orbit-right"></span>
                 <img loading="lazy" class="global-chat-intro-icon" src="assets/global-chat-clay-3d-navy-v4.png" alt="" decoding="async">
             </div>
-            <div class="global-chat-intro-actions" aria-hidden="true">
+            <div class="uvod-stavke global-chat-intro-actions" aria-hidden="true">
                 <span class="global-chat-intro-action"><img loading="lazy" src="assets/poruke-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>PORUKE</small></span>
                 <span class="global-chat-intro-action"><img loading="lazy" src="assets/papirni-avion-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>POŠALJI</small></span>
                 <span class="global-chat-intro-action"><img loading="lazy" src="assets/dva-igraca-clay-3d.png" width="192" height="124" alt="" decoding="async" fetchpriority="low"><small>ZAJEDNO</small></span>
@@ -1087,19 +1085,19 @@
         </div>
     </div>
 
-    <div id="trofeji-intro-overlay" class="trofeji-intro-overlay" aria-hidden="true">
+    <div id="trofeji-intro-overlay" class="uvod-sobe trofeji-intro-overlay" aria-hidden="true">
         <div class="trofeji-intro-stage" role="status" aria-live="polite">
             <span class="trofeji-intro-kicker">TVOJA DOSTIGNUĆA</span>
             <div class="trofeji-intro-title">
                 <span class="trofeji-intro-word">SOBA TROFEJA</span>
                 <span class="trofeji-intro-cup" aria-hidden="true"><span class="pehar-ikona"></span></span>
             </div>
-            <div class="trofeji-intro-hero" aria-hidden="true">
+            <div class="uvod-medaljon trofeji-intro-hero" aria-hidden="true">
                 <span class="trofeji-intro-orbit trofeji-intro-orbit-left"></span>
                 <span class="trofeji-intro-orbit trofeji-intro-orbit-right"></span>
                 <img loading="lazy" class="trofeji-intro-icon" src="assets/soba-trofeja-clay-3d-navy-v4.png" alt="" decoding="async">
             </div>
-            <div class="trofeji-intro-medals" aria-hidden="true">
+            <div class="uvod-stavke trofeji-intro-medals" aria-hidden="true">
                 <span class="trofeji-intro-medal"><img loading="lazy" src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async"><small>ZLATO</small></span>
                 <span class="trofeji-intro-medal"><img loading="lazy" src="assets/medalja-srebrna-clay-3d.png" alt="" decoding="async"><small>SREBRO</small></span>
                 <span class="trofeji-intro-medal"><img loading="lazy" src="assets/medalja-bronzana-clay-3d.png" alt="" decoding="async"><small>BRONZA</small></span>
@@ -1109,19 +1107,19 @@
         </div>
     </div>
 
-    <div id="tokeni-intro-overlay" class="tokeni-intro-overlay" aria-hidden="true">
+    <div id="tokeni-intro-overlay" class="uvod-sobe tokeni-intro-overlay" aria-hidden="true">
         <div class="tokeni-intro-stage" role="status" aria-live="polite">
             <span class="tokeni-intro-kicker">SPREMAN ZA IGRU</span>
             <div class="tokeni-intro-title">
                 <span class="tokeni-intro-word">TOKENI ZA IGRU</span>
                 <span class="tokeni-intro-bolt" aria-hidden="true"><i class="munja-ikona"></i></span>
             </div>
-            <div class="tokeni-intro-hero" aria-hidden="true">
+            <div class="uvod-medaljon tokeni-intro-hero" aria-hidden="true">
                 <span class="tokeni-intro-orbit tokeni-intro-orbit-left"></span>
                 <span class="tokeni-intro-orbit tokeni-intro-orbit-right"></span>
                 <img loading="lazy" class="tokeni-intro-icon" src="assets/status-tokeni-clay-3d-v2.png" alt="" decoding="async">
             </div>
-            <div class="tokeni-intro-actions" aria-hidden="true">
+            <div class="uvod-stavke tokeni-intro-actions" aria-hidden="true">
                 <span class="tokeni-intro-action"><img loading="lazy" class="kalendar-ikona" src="assets/kalendar-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>SVAKI DAN</small></span>
                 <span class="tokeni-intro-action"><img loading="lazy" class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>1 ZA IGRU</small></span>
                 <span class="tokeni-intro-action"><img loading="lazy" class="dopuni-ikona" src="assets/dopuni-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>DOPUNI</small></span>
@@ -1131,19 +1129,19 @@
         </div>
     </div>
 
-    <div id="online-igraci-intro-overlay" class="online-igraci-intro-overlay" aria-hidden="true">
+    <div id="online-igraci-intro-overlay" class="uvod-sobe online-igraci-intro-overlay" aria-hidden="true">
         <div class="online-igraci-intro-stage" role="status" aria-live="polite">
             <span class="online-igraci-intro-kicker">ZAVIRI KO JE U IGRI</span>
             <div class="online-igraci-intro-title">
                 <span class="online-igraci-intro-word">IGRAČI UŽIVO</span>
                 <img loading="lazy" class="online-igraci-intro-signal" src="assets/antena-clay-3d.png" alt="" decoding="async" fetchpriority="low">
             </div>
-            <div class="online-igraci-intro-hero" aria-hidden="true">
+            <div class="uvod-medaljon online-igraci-intro-hero" aria-hidden="true">
                 <span class="online-igraci-intro-orbit online-igraci-intro-orbit-left"></span>
                 <span class="online-igraci-intro-orbit online-igraci-intro-orbit-right"></span>
                 <img loading="lazy" class="online-igraci-intro-icon" src="assets/status-igraci-uzivo-clay-3d-v2.png" alt="" decoding="async">
             </div>
-            <div class="online-igraci-intro-actions" aria-hidden="true">
+            <div class="uvod-stavke online-igraci-intro-actions" aria-hidden="true">
                 <span class="online-igraci-intro-action"><img loading="lazy" class="na-mrezi-ikona" src="assets/na-mrezi-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>NA MREŽI</small></span>
                 <span class="online-igraci-intro-action"><img loading="lazy" class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>PRIJATELJI</small></span>
                 <span class="online-igraci-intro-action"><img loading="lazy" class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>IGRAJTE</small></span>
@@ -1165,30 +1163,29 @@
                 <img loading="lazy" class="riznica-intro-orbit riznica-intro-orbit-right" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
                 <img loading="lazy" class="riznica-intro-icon" src="assets/riznica-clay-3d-navy-v3.png" alt="" decoding="async">
             </div>
-            <div class="riznica-intro-categories" aria-hidden="true">
-                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-teme-clay-3d-navy-v2.png" alt="" decoding="async"></span>
-                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-efekti-clay-3d-navy-v2.png" alt="" decoding="async"></span>
-                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" decoding="async"></span>
-                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-avatari-clay-3d-navy-v2.png" alt="" decoding="async"></span>
+            <div class="riznica-intro-categories">
+                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-teme-clay-3d-navy-v2.png" alt="" decoding="async"><small>TEME</small></span>
+                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-efekti-clay-3d-navy-v2.png" alt="" decoding="async"><small>EFEKTI</small></span>
+                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" decoding="async"><small>TASTATURE</small></span>
+                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-avatari-clay-3d-navy-v2.png" alt="" decoding="async"><small>AVATARI</small></span>
             </div>
-            <p class="riznica-intro-copy">TEME <span>•</span> EFEKTI <span>•</span> TASTATURE <span>•</span> AVATARI</p>
             <div class="riznica-intro-line" aria-hidden="true"></div>
         </div>
     </div>
 
-    <div id="toplista-intro-overlay" class="toplista-intro-overlay" aria-hidden="true">
+    <div id="toplista-intro-overlay" class="uvod-sobe toplista-intro-overlay" aria-hidden="true">
         <div class="toplista-intro-stage" role="status" aria-live="polite">
             <span class="toplista-intro-kicker">NAJBOLJI IGRAČI</span>
             <div class="toplista-intro-title">
                 <span class="toplista-intro-word">TOP LISTA</span>
                 <span class="toplista-intro-star zvezda-ikona" aria-hidden="true"></span>
             </div>
-            <div class="toplista-intro-podium" aria-hidden="true">
+            <div class="uvod-medaljon toplista-intro-podium" aria-hidden="true">
                 <span class="toplista-intro-orbit toplista-intro-orbit-left"></span>
                 <span class="toplista-intro-orbit toplista-intro-orbit-right"></span>
                 <img loading="lazy" class="toplista-intro-icon" src="assets/top-lista-clay-3d-navy-v3.png" alt="" decoding="async">
             </div>
-            <div class="toplista-intro-scopes" aria-hidden="true">
+            <div class="uvod-stavke toplista-intro-scopes" aria-hidden="true">
                 <span class="toplista-intro-scope"><img loading="lazy" src="assets/toplista-globalno-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>GLOBALNO</small></span>
                 <span class="toplista-intro-scope"><img loading="lazy" src="assets/toplista-prijatelji-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>PRIJATELJI</small></span>
             </div>
@@ -1201,19 +1198,19 @@
         </div>
     </div>
 
-    <div id="soba-prijatelja-intro-overlay" class="soba-prijatelja-intro-overlay" aria-hidden="true">
+    <div id="soba-prijatelja-intro-overlay" class="uvod-sobe soba-prijatelja-intro-overlay" aria-hidden="true">
         <div class="soba-prijatelja-intro-stage" role="status" aria-live="polite">
             <span class="soba-prijatelja-intro-kicker">POVEŽI SE I IGRAJ</span>
             <div class="soba-prijatelja-intro-title">
                 <span class="soba-prijatelja-intro-word">SOBA PRIJATELJA</span>
-                <span class="soba-prijatelja-intro-plus" aria-hidden="true">+</span>
+                <img class="soba-prijatelja-intro-plus" loading="lazy" src="assets/plus-clay-3d.png" alt="" decoding="async">
             </div>
-            <div class="soba-prijatelja-intro-hero" aria-hidden="true">
+            <div class="uvod-medaljon soba-prijatelja-intro-hero" aria-hidden="true">
                 <span class="soba-prijatelja-intro-orbit soba-prijatelja-intro-orbit-left"></span>
                 <span class="soba-prijatelja-intro-orbit soba-prijatelja-intro-orbit-right"></span>
                 <img loading="lazy" class="soba-prijatelja-intro-icon" src="assets/soba-prijatelja-menu-clay-soft-3d-v2.png" alt="" decoding="async">
             </div>
-            <div class="soba-prijatelja-intro-actions" aria-hidden="true">
+            <div class="uvod-stavke soba-prijatelja-intro-actions" aria-hidden="true">
                 <span class="soba-prijatelja-intro-action"><img loading="lazy" src="assets/soba-prijatelja-prijatelji-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>LISTA</small></span>
                 <span class="soba-prijatelja-intro-action"><img loading="lazy" src="assets/soba-prijatelja-zahtevi-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>ZAHTEVI</small></span>
             </div>
@@ -1222,19 +1219,19 @@
         </div>
     </div>
 
-    <div id="podesavanja-intro-overlay" class="podesavanja-intro-overlay" aria-hidden="true">
+    <div id="podesavanja-intro-overlay" class="uvod-sobe podesavanja-intro-overlay" aria-hidden="true">
         <div class="podesavanja-intro-stage" role="status" aria-live="polite">
             <span class="podesavanja-intro-kicker">PRILAGODI SVOJU IGRU</span>
             <div class="podesavanja-intro-title">
                 <span class="podesavanja-intro-word">PODEŠAVANJA</span>
                 <img loading="lazy" class="podesavanja-intro-gear" src="assets/zupcanik-clay-3d.png" width="192" height="192" alt="" decoding="async">
             </div>
-            <div class="podesavanja-intro-hero" aria-hidden="true">
+            <div class="uvod-medaljon podesavanja-intro-hero" aria-hidden="true">
                 <span class="podesavanja-intro-orbit podesavanja-intro-orbit-left"></span>
                 <span class="podesavanja-intro-orbit podesavanja-intro-orbit-right"></span>
                 <img loading="lazy" class="podesavanja-intro-icon" src="assets/podesavanja-clay-3d-navy-v3.png" alt="" decoding="async">
             </div>
-            <div class="podesavanja-intro-sections" aria-hidden="true">
+            <div class="uvod-stavke podesavanja-intro-sections" aria-hidden="true">
                 <span class="podesavanja-intro-section"><img loading="lazy" src="assets/podesavanja-profil-clay-3d.png" width="192" height="192" alt="" decoding="async"><small>PROFIL</small></span>
                 <span class="podesavanja-intro-section"><img loading="lazy" src="assets/podesavanja-sistem-clay-3d.png" width="192" height="192" alt="" decoding="async"><small>SISTEM</small></span>
                 <span class="podesavanja-intro-section"><img loading="lazy" src="assets/knjiga-clay-3d.png" width="192" height="144" alt="" decoding="async"><small>PRAVILA</small></span>
@@ -1244,19 +1241,19 @@
         </div>
     </div>
 
-    <div id="zemljopis-kviz-intro-overlay" class="soba-prijatelja-intro-overlay zemljopis-kviz-intro-overlay" aria-hidden="true">
+    <div id="zemljopis-kviz-intro-overlay" class="uvod-sobe soba-prijatelja-intro-overlay zemljopis-kviz-intro-overlay" aria-hidden="true">
         <div class="soba-prijatelja-intro-stage" role="status" aria-live="polite">
             <span class="soba-prijatelja-intro-kicker">SPREMAN ZA DUEL</span>
             <div class="soba-prijatelja-intro-title">
                 <span class="soba-prijatelja-intro-word">ZEMLJOPIS KVIZ</span>
                 <span class="soba-prijatelja-intro-plus" aria-hidden="true"><i class="munja-ikona"></i></span>
             </div>
-            <div class="soba-prijatelja-intro-hero" aria-hidden="true">
+            <div class="uvod-medaljon soba-prijatelja-intro-hero" aria-hidden="true">
                 <span class="soba-prijatelja-intro-orbit soba-prijatelja-intro-orbit-left"></span>
                 <span class="soba-prijatelja-intro-orbit soba-prijatelja-intro-orbit-right"></span>
                 <img loading="lazy" class="soba-prijatelja-intro-icon" src="assets/mode-kviz-clay-3d-navy-v2.png" alt="" decoding="async">
             </div>
-            <div class="soba-prijatelja-intro-actions" aria-hidden="true">
+            <div class="uvod-stavke soba-prijatelja-intro-actions" aria-hidden="true">
                 <span class="soba-prijatelja-intro-action"><img loading="lazy" src="assets/dva-igraca-clay-3d.png" width="192" height="124" alt="" decoding="async" fetchpriority="low"><small>1 NA 1</small></span>
                 <span class="soba-prijatelja-intro-action"><img loading="lazy" src="assets/sedam-rundi-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>7 RUNDI</small></span>
                 <span class="soba-prijatelja-intro-action"><img loading="lazy" src="assets/pin-meta-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>VELIKO FINALE</small></span>
@@ -1299,9 +1296,9 @@
     <script src="toplista.js?v=4"></script>
     <script src="auth.js?v=2"></script>
     <script src="putnici.js?v=3"></script>
-    <script src="podesavanja.js?v=16"></script>
-    <script src="riznica.js?v=12"></script>
-    <script src="trofeji.js?v=4"></script>
+    <script src="podesavanja.js?v=18"></script>
+    <script src="riznica.js?v=14"></script>
+    <script src="trofeji.js?v=5"></script>
     <script src="tokeni.js?v=3"></script>
     <script src="onlineigraci.js?v=5"></script>
     <script src="sobaprijatelja.js?v=2"></script>
@@ -1309,9 +1306,9 @@
     <script src="clay-theme-3d.js"></script>
     <script src="dnevniizazov.js?v=6"></script>
     <script src="kvartalninivo.js?v=14"></script>
-    <script src="zemljopis-kviz.js?v=5"></script>
+    <script src="zemljopis-kviz.js?v=6"></script>
     <script src="vendor/socket.io.min.js?v=4.8.3"></script>
-    <script src="keyboard.js?v=3"></script>
+    <script src="keyboard.js?v=4"></script>
     <script src="efekti-pobede.js?v=6"></script>
     <script src="managers.js?v=19"></script>
     <script src="globalchat.js"></script>
@@ -1380,7 +1377,7 @@
     <script src="assets/zivotinja-clay/layout.js?v=3"></script>
     <script src="zivotinja-live-canvas.js?v=6"></script>
     <script src="predmet-live-canvas.js?v=2"></script>
-    <script src="theme-live-png.js?v=24"></script>
+    <script src="theme-live-png.js?v=25"></script>
     <script type="module" src="splash-logo-3d.js?v=5"></script>
     <script src="game.js?v=9"></script>
 

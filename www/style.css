@@ -2775,7 +2775,6 @@ body[data-tema="zivotinja"] #main-menu::before {
     background: linear-gradient(160deg, #2e8fb7, #145182 68%, #0a315d);
     box-shadow: 0 6px 13px rgba(0, 10, 43, 0.3), inset 0 1px 0 rgba(255,255,255,0.28);
     cursor: pointer;
-    animation: kvizWaterLetter 1.8s ease-in-out var(--kviz-wave-delay) infinite alternate;
 }
 
 .kviz-anagram-tile:active:not(:disabled) { transform: translateY(2px) scale(0.96); }
@@ -2859,11 +2858,6 @@ body[data-tema="zivotinja"] #main-menu::before {
     font-size: 0.72rem;
     font-weight: 700;
     line-height: 1.35;
-}
-
-@keyframes kvizWaterLetter {
-    from { transform: translateY(-2px) rotate(-1deg); filter: brightness(1.06); }
-    to { transform: translateY(3px) rotate(1deg); filter: brightness(0.91); }
 }
 
 .kviz-round-solution {
@@ -5090,7 +5084,9 @@ body.keyboard-open .dnevni-input-group input {
     text-align: center;
 }
 
-.global-chat-intro-kicker {
+.global-chat-intro-kicker,
+.tokeni-intro-kicker,
+.online-igraci-intro-kicker {
     padding: 0.36rem 0.7rem;
     border: 1px solid rgba(232, 255, 246, 0.28);
     border-radius: 999px;
@@ -5100,6 +5096,9 @@ body.keyboard-open .dnevni-input-group input {
     font-weight: 900;
     letter-spacing: 0.15em;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 18px rgba(5, 10, 35, 0.28);
+}
+
+.global-chat-intro-kicker {
     animation: globalChatIntroKicker var(--global-chat-intro-ms, 5200ms) ease both;
 }
 
@@ -5792,16 +5791,15 @@ body.keyboard-open .dnevni-input-group input {
 
 .trofeji-intro-orbit {
     position: absolute;
-    width: 0.68rem;
-    height: 0.68rem;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff0d8 0 15%, #f4bb56 35%, #cf7635 100%);
-    box-shadow: 0 0 0 3px rgba(255, 235, 203, 0.12), 0 0 16px rgba(244, 179, 66, 0.42);
+    width: 1.12rem;
+    aspect-ratio: 1;
+    background: url("assets/zvezda-dostignuca-clay-3d-192.png") center / contain no-repeat;
+    filter: drop-shadow(0 0 .4rem #ffc44773);
     animation: trofejiIntroOrbit var(--trofeji-intro-ms, 5200ms) ease both;
 }
 
-.trofeji-intro-orbit-left { left: 0.04rem; top: 57%; }
-.trofeji-intro-orbit-right { right: 0.04rem; top: 27%; animation-delay: 140ms; }
+.trofeji-intro-orbit-left { left: -.65rem; top: 57%; }
+.trofeji-intro-orbit-right { right: -.65rem; top: 27%; animation-delay: 140ms; }
 
 .trofeji-intro-medals {
     display: flex;
@@ -6055,23 +6053,18 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 .tokeni-intro-kicker {
-    display: block;
-    margin-bottom: 8px;
     color: #b9f7d2;
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(0.62rem, 1.8vw, 0.74rem);
-    font-weight: 800;
-    letter-spacing: 0.19em;
-    opacity: 0;
     animation: tokeniIntroKicker var(--tokeni-intro-ms, 5200ms) ease both;
 }
 
-.tokeni-intro-title {
+.tokeni-intro-title,
+.online-igraci-intro-title {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 9px;
-    min-height: 2.35rem;
+    margin-top: .74rem;
+    min-height: 2rem;
 }
 
 .tokeni-intro-word {
@@ -6102,12 +6095,13 @@ body.keyboard-open .dnevni-input-group input {
     animation: tokeniIntroBolt var(--tokeni-intro-ms, 5200ms) cubic-bezier(0.2, 1.3, 0.35, 1) both;
 }
 
-.tokeni-intro-hero {
+.tokeni-intro-hero,
+.online-igraci-intro-hero {
     position: relative;
     display: grid;
     width: min(49vw, 184px);
-    height: min(49vw, 184px);
-    margin: clamp(15px, 3vh, 25px) 0 clamp(8px, 1.4vh, 13px);
+    height: min(41vw, 154px);
+    margin: .15rem 0 0;
     place-items: center;
 }
 
@@ -6277,7 +6271,8 @@ body.keyboard-open .dnevni-input-group input {
 
 @media (max-height: 680px) {
     .tokeni-intro-stage { padding-top: 22px; padding-bottom: 20px; }
-    .tokeni-intro-hero { width: min(43vw, 150px); height: min(43vw, 150px); margin-top: 10px; margin-bottom: 5px; }
+    .tokeni-intro-hero, .online-igraci-intro-hero { width: min(43vw, 150px); height: min(37vw, 129px); }
+    .tokeni-intro-title, .online-igraci-intro-title { margin-top: .54rem; }
     .tokeni-intro-action { min-height: 3.35rem; }
     .tokeni-intro-copy { margin-top: 12px; }
 }
@@ -6384,23 +6379,8 @@ body.keyboard-open .dnevni-input-group input {
 }
 
 .online-igraci-intro-kicker {
-    display: block;
-    margin-bottom: 8px;
     color: #9deed0;
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(0.62rem, 1.8vw, 0.74rem);
-    font-weight: 800;
-    letter-spacing: 0.18em;
-    opacity: 0;
     animation: onlineIgraciIntroKicker var(--online-igraci-intro-ms, 5200ms) ease both;
-}
-
-.online-igraci-intro-title {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    min-height: 2.35rem;
 }
 
 .online-igraci-intro-word {
@@ -6424,15 +6404,6 @@ body.keyboard-open .dnevni-input-group input {
     opacity: 0;
     transform: rotate(-11deg) scale(0.5);
     animation: onlineIgraciIntroSignal var(--online-igraci-intro-ms, 5200ms) cubic-bezier(0.2, 1.3, 0.35, 1) both;
-}
-
-.online-igraci-intro-hero {
-    position: relative;
-    display: grid;
-    width: min(49vw, 184px);
-    height: min(49vw, 184px);
-    margin: clamp(15px, 3vh, 25px) 0 clamp(8px, 1.4vh, 13px);
-    place-items: center;
 }
 
 .online-igraci-intro-icon {
@@ -6598,7 +6569,6 @@ body.keyboard-open .dnevni-input-group input {
 
 @media (max-height: 680px) {
     .online-igraci-intro-stage { padding-top: 22px; padding-bottom: 20px; }
-    .online-igraci-intro-hero { width: min(43vw, 150px); height: min(43vw, 150px); margin-top: 10px; margin-bottom: 5px; }
     .online-igraci-intro-action { min-height: 3.35rem; }
     .online-igraci-intro-copy { margin-top: 12px; }
 }
@@ -6773,13 +6743,14 @@ body.keyboard-open .dnevni-input-group input {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.48rem;
-    margin-top: -0.38rem;
+    gap: 0.35rem;
+    width: min(100%, 18rem);
 }
 
 .riznica-intro-category {
-    width: 2.1rem;
-    height: 2.1rem;
+    flex: 1;
+    min-width: 0;
+    padding: 0.22rem 0 0.34rem;
     display: grid;
     place-items: center;
     border: 1px solid rgba(255, 231, 201, 0.2);
@@ -6794,24 +6765,17 @@ body.keyboard-open .dnevni-input-group input {
 .riznica-intro-category:nth-child(4) { animation-delay: 330ms; }
 
 .riznica-intro-category img {
-    width: 1.58rem;
-    height: 1.58rem;
+    width: 2.58rem;
+    height: 2.58rem;
     object-fit: contain;
     filter: drop-shadow(0 3px 3px rgba(9, 19, 45, 0.24));
 }
 
-.riznica-intro-copy {
-    margin: 0.7rem 0 0;
-    color: rgba(255, 240, 216, 0.92);
-    font-size: 0.57rem;
-    font-weight: 850;
-    letter-spacing: 0.12em;
-    animation: riznicaIntroCopy var(--riznica-intro-ms, 5200ms) ease both;
-}
-
-.riznica-intro-copy span {
-    padding: 0 0.22rem;
-    color: #ff81b5;
+.riznica-intro-category small {
+    color: #fff1dc;
+    font-size: clamp(0.46rem, 2.25vw, 0.54rem);
+    font-weight: 900;
+    line-height: 1.2;
 }
 
 .riznica-intro-line {
@@ -6879,12 +6843,6 @@ body.keyboard-open .dnevni-input-group input {
     100% { opacity: 0.86; transform: translateY(-2px) scale(0.96); }
 }
 
-@keyframes riznicaIntroCopy {
-    0%, 35% { opacity: 0; transform: translateY(5px); }
-    48%, 78% { opacity: 1; transform: translateY(0); }
-    100% { opacity: 0.72; transform: translateY(0); }
-}
-
 @keyframes riznicaIntroLine {
     0%, 31% { opacity: 0; transform: scaleX(0.18); }
     47%, 79% { opacity: 0.95; transform: scaleX(1); }
@@ -6909,7 +6867,18 @@ body.keyboard-open .dnevni-input-group input {
     .riznica-intro-vault { width: 8rem; height: 8rem; }
     .riznica-intro-icon { width: 7.4rem; height: 7.4rem; }
     .riznica-intro-title { margin-top: 0.55rem; }
-    .riznica-intro-copy { margin-top: 0.48rem; }
+    .riznica-intro-category img { width: 2.25rem; height: 2.25rem; }
+}
+
+@media (max-height: 400px) {
+    .riznica-intro-overlay {
+        padding-block: max(0.5rem, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))
+                       max(0.5rem, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    }
+    .riznica-intro-vault { width: 28vh; height: 28vh; }
+    .riznica-intro-icon { width: 27vh; height: 27vh; }
+    .riznica-intro-word { font-size: 1.45rem; }
+    .riznica-intro-gem { width: 1.6rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6923,12 +6892,12 @@ body.keyboard-open .dnevni-input-group input {
     .riznica-intro-icon,
     .riznica-intro-orbit,
     .riznica-intro-category,
-    .riznica-intro-copy,
     .riznica-intro-line,
     #riznica-screen.riznica-entering .page-heading,
     #riznica-screen.riznica-entering .riznica-content,
     #riznica-screen.riznica-entering .settings-footer {
         animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
     }
 }
 
@@ -7373,6 +7342,15 @@ body.keyboard-open .dnevni-input-group input {
     line-height: 1;
     box-shadow: 0 0 0 3px rgba(255, 232, 204, 0.14), 0 0 16px rgba(255, 77, 139, 0.46);
     animation: sobaPrijateljaIntroPlus var(--soba-prijatelja-intro-ms, 5200ms) ease both;
+}
+
+#soba-prijatelja-intro-overlay .soba-prijatelja-intro-plus {
+    width: 1.55rem;
+    height: 1.55rem;
+    background: none;
+    box-shadow: none;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 3px #35103888);
 }
 
 .soba-prijatelja-intro-hero {
@@ -12780,7 +12758,14 @@ button.invite-btn:active {
 }
 
 .tastatura-preview-red.uvucen { padding-inline: 7px; }
-.tastatura-preview-red.donji { padding-inline: 22px; }
+.tastatura-preview-red.donji { padding-inline: 12px; }
+.tastatura-preview-red.donji .razmak { flex: 2; }
+.tastatura-preview-red img {
+    display: block;
+    width: 82%;
+    height: 14px;
+    object-fit: contain;
+}
 
 .tastatura-preview-red span {
     flex: 1;
@@ -12792,7 +12777,7 @@ button.invite-btn:active {
     border-radius: 4px;
     background: color-mix(in srgb, var(--kb-preview-key), transparent 78%);
     color: var(--kb-preview-key);
-    font-size: 0.43rem;
+    font-size: clamp(0.46rem, 2.3vw, 0.6rem);
     font-weight: 900;
     box-shadow: 0 2px 3px rgba(0,0,0,0.25);
 }
@@ -14054,29 +14039,41 @@ body[data-tema] #riznica-screen .settings-back-button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* Neparna kolekcija završava se jednom vodoravnom karticom. */
-.riznica-kartica:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+/* Uvod i sedam tema čine četiri jednaka reda. */
+.riznica-grid-teme {
+    grid-auto-rows: 1fr;
+}
+
+body[data-tema] #riznica-screen .riznica-grid-teme .riznica-teme-uvod {
     align-items: center;
-    gap: var(--riznica-razmak);
-    padding-block: .28rem;
+    justify-content: center;
+    gap: .25rem;
+    border-color: #ffda8c !important;
 }
 
-.riznica-kartica:last-child:nth-child(odd) > div:first-child {
-    display: flex;
-    align-items: center;
-    gap: .4rem;
+.riznica-teme-uvod img {
+    width: clamp(3.2rem, min(18vw, 8vh), 4.75rem);
+    aspect-ratio: 1;
+    filter: drop-shadow(0 .25rem .3rem #040f2066);
 }
 
-.riznica-kartica:last-child:nth-child(odd) .riznica-artikal-slika {
-    width: clamp(2.8rem, 14vw, 3.8rem);
+body[data-tema] #riznica-screen .riznica-teme-uvod h4 {
     margin: 0;
+    font-size: clamp(.95rem, 4.2vw, 1.15rem);
+    color: #ffd478 !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none !important;
 }
 
-.riznica-kartica:last-child:nth-child(odd) h4 {
+body[data-tema] #riznica-screen .riznica-teme-uvod p {
     margin: 0;
+    max-width: 18ch;
+    font-size: clamp(.72rem, 3.25vw, .85rem);
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+    color: #fff !important;
+    text-shadow: none !important;
 }
 
 body[data-tema] #riznica-sadrzaj.riznica-sadrzaj--avatari {
@@ -14171,7 +14168,7 @@ body[data-tema] #riznica-screen .riznica-avatar-grid .avatar-option {
     box-shadow: var(--riznica-reljef) !important;
 }
 
-body[data-tema] #riznica-screen .riznica-avatar-grid .avatar-option.active {
+body[data-tema] :is(#riznica-screen, #podesavanja-screen, #profil-setup-screen) .avatar-grid .avatar-option.active {
     border-color: #85dcc0 !important;
     background: #205761 !important;
     box-shadow: inset 0 0 0 2px #85dcc0 !important;
@@ -14894,15 +14891,12 @@ body[data-tema] #trofeji-main-screen .trofeji-lista::-webkit-scrollbar {
 }
 
 body[data-tema] #trofeji-main-screen .trofej-kartica {
-    background: linear-gradient(145deg, rgba(4, 18, 44, 0.82), rgba(8, 35, 70, 0.7)) !important;
+    background: linear-gradient(150deg, rgba(39, 63, 91, .96), rgba(15, 32, 55, .94)) !important;
     border: 1px solid rgba(220, 244, 255, 0.4) !important;
     box-shadow: 0 8px 20px rgba(1, 12, 31, 0.32), inset 0 1px 0 rgba(127, 198, 255, 0.12) !important;
     color: #fff !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-}
-
-body[data-tema] #trofeji-main-screen .trofej-kartica {
     margin: 0 0 0.62rem;
     padding: 0.82rem;
     border-radius: 12px;
@@ -14917,15 +14911,32 @@ body[data-tema] #trofeji-main-screen .trofej-kartica.je-preuzet {
 }
 
 body[data-tema] #trofeji-main-screen .trofej-kartica-zaglavlje {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.6rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .5rem;
+}
+
+.trofej-ikona {
+    width: clamp(2rem, 10vw, 2.6rem);
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 3px #08132e66);
+}
+
+/* Dugme za nagradu ne sme da suzi opis dostignuća. */
+#trofeji-main-screen .je-otkljucan .trofej-kartica-info {
+    grid-column: 2 / -1;
+}
+
+#trofeji-main-screen .je-otkljucan .trofej-akcija {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
 }
 
 body[data-tema] #trofeji-main-screen .trofej-kartica-info {
     min-width: 0;
-    flex: 1;
+    overflow-wrap: anywhere;
 }
 
 body[data-tema] #trofeji-main-screen .trofej-naziv {
@@ -14940,7 +14951,7 @@ body[data-tema] #trofeji-main-screen .trofej-naziv {
 
 body[data-tema] #trofeji-main-screen .trofej-opis {
     margin: 0;
-    color: rgba(255, 255, 255, 0.72) !important;
+    color: #d7e5f5 !important;
     font-family: 'Poppins', sans-serif;
     font-size: 0.75rem;
     line-height: 1.32;
@@ -14955,6 +14966,8 @@ body[data-tema] #trofeji-main-screen .trofej-akcija {
 }
 
 body[data-tema] #trofeji-main-screen .trofej-preuzmi {
+    width: 100%;
+    min-height: 2.5rem;
     border: 1px solid rgba(245, 208, 97, 0.76) !important;
     border-radius: 7px;
     background: rgba(171, 111, 15, 0.34) !important;
@@ -16630,12 +16643,7 @@ body[data-tema] #main-menu .circle-overlay.active {
     min-height: 0;
     overflow: hidden;
     overscroll-behavior: none;
-    padding: max(1rem, env(safe-area-inset-top, 0px)) clamp(1rem, 5vw, 1.5rem) max(1.1rem, env(safe-area-inset-bottom, 0px));
     color: #f7f6eb;
-    background:
-        radial-gradient(circle at 50% -10%, rgba(90, 214, 239, 0.25), transparent 37%),
-        radial-gradient(circle at 100% 100%, rgba(109, 74, 191, 0.23), transparent 42%),
-        linear-gradient(160deg, #071c3b 0%, #0c3151 49%, #10264e 100%);
 }
 
 #zemljopis-kviz-screen::before {
@@ -16643,24 +16651,10 @@ body[data-tema] #main-menu .circle-overlay.active {
     position: absolute;
     inset: 0;
     z-index: -2;
-    opacity: 0.24;
+    opacity: 0.16;
     background-image: linear-gradient(rgba(207, 247, 255, 0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(207, 247, 255, 0.22) 1px, transparent 1px);
     background-size: 31px 31px;
     mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 84%, transparent);
-}
-
-.kviz-map-glow {
-    position: absolute;
-    z-index: -1;
-    width: min(75vw, 330px);
-    aspect-ratio: 1;
-    right: -23%;
-    top: 14%;
-    border: 1px solid rgba(146, 236, 255, 0.23);
-    border-radius: 48% 52% 42% 58% / 54% 40% 60% 46%;
-    box-shadow: inset 0 0 44px rgba(117, 228, 255, 0.11), 0 0 72px rgba(81, 167, 255, 0.16);
-    transform: rotate(-20deg);
-    pointer-events: none;
 }
 
 .kviz-screen-header {
@@ -16735,61 +16729,12 @@ body[data-tema] #main-menu .circle-overlay.active {
 .kviz-game[hidden],
 .kviz-result[hidden] { display: none; }
 
-.kviz-hero-icon {
-    width: clamp(88px, 27vw, 122px);
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    margin-bottom: 1rem;
-    border: 1px solid rgba(183, 249, 255, 0.5);
-    border-radius: 34% 66% 52% 48% / 43% 39% 61% 57%;
-    background: radial-gradient(circle at 34% 28%, rgba(132, 245, 255, 0.44), rgba(27, 98, 164, 0.46) 47%, rgba(17, 46, 94, 0.78));
-    box-shadow: 0 16px 38px rgba(0, 6, 33, 0.34), inset 0 1px 8px rgba(255, 255, 255, 0.26);
-}
-
-.kviz-hero-icon img {
-    display: block;
-    width: 74%;
-    aspect-ratio: 1;
-    object-fit: contain;
-    filter: drop-shadow(0 3px 4px rgba(24, 10, 44, 0.35));
-}
-
-.kviz-lobi > p:not(.kviz-status),
 .kviz-result-scroll > p:not(.kviz-eyebrow) {
     max-width: 330px;
     margin: 0.8rem 0 1.15rem;
     color: #d7e8f6;
     font-size: 0.88rem;
     line-height: 1.55;
-}
-
-.kviz-rules {
-    width: min(100%, 350px);
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.45rem;
-    margin: 0.15rem 0 1.25rem;
-}
-
-.kviz-rules span {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.42rem;
-    padding: 0.72rem 0.25rem;
-    border: 1px solid rgba(184, 239, 255, 0.22);
-    border-radius: 14px;
-    color: #eaf8ff;
-    font-size: 0.66rem;
-    font-weight: 800;
-    background: rgba(4, 28, 62, 0.38);
-}
-
-.kviz-rules img {
-    height: 1.375rem;
-    width: auto;
-    filter: drop-shadow(0 2px 2px rgba(24, 10, 44, 0.35));
 }
 
 .kviz-primary-btn,
@@ -17200,11 +17145,6 @@ body[data-tema] #main-menu .circle-overlay.active {
 .kviz-final-score span { color: #a7e9ff; font-size: 1.7rem; font-weight: 900; }
 
 @media (max-height: 670px) {
-    .kviz-lobi { padding-top: 0.6rem; }
-    .kviz-hero-icon { width: 78px; margin-bottom: 0.55rem; }
-    .kviz-lobi > p:not(.kviz-status) { margin: 0.55rem 0 0.75rem; }
-    .kviz-rules { margin-bottom: 0.75rem; }
-    .kviz-rules span { padding: 0.48rem 0.2rem; }
     .kviz-question { margin: 0.35rem auto 0.75rem; font-size: 1.08rem; }
     .kviz-progress { margin: 0.6rem 0 0.7rem; }
     .kviz-option { min-height: 43px; }
@@ -17216,33 +17156,37 @@ body[data-tema] #main-menu .circle-overlay.active {
 }
 
 /* Zemljopis kviz koristi isti uvodni ritam kao sobe, uz boje novog medaljona. */
-.zemljopis-kviz-intro-overlay {
-    background:
-        radial-gradient(circle at 50% 39%, rgba(227, 57, 104, 0.18), transparent 25%),
-        radial-gradient(circle at 50% 61%, rgba(119, 86, 202, 0.18), transparent 40%),
-        linear-gradient(155deg, #091a35 0%, #1d2149 50%, #102b4d 100%);
-}
-
 .zemljopis-kviz-intro-overlay .soba-prijatelja-intro-plus {
-    font-size: 0.79rem;
+    font-size: .79rem;
+    background: #295072;
+    box-shadow: var(--kv-relief);
 }
-
-.zemljopis-kviz-intro-overlay .soba-prijatelja-intro-actions {
-    max-width: 100%;
-    gap: 0.42rem;
-}
-
 .zemljopis-kviz-intro-overlay .soba-prijatelja-intro-action {
-    width: 5.35rem;
+    background: var(--kv-panel);
+    box-shadow: var(--kv-relief);
 }
-
-.zemljopis-kviz-intro-overlay .soba-prijatelja-intro-action img {
-    width: auto;
-    height: 1.55rem;
+.zemljopis-kviz-intro-overlay .soba-prijatelja-intro-line {
+    background: linear-gradient(90deg, transparent, var(--kv-mint), var(--kv-gold), transparent);
+    box-shadow: none;
 }
-
-.zemljopis-kviz-intro-overlay .soba-prijatelja-intro-action small {
-    letter-spacing: 0.025em;
+.kviz-cost {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 4px;
+    border-left: 1px solid #19283f4d;
+    padding-left: 9px;
+    vertical-align: middle;
+}
+.kviz-cost img { width: 1.5em; height: 1.5em; object-fit: contain; }
+@media (max-height: 675px) {
+    #kviz-kraj .igraj-ponovo-ikona::before { display: none; }
+    #kviz-kraj .kviz-cost { margin-left: 0; padding-left: 3px; }
+    #kviz-kraj .igraj-ponovo-ikona { padding-inline: 2px; letter-spacing: 0; }
+}
+@media (max-height: 430px) {
+    #zemljopis-kviz-intro-overlay .soba-prijatelja-intro-copy { display: none; }
+    #zemljopis-kviz-intro-overlay .soba-prijatelja-intro-title { margin-top: .3rem; }
 }
 
 /* Pronalaženje meča: igrači se sreću, zatim počinje zajedničko odbrojavanje. */
@@ -17448,67 +17392,16 @@ body[data-tema] #main-menu .circle-overlay.active {
     }
 }
 
-/* Zemljopis kviz — dark clay-matte završna obrada. */
-#zemljopis-kviz-screen {
-    --kviz-clay-ink: #171832;
-    --kviz-clay-deep: #211d48;
-    --kviz-clay-surface: #30295d;
-    --kviz-clay-surface-light: #463878;
-    --kviz-clay-lilac: #cbb7ff;
-    --kviz-clay-rose: #e56a91;
-    --kviz-clay-rose-dark: #a93e68;
-    --kviz-clay-gold: #e9bd76;
-    --kviz-clay-cream: #fff1da;
-    --kviz-clay-mint: #a5dfca;
-    background:
-        radial-gradient(ellipse 56% 31% at 50% -5%, rgba(229, 106, 145, 0.18), transparent 72%),
-        radial-gradient(ellipse 58% 37% at 104% 82%, rgba(128, 91, 198, 0.27), transparent 71%),
-        radial-gradient(ellipse 46% 28% at -10% 42%, rgba(75, 134, 166, 0.16), transparent 75%),
-        linear-gradient(158deg, #15162f 0%, #211d47 46%, #172b4a 100%);
-}
-
-#zemljopis-kviz-screen::before {
-    opacity: 0.1;
-    background-image:
-        linear-gradient(rgba(229, 197, 255, 0.18) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(229, 197, 255, 0.18) 1px, transparent 1px);
-    background-size: 38px 38px;
-}
-
-#zemljopis-kviz-screen::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    width: min(102vw, 500px);
-    aspect-ratio: 1;
-    left: 50%;
-    bottom: -27%;
-    border: 1px solid rgba(236, 176, 215, 0.08);
-    border-radius: 48% 52% 55% 45% / 48% 43% 57% 52%;
-    box-shadow: 0 0 0 38px rgba(165, 123, 220, 0.025), 0 0 0 83px rgba(220, 107, 157, 0.018);
-    transform: translateX(-50%) rotate(-10deg);
-    pointer-events: none;
-}
-
-.kviz-map-glow {
-    width: min(82vw, 370px);
-    right: -29%;
-    top: 11%;
-    border-color: rgba(238, 171, 211, 0.16);
-    background: radial-gradient(circle at 36% 35%, rgba(233, 129, 174, 0.13), rgba(115, 89, 186, 0.04) 55%, transparent 72%);
-    box-shadow: inset 0 0 58px rgba(203, 148, 248, 0.08), 0 0 86px rgba(220, 91, 150, 0.1);
-}
-
 .kviz-screen-header h2,
 .kviz-lobi h3,
 .kviz-result h3 {
-    color: var(--kviz-clay-cream);
+    color: #fff1da;
     text-shadow: 0 3px 0 rgba(21, 15, 43, 0.35), 0 8px 18px rgba(7, 6, 29, 0.42);
 }
 
 .kviz-eyebrow,
 .kviz-player-caption,
-.kviz-category { color: var(--kviz-clay-lilac); }
+.kviz-category { color: var(--kv-mint); }
 
 .kviz-back-btn,
 .kviz-header-icon {
@@ -17524,7 +17417,7 @@ body[data-tema] #main-menu .circle-overlay.active {
 }
 
 .kviz-header-icon {
-    color: var(--kviz-clay-gold);
+    color: var(--kv-gold);
     text-shadow: 0 2px 4px rgba(38, 17, 36, 0.5);
 }
 
@@ -17584,7 +17477,7 @@ body[data-tema] #main-menu .circle-overlay.active {
 #kviz-kategorija::before {
     content: 'OBLAST:';
     flex: 0 0 auto;
-    color: var(--kviz-clay-gold);
+    color: var(--kv-gold);
 }
 
 body[data-pismo="cirilica"] #kviz-kategorija::before {
@@ -17606,7 +17499,7 @@ body[data-pismo="cirilica"] #kviz-kategorija::before {
     content: 'PITANJE:';
     display: block;
     margin-bottom: 0.18rem;
-    color: var(--kviz-clay-gold);
+    color: var(--kv-gold);
     font-size: 0.65em;
     font-weight: 800;
     letter-spacing: 0.09em;
@@ -17616,35 +17509,7 @@ body[data-pismo="cirilica"] #kviz-pitanje::before {
     content: 'ПИТАЊЕ:';
 }
 
-.kviz-hero-icon {
-    border: 2px solid rgba(255, 237, 198, 0.35);
-    border-radius: 39% 61% 55% 45% / 43% 45% 55% 57%;
-    color: #ffe6b1;
-    background:
-        radial-gradient(circle at 32% 25%, rgba(255, 237, 183, 0.64), transparent 17%),
-        radial-gradient(circle at 53% 58%, #bb5888 0%, #764a9b 43%, #302458 73%);
-    box-shadow:
-        13px 18px 31px rgba(7, 6, 28, 0.45),
-        -7px -8px 18px rgba(161, 126, 225, 0.13),
-        inset 5px 6px 12px rgba(255, 228, 222, 0.27),
-        inset -9px -11px 16px rgba(43, 24, 83, 0.42);
-    animation: kvizClayFloat 4.8s ease-in-out infinite;
-}
-
-.kviz-lobi > p:not(.kviz-status),
 .kviz-result-scroll > p:not(.kviz-eyebrow) { color: #e1d9ee; }
-
-.kviz-rules span {
-    border: 1px solid rgba(250, 220, 255, 0.14);
-    border-radius: 17px;
-    color: #f4e9fb;
-    background: linear-gradient(145deg, rgba(72, 58, 124, 0.78), rgba(40, 35, 85, 0.9));
-    box-shadow:
-        5px 7px 13px rgba(8, 7, 31, 0.28),
-        -3px -3px 8px rgba(151, 117, 214, 0.1),
-        inset 1px 1px 0 rgba(255, 244, 255, 0.17),
-        inset -5px -6px 9px rgba(19, 15, 55, 0.25);
-}
 
 .kviz-primary-btn,
 .kviz-round-submit {
@@ -17935,7 +17800,12 @@ body[data-pismo="cirilica"] #kviz-pitanje::before {
     color: #fff2e6;
     background: linear-gradient(145deg, #ce668d, #804f9d 56%, #49387d);
     box-shadow: 6px 8px 13px rgba(6, 5, 28, 0.34), -2px -2px 7px rgba(244, 160, 202, 0.12), inset 2px 2px 0 rgba(255, 239, 230, 0.32), inset -5px -6px 9px rgba(67, 34, 105, 0.3);
-    animation-name: kvizClayLetter;
+    font-weight: 800;
+}
+
+.kviz-anagram-tile:not(:disabled) > span {
+    display: inline-block;
+    animation: kvizClayLetter 1.8s ease-in-out var(--kviz-wave-delay) infinite alternate;
 }
 
 .kviz-anagram-reset {
@@ -18018,8 +17888,7 @@ body[data-pismo="cirilica"] #kviz-pitanje::before {
 }
 
 .kviz-round-icon,
-.kviz-break-score-icon,
-.kviz-final-round-token {
+.kviz-break-score-icon {
     position: relative;
     display: grid;
     place-items: center;
@@ -18031,8 +17900,7 @@ body[data-pismo="cirilica"] #kviz-pitanje::before {
 }
 
 .kviz-round-icon::before,
-.kviz-break-score-icon::before,
-.kviz-final-round-token::before {
+.kviz-break-score-icon::before {
     content: '';
     position: absolute;
     inset: 11% 53% 54% 14%;
@@ -18167,47 +18035,6 @@ body[data-pismo="cirilica"] #kviz-pitanje::before {
 
 .kviz-final-rounds:empty { display: none; }
 
-.kviz-final-round-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.38rem 0.5rem;
-    border: 1px solid rgba(241, 224, 255, 0.15);
-    border-radius: 15px;
-    background: linear-gradient(145deg, rgba(69, 57, 120, 0.78), rgba(34, 30, 78, 0.9));
-    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.12), inset -5px -5px 9px rgba(15, 12, 43, 0.2);
-    animation: kvizScoreCardIn 500ms cubic-bezier(.18,.82,.28,1) both;
-}
-
-.kviz-final-round-name { min-width: 0; display: grid; gap: 0.06rem; }
-.kviz-final-round-name span { color: #d9c8ef; font-size: 0.47rem; font-weight: 900; letter-spacing: 0.08em; }
-.kviz-final-round-name b { overflow: hidden; color: #fff0dc; font-size: 0.61rem; font-weight: 900; letter-spacing: 0.03em; text-overflow: ellipsis; white-space: nowrap; }
-.kviz-final-round-points { display: flex; align-items: center; gap: 0.22rem; color: #e8d7f2; font-size: 0.78rem; font-weight: 900; }
-
-.kviz-final-round-token {
-    width: 34px;
-    aspect-ratio: 1;
-    border-radius: 13px 16px 12px 17px / 15px 12px 17px 13px;
-}
-
-.kviz-final-round-token > b {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    min-width: 18px;
-    min-height: 17px;
-    margin-top: 0.34rem;
-    padding: 0 0.12rem;
-    border: 1px solid rgba(255, 248, 228, 0.54);
-    border-radius: 8px 9px 8px 10px;
-    background: rgba(40, 20, 62, 0.62);
-    color: #fff9ed;
-    font-size: 0.83rem;
-    text-shadow: 0 2px 0 rgba(56, 25, 70, 0.25);
-}
-
 .kviz-break-game-logo {
     width: 72px;
     height: 72px;
@@ -18321,8 +18148,8 @@ body[data-pismo="cirilica"] #kviz-pitanje::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .kviz-hero-icon,
-    .kviz-anagram-tile,
+    .kviz-anagram-tile > span,
+    .kviz-globe,
     .kviz-map-target,
     .kviz-round-break.kviz-score-animate * { animation: none !important; }
 }
@@ -18380,7 +18207,7 @@ body[data-pismo="cirilica"] .kviz-round-status strong::after {
 .kviz-player b { font-size: 0.96rem; }
 
 body.keyboard-open #zemljopis-kviz-screen {
-    padding-top: max(0.4rem, env(safe-area-inset-top, 0px));
+    padding-top: max(6px, env(safe-area-inset-top), var(--safe-area-inset-top, 0px));
     padding-bottom: 0;
 }
 
@@ -18521,8 +18348,8 @@ body.keyboard-open #zemljopis-kviz-screen .kviz-round-submit { min-height: 41px;
 body.keyboard-open #zemljopis-kviz-screen .kviz-answer-status { display: none; }
 
 body.kviz-keyboard-open #custom-keyboard {
-    border-top-color: rgba(255, 201, 222, 0.42) !important;
-    background: linear-gradient(160deg, rgba(48, 37, 88, 0.99), rgba(28, 28, 65, 0.99)) !important;
+    border-top-color: #85dcc07a !important;
+    background: linear-gradient(160deg, #213e5c, #14263d) !important;
     box-shadow: 0 -10px 30px rgba(9, 5, 29, 0.56), inset 0 1px 0 rgba(255, 238, 250, 0.16) !important;
 }
 
@@ -18530,23 +18357,23 @@ body.kviz-keyboard-open #custom-keyboard .kb-key {
     border-color: rgba(255, 225, 238, 0.16) !important;
     border-radius: 11px;
     color: #fff0e9 !important;
-    background: linear-gradient(145deg, #6b518d, #3d316d) !important;
+    background: linear-gradient(145deg, #406284, #263f5f) !important;
     box-shadow: 3px 4px 7px rgba(8, 5, 28, 0.35), inset 1px 1px 0 rgba(255,255,255,0.18), inset -3px -3px 5px rgba(25, 17, 61, 0.28) !important;
 }
 
 body.kviz-keyboard-open #custom-keyboard .kb-special {
     color: #f3d2e3 !important;
-    background: linear-gradient(145deg, #85517e, #4d376f) !important;
+    background: linear-gradient(145deg, #38647d, #2b4d69) !important;
 }
 
 body.kviz-keyboard-open #custom-keyboard .kb-enter {
-    color: #fff8ed !important;
-    background: linear-gradient(145deg, #ee7d9e, #b13f70) !important;
+    color: #14263d !important;
+    background: linear-gradient(145deg, #99eacf, #4ead96) !important;
 }
 
 body.kviz-keyboard-open #custom-keyboard .kb-key:active {
-    color: #fff7ea !important;
-    background: linear-gradient(145deg, #f08aaa, #c44d7b) !important;
+    color: #14263d !important;
+    background: linear-gradient(145deg, #ffdb8a, #e9a332) !important;
     transform: translateY(2px) scale(0.94);
 }
 
@@ -18589,30 +18416,6 @@ body.kviz-keyboard-open #custom-keyboard .kb-key:active {
     margin: .5rem auto 0;
     padding: .4rem .6rem;
     font-size: .66rem;
-}
-
-/* Postojeća statusna kartica runde je fiksirana pri dnu ekrana. */
-#zemljopis-kviz-screen #kviz-answer-status {
-    position: fixed;
-    right: max(12px, env(safe-area-inset-right));
-    bottom: max(4px, calc(env(safe-area-inset-bottom) + 4px));
-    left: max(12px, env(safe-area-inset-left));
-    z-index: 24;
-    box-sizing: border-box;
-    max-width: none;
-    min-height: 0;
-    margin: 0;
-    padding: 0.54rem 0.75rem 0.6rem;
-    color: #f7edff;
-    text-align: left;
-    border: 1px solid rgba(245, 226, 255, 0.18);
-    border-radius: 18px;
-    background: linear-gradient(145deg, rgba(73, 59, 122, 0.96), rgba(38, 31, 79, 0.98));
-    box-shadow:
-        6px 7px 16px rgba(12, 9, 38, 0.42),
-        -2px -2px 7px rgba(152, 125, 205, 0.13),
-        inset 1px 1px 0 rgba(255, 247, 255, 0.16),
-        inset -3px -4px 8px rgba(16, 12, 48, 0.3);
 }
 
 /* Jedinstven, kompaktan prostor za igru u svim rundama. */
@@ -18822,11 +18625,6 @@ body.kviz-keyboard-open #custom-keyboard .kb-key:active {
     background: linear-gradient(145deg, rgba(137, 64, 102, 0.94), rgba(78, 37, 78, 0.97));
 }
 
-/* Donja poruka ostaje samo jedan kratak, koristan red. */
-#zemljopis-kviz-screen #kviz-answer-status {
-    display: none !important;
-}
-
 .kviz-connection-notice {
     position: fixed;
     top: max(68px, calc(env(safe-area-inset-top) + 56px));
@@ -18969,7 +18767,7 @@ body.keyboard-open #zemljopis-kviz-screen .kviz-round-submit {
     content: 'PITANJE:';
     display: block;
     margin-bottom: 0.18rem;
-    color: var(--kviz-clay-gold);
+    color: var(--kv-gold);
     font-size: 0.72em;
     font-weight: 900;
     letter-spacing: 0.07em;
@@ -19519,10 +19317,7 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Konačan rezultat ostaje ceo u ekranu, a komande se oslanjaju na donju bezbednu zonu. */
-#zemljopis-kviz-screen.kviz-showing-result {
-    padding-bottom: max(1px, env(safe-area-inset-bottom, 0px));
-}
+/* Rezultati i komande posle meča. */
 
 .kviz-result {
     min-height: 0;
@@ -19531,6 +19326,7 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
     gap: 0;
     padding: 0;
     overflow: hidden;
+    align-items: stretch;
     justify-content: stretch;
 }
 
@@ -19574,58 +19370,6 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
 .kviz-result .kviz-eyebrow { margin-bottom: 0.24rem; }
 .kviz-result h3 { font-size: clamp(1.08rem, 4.4vw, 1.3rem); }
 
-.kviz-result .kviz-final-rounds {
-    width: min(100%, 356px);
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 0.28rem;
-    margin: 0.38rem auto 0.42rem;
-}
-
-.kviz-result .kviz-final-round-row {
-    grid-column: span 2;
-    min-width: 0;
-    min-height: 42px;
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 0.12rem;
-    padding: 0.22rem 0.12rem;
-    border-radius: 12px;
-}
-
-/* Sedma karta zadržava simetričan drugi red (tri umesto četiri runde). */
-.kviz-result .kviz-final-round-row:nth-child(5) { grid-column: 2 / span 2; }
-
-.kviz-result .kviz-final-round-name {
-    display: block;
-    min-height: 0;
-    text-align: center;
-}
-
-.kviz-result .kviz-final-round-name span {
-    display: block;
-    color: #e7d4ff;
-    font-size: 0.39rem;
-    letter-spacing: 0.05em;
-    line-height: 1;
-}
-
-.kviz-result .kviz-final-round-name b { display: none; }
-.kviz-result .kviz-final-round-points { gap: 0.1rem; font-size: 0.54rem; }
-
-.kviz-result .kviz-final-round-token {
-    width: clamp(23px, 7vw, 28px);
-    border-radius: 9px 11px 9px 12px;
-}
-
-.kviz-result .kviz-final-round-token > b {
-    min-width: 13px;
-    min-height: 12px;
-    margin-top: 0.2rem;
-    padding: 0 0.05rem;
-    border-radius: 5px;
-    font-size: 0.62rem;
-}
-
 .kviz-result .kviz-final-score {
     gap: 0.42rem;
     margin: 0.34rem 0 0;
@@ -19637,9 +19381,6 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
 
 @media (max-height: 670px) {
     .kviz-result .kviz-result-icon { width: 44px; margin-bottom: 0.2rem; font-size: 1.35rem; }
-    .kviz-result .kviz-final-rounds { gap: 0.22rem; margin: 0.26rem auto 0.3rem; }
-    .kviz-result .kviz-final-round-row { min-height: 38px; padding-block: 0.16rem; }
-    .kviz-result .kviz-final-round-token { width: 22px; }
     .kviz-result .kviz-final-score { margin-top: 0.2rem; }
     .kviz-result .kviz-final-score b { font-size: 1.78rem; }
     .kviz-result-actions { gap: 0.24rem; padding-top: 0.16rem; }
@@ -19679,10 +19420,323 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
     .kviz-result.kviz-match-result-enter * { animation: none !important; }
 }
 
+/* Zemljopis kviz – zajednička paleta uvoda, duela i rezultata. */
+#zemljopis-kviz-screen, #zemljopis-kviz-intro-overlay, #kviz-match-intro {
+    --kv-panel: linear-gradient(155deg, #324f71, #1c3452 88%);
+    --kv-edge: 1px solid #abd9fc38;
+    --kv-relief: inset 0 2px 1px #ffffff15, inset 0 -3px 3px #0e203960, 0 4px 7px #07142944;
+    --kv-mint: #94e8cf;
+    --kv-gold: #ffd478;
+    background: radial-gradient(ellipse at 50% 18%, #27567a, transparent 52%),
+                linear-gradient(160deg, #142941, #19283f 62%, #112038);
+}
+
+#zemljopis-kviz-screen {
+    padding-inline: max(12px, 4.5vw, env(safe-area-inset-left), env(safe-area-inset-right));
+    padding-top: max(10px, env(safe-area-inset-top), var(--safe-area-inset-top, 0px));
+    padding-bottom: max(12px, env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px));
+}
+#zemljopis-kviz-screen .kviz-screen-header { width: min(100%, 470px); margin-inline: auto; }
+.kviz-active-brand > span, .kviz-active-brand > b { text-shadow: 0 2px 2px #07162688; }
+.kviz-active-brand > b { color: var(--kv-gold); font-size: clamp(.82rem, 4vw, 1.1rem); }
+.kviz-round-info-btn > img { object-fit: contain; padding: 6px; border-radius: 0; }
+#zemljopis-kviz-screen :is(.kviz-back-btn, .kviz-header-icon, .kviz-secondary-btn, .kviz-round-link,
+    .kviz-player, .kviz-challenge-card, .kviz-round-status, .kviz-final-round-row),
+#kviz-kategorija, #kviz-pitanje, #kviz-match-intro .kviz-match-intro-avatar {
+    border: var(--kv-edge);
+    background: var(--kv-panel);
+    box-shadow: var(--kv-relief);
+}
+
+#kviz-lobi {
+    min-height: 0;
+    width: min(100%, 408px);
+    padding: 6px 0 4px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    justify-content: safe center;
+    gap: clamp(12px, 2.55vh, 26px);
+}
+#kviz-lobi > * { width: 100%; flex: none; }
+.kviz-globe {
+    display: block;
+    width: 100%;
+    height: clamp(86px, 21vh, 205px);
+    object-fit: contain;
+    margin-bottom: clamp(8px, 1.7vh, 17px);
+    filter: drop-shadow(0 8px 7px #09192f77);
+    animation: kvizClayFloat 5s ease-in-out infinite;
+}
+.kviz-lobby-heading h3 {
+    font-size: clamp(1.18rem, 5.6vw, 1.55rem);
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    text-transform: none;
+    margin: 0;
+    color: #fff2d8;
+}
+.kviz-lobby-heading p { margin: 6px 0 0; font-size: clamp(.74rem, 3.45vw, .9rem); color: #c9e2f4; }
+.kviz-round-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(6px, 1.25vh, 12px); }
+.kviz-round-link {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    align-items: center;
+    text-align: left;
+    column-gap: clamp(7px, 2.6vw, 14px);
+    min-height: clamp(50px, 8vh, 76px);
+    padding: 5px clamp(6px, 2.4vw, 12px);
+    border-radius: 17px;
+    color: #fff5df;
+    font: inherit;
+    line-height: 1.22;
+    cursor: pointer;
+}
+.kviz-round-link img {
+    grid-row: 1 / 3;
+    width: clamp(30px, min(10vw,5.4vh), 46px);
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 2px #10213888);
+}
+.kviz-round-link small { color: var(--kv-mint); font-size: .6rem; font-weight: 800; letter-spacing: .09em; align-self: end; }
+.kviz-round-link b { font-size: clamp(.75rem, 3.55vw, .96rem); align-self: start; margin-top: 2px; }
+#kviz-runde .kviz-round-link:last-child {
+    grid-column: 1 / -1;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    background: linear-gradient(115deg, #304769, #415a75 52%, #304769);
+    border-color: #ffd47899;
+}
+.kviz-round-link:last-child small { color: var(--kv-gold); }
+.kviz-round-link:active { transform: translateY(2px); }
+.kviz-round-link:focus-visible { outline: 2px solid var(--kv-gold); outline-offset: -3px; }
+.kviz-lobby-actions button { width: 100%; }
+.kviz-lobby-actions .kviz-status:empty { display: none; }
+.kviz-lobby-actions .kviz-status { margin: 10px auto 0; color: #d7e9fb; }
+.kviz-lobby-actions .kviz-status.error { color: #ffb8ad; }
+#kviz-lobi:has(.searching) :is(.kviz-round-list,.kviz-lobby-heading p) { display: none; }
+#zemljopis-kviz-screen :is(.kviz-primary-btn, .kviz-round-submit) {
+    color: #122e44;
+    background: linear-gradient(#a0f0d1, #67ceb4 82%, #4ead96);
+    border: 1px solid #aaf3db;
+    box-shadow: inset 0 2px 1px #fff9, inset 0 -4px 2px #32897580, 0 4px 7px #06193055;
+    text-shadow: none;
+    font-size: clamp(.76rem, 3.45vw, .92rem);
+}
+#zemljopis-kviz-screen :is(.kviz-primary-btn, .kviz-round-submit):disabled { opacity: .68; }
+.kviz-duel-start, .kviz-duel-search { display: inline-flex; align-items: center; gap: 6px; }
+.kviz-duel-search img { width: 24px; height: 24px; }
+@media (max-height: 700px) {
+    #kviz-lobi { gap: 12px; }
+    .kviz-globe { height: clamp(68px, calc(44vh - 156px), 138px); margin-bottom: 7px; }
+    .kviz-lobby-heading p { margin-top: 3px; }
+    .kviz-round-link { min-height: 49px; }
+    .kviz-round-list { gap: 6px; }
+    .kviz-lobby-actions button { min-height: 45px; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+    #kviz-lobi:not([hidden]) {
+        display: grid;
+        width: min(100%, 850px);
+        grid-template-columns: 2fr 3fr;
+        grid-template-rows: auto auto;
+        align-content: safe center;
+        column-gap: 18px;
+    }
+    #kviz-lobi .kviz-round-list { grid-column: 2; grid-row: 1/3; }
+    .kviz-lobby-heading h3 { font-size: 1.06rem; }
+    .kviz-globe { height: clamp(62px, 23vh, 130px); animation: none; }
+    .kviz-round-link b { font-size: .78rem; }
+    .kviz-round-link { column-gap: 5px; padding-inline: 6px; }
+    .kviz-round-link img { width: 29px; }
+    #kviz-lobi:has(.searching) { display: flex; max-width: 390px; }
+    #kviz-lobi:has(.searching) .kviz-globe { display: none; }
+}
+
+#kviz-match-intro .kviz-match-intro-kicker, #kviz-kategorija, #kviz-result-eyebrow { color: var(--kv-mint); }
+#kviz-match-intro .kviz-match-intro-versus b, .kviz-round-status strong { color: var(--kv-gold); }
+#zemljopis-kviz-screen .kviz-player-me { border-color: #85dcc08c; }
+#zemljopis-kviz-screen .kviz-player-rival { border-color: #ffcf7d99; }
+.kviz-step {
+    display: flex;
+    justify-content: space-between;
+    font-size: .74rem;
+    font-weight: 700;
+    color: var(--kv-mint);
+}
+.kviz-step span:last-child { color: var(--kv-gold); }
+.kviz-game.kviz-round-paused > .kviz-step { visibility: hidden; }
+#kviz-igra > :is(.kviz-step,.kviz-progress,.kviz-duel-bar,.kviz-question,.kviz-category,.kviz-round-content) { flex-shrink: 0; }
+#kviz-igra .kviz-progress { margin: 5px 0 12px; }
+#kviz-igra .kviz-answer-status { background: none; box-shadow: none; color: #c3dfef; border: 0; font-size: .77rem; }
+#kviz-igra .kviz-anagram-reset { background: #19314c; color: #fff2d8; }
+#kviz-igra .kviz-player-me b { color: var(--kv-mint); }
+#kviz-igra .kviz-player-rival b { color: var(--kv-gold); }
+#kviz-igra .kviz-round-submit { font-weight: 800; }
+#kviz-igra .kviz-text-input { font-size: .92rem; }
+#kviz-progress-fill { background: linear-gradient(90deg,#54b89e,#93e8cf); }
+#kviz-pitanje { color: #fff3dd; font-size: clamp(.9rem, 3.9vw, 1.1rem); line-height: 1.35; }
+#kviz-igra { padding-bottom: max(60px, calc(env(safe-area-inset-bottom) + 56px), calc(var(--safe-area-inset-bottom,0px) + 56px)); }
+#kviz-igra.kviz-round-paused { padding-bottom: 0; }
+body:not(.keyboard-open) #zemljopis-kviz-screen .kviz-round-submit {
+    bottom: max(8px, calc(env(safe-area-inset-bottom) + 4px), calc(var(--safe-area-inset-bottom,0px) + 4px));
+}
+#kviz-igra :is(.kviz-text-input,.kviz-anagram-answer,.kviz-clue,.kviz-emoji-clue,.kviz-match-bank) {
+    background: #142a43; border-color: #79a6c869; color: #fff2df;
+}
+#kviz-igra .kviz-text-input:focus { border-color: var(--kv-mint); }
+#kviz-igra :is(.kviz-option:not(.selected,.correct), .kviz-match-choice:not(.used), .kviz-match-row:not(.active,.revealed) .kviz-match-source) {
+    background: linear-gradient(155deg,#42678c,#2d4868);
+    border-color: #97c2ed59;
+}
+#kviz-igra .kviz-option.selected { background: #24625e; border-color: var(--kv-mint); }
+#kviz-igra .kviz-option > span { background: #18314d; color: var(--kv-gold); }
+#kviz-igra .kviz-anagram-tile:not(:disabled) { color: #19283f; background: linear-gradient(#fff2d5,#ffcb70); text-shadow: none; }
+#kviz-igra .kviz-round-break { background: linear-gradient(160deg,#213e5c,#152941); }
+#kviz-igra :is(.kviz-round-scoreboard,.kviz-feedback-player,.kviz-scoreboard-round-icon,.kviz-round-icon) {
+    background: var(--kv-panel); box-shadow: var(--kv-relief); border: var(--kv-edge);
+}
+#kviz-igra :is(.kviz-round-icon-image,.kviz-scoreboard-round-icon > img) { object-fit: contain; padding: 3px; }
+
+#kviz-kraj .kviz-result-scroll { overflow-y: auto; justify-content: safe center; scrollbar-width: none; }
+.kviz-result-scroll > * { flex-shrink: 0; }
+#kviz-result-icon { background: none; box-shadow: none; border: 0; }
+#kviz-kraj .kviz-result-actions { margin-inline: auto; }
+.kviz-final-table { width: min(100%,356px); }
+.kviz-final-names {
+    display: flex; justify-content: space-between; width: min(100%,356px); margin-top: 8px; font-size: .79rem;
+}
+.kviz-final-names b { overflow: hidden; text-overflow: ellipsis; max-width: 48%; white-space: nowrap; }
+#kviz-final-rounds { width: min(100%,356px); grid-template-columns: 1fr; gap: clamp(3px,.62vh,7px); margin: 5px auto; }
+.kviz-final-round-row {
+    display: grid; grid-template-columns: 1fr 30px 49% 1fr; align-items: center;
+    padding: 3px 8px; border-radius: 12px; min-height: clamp(30px,5vh,46px);
+}
+.kviz-final-round-row img { width: 26px; height: 26px; object-fit: contain; }
+.kviz-final-round-name { font-size: clamp(.68rem,3vw,.8rem); font-weight: 700; color: #fff2d8; }
+.kviz-final-round-row b:first-child, #kviz-final-ja, #kviz-kraj #kviz-final-moji { color: var(--kv-mint); text-align: left; }
+.kviz-final-round-row b:last-child, #kviz-final-rival, #kviz-kraj #kviz-final-protivnik { color: var(--kv-gold); text-align: right; }
+@media (max-height: 675px) {
+    .kviz-final-round-row img { width: 21px; height: 21px; }
+    .kviz-final-round-row { padding-block: 1px; }
+    .kviz-result-actions { grid-template-columns: 1fr 1fr; align-items: center; }
+    #kviz-kraj .kviz-result-actions button { font-size: .64rem; }
+}
+@media (max-height: 600px) {
+    #kviz-igra .kviz-step { font-size: .67rem; }
+    #kviz-igra .kviz-progress { margin: 3px 0 6px; }
+    body.kviz-keyboard-open #kviz-igra :is(.kviz-step, .kviz-progress, .kviz-category) { display: none; }
+    body.kviz-keyboard-open #kviz-pitanje::before { display: none; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+    #kviz-lobi .kviz-round-link { min-height: 44px; }
+    #kviz-lobi .kviz-lobby-actions button { font-size: .72rem; }
+    #kviz-lobi .kviz-lobby-heading p { font-size: .73rem; }
+    #kviz-kraj { width: min(100%, 810px); }
+    #kviz-kraj .kviz-result-scroll {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        grid-template-rows: 1fr auto auto auto 1fr;
+        align-content: safe center;
+        column-gap: 12px;
+        padding: 0;
+    }
+    #kviz-kraj .kviz-result-scroll > * { grid-column: 1; margin: 0 auto; }
+    #kviz-kraj .kviz-final-table { grid-column: 2; grid-row: 1 / 6; }
+    #kviz-kraj .kviz-final-names { margin: 0; font-size: .7rem; }
+    #kviz-kraj #kviz-final-rounds { gap: 2px; margin: 2px auto 0; }
+    .kviz-final-round-row { min-height: 20px; font-size: .78rem; padding: 0 5px; }
+    .kviz-final-round-row img { width: 18px; height: 18px; }
+    #kviz-kraj .kviz-result-icon { align-self: end; width: 34px; }
+    #kviz-kraj #kviz-result-copy { align-self: start; }
+    #kviz-kraj .kviz-result-actions { width: min(100%, 460px); }
+    body.kviz-keyboard-open #kviz-igra .kviz-duel-bar { display: none; }
+}
+
+
 /* Svi uvodi soba dele isti ritam: logo je uvek odvojen od sadržaja ispod. */
 :root {
     --soba-intro-razmak-do-sadrzaja: clamp(0.62rem, 1.45vh, 0.76rem);
     --soba-intro-sekundarni-razmak: 0.5rem;
+}
+
+/* Veličina medaljona, pratećih ikona i natpisa u uvodima soba. */
+.uvod-sobe {
+    --uvod-ikona: clamp(1.85rem, 4.2vh, 2.25rem);
+    padding-block: max(.5rem, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))
+                   max(.5rem, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+}
+
+.uvod-sobe .uvod-stavke {
+    display: grid;
+    width: min(100%, 17rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: .4rem;
+}
+
+.uvod-sobe :is(.toplista-intro-scopes, #soba-prijatelja-intro-overlay .soba-prijatelja-intro-actions) {
+    width: min(100%, 12rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.uvod-sobe .podesavanja-intro-sections {
+    width: min(100%, 18rem);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.uvod-stavke > span {
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: .26rem .1rem .32rem;
+    gap: .18rem;
+    justify-items: center;
+}
+
+.uvod-sobe .uvod-stavke img {
+    width: min(100%, 2.8rem);
+    height: var(--uvod-ikona);
+    object-fit: contain;
+}
+
+.uvod-sobe .uvod-stavke small {
+    font-size: clamp(.51rem, 2.48vw, .61rem);
+    letter-spacing: .02em;
+    line-height: 1.2;
+}
+
+.uvod-sobe :is(.tokeni-intro-stage, .online-igraci-intro-stage) {
+    min-height: 0;
+    padding-block: 0;
+}
+
+@media (max-height: 430px) {
+    .uvod-sobe {
+        --uvod-ikona: 1.72rem;
+        --soba-intro-razmak-do-sadrzaja: .4rem;
+        --soba-intro-sekundarni-razmak: .28rem;
+    }
+    .uvod-sobe .uvod-medaljon {
+        width: min(32vh, 8rem);
+        height: min(27vh, 7rem);
+        margin-top: .1rem;
+    }
+    .uvod-medaljon > img {
+        width: min(26vh, 6.75rem);
+        height: min(26vh, 6.75rem);
+    }
+    .uvod-sobe :is(.tokeni-intro-orbit-left, .online-igraci-intro-orbit-left) { left: -.85rem; }
+    .uvod-sobe :is(.tokeni-intro-orbit-right, .online-igraci-intro-orbit-right) { right: -.85rem; }
+    .uvod-sobe :is(.tokeni-intro-title, .online-igraci-intro-title) { margin-top: .35rem; }
+    .uvod-sobe :is(.tokeni-intro-word, .online-igraci-intro-word) { font-size: 1.4rem; }
+    .uvod-sobe .toplista-intro-medals { height: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .uvod-sobe *, .uvod-sobe::before, .uvod-sobe::after {
+        animation-delay: 0ms !important;
+    }
 }
 
 :is(
@@ -19693,7 +19747,7 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
     .online-igraci-intro-hero,
     .riznica-intro-vault,
     .toplista-intro-podium,
-    #soba-prijatelja-intro-overlay .soba-prijatelja-intro-hero,
+    .uvod-sobe .soba-prijatelja-intro-hero,
     .podesavanja-intro-hero,
     .dnevni-intro-hero
 ) {
@@ -19708,7 +19762,7 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
     .online-igraci-intro-actions,
     .riznica-intro-categories,
     .toplista-intro-scopes,
-    #soba-prijatelja-intro-overlay .soba-prijatelja-intro-actions,
+    .uvod-sobe .soba-prijatelja-intro-actions,
     .podesavanja-intro-sections,
     .dnevni-intro-stats
 ) {
@@ -19721,8 +19775,7 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
     .trofeji-intro-copy,
     .tokeni-intro-copy,
     .online-igraci-intro-copy,
-    .riznica-intro-copy,
-    #soba-prijatelja-intro-overlay .soba-prijatelja-intro-copy,
+    .uvod-sobe .soba-prijatelja-intro-copy,
     .podesavanja-intro-copy,
     .toplista-intro-medals,
     .dnevni-intro-copy
@@ -19738,7 +19791,7 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
     .online-igraci-intro-line,
     .riznica-intro-line,
     .toplista-intro-line,
-    #soba-prijatelja-intro-overlay .soba-prijatelja-intro-line,
+    .uvod-sobe .soba-prijatelja-intro-line,
     .podesavanja-intro-line,
     .dnevni-intro-line
 ) {

@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FRAME_ROOT = ROOT / "tmp" / "theme-apng-frames"
 ASSET_ROOT = ROOT / "www" / "assets" / "theme-live-v2"
+ARCHIVE_ROOT = ROOT / "background-concepts" / "legacy-assets" / "theme-live-v2"
 THEMES = ("drzava", "okean", "grad", "planina", "biljka", "zivotinja", "predmet")
 SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -60,7 +61,7 @@ def build(
     frame_count: int,
     duration_ms: int,
     frame_root: Path = FRAME_ROOT,
-    asset_root: Path = ASSET_ROOT,
+    asset_root: Path | None = None,
     base_duration_ms: int | None = None,
 ) -> Path:
     folder = frame_root / theme
@@ -94,6 +95,9 @@ def build(
                 sequence += 1
     output += chunk(b"IEND", b"")
 
+    # Only Biljka still uses a v2 animation in the game.
+    if asset_root is None:
+        asset_root = ASSET_ROOT if theme == "biljka" else ARCHIVE_ROOT
     asset_root.mkdir(parents=True, exist_ok=True)
     destination = asset_root / f"{theme}-live.png"
     destination.write_bytes(output)
@@ -110,7 +114,7 @@ def main() -> None:
     parser.add_argument("--duration-ms", type=int)
     parser.add_argument("--base-duration-ms", type=int)
     parser.add_argument("--frame-root", type=Path, default=FRAME_ROOT)
-    parser.add_argument("--asset-root", type=Path, default=ASSET_ROOT)
+    parser.add_argument("--asset-root", type=Path, help="Override the output folder for all selected themes")
     parser.add_argument("--themes", default=",".join(THEMES))
     args = parser.parse_args()
     if (args.frames is not None and args.frames < 2) or (args.duration_ms is not None and not 20 <= args.duration_ms <= 1000):

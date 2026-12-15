@@ -22,7 +22,7 @@ assert.deepEqual(zakonskiGradovi, ocekivaniGradovi);
 
 for (const grad of zakonskiGradovi) {
     assert.ok(BazaPodataka.reci.grad.includes(grad), `${grad} mora biti priznat u kategoriji Grad.`);
-    assert.equal(BazaPodataka.proveriPojam('grad', grad, grad.charAt(0)), true);
+    assert.equal(BazaPodataka.proveriPojam('grad', grad, BazaPodataka.pocetnoSlovoPojma(grad)), true);
 }
 
 const naziviKojiNisuGradovi = new Set(BazaPodataka.naziviKojiNisuGradoviUSloveniji);

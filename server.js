@@ -403,7 +403,7 @@ const KVIZ_RUNDE = [
                 id: 'gradovi-n', kategorija: 'GRADOVI',
                 pitanje: 'Napiši tačno tri grada na slovo N.',
                 uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Niš', 'Novi Sad', 'Napulj', 'Nica', 'Njujork', 'Novi Pazar', 'Nikšić', 'Novi Vinodolski']
+                prihvaceni: ['Niš', 'Novi Sad', 'Napulj', 'Nica', 'Najrobi', 'Novi Pazar', 'Nikšić', 'Novi Vinodolski']
             },
             {
                 id: 'drzave-b', kategorija: 'DRŽAVE',
@@ -469,7 +469,7 @@ const KVIZ_RUNDE = [
                 id: 'drzave-a', kategorija: 'DRŽAVE',
                 pitanje: 'Napiši tačno tri države na slovo A.',
                 uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Albanija', 'Alžir', 'Angola', 'Argentina', 'Armenija', 'Australija', 'Austrija', 'Avganistan', 'Azerbejdžan']
+                prihvaceni: ['Albanija', 'Alžir', 'Angola', 'Argentina', 'Andora', 'Australija', 'Austrija', 'Avganistan', 'Azerbejdžan']
             },
             {
                 id: 'planine-d', kategorija: 'PLANINE',
@@ -481,7 +481,7 @@ const KVIZ_RUNDE = [
                 id: 'reke-n', kategorija: 'REKE',
                 pitanje: 'Napiši tačno tri reke na slovo N.',
                 uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Neretva', 'Nišava', 'Niger', 'Nil', 'Nera', 'Njemen']
+                prihvaceni: ['Neretva', 'Nišava', 'Niger', 'Nil', 'Nera', 'Neva']
             },
             {
                 id: 'biljke-m', kategorija: 'BILJKE',
@@ -529,7 +529,7 @@ const KVIZ_RUNDE = [
                 id: 'drzave-j', kategorija: 'DRŽAVE',
                 pitanje: 'Napiši tačno tri države na slovo J.',
                 uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Jamajka', 'Japan', 'Jemen', 'Jordan', 'Južna Afrika', 'Južna Koreja', 'Južni Sudan']
+                prihvaceni: ['Jamajka', 'Japan', 'Jemen', 'Jordan', 'Južnoafrička Republika', 'Južna Koreja', 'Južni Sudan']
             },
             {
                 id: 'planine-s', kategorija: 'PLANINE',
@@ -571,7 +571,7 @@ const KVIZ_RUNDE = [
                 id: 'drzave-p', kategorija: 'DRŽAVE',
                 pitanje: 'Napiši tačno tri države na slovo P.',
                 uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Pakistan', 'Panama', 'Papua Nova Gvineja', 'Paragvaj', 'Peru', 'Poljska', 'Portugal', 'Filipini']
+                prihvaceni: ['Pakistan', 'Panama', 'Papua Nova Gvineja', 'Paragvaj', 'Peru', 'Poljska', 'Portugal', 'Palau']
             },
             {
                 id: 'reke-o', kategorija: 'REKE',
@@ -2090,7 +2090,7 @@ const KVIZ_RUNDE = [
         id: 'geografski-pikado',
         tip: 'pikado',
         naziv: 'Geografski pikado',
-        kategorija: 'VELIKO FINALE · GRADOVI',
+        kategorija: 'VELIKO FINALE · GEOGRAFSKI PIKADO',
         brojPitanja: 6,
         pitanja: [
             {
@@ -2226,9 +2226,9 @@ const KVIZ_RUNDE = [
                 mapa: 'srbija', grad: 'Priština', cilj: { x: 52.02, y: 74.6 }
             },
             {
-                id: 'prizren', kategorija: 'GRADOVI · SRBIJA',
+                id: 'prizren', kategorija: 'NASELJA · SRBIJA',
                 pitanje: 'Postavi pin što bliže Prizrenu.',
-                uputstvo: 'Klikni na nemu kartu Srbije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Dodirni nemu kartu Srbije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'srbija', grad: 'Prizren', cilj: { x: 48.32, y: 82.71 }
             },
             {
@@ -2334,7 +2334,7 @@ const napraviKvizPikado = (id, kategorija, grad, mapa, cilj) => ({
 const KVIZ_DODATNA_PITANJA = {
     'brzopotezne-trojke': [
         napraviKvizTrojku('plus-gradovi-r', 'GRADOVI', 'Napiši tačno tri grada na slovo R.', ['Rim', 'Rabat', 'Riga', 'Rijeka', 'Roterdam', 'Rodos']),
-        napraviKvizTrojku('plus-gradovi-l', 'GRADOVI', 'Napiši tačno tri grada na slovo L.', ['London', 'Lisabon', 'Lima', 'Lion', 'Ljubljana', 'Los Anđeles']),
+        napraviKvizTrojku('plus-gradovi-l', 'GRADOVI', 'Napiši tačno tri grada na slovo L.', ['London', 'Lisabon', 'Lima', 'Lion', 'Lagos', 'Los Anđeles']),
         napraviKvizTrojku('plus-drzave-i', 'DRŽAVE', 'Napiši tačno tri države na slovo I.', ['Indija', 'Indonezija', 'Irak', 'Iran', 'Irska', 'Island', 'Izrael', 'Italija']),
         napraviKvizTrojku('plus-drzave-t', 'DRŽAVE', 'Napiši tačno tri države na slovo T.', ['Tadžikistan', 'Tajland', 'Tanzanija', 'Togo', 'Tonga', 'Tunis', 'Turska', 'Turkmenistan']),
         napraviKvizTrojku('plus-reke-s', 'REKE', 'Napiši tačno tri reke na slovo S.', ['Sava', 'Sena', 'San', 'Sutlej', 'Salvin']),
@@ -2645,6 +2645,7 @@ function normalizujKvizTekst(vrednost) {
     if (BazaPodataka.imaRastavljeniCirilicniDigraf(tekst)) return '';
 
     return BazaPodataka.presloviULatinicu(tekst)
+        .replace(/Đ/g, 'DJ')
         .toLocaleLowerCase('sr-Latn-RS')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
@@ -2860,9 +2861,82 @@ function javnoResenjeKvizRunde(runda, pitanje) {
     return {};
 }
 
+const kategorijeKvizBaze = {
+    'GRADOVI': 'grad', 'REKE': 'reka', 'PLANINE': 'planina', 'DRŽAVE': 'drzava',
+    'BILJKE': 'biljka', 'ŽIVOTINJE': 'zivotinja', 'PREDMETI': 'predmet'
+};
+
+function kljucZaTrojku(pitanje, unos) {
+    const tekst = normalizujKvizTekst(unos);
+    if (!tekst) return '';
+    const kategorija = kategorijeKvizBaze[pitanje.kategorija];
+    const primeri = pitanje.prihvaceni || [];
+    const zadato = pitanje.pitanje?.match(/na slovo ([A-ZČĆŽŠĐ]+)/i)?.[1]?.toUpperCase()
+        || (kategorija ? BazaPodataka.pocetnoSlovoPojma(primeri[0]) : '');
+    if (kategorija && zadato) {
+        // Isto prepoznavanje, isto slovo i isti ključ za bonus kao u Zemljopisu.
+        const rec = String(unos).trim().toUpperCase();
+        const pocetak = BazaPodataka.presloviULatinicu(rec);
+        if (/^[ČĆŠŽĐ]/.test(pocetak) && pocetak[0] !== zadato) return '';
+        const oblik = BazaPodataka.pronadjiPojamUBazi(kategorija, rec, zadato);
+        const kljuc = BazaPodataka.dozvoljeniKanonskiOblici[kategorija]?.[oblik] || oblik;
+        if (kategorija === 'drzava') return normalizujKvizTekst(kljuc);
+        if (kategorija === 'grad' && !oblik && BazaPodataka.izuzetIzIspravkeGrada(rec)) return '';
+        // Pojedina pitanja sadrže dodatne primere kojih još nema u glavnoj bazi.
+        const primer = primeri.find(x => normalizujKvizTekst(x) === tekst && BazaPodataka.pocetnoSlovoPojma(x) === zadato);
+        if (primer && (!oblik || normalizujKvizTekst(oblik) !== tekst)) {
+            return normalizujKvizTekst(BazaPodataka.alijasi[kategorija]?.[primer.toUpperCase()] || primer);
+        }
+        if (oblik) return normalizujKvizTekst(kljuc);
+    }
+
+    // Za dodatne oblasti (npr. jezera) merodavan je skup odgovora samog pitanja.
+    const slova = BazaPodataka.slovaZaPoredjenje(tekst);
+    const pogoci = new Set();
+    for (const primer of primeri) {
+        if (zadato && BazaPodataka.pocetnoSlovoPojma(primer) !== zadato) continue;
+        const naziv = normalizujKvizTekst(primer);
+        if (naziv === tekst) return naziv;
+        if (kategorija && BazaPodataka.indeksPojmova(kategorija).tacni.has(primer.toUpperCase())) continue;
+        const cilj = BazaPodataka.slovaZaPoredjenje(naziv);
+        if (slova[0] === cilj[0] && BazaPodataka.jednaGreska(slova, cilj)) pogoci.add(naziv);
+    }
+    return pogoci.size === 1 ? pogoci.values().next().value : '';
+}
+
+function tacanKvizTekst(tip, pitanje, unos) {
+    const tekst = normalizujKvizTekst(unos);
+    if (!tekst) return false;
+    if (pitanje.kategorija?.includes('DRŽAVE') && BazaPodataka.iskljucenNazivDrzave(unos)) return false;
+    if (pitanje.kategorija === 'GRADOVI' && BazaPodataka.izuzetIzIspravkeGrada(unos)) return false;
+    // Kod slaganja pločica redosled je sam zadatak, a nema grešaka na tastaturi.
+    if (tip === 'anagram') return tekst === normalizujKvizTekst(pitanje.resenje || pitanje.prihvaceni?.[0]);
+    const odgovori = pitanje.prihvaceni || [];
+    const prihvaceni = new Set(odgovori.map(normalizujKvizTekst));
+    if (prihvaceni.has(tekst)) return true;
+
+    // Malina je zaseban odgovor, čak i kad se od masline razlikuje za jedno slovo.
+    const kategorija = kategorijeKvizBaze[pitanje.kategorija];
+    if (kategorija) {
+        const { tacni } = BazaPodataka.indeksPojmova(kategorija);
+        const oblik = tacni.get(BazaPodataka.normalizujBezDijakritika(String(unos)));
+        if (oblik) {
+            const kljuc = naziv => normalizujKvizTekst(BazaPodataka.dozvoljeniKanonskiOblici[kategorija]?.[naziv] || naziv);
+            return odgovori.some(x => kljuc(x.toUpperCase()) === kljuc(oblik) ||
+                normalizujKvizTekst(BazaPodataka.alijasi[kategorija]?.[x.toUpperCase()]) === kljuc(oblik));
+        }
+    }
+    const slova = BazaPodataka.slovaZaPoredjenje(tekst);
+    const zadato = [pitanje.pitanje, ...(pitanje.tragovi || [])].some(x => /na slovo\s/i.test(x));
+    return [...prihvaceni].some(naziv => {
+        const cilj = BazaPodataka.slovaZaPoredjenje(naziv);
+        return (!zadato || slova[0] === cilj[0]) && BazaPodataka.jednaGreska(slova, cilj);
+    });
+}
+
 function proceniKvizOdgovor(tip, pitanje, odgovor) {
     const unos = odgovor && typeof odgovor === 'object' ? odgovor : {};
-    const prihvaceni = new Set((pitanje.prihvaceni || []).map(normalizujKvizTekst));
+
 
     if (tip === 'brzopotezne') {
         const unosi = Array.isArray(unos.stavke)
@@ -2870,8 +2944,9 @@ function proceniKvizOdgovor(tip, pitanje, odgovor) {
             : (Array.isArray(unos.grupe?.[0]) ? unos.grupe[0].slice(0, pitanje.trazeno) : []);
         const vidjeni = new Set();
         const tacniPojmovi = unosi
-            .map(normalizujKvizTekst)
-            .filter(pojam => pojam && prihvaceni.has(pojam) && !vidjeni.has(pojam) && (vidjeni.add(pojam) || true));
+            .map(unos => kljucZaTrojku(pitanje, unos))
+            .filter(Boolean)
+            .filter(pojam => !vidjeni.has(pojam) && vidjeni.add(pojam));
         return { tacno: tacniPojmovi.length > 0, tacnih: tacniPojmovi.length, tacniPojmovi, poeni: tacniPojmovi.length };
     }
 
@@ -2905,8 +2980,7 @@ function proceniKvizOdgovor(tip, pitanje, odgovor) {
         };
     }
 
-    const tekst = normalizujKvizTekst(unos.tekst ?? unos.tekstovi?.[0]);
-    const tacno = prihvaceni.has(tekst);
+    const tacno = tacanKvizTekst(tip, pitanje, unos.tekst ?? unos.tekstovi?.[0]);
     if (tip === 'misterija') {
         const trag = Math.max(0, Math.min(pitanje.tragovi.length - 1, Number(pitanje.aktivniTrag) || 0));
         return { tacno, tacnih: tacno ? 1 : 0, trag, poeni: tacno ? Math.max(1, 3 - trag) : 0 };
@@ -2995,7 +3069,9 @@ function napraviKvizPovratneInformacije(soba, runda, pitanje) {
             const tacni = new Set(procena.tacniPojmovi || []);
             stavke = Array.from({ length: pitanje.trazeno || 3 }, (_, indeks) => {
                 const tekst = String(unosi[indeks] || '').trim();
-                return { odgovor: tekst || '—', tacno: Boolean(tekst) && tacni.has(normalizujKvizTekst(tekst)) };
+                const kljuc = kljucZaTrojku(pitanje, tekst);
+                const tacno = tacni.delete(kljuc);
+                return { odgovor: tekst || '—', tacno: Boolean(tekst) && tacno };
             });
         } else if (runda.tip === 'spojnice') {
             const spojeno = odgovor.spojeno && typeof odgovor.spojeno === 'object' ? odgovor.spojeno : {};

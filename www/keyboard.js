@@ -97,6 +97,18 @@ const KeyboardManager = {
             const containerRect = container.getBoundingClientRect();
             const keyboard = document.getElementById('custom-keyboard');
             const keyboardRect = keyboard && keyboard.classList.contains('active') ? keyboard.getBoundingClientRect() : null;
+            if (container.id === 'kviz-igra') {
+                if (this.activeInput !== input || !input.isConnected || !keyboardRect) return;
+                // U kvizu je dugme za slanje fiksirano iznad tastature.
+                const submit = container.querySelector('.kviz-round-submit');
+                const bar = container.querySelector('.kviz-duel-bar');
+                const top = containerRect.top + (bar?.offsetHeight || 0) + 6;
+                const bottom = Math.min(keyboardRect.top, submit?.getBoundingClientRect().top ?? Infinity) - 8;
+                const target = groupRect.height <= bottom - top ? groupRect : inputRect;
+                if (target.bottom > bottom) container.scrollTop += target.bottom - bottom;
+                else if (target.top < top) container.scrollTop -= top - target.top;
+                return;
+            }
             const visibleBottom = keyboardRect ? Math.min(containerRect.bottom, keyboardRect.top) : containerRect.bottom;
             const visibleHeight = Math.max(visibleBottom - containerRect.top, 80);
             const offsetInVisibleArea = Math.max((visibleHeight - groupRect.height) / 2, 8);
@@ -224,7 +236,8 @@ const KeyboardManager = {
             if (container.dataset.kbDefaultPaddingBottom === undefined) {
                 container.dataset.kbDefaultPaddingBottom = container.style.paddingBottom || '';
             }
-            container.style.paddingBottom = `${keyboardHeight + 24}px`;
+            const prostorZaKomande = container.id === 'kviz-igra' ? 64 : 24;
+            container.style.paddingBottom = `${keyboardHeight + prostorZaKomande}px`;
         }
         if (this.activeInput) {
             setTimeout(() => this.scrollInputIntoView(this.activeInput), 80);

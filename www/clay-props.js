@@ -63,7 +63,7 @@
     // The animation atlas omits the stationary hub, so use the source tile
     // for both layers. Trace the silhouette in 6x inspection coordinates.
     const shelf=new Image();
-    const hand=layer(), hub=layer();
+    const hand=layer(), cap=layer();
     function loadRose(){
         const outline=new Path2D(
             'M270 51 Q276 42 281 51 L342 220 L424 164 Q437 157 432 172 L385 275 '+
@@ -71,22 +71,54 @@
             'L362 424 L343 540 Q340 554 322 546 L278 408 L187 467 Q177 472 181 456 '+
             'L222 355 L97 314 Q84 305 97 297 L208 267 L156 177 Q151 159 170 166 '+
             'L256 216 Z');
-        const cap=new Path2D();
-        cap.ellipse(321,301,65,66,0,0,tau);
-        for(const [ctx,path] of [[hand,outline],[hub,cap]]){
-            ctx.save();
-            // Undo the shelf perspective before applying the destination pose.
-            ctx.scale(70,70);
-            const m=new DOMMatrix([36,2.3,4.7,43,53,50]).inverse();
-            ctx.transform(m.a,m.b,m.c,m.d,m.e,m.f);
-            ctx.scale(1/6,1/6);
-            ctx.clip(path);
-            ctx.drawImage(shelf,0,0,594,612);
-            ctx.restore();
+        // The painted tips aren't symmetric about the axle. Rectify each
+        // quadrant once, mapping the two bounding tips to an equal radius.
+        const tips=[[276,48],[512,323],[332,550],[91,305]];
+        const arms=tips.map(([x,y])=>[x-321,y-301]);
+        for(let i=0;i<4;i++){
+            const [x,y]=arms[i], [u,v]=arms[(i+1)%4];
+            const m=new DOMMatrix([x,y,u,v,321,301]).inverse();
+            hand.save();
+            hand.rotate((i-1)*tau/4);
+            // Slight overlap closes the antialiased seam along each axis.
+            hand.beginPath();
+            hand.rect(-.4,-.4,80,80);
+            hand.clip();
+            hand.scale(66,66);
+            hand.transform(m.a,m.b,m.c,m.d,m.e,m.f);
+            hand.clip(outline);
+            hand.drawImage(shelf,0,0,594,612);
+            hand.restore();
         }
+
+        // Isolate the coral button from the gold collar. The source has
+        // already been photographed from the side, with an off-axis button.
+        cap.beginPath();
+        cap.arc(0,0,12,0,tau);
+        cap.clip();
+        cap.drawImage(shelf,294/6,253/6,80/6,80/6,-12,-12,24,24);
         refresh();
     }
-    function compass(c,base,x,y,a,b,d,e,angle) {
+
+    // The base stays at the pivot. Raise the collar along the projected
+    // normal of the case, independently of the rotating hands.
+    function spindle(c,liftX,liftY){
+        const side=c.createLinearGradient(-20,-16,18,18);
+        side.addColorStop(0,'#ffbf39');
+        side.addColorStop(.55,'#d88a1b');
+        side.addColorStop(1,'#924514');
+        if(liftX || liftY){
+            for(let i=0;i<6;i++) disc(c,21.8,side,liftX*i/6,liftY*i/6);
+        }
+        c.translate(liftX,liftY);
+        bevel(c,21.8,'#ffe48a','#ffbf35','#f2a225','#bd641b');
+        c.translate(liftX*.33,liftY*.33);
+        c.shadowColor='#75330799';
+        c.shadowOffsetY=1.5;
+        c.shadowBlur=2;
+        c.drawImage(cap.canvas,-100,-100,200,200);
+    }
+    function compass(c,base,x,y,a,b,d,e,angle,liftX=0,liftY=0) {
         c.save();
         c.transform(a/100,b/100,d/100,e/100,x,y);
         c.drawImage(base,-100,-100,200,200);
@@ -97,7 +129,7 @@
         c.shadowBlur=5;
         c.drawImage(hand.canvas,-100,-100,200,200);
         c.restore();
-        c.drawImage(hub.canvas,-100,-100,200,200);
+        spindle(c,liftX,liftY);
         c.restore();
     }
     // The unscaled texture tile is taken from the desk in theme-live-v2/predmet.png
@@ -186,10 +218,10 @@
             }
             switch(this.dataset.model){
                 case 'drzava':
-                    compass(c,dial,144,144,139,-18,-25,124,angle);
+                    compass(c,dial,144,144,139,-18,-25,124,angle,-4,-6);
                     break;
                 case 'predmet':
-                    compass(c,dial,144,144,116,7,13,135,angle);
+                    compass(c,dial,144,144,116,7,13,135,angle,3,-1);
                     break;
                 case 'world':
                     rim(c,144,142,139);

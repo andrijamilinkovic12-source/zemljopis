@@ -296,8 +296,7 @@ const KvartalniNivoManager = {
         return this.rezervniAvatarHTML;
     },
 
-    odrediTrenutniNivo: function() {
-        let pojmovi = this.statistika.sezonskiPojmovi;
+    odrediTrenutniNivo: function(pojmovi = this.statistika.sezonskiPojmovi) {
         let trenutni = this.nivoi[0];
         let sledeci = this.nivoi[1];
         let nivoIndex = 1;
@@ -428,12 +427,12 @@ const KvartalniNivoManager = {
             ? `Sledeća etapa: ${info.sledeci.ime}`
             : 'Završio si put oko sveta!';
         const doCilja = antarktikDostignut
-            ? 'Pojmovi se sada skupljaju na završnoj tački'
+            ? 'Koraci se sada skupljaju na završnoj tački'
             : nivo.cilj
-            ? `${Math.max(0, nivo.cilj - this.statistika.sezonskiPojmovi)} pojmova do Antarktika`
+            ? `Do Antarktika: ${nivo.cilj - this.statistika.sezonskiPojmovi}`
             : nivo.max === Infinity
             ? 'Završna etapa'
-            : `${Math.max(0, nivo.max - this.statistika.sezonskiPojmovi)} pojmova do sledećeg kontinenta`;
+            : `Preostalo koraka: ${info.sledeci.min - this.statistika.sezonskiPojmovi}`;
 
         return `
             <section class="put-oko-sveta-route-card" data-pojmovi="${this.statistika.sezonskiPojmovi}" style="--put-boja: ${nivo.boja}; --put-napredak: ${procenat};">
@@ -449,7 +448,16 @@ const KvartalniNivoManager = {
                 </div>
                 <div id="put-oko-sveta-viewport" class="put-oko-sveta-viewport" aria-label="Interaktivna mapa sveta. Uvećaj ili pomeraj prstima.">
                     <div id="put-oko-sveta-vektorska-mapa" class="put-oko-sveta-vektorska-mapa" role="img" aria-label="Vektorska mapa sveta: ${nivo.ime}"></div>
+                    <button type="button" class="put-reljef" aria-pressed="false" disabled>
+                        <svg viewBox="0 0 24 20" width="21" height="18" aria-hidden="true">
+                            <path fill="#66d7b3" d="M0 18 7 6l7 12Z"/>
+                            <path fill="#84cfff" d="M5 18 14 1l10 17Z"/>
+                            <path fill="white" d="m10 9 4-8 5 9-4-2-2 2Z"/>
+                        </svg>Reljef
+                    </button>
+                    <span class="put-reljef-status" role="status"></span>
                 </div>
+                <div class="put-prijatelji" role="group" aria-label="Prijatelji na putu" hidden></div>
                 <div class="put-oko-sveta-route-footer">
                     <span>${doCilja}</span>
                     <b>${sledecaEtapa}</b>
@@ -494,7 +502,7 @@ const KvartalniNivoManager = {
         return new Intl.NumberFormat('sr-RS').format(Math.round(kilometri));
     },
 
-    dodajNaziveStajalista: function(mapa, nivo, tacke, cilj) {
+    dodajNaziveStajalista: function(mapa, nivo, tacke, cilj, portreti) {
         const okvir = mapa.getContainer();
         const oznake = nivo.gradovi.map(grad => {
             const element = document.createElement('span');
@@ -509,6 +517,7 @@ const KvartalniNivoManager = {
             const w = okvir.clientWidth, h = okvir.clientHeight;
             const centri = tacke.map(t => mapa.project(t));
             const zauzeto = centri.map(p => [p.x - 6, p.y - 6, p.x + 6, p.y + 6]);
+            zauzeto.push(...portreti);
             const p = mapa.project(cilj), v = Putnici.visinaNaMapi(w);
             zauzeto.push([p.x - .24*v, p.y - v, p.x + .24*v, p.y + 1]);
             const mere = oznake.map(el => [el.offsetWidth, el.offsetHeight]);
@@ -583,6 +592,190 @@ const KvartalniNivoManager = {
         return this.ucitavanjeMapLibre;
     },
 
+    prikaziPrijateljeNaPutu: function(mapa, prikaziEtapu, ponovi, portreti, mojCilj) {
+        const socket = typeof Game !== 'undefined' && Game.socket;
+        if (!socket) {
+            ponovi.addEventListener('click', prikaziEtapu);
+            return;
+        }
+        const okvir = mapa.getContainer().parentElement;
+        const panel = okvir.parentElement.querySelector('.put-prijatelji');
+        const traka = document.createElement('div');
+        traka.className = 'put-prijatelji-lista';
+        const sloj = document.createElement('div');
+        sloj.className = 'put-prijatelji-mapa';
+        okvir.appendChild(sloj);
+        let putnici = [], izabran = null, zahtev = 0;
+
+        // Bliske putnike grupišemo u pikselima, tako da se razdvoje pri zumiranju.
+        const rasporedi = () => {
+            portreti.length = 0;
+            const visina = Putnici.visinaNaMapi(okvir.clientWidth);
+            const ja = mapa.project(mojCilj);
+            sloj.style.setProperty('--visina-putnika', visina + 'px');
+            const grupe = [];
+            for (const p of putnici) {
+                const { x, y } = mapa.project(p.cilj);
+                p.pin.hidden = true;
+                if (x < 0 || x > okvir.clientWidth || y < 0 || y > okvir.clientHeight) continue;
+                let grupa = grupe.find(g => Math.abs(g.x - x) < 40 && Math.abs(g.y - y) < 42);
+                if (!grupa) {
+                    grupa = { x, y, clanovi: [] };
+                    grupe.push(grupa);
+                }
+                grupa.clanovi.push(p);
+            }
+            for (const { clanovi } of grupe) {
+                const p = clanovi.includes(izabran) ? izabran : clanovi[0];
+                const { x, y } = mapa.project(p.cilj);
+                // Kada delimo tačku, prijatelj staje odmah pored mog putnika.
+                const razmak = visina * .62;
+                const blizu = Math.abs(x - ja.x) < razmak && Math.abs(y - ja.y) < visina * .8;
+                const strana = ja.x < razmak + 20 ? 1 : ja.x > okvir.clientWidth - razmak - 20 ? -1 : x < ja.x ? -1 : 1;
+                const cx = blizu ? ja.x + strana * razmak : x;
+                portreti.push([cx - 18, y - visina, cx + (clanovi.length > 1 ? 28 : 18), y + 2]);
+                p.pin.hidden = false;
+                if (p === izabran) {
+                    p.sirinaImena ||= p.pin.querySelector('bdi').offsetWidth;
+                    const pola = p.sirinaImena / 2;
+                    portreti.push([cx - pola, y - visina - 22, cx + pola, y - visina + 2]);
+                }
+                p.pin.style.transform = `translate3d(${cx}px,${y}px,0) translate(-50%, -95.5%)`;
+                p.pin.dataset.broj = clanovi.length > 1 ? '+' + (clanovi.length - 1) : '';
+                p.pin.onclick = () => izaberi(clanovi[(clanovi.indexOf(izabran) + 1) % clanovi.length]);
+            }
+        };
+        const izaberi = p => {
+            izabran = p;
+            for (const putnik of putnici) {
+                putnik.pin.classList.toggle('izabran', putnik === p);
+                putnik.dugme.setAttribute('aria-pressed', String(putnik === p));
+            }
+            rasporedi();
+            if (!p) {
+                traka.scrollLeft = 0;
+                return prikaziEtapu();
+            }
+            traka.scrollLeft = p.dugme.offsetLeft - (traka.clientWidth - p.dugme.offsetWidth) / 2;
+            mapa.easeTo({ center: p.cilj, zoom: Math.max(3, mapa.getZoom()), duration: 450 });
+        };
+        const popuni = lista => {
+            const prethodni = izabran?.playerId;
+            traka.replaceChildren();
+            sloj.replaceChildren();
+            panel.hidden = !lista.length;
+            const moje = document.createElement('button');
+            moje.type = 'button';
+            moje.textContent = 'Moj put';
+            moje.onclick = () => izaberi(null);
+            panel.replaceChildren(moje, traka);
+            putnici = lista.map(({ playerId, ime, avatar, pojmovi }) => {
+                const nivo = this.odrediTrenutniNivo(pojmovi).trenutni;
+                const cilj = this.putNaEtapi(pojmovi, nivo).put.at(-1);
+                const pin = document.createElement('button');
+                pin.type = 'button';
+                pin.className = 'put-prijatelj-pin';
+                pin.setAttribute('aria-label', ime);
+                const oznaka = document.createElement('bdi');
+                oznaka.dataset.zadrziIzvornoPismo = 'true';
+                oznaka.textContent = ime;
+                pin.appendChild(oznaka);
+                const dugme = document.createElement('button');
+                dugme.type = 'button';
+                dugme.innerHTML = this.napraviAvatarHTML(avatar);
+                dugme.className = 'put-prijatelj-izbor';
+                const imeIgraca = document.createElement('bdi');
+                imeIgraca.dataset.zadrziIzvornoPismo = 'true';
+                imeIgraca.textContent = ime;
+                const opis = document.createElement('small');
+                opis.textContent = nivo.ime + ' · ' + pojmovi;
+                dugme.append(imeIgraca, opis);
+                const putnik = { playerId, cilj, pin, dugme };
+                dugme.onclick = () => izaberi(putnik);
+                traka.appendChild(dugme);
+                sloj.appendChild(pin);
+                Putnici.prijatelj(pin, PodesavanjaManager.avatari.some(a => a.id === avatar) ? avatar : 'atlas');
+                return putnik;
+            });
+            mapa.resize();
+            izaberi(putnici.find(p => p.playerId === prethodni) || null);
+        };
+        const osvezi = () => {
+            const redni = ++zahtev;
+            if (!socket.connected) return popuni([]);
+            socket.timeout(8000).emit('traziPrijateljeNaPutu', (greska, lista) => {
+                if (redni !== zahtev || mapa !== this.mapLibreInstanca) return;
+                popuni(!greska && Array.isArray(lista) ? lista : []);
+            });
+        };
+        const vrati = () => izaberi(null);
+        ponovi.addEventListener('click', vrati);
+        mapa.on('move', rasporedi);
+        socket.on('sinhronizacijaPrijatelja', osvezi);
+        socket.on('disconnect', osvezi);
+        mapa.once('remove', () => {
+            zahtev++;
+            socket.off('sinhronizacijaPrijatelja', osvezi);
+            socket.off('disconnect', osvezi);
+            ponovi.removeEventListener('click', vrati);
+            sloj.remove();
+        });
+        osvezi();
+    },
+
+    pripremiReljef: function(mapa) {
+        const okvir = mapa.getContainer().parentElement;
+        const dugme = okvir.querySelector('.put-reljef');
+        const status = okvir.querySelector('.put-reljef-status');
+        const kljuc = 'zemljopis_put_reljef';
+        const prikazi = aktivan => {
+            status.textContent = '';
+            // Klasična mapa ostaje ispod pločica i dostupna je i bez njih.
+            if (aktivan && !mapa.getSource('reljef')) {
+                mapa.addSource('reljef', {
+                    type: 'raster', tileSize: 1024, minzoom: 0, maxzoom: 4,
+                    tiles: [new URL('assets/relief-v1/', document.baseURI).href + '{z}-{x}-{y}.webp']
+                });
+                mapa.addLayer({
+                    id: 'reljef', type: 'raster', source: 'reljef',
+                    paint: { 'raster-saturation': .22, 'raster-contrast': .09, 'raster-fade-duration': 160 }
+                }, 'granice-drzava');
+                mapa.addSource('reke', {type: 'geojson', data: 'assets/relief-v1/rivers.geojson'});
+                mapa.addLayer({
+                    id: 'reke', type: 'line', source: 'reke',
+                    layout: { 'line-cap': 'round', 'line-join': 'round' },
+                    paint: {
+                        'line-color': '#197eb9',
+                        'line-opacity': ['interpolate', ['linear'], ['zoom'], 0, .32, 3, .78, 6, .9],
+                        'line-width': ['interpolate', ['linear'], ['zoom'],
+                            0, ['step', ['get', 'rank'], .75, 3, 0],
+                            3, ['step', ['get', 'rank'], 1.35, 3, .7, 5, .28],
+                            6, ['step', ['get', 'rank'], 2, 3, 1.4, 5, 1]]
+                    }
+                }, 'granice-drzava');
+            }
+            const vidljivost = aktivan ? 'visible' : 'none';
+            if (mapa.getLayer('reljef')) mapa.setLayoutProperty('reljef', 'visibility', vidljivost);
+            if (mapa.getLayer('reke')) mapa.setLayoutProperty('reke', 'visibility', vidljivost);
+            mapa.setLayoutProperty('senka-rute', 'visibility', vidljivost);
+            mapa.setPaintProperty('granice-drzava', 'line-color', aktivan ? 'rgba(26,52,76,.65)' : 'rgba(194,230,250,.78)');
+            mapa.setPaintProperty('ruta', 'line-color', aktivan ? '#fff' : '#cee7fd');
+            dugme.setAttribute('aria-pressed', String(aktivan));
+        };
+        mapa.on('error', e => {
+            if (e.sourceId !== 'reljef' || dugme.getAttribute('aria-pressed') !== 'true') return;
+            prikazi(false);
+            status.textContent = 'Reljef nije učitan. Pokušaj ponovo.';
+        });
+        dugme.disabled = false;
+        dugme.onclick = () => {
+            const aktivan = dugme.getAttribute('aria-pressed') !== 'true';
+            prikazi(aktivan);
+            localStorage.setItem(kljuc, aktivan ? '1' : '0');
+        };
+        if (localStorage.getItem(kljuc) === '1') prikazi(true);
+    },
+
     pripremiVektorskuMapu: async function(info, kontejner) {
         if (!kontejner?.isConnected || !await this.ucitajMapLibre()) return;
         if (!kontejner.isConnected || !kontejner.closest('.screen.active') || !kontejner.clientWidth) return;
@@ -593,7 +786,7 @@ const KvartalniNivoManager = {
         const granice = tacke.reduce((b, t) => b.extend(t), new maplibregl.LngLatBounds());
         const margine = () => ({
             top: Math.min(78, kontejner.clientHeight * .35),
-            bottom: Math.min(36, kontejner.clientHeight * .14),
+            bottom: Math.min(50, kontejner.clientHeight * .22),
             left: Math.min(64, kontejner.clientWidth * .13),
             right: Math.min(64, kontejner.clientWidth * .13)
         });
@@ -622,10 +815,10 @@ const KvartalniNivoManager = {
             }
         };
         mapa.on('resize', prikaziEtapu);
-        ponovi.addEventListener('click', prikaziEtapu);
-        mapa.once('remove', () => ponovi.removeEventListener('click', prikaziEtapu));
         mapa.once('load', () => {
             if (this.mapLibreInstanca !== mapa) return;
+            const portreti = [];
+            this.prikaziPrijateljeNaPutu(mapa, prikaziEtapu, ponovi, portreti, put.at(-1));
             mapa.addSource('granice-sveta', { type: 'geojson', data: 'assets/world-boundaries.geojson' });
             mapa.addLayer({
                 id: 'kopno-sveta', type: 'fill', source: 'granice-sveta',
@@ -647,6 +840,11 @@ const KvartalniNivoManager = {
                 });
             };
             linija('ruta', tacke, '#cee7fd');
+            mapa.addLayer({
+                id: 'senka-rute', type: 'line', source: 'ruta',
+                layout: { visibility: 'none', 'line-cap': 'round', 'line-join': 'round' },
+                paint: { 'line-color': 'rgba(6,38,70,.75)', 'line-width': 5.5 }
+            }, 'ruta');
             linija('predjeno', put, '#45e6ab');
             const stanice = tacke.map((coordinates, i) => ({
                 type: 'Feature',
@@ -662,10 +860,11 @@ const KvartalniNivoManager = {
                     'circle-stroke-width':1.5, 'circle-stroke-color':'#e1f6ff'
                 }
             });
+            this.pripremiReljef(mapa);
             // Prvi korak tek kada su kopno, putanja i sve stanice nacrtani.
             mapa.once('idle', () => {
                 if (this.mapLibreInstanca !== mapa) return;
-                const osveziOznake = this.dodajNaziveStajalista(mapa, nivo, tacke, put.at(-1));
+                const osveziOznake = this.dodajNaziveStajalista(mapa, nivo, tacke, put.at(-1), portreti);
                 const id = typeof PodesavanjaManager !== 'undefined' ? PodesavanjaManager.getAvatarId() : 'atlas';
                 Putnici.naMapi(mapa, put, id, ponovi, osveziOznake);
             });
@@ -736,7 +935,7 @@ const KvartalniNivoManager = {
                 </div>
                 <div class="kvartal-summary-score">
                     <strong>${this.statistika.sezonskiPojmovi}</strong>
-                    <span><i class="potvrdi-ikona" aria-hidden="true"></i> pojmova</span>
+                    <span><i class="potvrdi-ikona" aria-hidden="true"></i> koraka</span>
                 </div>
             </section>
         `;
@@ -814,7 +1013,7 @@ const KvartalniNivoManager = {
             <div class="kvartal-heading">
                 <img class="kvartal-all-time-icon" src="assets/put-rekordi-clay-3d.png" alt="" aria-hidden="true" decoding="async">
                 <h3>Svetski rekorderi</h3>
-                <p>Najviše pogođenih pojmova u istoriji igre.</p>
+                <p>Najviše pređenih koraka u istoriji igre.</p>
             </div>
             <section class="kvartal-ranking-card kvartal-all-time-card">
         `;
@@ -902,7 +1101,7 @@ const KvartalniNivoManager = {
                                     <div class="kvartal-avatar kvartal-avatar-champion">${this.napraviAvatarHTML(igrac.avatar)}</div>
                                     <span class="kvartal-player-name">${igrac.ime}</span>
                                 </div>
-                                <div class="kvartal-champion-score"><b>${igrac.poeni}</b> pojmova ukupno</div>
+                                <div class="kvartal-champion-score"><b>${igrac.poeni}</b> koraka ukupno</div>
                             </div>
                         </article>
                     `;

@@ -57,14 +57,23 @@ window.Putnici = (() => {
         return Math.max(38, Math.min(66, sirina * .145));
     }
 
-    function naMapi(mapa, put, avatar, ponovi, osveziOznake) {
-        const okvir = mapa.getContainer();
+    function napraviFiguru(okvir) {
         const canvas = document.createElement('canvas');
         canvas.className = 'putnik-na-mapi';
         canvas.width = 120;
         canvas.height = 168;
         canvas.setAttribute('aria-hidden', 'true');
         okvir.appendChild(canvas);
+        return canvas;
+    }
+
+    function prijatelj(okvir, avatar) {
+        pripremi(napraviFiguru(okvir), avatar, crtaj => crtaj(lice));
+    }
+
+    function naMapi(mapa, put, avatar, ponovi, osveziOznake) {
+        const okvir = mapa.getContainer();
+        const canvas = napraviFiguru(okvir);
 
         // Napredak u segmentu čuvamo odvojeno od piksela, pa zumiranje ne menja položaj.
         let tacke, visina, crtaj, frame, vreme, indeks, u, brojCiklusa, pauza, zavrsen;
@@ -165,5 +174,5 @@ window.Putnici = (() => {
         });
     }
 
-    return {pregled, naMapi, visinaNaMapi};
+    return {pregled, naMapi, prijatelj, visinaNaMapi};
 })();

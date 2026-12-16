@@ -71,20 +71,23 @@
             'L362 424 L343 540 Q340 554 322 546 L278 408 L187 467 Q177 472 181 456 '+
             'L222 355 L97 314 Q84 305 97 297 L208 267 L156 177 Q151 159 170 166 '+
             'L256 216 Z');
-        // The painted tips aren't symmetric about the axle. Rectify each
-        // quadrant once, mapping the two bounding tips to an equal radius.
-        const tips=[[276,48],[512,323],[332,550],[91,305]];
+        // Map each pair of adjacent painted tips into the dial plane before
+        // projecting it. Opposite tips have equal radii even on a tilted face.
+        const tips=[[276,48],[432,164],[512,323],[451,464],
+                    [332,550],[180,467],[91,305],[156,166]];
         const arms=tips.map(([x,y])=>[x-321,y-301]);
-        for(let i=0;i<4;i++){
-            const [x,y]=arms[i], [u,v]=arms[(i+1)%4];
+        const diagonal=58/Math.SQRT2;
+        for(let i=0;i<8;i++){
+            const [x,y]=arms[i], [u,v]=arms[(i+1)%8];
             const m=new DOMMatrix([x,y,u,v,321,301]).inverse();
             hand.save();
-            hand.rotate((i-1)*tau/4);
+            hand.rotate((Math.floor(i/2)-1)*tau/4);
+            if(i%2) hand.transform(diagonal,diagonal,0,66,0,0);
+            else hand.transform(66,0,diagonal,diagonal,0,0);
             // Slight overlap closes the antialiased seam along each axis.
             hand.beginPath();
-            hand.rect(-.4,-.4,80,80);
+            hand.rect(-.01,-.01,1.1,1.1);
             hand.clip();
-            hand.scale(66,66);
             hand.transform(m.a,m.b,m.c,m.d,m.e,m.f);
             hand.clip(outline);
             hand.drawImage(shelf,0,0,594,612);
@@ -194,8 +197,6 @@
                 const surface=this.ctx.canvas;
                 surface.style.cssText='display:block;width:100%;height:100%;object-fit:contain';
                 this.attachShadow({mode:'open'}).append(surface);
-                this.picture=this.querySelector('img');
-                this.picture?.addEventListener('load',()=>this.paint(0));
             }
             this.paint(0);
             observer.observe(this);
@@ -205,17 +206,8 @@
             visible.delete(this);
         }
         paint(angle){
-            const c=this.ctx, img=this.picture;
+            const c=this.ctx;
             c.clearRect(0,0,288,288);
-            if(img){
-                if(!img.complete || !img.naturalWidth) return;
-                c.drawImage(img,0,0,288,288);
-                if(img.src.includes('mode-solo-')){
-                    rim(c,115,220,37);
-                    compass(c,dial,115,220,32,0,0,32,angle);
-                }
-                return;
-            }
             switch(this.dataset.model){
                 case 'drzava':
                     compass(c,dial,144,144,139,-18,-25,124,angle,-4,-6);

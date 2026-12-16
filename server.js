@@ -2682,7 +2682,7 @@ function napraviKvizSobu(igraci, testBot = false) {
         status: 'u_igri',
         igraci,
         testBot,
-        ucesniciMeca: igraci.map(igrac => ({ playerId: igrac.playerId, ime: igrac.ime })),
+        ucesniciMeca: igraci.map(({ playerId, ime, bazaId }) => ({ playerId, ime, bazaId })),
         partijaId: `kviz_${sobaId}_${Date.now()}_${crypto.randomUUID()}`,
         runde: pripremiKvizRunde(),
         indeksRunde: -1,
@@ -2773,6 +2773,23 @@ function sviKvizRezultati(soba) {
     return (soba.ucesniciMeca || []).map(igrac => rezultatKvizIgraca(soba, igrac));
 }
 
+async function upisiPutZaKviz(soba, igrac) {
+    if (soba.testBot || !igrac.bazaId || !soba.partijaId) return;
+    const { ukupnoPoena } = rezultatKvizIgraca(soba, igrac);
+    if (!Number.isSafeInteger(ukupnoPoena) || ukupnoPoena <= 0) return;
+
+    // Samo konačni zbir sa servera, uključujući već obračunate bonuse.
+    const upis = await dodajKvartalnePojmoveZaIgraca(
+        igrac.bazaId, ukupnoPoena, `kviz:${soba.partijaId}`
+    );
+    if (!upis) return;
+    for (const online of Object.values(onlineIgraci)) {
+        if (online.playerId === igrac.playerId) {
+            io.to(online.id).emit('osveziMojeKvartalnePodatke', upis.statistika);
+        }
+    }
+}
+
 function zakljuciKvizMec(soba, razlog = 'zavrseno', forsiraniPobednici = null) {
     if (!soba || kvizSobe[soba.id] !== soba || soba.status === 'zavrsena') return;
     soba.status = 'zavrsena';
@@ -2786,6 +2803,12 @@ function zakljuciKvizMec(soba, razlog = 'zavrseno', forsiraniPobednici = null) {
             .filter(rezultat => rezultat.ukupnoPoena === najboljiRezultat)
             .map(rezultat => rezultat.playerId);
     soba.pobednikPlayerIds = pobednikPlayerIds;
+
+    for (const igrac of soba.ucesniciMeca) {
+        upisiPutZaKviz(soba, igrac).catch(error => {
+            console.error('Greška pri upisu puta za kviz', soba.partijaId, error);
+        });
+    }
 
     io.to(soba.id).emit('kviz:krajMeca', {
         sobaId: soba.id,
@@ -5031,6 +5054,18 @@ async function napraviKvartalneListe() {
     };
 }
 
+async function prijateljiNaPutu(bazaId) {
+    await osigurajAktivniKvartal();
+    const ja = await Igrac.findById(bazaId).select('playerId prijatelji').lean();
+    if (!ja?.playerId || !ja.prijatelji?.length) return [];
+    const prijatelji = await Igrac.find({
+        ...kvartalniOpsegIgraca(),
+        playerId: { $in: ja.prijatelji, $ne: ja.playerId },
+        prijatelji: ja.playerId
+    }).select('playerId nadimak avatar sezonskiPojmovi').sort({ nadimak: 1 }).lean();
+    return prijatelji.map(p => igracZaKvartalnuListu(p, 'sezonskiPojmovi'));
+}
+
 async function osveziKvartalnePodatkeZaSocket(socketId) {
     const onlineIgrac = onlineIgraci[socketId];
     if (!onlineIgrac) return;
@@ -5377,7 +5412,7 @@ async function upisiPobeduOnlineMeca(playerId, partijaId) {
 
 async function dodajKvartalnePojmoveZaIgraca(bazaId, brojPojmova, dogadjajId = "") {
     brojPojmova = Number(brojPojmova);
-    if (!Number.isInteger(brojPojmova) || brojPojmova < 1 || brojPojmova > 7) {
+    if (!Number.isSafeInteger(brojPojmova) || brojPojmova < 1 || (brojPojmova > 7 && !dogadjajId.startsWith('kviz:'))) {
         return null;
     }
 
@@ -6767,6 +6802,19 @@ io.on('connection', (socket) => {
             socket.emit('topListaOdgovor', { globalno, prijatelji });
         } catch (err) {
             console.error("Greška pri povlačenju top liste:", err);
+        }
+    });
+
+    socket.on('traziPrijateljeNaPutu', async callback => {
+        if (typeof callback !== 'function') return;
+        const profil = onlineIgraci[socket.id];
+        if (!profil) return callback([]);
+        try {
+            const lista = await prijateljiNaPutu(profil.bazaId);
+            callback(onlineIgraci[socket.id] === profil ? lista : []);
+        } catch (error) {
+            console.error('Greška pri učitavanju prijatelja na putu', error);
+            callback([]);
         }
     });
 

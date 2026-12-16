@@ -121,7 +121,14 @@
         const level = Math.round(night * 64);
         if (level !== lastLight) {
             lastLight = level;
-            canvas.dispatchEvent(new Event('scene-light', {bubbles: true}));
+            // Continue both layers of the dusk transition beyond the original frame.
+            screen.style.setProperty('--city-tint','rgba(12,19,63,'+(night*188/255)+')');
+            const sky = smooth(Math.min(1,night*1.35));
+            const rgb = [67,174,252].map((day,i)=>{
+                const dusk = day+([12,19,63][i]-day)*night*188/255;
+                return Math.round(dusk+([3,5,11][i]-dusk)*sky);
+            });
+            screen.style.setProperty('--city-sky','rgb('+rgb.join(',')+')');
         }
     }
 
@@ -135,6 +142,8 @@
     }
 
     function hide() {
+        screen?.style.removeProperty('--city-sky');
+        screen?.style.removeProperty('--city-tint');
         lastLight = -1;
         screen = null;
         cancelAnimationFrame(request);

@@ -19871,17 +19871,58 @@ body.theme-live-png-ready :is(
     display: none !important;
 }
 
-/* A soft continuation fills only the space outside the illustrated frame. */
-.theme-rim { display: none; }
-body.theme-live-png-enabled > .theme-rim {
-    display: block;
+/* The original animation stays full resolution. Only the extra space above
+   and below it uses the illustrated extensions. */
+body.theme-live-png-enabled.scene-extended::before {
+    content: "";
     position: absolute;
-    inset: -24px;
-    width: calc(100% + 48px);
-    height: calc(100% + 48px);
     z-index: -3;
-    filter: blur(12px);
     pointer-events: none;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: var(--scene-w);
+    height: var(--extension-h);
+    background:
+        var(--extension-top, linear-gradient(to bottom, #15277430, transparent 88%)) center top,
+        var(--sky, none) center top,
+        var(--tint, none) center bottom,
+        var(--extension-bottom) center bottom;
+    background-size: 100% var(--strip-h);
+    background-repeat: no-repeat;
+}
+body[data-tema="drzava"] {
+    --sky: linear-gradient(90deg,#758cd5,#6588d4,#6083d0);
+    --extension-bottom: url('assets/theme-extensions/drzava-bottom.webp');
+}
+body[data-tema="okean"] {
+    --sky: linear-gradient(90deg,#a87fc4,#ac81c5,#ad82c6);
+    --extension-bottom: url('assets/theme-extensions/okean-bottom.webp');
+}
+body[data-tema="planina"] {
+    --sky: linear-gradient(90deg,#48b8ea,#4cbced,#4fbfef);
+    --extension-bottom: url('assets/theme-extensions/planina-bottom.webp');
+}
+body[data-tema="grad"] {
+    --sky: linear-gradient(var(--city-sky, #43aefc),var(--city-sky, #43aefc));
+    --tint: linear-gradient(var(--city-tint, transparent),var(--city-tint, transparent));
+    --extension-bottom: url('assets/theme-extensions/grad-bottom.webp');
+}
+body[data-tema="predmet"] {
+    --extension-top: url('assets/theme-extensions/predmet-top.webp');
+    --extension-bottom: url('assets/theme-extensions/predmet-bottom.webp');
+}
+body[data-tema="biljka"] {
+    --extension-top: url('assets/theme-extensions/biljka-top.webp');
+    --extension-bottom: url('assets/theme-extensions/biljka-bottom.webp');
+}
+body[data-tema="zivotinja"] {
+    --extension-top: url('assets/theme-extensions/zivotinja-top.webp');
+    --extension-bottom: url('assets/theme-extensions/zivotinja-bottom.webp');
+}
+body.theme-live-png-enabled.scene-extended::after,
+body.theme-live-png-enabled.scene-extended > .theme-live-png {
+    mask-image: linear-gradient(transparent, black var(--overlap), black calc(100% - var(--overlap)), transparent);
 }
 body.theme-live-png-enabled::after,
 body.theme-live-png-enabled > .theme-live-png {
@@ -19892,7 +19933,6 @@ body.theme-live-png-enabled > .theme-live-png {
     width: var(--scene-w, 100%);
     height: var(--scene-h, 100%);
     object-fit: cover;
-    mask-image: var(--scene-mask, none);
     z-index: -1;
     pointer-events: none;
 }

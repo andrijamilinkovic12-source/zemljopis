@@ -25,83 +25,32 @@
     image.addEventListener('load', () => { if (image.isConnected) image.hidden = false; });
     let canvasFailed = false;
 
-    // Sample the poster edges on resize and when the city's lighting changes.
-    // This avoids duplicating clouds, props and animals in the extra space.
-    const rim = document.createElement('canvas');
-    rim.className = 'theme-rim';
-    rim.setAttribute('aria-hidden', 'true');
-    const poster = new Image();
-    const strips = document.createElement('canvas');
-    const sample = document.createElement('canvas');
-    let rimKey = '';
-    let sideways, cut, margin;
-    function paintRim() {
-        const source = frame.dataset.tema === 'grad' && !reducedMotion.matches
-            ? frame.querySelector('canvas.theme-live-png:not([hidden])') || poster : poster;
-        const w = source.width, h = source.height;
-        if (!w || !h) return;
-        rim.width = sideways ? 64 : 32;
-        rim.height = sideways ? 32 : 64;
-        const ctx = rim.getContext('2d');
-        if (!ctx) return;
-        const dx = sideways ? 0 : w * cut, dy = sideways ? h * cut : 0;
-        // Diffuse the colors progressively towards the outside of the display.
-        strips.width = sideways ? 2 : 64;
-        strips.height = sideways ? 64 : 2;
-        const edges = strips.getContext('2d');
-        const sampler = sample.getContext('2d');
-        if (!sampler || !edges) return;
-        for (const i of [0, 1]) {
-            if (sideways) edges.drawImage(source, i*(w-4),dy,4,h-2*dy, i,0,1,64);
-            else edges.drawImage(source, dx,i*(h-4),w-2*dx,4, 0,i,64,1);
-            for (let j = 0; j < margin; j++) {
-                const n = Math.round(2 + 24 * (j / margin) ** 2);
-                sample.width = sideways ? 1 : n;
-                sample.height = sideways ? n : 1;
-                sampler.imageSmoothingQuality = 'high';
-                if (sideways) sampler.drawImage(strips, i,0,1,64, 0,0,1,n);
-                else sampler.drawImage(strips, 0,i,64,1, 0,0,n,1);
-                const pos = i ? 63-j : j;
-                if (sideways) ctx.drawImage(sample, pos,0,1,32);
-                else ctx.drawImage(sample, 0,pos,32,1);
-            }
-        }
-        if (!rim.isConnected) frame.prepend(rim);
-    }
-    frame.addEventListener('scene-light', () => {
-        if (rim.isConnected) queueMicrotask(paintRim);
-    });
-
+    // The new strips each include 32 source pixels of overlap. Keep the
+    // animated scene centred and project its edges with the very same scale.
+    const extensions = {
+        predmet: [424, 793], zivotinja: [424, 793], biljka: [195, 811],
+        drzava: [244, 848], grad: [244, 848], planina: [244, 848], okean: [244, 848]
+    };
     function fitScene() {
         const theme = frame.dataset.tema;
         const w = frame.clientWidth, h = frame.clientHeight;
         if (!w || !h || !frame.classList.contains('theme-live-png-enabled')) return;
-        const ratio = theme === 'predmet' || theme === 'zivotinja' ? 1051 / 1497 : 941 / 1672;
-        // Keep edge details in view, allowing only a small crop on either side.
-        const bleed = theme === 'predmet' || theme === 'zivotinja' ? 1.045 : 1.09;
-        const width = Math.min(Math.max(w, h * ratio), Math.min(w, h * ratio) * bleed);
+        const compact = theme === 'predmet' || theme === 'zivotinja';
+        const ratio = compact ? 1051 / 1497 : 941 / 1672;
+        const [depth, sourceWidth] = extensions[theme];
+        // Keep the previous framing on tall phones. Cover the viewport even
+        // on displays wider than the scene or taller than the full artwork.
+        const width = Math.max(w, Math.min(h*ratio, w*(compact ? 1.045 : 1.09)),
+            h/(1/ratio+2*depth/sourceWidth));
         const height = width / ratio;
-        const gap = Math.max(w - width, h - height);
-        const fade = Math.min(32, gap / 2);
-        const axis = width < w - 1 ? 'right' : 'bottom';
-        const key = [theme, w, h, reducedMotion.matches].join(':');
-        if (key !== rimKey) {
-            rimKey = key;
-            rim.remove();
-            const src = getComputedStyle(frame).getPropertyValue('--theme-bg-image').match(/url\(['"]?([^'")]+)/)?.[1];
-            if (gap >= 1 && src) {
-                cut = Math.max(0, 1 - Math.min(w/width, h/height)) / 2;
-                sideways = axis === 'right';
-                margin = Math.min(32, Math.ceil(64 * (gap/2 + fade + 48) / ((sideways ? w : h) + 48)));
-                poster.onload = paintRim;
-                if (poster.getAttribute('src') !== src) poster.src = src;
-                else if (poster.complete) poster.onload();
-            } else poster.onload = null;
-        }
-        frame.style.setProperty('--scene-w', width + 'px');
-        frame.style.setProperty('--scene-h', height + 'px');
-        frame.style.setProperty('--scene-mask', gap < 1 ? 'none' :
-            `linear-gradient(to ${axis}, transparent, black ${fade}px, black calc(100% - ${fade}px), transparent)`);
+        const scale = width/sourceWidth;
+        const style = frame.style;
+        style.setProperty('--scene-w', width+'px');
+        style.setProperty('--scene-h', height+'px');
+        style.setProperty('--extension-h', (height+2*depth*scale)+'px');
+        style.setProperty('--strip-h', (depth+32)*scale+'px');
+        style.setProperty('--overlap', 30*scale+'px');
+        frame.classList.toggle('scene-extended',height < h);
     }
     new ResizeObserver(fitScene).observe(frame, {box: 'border-box'});
 

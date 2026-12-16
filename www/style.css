@@ -13131,119 +13131,108 @@ body[data-tema][data-tastatura="izvorna"] .kb-enter {
     filter: none;
 }
 
-/* Compact, centered status icons with values that slide out from the medalion edge. */
+/* Jedna PNG podloga. Kolone prate pregrade na slici. */
 #main-menu .status-bar {
-    width: min(328px, 90vw);
-    max-width: none;
-    justify-content: space-between;
-    gap: 0;
-    margin-inline: auto;
-}
-
-#main-menu .status-pill {
-    --status-icon-size: clamp(38px, 10vw, 44px);
-    flex: 0 0 var(--status-icon-size);
-    width: var(--status-icon-size);
-    min-width: var(--status-icon-size);
-    min-height: var(--status-icon-size);
-    height: var(--status-icon-size);
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
-    overflow: visible;
-}
-
-#main-menu .status-icon-slot {
     position: relative;
-    z-index: 2;
-    width: var(--status-icon-size);
-    height: var(--status-icon-size);
-    flex: 0 0 var(--status-icon-size);
-    margin: 0;
-    border-radius: 50%;
-    overflow: visible;
+    display: grid;
+    grid-template-columns: 26.5% 23.5% 23.5% 26.5%;
+    width: min(100%, 89vw, 366px);
+    max-width: none;
+    flex: none;
+    min-height: 44px;
+    aspect-ratio: 1130 / 170;
+    gap: 0;
+    isolation: isolate;
+    filter: drop-shadow(0 3px 3px #07173255);
 }
-
-#main-menu .status-icon {
+#main-menu .status-panel-art {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    filter: none;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: -1;
 }
-
-#main-menu .status-value {
-    position: absolute;
-    top: 50%;
-    z-index: 1;
-    min-width: clamp(38px, 10vw, 46px);
-    height: clamp(24px, 6.5vw, 28px);
-    padding: 0 clamp(0.34rem, 1.4vw, 0.5rem);
+#main-menu .status-field {
+    position: relative;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.42);
-    border-radius: 999px;
-    background: rgba(7, 20, 45, 0.9);
-    box-shadow: 0 3px 8px rgba(5, 14, 32, 0.3);
-    font-size: clamp(0.64rem, 2.25vw, 0.76rem);
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0 4% 0 55%;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
+    font-family: inherit;
+    container-type: inline-size;
+}
+#main-menu button.status-field {
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color .15s;
+}
+#main-menu button.status-field:nth-last-child(2) { padding-inline: 50% 5%; }
+#main-menu button.status-field:last-child { padding-inline: 47% 12%; border-radius: 12px 50px 50px 12px; }
+#main-menu .status-panel-art:not(:first-child),
+#main-menu .status-split .status-panel-art:first-child { display: none; }
+/* Samo podeljeni panel sme da izađe iznad bezbednog prostora menija. */
+#main-menu:has(> .status-split) { overflow: visible; }
+#main-menu .status-bar.status-split {
+    width: calc(2 * var(--krilo) + var(--razmak));
+    height: max(44px, calc(var(--krilo) * .304));
+    margin-inline: 0;
+    grid-template-columns: calc(var(--krilo) * .48) calc(var(--krilo) * .52)
+        var(--razmak) calc(var(--krilo) * .48) calc(var(--krilo) * .52);
+}
+#main-menu .status-split .status-panel-art:not(:first-child) {
+    display: block;
+    width: var(--krilo);
+}
+#main-menu .status-split .status-right { left: auto; }
+#main-menu .status-split .status-field { padding-inline: 59% 3%; }
+#main-menu .status-split button.status-field:first-of-type { padding-inline: 50% 10%; }
+#main-menu .status-split button.status-field:nth-last-child(2) { grid-column: 4; padding-inline: 54% 4%; }
+#main-menu .status-split button.status-field:last-child { padding-inline: 49% 10%; }
+#main-menu button.status-field:active { background-color: #7fffd42b; }
+#main-menu button.status-field:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+#main-menu button.status-field:active .status-value { scale: .92; }
+#main-menu .status-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+#main-menu .status-value {
+    color: #ffdb77;
+    font-size: clamp(14px, 4.5vw, 19px);
+    font-size: min(19px, 36cqi, calc(146cqi / var(--digits, 3)));
+    font-weight: 900;
     line-height: 1;
-    transform: translateY(-50%);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 2px #010c25;
+    transition: scale .14s;
 }
-
-#main-menu .ducats-pill .status-value {
-    left: calc(100% - 4px);
-    transform-origin: left center;
+#main-menu #meni-tokeni { color: #86f5bc; }
+#main-menu #meni-online { color: #83e7ff; }
+#main-menu #meni-chat { color: #ffe9c0; }
+#main-menu #meni-chat.nove-poruke {
+    min-width: 1.65em;
+    padding: .25em;
+    border-radius: 1em;
+    background: #c13560;
+    color: white;
 }
-
-#main-menu .tokens-pill .status-value,
-#main-menu .online-pill .status-value {
-    right: calc(100% - 4px);
-    transform-origin: right center;
-}
-
-/* Vrednost najpre ostaje iza medaljona, zatim klizi iz njegove ivice. */
-#main-menu .ducats-pill .status-value.status-value-pending {
-    opacity: 0;
-    transform: translate(-12px, -50%) scale(0.9);
-}
-
-#main-menu .tokens-pill .status-value.status-value-pending,
-#main-menu .online-pill .status-value.status-value-pending {
-    opacity: 0;
-    transform: translate(12px, -50%) scale(0.9);
-}
-
-#main-menu .ducats-pill .status-value.status-value-reveal {
-    animation: statusValueRevealRight 440ms cubic-bezier(0.22, 0.9, 0.32, 1) both;
-}
-
-#main-menu .tokens-pill .status-value.status-value-reveal,
-#main-menu .online-pill .status-value.status-value-reveal {
-    animation: statusValueRevealLeft 440ms cubic-bezier(0.22, 0.9, 0.32, 1) both;
-}
-
-
-@keyframes statusValueRevealRight {
-    from {
-        opacity: 0;
-        transform: translate(-12px, -50%) scale(0.9);
-    }
-    to {
-        opacity: 1;
-        transform: translate(0, -50%) scale(1);
-    }
-}
-
-@keyframes statusValueRevealLeft {
-    from {
-        opacity: 0;
-        transform: translate(12px, -50%) scale(0.9);
-    }
-    to {
-        opacity: 1;
-        transform: translate(0, -50%) scale(1);
-    }
+#main-menu .status-value-pending { opacity: 0; }
+#main-menu .status-value-reveal { animation: statusValueReveal .34s ease-out both; }
+@keyframes statusValueReveal {
+    from { opacity: .45; transform: translateY(2px) scale(.94); }
+    60% { transform: scale(1.05); }
+    to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -13643,9 +13632,21 @@ body[data-tema] #podesavanja-screen .settings-secondary-actions .menu-btn i {
     translate: 0 -3mm;
 }
 
-/* Samo tri male statusne ikone (Riznica, Tokeni, Igrači uživo) podignute su 4 mm. */
+/* Body već izuzima prostor kamere. Ako WebView prijavi nulu,
+   na telefonu ostavljamo rezervu od 38 px od fizičke ivice. */
+#main-menu {
+    --meni-vrh: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    padding-top: max(8px, 38px - var(--meni-vrh), var(--kamera-vrh, 0px) + 8px - var(--meni-vrh));
+}
 #main-menu > .status-bar {
-    translate: 0 -4mm;
+    margin-block: 0 auto;
+}
+#main-menu > .top-header-menu {
+    margin-top: clamp(22px, 4vh, 38px);
+    justify-content: space-around;
+}
+#main-menu > .icon-menu-row {
+    margin-bottom: auto;
 }
 
 /* ========================================================
@@ -15519,7 +15520,7 @@ body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-oznaka-grada {
     transition: font-size 120ms ease-out, opacity 120ms ease-out;
 }
 
-.put-reljef, .put-reljef-status:not(:empty) {
+.put-prosiri, .put-zum button, .put-reljef, .put-reljef-status:not(:empty) {
     position: absolute;
     z-index: 2;
     top: 6px;
@@ -15542,6 +15543,71 @@ body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-oznaka-grada {
     border-color: #7dffd9;
 }
 .put-reljef-status:not(:empty) { top: 44px; pointer-events: none; }
+.put-prosiri { left: 7px; right: auto; padding: 4px 8px; }
+.put-prosiri path:last-child, .put-zum,
+.put-prijatelji.bez-prijatelja:not([hidden]) { display: none; }
+body[data-tema] #kvartalni-nivo-screen .put-ceo-ekran {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: #042465;
+    overflow: hidden;
+    --put-vrh: max(12px, env(safe-area-inset-top), var(--safe-area-inset-top, 0px));
+    --put-dno: max(12px, env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px));
+}
+body[data-tema] #kvartalni-nivo-screen .put-ceo-ekran .put-oko-sveta-route-card {
+    height: 100%;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+}
+body[data-tema] #kvartalni-nivo-screen .put-ceo-ekran .put-oko-sveta-route-heading,
+body[data-tema] #kvartalni-nivo-screen .put-ceo-ekran .put-oko-sveta-route-footer,
+.put-ceo-ekran .put-prosiri path:first-child { display: none; }
+.put-ceo-ekran .put-prosiri path:last-child { display: block; }
+.put-ceo-ekran :is(.put-prosiri, .put-reljef) {
+    top: var(--put-vrh);
+    min-height: 44px;
+    padding-inline: 12px;
+}
+.put-ceo-ekran .put-reljef-status:not(:empty) { top: calc(var(--put-vrh) + 48px); }
+.put-ceo-ekran .put-zum {
+    display: grid;
+    gap: 6px;
+    position: absolute;
+    right: 9px;
+    bottom: calc(var(--put-dno) + 68px);
+    z-index: 2;
+}
+.put-ceo-ekran .put-zum button {
+    position: static;
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    font-size: 22px;
+}
+.put-zum button:disabled { opacity: .55; }
+.put-ceo-ekran .put-prijatelji:not([hidden]) {
+    position: absolute;
+    display: flex;
+    inset: auto 8px var(--put-dno);
+    z-index: 2;
+    border-radius: 18px;
+    background: #08294bef;
+    padding: 6px;
+    box-shadow: 0 3px 12px #03152d55;
+}
+.put-ceo-ekran .put-prijatelji.bez-prijatelja:not([hidden]) {
+    display: flex;
+    right: auto;
+    min-height: 44px;
+}
 .put-prijatelji-mapa {
     position: absolute;
     inset: 0;

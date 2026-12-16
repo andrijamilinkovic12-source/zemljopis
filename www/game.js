@@ -2315,7 +2315,8 @@ const StatusBarMotion = {
         const vrednosti = [
             document.getElementById('meni-dukati'),
             document.getElementById('meni-tokeni'),
-            document.getElementById('meni-online')
+            document.getElementById('meni-online'),
+            document.getElementById('meni-chat')
         ].filter(Boolean);
         if (!vrednosti.length) return;
 
@@ -2352,7 +2353,10 @@ const StatusBarMotion = {
         this.inicijalizovano = true;
 
         document.querySelectorAll('.status-value').forEach((value) => {
+            const prilagodiBroj = () => value.style.setProperty('--digits', Math.max(3, value.textContent.trim().length));
+            prilagodiBroj();
             const observer = new MutationObserver(() => {
+                prilagodiBroj();
                 if (this.ulazakUToku && value.classList.contains('status-value-pending')) return;
                 this.reanimate(value);
             });

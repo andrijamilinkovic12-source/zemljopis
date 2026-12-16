@@ -9,7 +9,7 @@
     };
 
     const GLAVNI_MENI_SELEKTORI = [
-        '#main-menu .status-icon',
+        '#main-menu .status-panel-art',
         '#main-menu .top-menu-icon',
         '#main-menu .rank-icon-bg',
         '#main-menu .big-mode-icon',

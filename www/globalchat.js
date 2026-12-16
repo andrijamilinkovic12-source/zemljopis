@@ -8,6 +8,7 @@ const GlobalChatManager = {
     slanjeUToku: false,
     status: null,
     poruke: [],
+    neprocitane: new Set(),
     utisaniPlayerIds: new Set(),
 
     init: function() {
@@ -24,6 +25,25 @@ const GlobalChatManager = {
         }
         this.azurirajBrojacZnakova();
         this.azurirajStanjePisanja();
+        document.addEventListener('visibilitychange', () => {
+            if (this.chatJeVidljiv()) this.oznaciProcitano();
+        });
+    },
+
+    chatJeVidljiv: function() {
+        return !document.hidden && document.getElementById('global-chat-screen')?.classList.contains('active');
+    },
+
+    osveziBrojPoruka: function() {
+        const broj = document.getElementById('meni-chat');
+        if (!broj) return;
+        broj.textContent = String(this.neprocitane.size);
+        broj.classList.toggle('nove-poruke', this.neprocitane.size > 0);
+    },
+
+    oznaciProcitano: function() {
+        this.neprocitane.clear();
+        this.osveziBrojPoruka();
     },
 
     poveziSokete: function(socket) {
@@ -40,11 +60,15 @@ const GlobalChatManager = {
 
         socket.on('novaGlobalnaPoruka', (poruka) => {
             if (!poruka || !poruka.id || !poruka.playerId) return;
-            if (!this.poruke.some(postojeca => postojeca.id === poruka.id)) {
-                this.poruke.push(poruka);
-                this.poruke = this.poruke.slice(-50);
+            if (this.poruke.some(postojeca => postojeca.id === poruka.id)) return;
+            this.poruke.push(poruka);
+            if (this.poruke.length > 75) this.neprocitane.delete(this.poruke.shift().id);
+            const utisan = this.jeIgracUtisan(poruka.playerId);
+            if (!utisan && poruka.playerId !== this.mojPlayerId() && !this.chatJeVidljiv()) {
+                this.neprocitane.add(poruka.id);
             }
-            if (!this.jeIgracUtisan(poruka.playerId)) this.prikaziPorukuUUI(poruka);
+            this.osveziBrojPoruka();
+            if (!utisan) this.prikaziPorukuUUI(poruka);
         });
 
         socket.on('chatStatusAzuriran', (status) => {
@@ -116,6 +140,7 @@ const GlobalChatManager = {
             }
             this.prikaziIntro(() => {
                 UIManager.prikaziEkran('global-chat-screen');
+                if (this.chatJeVidljiv()) this.oznaciProcitano();
                 this.pokreniBlagiUlazakUSobu();
                 this.azurirajStanjePisanja();
                 requestAnimationFrame(() => this.azurirajBrojacZnakova());

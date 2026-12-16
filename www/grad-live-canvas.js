@@ -118,8 +118,14 @@
             ctx.drawImage(images.lights, 0,380,941,620);
             ctx.globalAlpha = 1;
         }
+        const level = Math.round(night * 64);
+        if (level !== lastLight) {
+            lastLight = level;
+            canvas.dispatchEvent(new Event('scene-light', {bubbles: true}));
+        }
     }
 
+    let lastLight = -1;
     function tick(now) {
         if (previous === null) previous = now;
         elapsed += now-previous;
@@ -129,6 +135,7 @@
     }
 
     function hide() {
+        lastLight = -1;
         screen = null;
         cancelAnimationFrame(request);
         request = 0;

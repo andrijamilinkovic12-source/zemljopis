@@ -7,8 +7,9 @@
     <title>ZEMLJOPIS</title>
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v7.png" media="(orientation: portrait)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
-    <link rel="stylesheet" href="style.css?v=120">
-    <script defer src="splash-live.js?v=3"></script>
+    <link rel="stylesheet" href="style.css?v=123">
+    <script defer src="clay-props.js?v=1"></script>
+    <script defer src="splash-live.js?v=5"></script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&amp;display=swap" media="print" onload="this.media='all'">
 </head>
@@ -21,6 +22,7 @@
                 <div class="splash-medallion">
                     <img class="splash-brand-fallback" src="assets/zemljopis-splash-logo-clay-3d-v5.png" width="512" height="512" alt="" fetchpriority="high" decoding="async">
                     <canvas id="splash-logo-canvas" class="splash-logo-canvas"></canvas>
+                    <clay-compass data-model="world"></clay-compass>
                 </div>
             </div>
             <div class="splash-logo" role="img" aria-label="Zemljopis">
@@ -28,7 +30,7 @@
                 <span style="--i:2" class="icon-letter"><img class="logo-river-e" src="assets/zemljopis-e-clay-3d.png" width="192" height="128" alt="" decoding="async"></span>
                 <span style="--i:3" class="icon-letter custom-m"><img class="logo-mountains-m" src="assets/zemljopis-m-clay-3d.png" width="192" height="118" alt="" decoding="async"></span>
                 <span style="--i:4" class="icon-letter logo-lj"></span>
-                <span style="--i:5" class="icon-letter custom-o"><img class="logo-globe-o" src="assets/zemljopis-o-clay-3d.png" width="192" height="192" alt="" decoding="async"></span>
+                <span style="--i:5" class="icon-letter custom-o"><clay-compass data-model="world" class="logo-globe-o" aria-hidden="true"></clay-compass></span>
                 <span style="--i:6" class="icon-letter logo-p"></span>
                 <span style="--i:7" class="icon-letter logo-i"></span>
                 <span style="--i:8" class="icon-letter logo-s"></span>
@@ -104,7 +106,7 @@
 
                 <button type="button" class="profile-setup-submit napred-ikona" id="profil-setup-submit" onclick="PodesavanjaManager.registrujObavezniProfil()">
                     <span class="profile-setup-enter">Uđi kao gost</span>
-                    <span class="profile-setup-check"><img loading="lazy" class="lupa-ikona" src="assets/lupa-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> Provera imena...</span>
+                    <span class="profile-setup-check"><img loading="lazy" class="lupa-ikona" src="assets/splash-predmet-detail.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> Provera imena...</span>
                 </button>
             </div>
         </div>
@@ -210,7 +212,7 @@
             <div class="sub-modes-row">
                 <div class="sub-mode-wrapper" onclick="Game.pokreniIgru('solo')">
                     <button class="sub-mode-btn solo-btn" aria-label="Solo">
-                        <img loading="lazy" class="sub-mode-icon solo-mode-icon" src="assets/mode-solo-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+                        <clay-compass data-model="solo" class="sub-mode-icon solo-mode-icon" aria-hidden="true"><img src="assets/mode-solo-clay-3d-navy-v3.png" alt=""></clay-compass>
                     </button>
                 </div>
 
@@ -225,7 +227,7 @@
 
         <div class="icon-menu-row">
             <button class="circle-btn daily-challenge-btn" onclick="DnevniIzazovManager.otvoriEkran()" title="Dnevni izazov" aria-label="Dnevni izazov">
-                <img loading="lazy" class="daily-challenge-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+                <clay-compass data-model="daily" class="daily-challenge-icon" aria-hidden="true"><img src="assets/daily-challenge-clay-3d-navy-v3.png" alt=""></clay-compass>
             </button>
             
             <button class="circle-btn treasury-btn" onclick="RiznicaManager.otvoriEkran()" title="Riznica" aria-label="Riznica">
@@ -588,7 +590,7 @@
 
     <div id="dnevni-izazov-screen" class="screen">
         <div class="menu-pattern">
-            <img loading="lazy" class="pattern-icon pattern-img pattern-accent-gold dnevni-pattern-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async" style="top: 13%; left: 50%; font-size: 6.4rem; transform: translateX(-50%); --pattern-opacity: 0.18;">
+            <clay-compass data-model="daily" class="pattern-icon pattern-img pattern-accent-gold dnevni-pattern-icon" style="top: 13%; left: 50%; font-size: 6.4rem; transform: translateX(-50%); --pattern-opacity: 0.18;" aria-hidden="true"><img src="assets/daily-challenge-clay-3d-navy-v3.png" alt=""></clay-compass>
         </div>
         
         <h2 class="dnevni-title">Dnevni Izazov</h2>
@@ -699,7 +701,7 @@
             <div class="kviz-lobby-actions">
                 <button id="kviz-match-btn" class="kviz-primary-btn" type="button" onclick="KvizManager.traziMec()">
                     <span class="kviz-duel-start"><i class="munja-ikona" aria-hidden="true"></i> ZAPOČNI DUEL <span class="kviz-cost">1 <img src="assets/status-tokeni-clay-3d-v2.png" alt="token" loading="lazy" decoding="async"></span></span>
-                    <span class="kviz-duel-search"><img loading="lazy" class="lupa-ikona" src="assets/lupa-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> TRAŽIMO...</span>
+                    <span class="kviz-duel-search"><img loading="lazy" class="lupa-ikona" src="assets/splash-predmet-detail.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> TRAŽIMO...</span>
                 </button>
                 <button id="kviz-cancel-btn" class="kviz-secondary-btn otkazi-dugme" type="button" onclick="KvizManager.otkaziCekanje()" hidden>
                     Odustani od čekanja
@@ -927,7 +929,7 @@
             <div class="door-panel-content" aria-hidden="true">
                 <div class="door-word-slice door-word-right">
                     <span class="door-logo-letter door-logo-icon logo-j" data-door-hide-cirilica="true"></span>
-                    <span class="door-logo-letter door-logo-icon door-logo-o"><img loading="lazy" class="logo-globe-o" src="assets/zemljopis-o-clay-3d.png" width="192" height="192" alt="" decoding="async"></span>
+                    <span class="door-logo-letter door-logo-icon door-logo-o"><clay-compass data-model="world" class="logo-globe-o" aria-hidden="true"></clay-compass></span>
                     <span class="door-logo-letter door-logo-icon logo-p"></span>
                     <span class="door-logo-letter door-logo-icon logo-i"></span>
                     <span class="door-logo-letter door-logo-icon logo-s"></span>
@@ -942,8 +944,8 @@
         </div>
         <div class="door-stage" role="status" aria-live="polite">
             <div class="door-mode-assembly" aria-hidden="true">
-                <span class="door-mode-half door-mode-half-left"><img loading="lazy" class="door-mode-icon" src="assets/mode-solo-clay-3d-navy-v3.png" alt="" decoding="async"></span>
-                <span class="door-mode-half door-mode-half-right"><img loading="lazy" class="door-mode-icon" src="assets/mode-solo-clay-3d-navy-v3.png" alt="" decoding="async"></span>
+                <span class="door-mode-half door-mode-half-left"><clay-compass data-model="solo" class="door-mode-surface" aria-hidden="true"><img class="door-mode-icon" src="assets/mode-solo-clay-3d-navy-v3.png" alt=""></clay-compass></span>
+                <span class="door-mode-half door-mode-half-right"><clay-compass data-model="solo" class="door-mode-surface" aria-hidden="true"><img class="door-mode-icon" src="assets/mode-solo-clay-3d-navy-v3.png" alt=""></clay-compass></span>
             </div>
             <div class="door-loading-copy">
                 <span class="door-text">PRIPREMA</span>
@@ -1029,7 +1031,7 @@
             <div class="uvod-medaljon dnevni-intro-hero" aria-hidden="true">
                 <span class="dnevni-intro-orbit dnevni-intro-orbit-left"></span>
                 <span class="dnevni-intro-orbit dnevni-intro-orbit-right"></span>
-                <img loading="lazy" class="dnevni-intro-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" decoding="async">
+                <clay-compass data-model="daily" class="dnevni-intro-icon" aria-hidden="true"><img src="assets/daily-challenge-clay-3d-navy-v3.png" alt=""></clay-compass>
             </div>
             <div class="uvod-stavke dnevni-intro-stats" aria-hidden="true">
                 <span class="dnevni-intro-stat"><img loading="lazy" src="assets/stoperica-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>60 SEKUNDI</small></span>
@@ -1076,7 +1078,7 @@
                 <img loading="lazy" class="kvartalni-nivo-intro-icon" src="assets/put-oko-sveta-clay-3d-navy-v2.png" alt="" decoding="async">
             </div>
             <div class="kvartalni-nivo-intro-actions" aria-hidden="true">
-                <span class="kvartalni-nivo-intro-action"><img loading="lazy" src="assets/put-moj-kompas-clay-3d.png" alt="" decoding="async"><small>MOJ PUT</small></span>
+                <span class="kvartalni-nivo-intro-action"><clay-compass data-model="travel" aria-hidden="true"></clay-compass><small>MOJ PUT</small></span>
                 <span class="kvartalni-nivo-intro-action"><img loading="lazy" src="assets/put-rekordi-clay-3d.png" alt="" decoding="async"><small>REKORDI</small></span>
                 <span class="kvartalni-nivo-intro-action"><img loading="lazy" src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async"><small>SLAVNI</small></span>
             </div>
@@ -1291,7 +1293,7 @@
         <source src="bg-music.mp3" type="audio/mpeg">
     </audio>
 
-    <script src="bazapodataka.js"></script>
+    <script src="bazapodataka.js?v=3"></script>
     <script src="kosovo-poruka.js?v=4"></script>
     <script src="toplista.js?v=4"></script>
     <script src="auth.js?v=2"></script>
@@ -1304,13 +1306,13 @@
     <script src="sobaprijatelja.js?v=2"></script>
     <script src="category-icons.js?v=3"></script>
     <script src="clay-theme-3d.js"></script>
-    <script src="dnevniizazov.js?v=6"></script>
-    <script src="kvartalninivo.js?v=14"></script>
-    <script src="zemljopis-kviz.js?v=6"></script>
+    <script src="dnevniizazov.js?v=8"></script>
+    <script src="kvartalninivo.js?v=15"></script>
+    <script src="zemljopis-kviz.js?v=9"></script>
     <script src="vendor/socket.io.min.js?v=4.8.3"></script>
     <script src="keyboard.js?v=4"></script>
     <script src="efekti-pobede.js?v=6"></script>
-    <script src="managers.js?v=19"></script>
+    <script src="managers.js?v=21"></script>
     <script src="globalchat.js"></script>
     <script src="sinhronizacija.js"></script>
     <script src="asset-preloader.js?v=19"></script>
@@ -1369,17 +1371,17 @@
             window.ZemljopisIntro.izaberiCitat();
         }
     </script>
-    <script src="drzava-live-canvas.js?v=6"></script>
-    <script src="grad-live-canvas.js?v=5"></script>
+    <script src="drzava-live-canvas.js?v=7"></script>
+    <script src="grad-live-canvas.js?v=6"></script>
     <script src="planina-live-canvas.js?v=1"></script>
     <script src="reka-lily-tracks.js?v=1"></script>
     <script src="reka-live-canvas.js?v=4"></script>
     <script src="assets/zivotinja-clay/layout.js?v=3"></script>
     <script src="zivotinja-live-canvas.js?v=6"></script>
-    <script src="predmet-live-canvas.js?v=2"></script>
-    <script src="theme-live-png.js?v=25"></script>
+    <script src="predmet-live-canvas.js?v=3"></script>
+    <script src="theme-live-png.js?v=27"></script>
     <script type="module" src="splash-logo-3d.js?v=5"></script>
-    <script src="game.js?v=9"></script>
+    <script src="game.js?v=11"></script>
 
     <script>
         let izabraniPrijateljiZaSobu = [];

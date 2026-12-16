@@ -1686,6 +1686,13 @@ const Game = {
         return `<span class="player-identity${igrac.isMe ? ' is-me' : ''}"><span data-zadrzi-izvorno-pismo="true">${this.escapeHtml(igrac.ime)}</span></span>`;
     },
 
+    odgovorZaRezimeHtml: function(odg) {
+        const tacno = odg.boja === 'green' || odg.boja === 'yellow';
+        const args = [odg.kategorijaId, tacno, odg.odgovor, this.zadatoSlovo];
+        const tekst = this.escapeHtml(this.formatirajTekst(UIManager.odgovorZaPrikaz(...args)));
+        return `<span class="kosovo-rezime-odgovor">${tekst}</span>${UIManager.oznakaGradaHtml(...args)}`;
+    },
+
     prikaziRezimeRunde: function(pregledIgraca, tacnihOveRunde, vremenskiPlan = {}) {
         UIManager.prikaziEkran('round-summary-screen');
         
@@ -1751,7 +1758,7 @@ const Game = {
                     soloListaHtml += `
                         <div class="solo-answer-row ${tacno ? 'is-correct' : 'is-wrong'} ${jeKosovoRezime ? 'is-kosovo-special' : ''}">
                             <span class="solo-answer-category">${kategorijaHtml}</span>
-                            <span class="solo-answer-value kosovo-rezime-vrednost" data-kategorija="${odg.kategorijaId}"><span class="kosovo-rezime-odgovor">${odg.odgovor}</span></span>
+                            <span class="solo-answer-value kosovo-rezime-vrednost" data-kategorija="${odg.kategorijaId}">${this.odgovorZaRezimeHtml(odg)}</span>
                             ${jeKosovoRezime
                                 ? '<span class="solo-answer-status kosovo-zero-status" aria-label="0 poena"><span>0</span></span>'
                                 : `<span class="solo-answer-status" aria-label="${tacno ? 'Tačno' : 'Netačno'}">
@@ -1795,7 +1802,7 @@ const Game = {
                 listHtml += `
                     <div class="round-answer-row ${jeKosovoRezime ? 'is-kosovo-special' : ''}" style="display: flex; justify-content: space-between; align-items: center; padding: min(0.35rem, 0.7vh) 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
                         <span class="round-answer-category" style="font-size: min(0.65rem, 1.3vh); color: #a0aec0; width: 30%; text-transform: uppercase;">${kategorijaHtml}</span>
-                        <span class="round-answer-value kosovo-rezime-vrednost" data-kategorija="${odg.kategorijaId}" style="font-size: min(0.85rem, 1.7vh); font-weight: 800; color: ${colorHex}; flex: 1; min-width: 0; text-align: left; padding-left: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden;"><span class="kosovo-rezime-odgovor">${odg.odgovor}</span></span>
+                        <span class="round-answer-value kosovo-rezime-vrednost" data-kategorija="${odg.kategorijaId}" style="font-size: min(0.85rem, 1.7vh); font-weight: 800; color: ${colorHex}; flex: 1; min-width: 0; text-align: left; padding-left: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden;">${this.odgovorZaRezimeHtml(odg)}</span>
                         <span class="round-answer-status ${jeKosovoRezime ? 'kosovo-zero-status' : ''}" aria-label="${jeKosovoRezime ? '0 poena' : statusBadge}" style="font-size: min(0.72rem, 1.45vh); font-weight: 800; color: ${jeKosovoRezime ? '#f5af19' : colorHex}; background: ${jeKosovoRezime ? 'rgba(245,175,25,0.12)' : 'rgba(0,0,0,0.3)'}; padding: min(0.15rem, 0.3vh) min(0.3rem, 0.6vw); border-radius: 6px;">${statusBadge}</span>
                     </div>
                 `;

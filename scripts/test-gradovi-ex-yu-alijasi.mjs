@@ -14,10 +14,11 @@ const scenariji = [
     { grad: 'KOPAR', slovo: 'K', unosi: ['Kopar', 'Koper', 'Копар', 'Копер'] },
     { grad: 'BANJA LUKA', slovo: 'B', unosi: ['Banja Luka', 'Banjaluka', 'Бања Лука'] },
     { grad: 'BIJELO POLJE', slovo: 'B', unosi: ['Bijelo Polje', 'BijeloPolje', 'Belo Polje', 'Бијело Поље'] },
+    { grad: 'HERCEG NOVI', slovo: 'H', unosi: ['Herceg Novi', 'HercegNovi', 'Херцег Нови', 'Херцегнови'] },
     { grad: 'NIKŠIĆ', slovo: 'N', unosi: ['Nikšić', 'Niksic', 'Никшић'] },
     { grad: 'LJUBLJANA', slovo: 'LJ', unosi: ['Ljubljana', 'Љубљана'] },
     { grad: 'KRŠKO', slovo: 'K', unosi: ['Krško', 'Krsko', 'Кршко'] },
-    { grad: 'PULA-POLA', slovo: 'P', unosi: ['Pula', 'Pula-Pola'] },
+    { grad: 'PULA', slovo: 'P', unosi: ['Pula', 'Pula-Pola'] },
     { grad: 'ČAČAK', slovo: 'Č', unosi: ['Čačak', 'Cacak', 'Чачак'] },
     { grad: 'NIŠ', slovo: 'N', unosi: ['Niš', 'Nis', 'Ниш'] },
     { grad: 'ČRNOMELJ', slovo: 'Č', unosi: ['Črnomelj', 'Crnomelj', 'Чрномељ'] }

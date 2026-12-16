@@ -1249,11 +1249,11 @@ const KVIZ_RUNDE = [
                 objasnjenje: 'Argentina je država, dok su Evropa, Azija i Afrika kontinenti.', poeni: 2
             },
             {
-                id: 'ostrva-grad', kategorija: 'DRŽAVE I GRADOVI',
-                pitanje: 'Tri pojma su hrvatska ostrva, a jedan je grad.',
+                id: 'ostrva-grad', kategorija: 'OSTRVA I GRADOVI',
+                pitanje: 'Koji od ovih naziva ne označava ostrvo u Hrvatskoj?',
                 uputstvo: 'Odaberi uljeza.', trajanjeMs: 25000,
                 opcije: ['Hvar', 'Brač', 'Krk', 'Zadar'], uljezIndeks: 3,
-                objasnjenje: 'Zadar je grad, dok su Hvar, Brač i Krk ostrva.', poeni: 2
+                objasnjenje: 'Zadar je grad na kopnu. Hvar, Brač i Krk su ostrva. Hvar i Krk su i imena gradova.', poeni: 2
             },
             {
                 id: 'mora-reka', kategorija: 'REKE',
@@ -2866,6 +2866,18 @@ const kategorijeKvizBaze = {
     'BILJKE': 'biljka', 'ŽIVOTINJE': 'zivotinja', 'PREDMETI': 'predmet'
 };
 
+// Razlikuj gradove čija se imena razlikuju samo po kvačicama (Ruše i Ruse).
+// Varijante istog grada, npr. Kopar i Koper, i dalje dele isti ključ.
+function kljucGradaZaKviz(naziv) {
+    const rec = BazaPodataka.presloviULatinicu(String(naziv).trim().toUpperCase().normalize('NFC'));
+    const { tacni } = BazaPodataka.indeksPojmova('grad');
+    const bezKvacica = BazaPodataka.normalizujBezDijakritika(rec);
+    const kljuc = x => BazaPodataka.dozvoljeniKanonskiOblici.grad[x] || x;
+    const grad = kljuc(tacni.get(rec) || tacni.get(bezKvacica) || rec);
+    if (tacni.has(bezKvacica) && grad !== kljuc(tacni.get(bezKvacica))) return grad.toLowerCase();
+    return normalizujKvizTekst(grad);
+}
+
 function kljucZaTrojku(pitanje, unos) {
     const tekst = normalizujKvizTekst(unos);
     if (!tekst) return '';
@@ -2887,7 +2899,7 @@ function kljucZaTrojku(pitanje, unos) {
         if (primer && (!oblik || normalizujKvizTekst(oblik) !== tekst)) {
             return normalizujKvizTekst(BazaPodataka.alijasi[kategorija]?.[primer.toUpperCase()] || primer);
         }
-        if (oblik) return normalizujKvizTekst(kljuc);
+        if (oblik) return kategorija === 'grad' ? kljucGradaZaKviz(kljuc) : normalizujKvizTekst(kljuc);
     }
 
     // Za dodatne oblasti (npr. jezera) merodavan je skup odgovora samog pitanja.
@@ -2913,7 +2925,10 @@ function tacanKvizTekst(tip, pitanje, unos) {
     if (tip === 'anagram') return tekst === normalizujKvizTekst(pitanje.resenje || pitanje.prihvaceni?.[0]);
     const odgovori = pitanje.prihvaceni || [];
     const prihvaceni = new Set(odgovori.map(normalizujKvizTekst));
-    if (prihvaceni.has(tekst)) return true;
+    if (prihvaceni.has(tekst)) {
+        return pitanje.kategorija !== 'GRADOVI' ||
+            odgovori.some(x => kljucGradaZaKviz(x) === kljucGradaZaKviz(unos));
+    }
 
     // Malina je zaseban odgovor, čak i kad se od masline razlikuje za jedno slovo.
     const kategorija = kategorijeKvizBaze[pitanje.kategorija];

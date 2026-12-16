@@ -1,7 +1,10 @@
 {
   "appId": "com.zemljopis.app",
-  "appName": "ZEMLJOPIS",
+  "appName": "Zemljopis",
   "webDir": "www",
+  "plugins": {
+    "SystemBars": { "hidden": true }
+  },
   "server": {
     "url": "https://zemljopis.onrender.com",
     "cleartext": false

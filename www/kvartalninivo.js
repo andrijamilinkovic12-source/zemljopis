@@ -682,7 +682,7 @@ const KvartalniNivoManager = {
         let html = `
             <div class="kvartal-main-tabs" role="tablist" aria-label="Put oko sveta">
                 <button type="button" class="menu-btn kvartal-tab ${this.aktivniTab === 'sezona' || this.aktivniTab === 'istrazivaci' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniTab('sezona')">
-                    <img src="assets/put-moj-kompas-clay-3d.png" alt="" decoding="async">Moj put
+                    <clay-compass data-model="travel" aria-hidden="true"></clay-compass>Moj put
                 </button>
                 <button type="button" class="menu-btn kvartal-tab ${this.aktivniTab === 'svaVremena' ? 'active' : ''}" onclick="KvartalniNivoManager.promeniTab('svaVremena')">
                     <img src="assets/put-rekordi-clay-3d.png" alt="" decoding="async">Rekordi

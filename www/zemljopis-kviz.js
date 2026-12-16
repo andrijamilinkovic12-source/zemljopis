@@ -710,6 +710,21 @@ const KvizManager = {
         });
     },
 
+    nazivZaResenje(naziv) {
+        const runda = this.aktivnaRunda;
+        if (!naziv || runda?.kategorija !== 'GRADOVI' || runda.tip === 'spojnice') return naziv;
+        const slovo = runda.pitanje?.match(/na slovo ([A-ZČĆŽŠĐ]+)/i)?.[1];
+        return UIManager.odgovorZaPrikaz('grad', true, naziv, slovo);
+    },
+
+    dodajOznakuGrada(element, naziv) {
+        const runda = this.aktivnaRunda;
+        if (!naziv || runda?.kategorija !== 'GRADOVI' || runda.tip === 'spojnice') return;
+        const slovo = runda.pitanje?.match(/na slovo ([A-ZČĆŽŠĐ]+)/i)?.[1];
+        const oznaka = UIManager.oznakaGradaHtml('grad', true, naziv, slovo);
+        if (oznaka) element.insertAdjacentHTML('beforeend', oznaka);
+    },
+
     prikaziPovratneInformacije: function(podaci) {
         const okvir = document.getElementById('kviz-pauza-povratna');
         if (!okvir) return false;
@@ -752,13 +767,15 @@ const KvizManager = {
                     element.appendChild(oznaka);
                 }
                 const odgovor = document.createElement('b');
-                odgovor.textContent = stavka.odgovor || '—';
+                odgovor.textContent = (tacno ? this.nazivZaResenje(stavka.odgovor) : stavka.odgovor) || '—';
+                if (tacno) this.dodajOznakuGrada(odgovor, stavka.resenje || stavka.odgovor);
                 element.append(ikona, odgovor);
                 if (!tacno && stavka.resenje) {
                     const strelica = document.createElement('em');
                     strelica.textContent = '→';
                     const resenje = document.createElement('strong');
-                    resenje.textContent = stavka.resenje;
+                    resenje.textContent = this.nazivZaResenje(stavka.resenje);
+                    this.dodajOznakuGrada(resenje, stavka.resenje);
                     element.append(strelica, resenje);
                 }
                 stavke.appendChild(element);
@@ -785,7 +802,7 @@ const KvizManager = {
             objasnjenje: 'Složi ispretumbana slova u tačan pojam. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
         },
         uljez: {
-            naziv: 'PRONAĐI ULJEZA', kratko: 'Uljez', slika: 'lupa-clay-3d.png', varijanta: 'odd',
+            naziv: 'PRONAĐI ULJEZA', kratko: 'Uljez', slika: 'splash-predmet-detail.png', varijanta: 'odd',
             objasnjenje: 'Od četiri ponuđena pojma pronađi onaj koji ne pripada istoj grupi kao ostala tri. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
         },
         misterija: {
@@ -1253,10 +1270,21 @@ const KvizManager = {
         naslov.textContent = 'REŠENJE';
         const tekst = document.createElement('span');
 
-        if (tip === 'brzopotezne') tekst.textContent = `Prihvaćeni pojmovi: ${(resenje.prihvaceni || []).join(', ')}.`;
+        if (tip === 'brzopotezne') {
+            tekst.textContent = 'Prihvaćeni pojmovi: ';
+            (resenje.prihvaceni || []).forEach((naziv, i) => {
+                tekst.append((i ? ', ' : '') + this.nazivZaResenje(naziv));
+                this.dodajOznakuGrada(tekst, naziv);
+            });
+            tekst.append('.');
+        }
         else if (tip === 'spojnice') tekst.textContent = (resenje.parovi || []).map(par => `${par.levo} — ${par.desno}`).join(' · ');
         else if (tip === 'uljez') tekst.textContent = `${resenje.uljez || ''}. ${resenje.objasnjenje || ''}`;
-        else if (tip === 'misterija' || tip === 'emoji' || tip === 'anagram') tekst.textContent = `Odgovor: ${resenje.odgovor || ''}.`;
+        else if (tip === 'misterija' || tip === 'emoji' || tip === 'anagram') {
+            tekst.textContent = `Odgovor: ${this.nazivZaResenje(resenje.odgovor) || ''}`;
+            this.dodajOznakuGrada(tekst, resenje.odgovor);
+            tekst.append('.');
+        }
         else if (tip === 'pikado') {
             tekst.textContent = `Zlatni pin pokazuje gde se nalazi ${resenje.grad || 'traženo mesto'}.`;
             const mapa = kontejner.querySelector('.kviz-map-picker');

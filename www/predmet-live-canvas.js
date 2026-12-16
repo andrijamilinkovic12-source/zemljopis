@@ -105,9 +105,9 @@
         if (!loading) loading = Promise.all([
             loadImage('assets/theme-live-v2/predmet.png'),loadImage(root+'window.png'),
             loadImage(root+'lamplight.png'),globeRenderer(),
-            loadImage(root+'shelf-smoke.png'),loadImage(root+'shelf-compass.png'),loadImage(root+'shelf-snow.png')
-        ]).then(([room,sky,lamp,globe,smoke,compass,snow]) => {
-            assets={room,sky,lamp,globe,smoke,compass,snow};
+            loadImage(root+'shelf-smoke.png'),loadImage(root+'shelf-snow.png')
+        ]).then(([room,sky,lamp,globe,smoke,snow]) => {
+            assets={room,sky,lamp,globe,smoke,snow};
             return true;
         }).catch(() => {loading=null; return false;});
         return loading;
@@ -129,9 +129,6 @@
         ctx.drawImage(assets.room,0,0);
         if (seconds > 0) {
             drawShelf(assets.smoke, 61,557,125,86,10,60, (seconds%10)*6);
-            const swing = seconds*tau/12;
-            const angle = 18*Math.sin(swing) + 5*Math.sin(2*swing);
-            drawShelf(assets.compass, 165,442,99,102,7,49, 24+angle);
             const snowPose = (seconds%75)*64/75;
             // Between the last refreeze and the next thaw the poster is exact.
             if (snowPose > 2 && snowPose < 52) {

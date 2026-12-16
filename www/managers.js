@@ -1,6 +1,17 @@
 // managers.js - Zadužen za kontrolu DOM-a (HTML elemenata i CSS klasa)
 
 const UIManager = {
+    odgovorZaPrikaz(kategorija, tacno, unos, slovo) {
+        if (!tacno || kategorija !== 'grad') return unos;
+        return BazaPodataka.nazivGradaZaPrikaz(unos, slovo);
+    },
+
+    oznakaGradaHtml(kategorija, tacno, odgovor, slovo) {
+        if (!tacno || kategorija !== 'grad') return '';
+        const oznaka = BazaPodataka.oznakaDrzaveGrada(odgovor, slovo);
+        return oznaka ? ` <small class="grad-oznaka" data-zadrzi-izvorno-pismo="true">(${oznaka})</small>` : '';
+    },
+
     prikaziEkran: function(ekranId, preskociProveruProfila = false) {
         const dozvoljeniBezProfila = ['splash-screen', 'profil-setup-screen'];
         if (

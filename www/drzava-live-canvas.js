@@ -8,7 +8,7 @@
     const SPRITE_VERSION = 6;
     const names = [
         'plane-atlas', 'plane-rotor', 'pin-coral', 'pin-gold', 'pin-africa', 'pin-rose',
-        'cloud-left', 'cloud-middle', 'cloud-right', 'compass-needle',
+        'cloud-left', 'cloud-middle', 'cloud-right',
         'route-stamp', 'pin-shadow', 'pin-impact'
     ];
     const routes = [
@@ -160,13 +160,6 @@
         const rotorCell = view * 12 + rotorPhase;
         context.drawImage(images.get('plane-rotor'), (rotorCell % 32) * 40, Math.floor(rotorCell / 32) * 40,
             40, 40, (hubX - 20) * 138/160, (hubY - 20) * 96/112, 40 * 138/160, 40 * 96/112);
-        context.restore();
-
-        const needleAngle = 6 * Math.sin(theta) + 3 * Math.sin(2 * theta);
-        context.save();
-        // Intersection and directions of the two engraved axes in the base PNG.
-        context.transform(1, -.12, -.062, .88, 737, 1443);
-        sprite('compass-needle', 0, 0, 116, 116, needleAngle);
         context.restore();
     }
 

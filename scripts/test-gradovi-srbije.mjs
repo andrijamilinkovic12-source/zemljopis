@@ -28,7 +28,7 @@ for (const grad of zakonskiGradovi) {
 
 const opstine = new Set(BazaPodataka.opstineSrbije);
 assert.equal(opstine.size, 145);
-const istoimeniGradovi = new Set(['POŽEGA', 'DIMITROVGRAD', 'TRGOVIŠTE']);
+const istoimeniGradovi = new Set(['POŽEGA', 'DIMITROVGRAD', 'TRGOVIŠTE', 'KULA', 'TRSTENIK']);
 for (const naziv of opstine) {
     assert.ok(!zakonskiGradovi.has(naziv));
     for (const unos of varijante(naziv)) {

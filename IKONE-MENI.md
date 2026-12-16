@@ -2,6 +2,10 @@
 
 Referentna ikona za materijal, svetlo i prikaz valute je [Dukati](www/assets/status-dukati-clay-3d-v2.png).
 
+## Redovan plan za nastavak
+
+- [ ] Posle kompasa i lupe pregledati ostale predmete koji se ponavljaju na početnom ekranu, u temama, ikonama i sobama. Zabeležiti gde se izgled razlikuje i predložiti zajednički uzor za svaki predmet uz očuvanje položaja i perspektive. Pregled i izmene su odloženi za nastavak redovnog plana.
+
 ## Oblik i materijal
 
 Ikone prate stil **3D Soft Clay Mat**. Zadržavamo siluetu i prepoznatljivu akcentnu boju svake postojeće ikone. Predmeti imaju zaobljene ivice i mat površinu. Meko svetlo dolazi odozgo sleva, a kratka kontaktna senka razdvaja predmete od tamnoplave podloge. Za meni izvozimo kvadratni PNG sa providnom površinom oko medaljona. Glavni motiv treba da bude čitljiv i na veličini statusne ikone od oko 40 px.

@@ -1,5 +1,4 @@
-// The artwork is registered in the original PNG coordinates. The lighter sky,
-// ground and open centre take up extra space on long phones.
+// Keep the objects in the original PNG coordinates. Only open scenery expands.
 (() => {
     'use strict';
     const screen = document.getElementById('splash-screen');
@@ -29,7 +28,7 @@
 
     // Orthographic projection. Cache longitude, latitude and diffuse lighting
     // once per surface sample. The light stays fixed when the globe spins.
-    function makeGlobe(map, radius) {
+    function makeGlobe(map, radius, target=g) {
         const w=map.width, h=map.height;
         const m=buffer(w,h);
         m.drawImage(map,0,0);
@@ -79,9 +78,17 @@
                 }
             }
             tile.putImageData(frame,0,0);
-            g.drawImage(tile.canvas,x-radius,y-radius);
+            target.drawImage(tile.canvas,x-radius,y-radius);
         };
     }
+
+    const mapTexture=load('globe-relief').catch(()=>null);
+    mapTexture.then(map=>{
+        if(!map) return;
+        const face=buffer(256,256);
+        makeGlobe(map,128,face)(128,128,24);
+        window.ClayProps.setMap(face.canvas);
+    }).catch(()=>{});
 
     // Static ridgelines, with a receding snowline, rounded lower lip and
     // contact shadow. Each peak has its own aspect, colour and exposure.
@@ -358,27 +365,6 @@
         };
     }
 
-    // The unscaled texture tile is taken from the desk in theme-live-v2/predmet.png
-    // at (192,1288), 212 × 164. Only the glass, rim and handle touch the bank.
-    function deskLens(texture) {
-        const tile=buffer(240,196);
-        const outline=new Path2D('M64 51 C64 26 95 6 134 6 C173 6 204 26 204 51 L204 68 C204 95 167 115 133 115 Q112 115 96 108 L34 155 C16 165 -4 134 12 121 L68 85 Q64 78 64 69 Z');
-        tile.translate(14,10);
-        tile.fillStyle='#7a4a14';
-        tile.shadowColor='rgba(61,47,12,.49)';
-        tile.shadowOffsetY=7;
-        tile.shadowOffsetX=-4;
-        tile.shadowBlur=9;
-        tile.fill(outline);
-        tile.shadowBlur=3;
-        tile.shadowOffsetY=3;
-        tile.fill(outline);
-        tile.shadowColor='transparent';
-        tile.clip(outline);
-        tile.drawImage(texture,0,0);
-        return tile.canvas;
-    }
-
     // Atlas rectangle, centre in the original scene, seconds to cross the sky.
     // Use a complete cloud for the one that was cut off by the left edge.
     const sky = [
@@ -418,19 +404,18 @@
     }
 
     function compose(wide,art) {
-        const [base,clouds,sun,warm,relief,lensTexture]=art;
+        const [base,clouds,sun,warm,relief,lens]=art;
         const aspect=screen.clientWidth/screen.clientHeight;
         const w=base.width, h=base.height;
-        // Allocate integer edge-to-edge bands. Protect the spherical globe
-        // and its base; spread surplus height across the distant scenery.
+        // Never scale the mountains, buildings, globe or objects independently.
         const extra=wide ? Math.max(-180,Math.round(h*aspect)-w)
-                         : Math.max(-155,Math.min(660,Math.round(w/aspect)-h));
+                         : Math.max(-115,Math.min(760,Math.round(w/aspect)-h));
         canvas.width=w+(wide?extra:0);
         canvas.height=h+(wide?0:extra);
         const bands=wide ? (extra>0
                 ? [[0,0],[630,0],[770,.1],[866,.93],[970,1],[w,1]]
                 : [[0,0],[630,0],[970,1],[w,1]])
-                         : [[0,0],[210,.29],[475,.38],[650,.52],[840,.52],[1028,.71],[1228,.8],[h,1]];
+                         : [[0,0],[210,extra > 0 ? .62 : 1],[h-10,extra > 0 ? .62 : 1],[h,1]];
         const mapped=bands.map(([pos,amount])=>pos+Math.round(amount*extra));
         const map = value=>{
             let j=1;
@@ -452,12 +437,10 @@
         const flags=(wide?pennants.slice(3):pennants.slice(0,3)).map(spec=>({
             x:spec[0], y:spec[2][0], draw:makeFlag(base,spec)
         }));
-        const lens=lensTexture && deskLens(lensTexture);
         function local(x,y,draw) {
             const [a,b]=project(x,y);
             g.save();
             g.translate(a,b);
-            g.scale(1,wide?1:(map(y+1)-b));
             g.translate(-x,-y);
             draw();
             g.restore();
@@ -470,7 +453,7 @@
                 else g.drawImage(base,0,p,w,delta,0,start,w,size);
             }
             const daylight=cycle((time+6)/42);
-            const [sx,sy]=wide?project(1173,87):project(800,214);
+            const [sx,sy]=wide?project(1173,87):[800,214+Math.round(extra*.37)];
             const halo=g.createRadialGradient(sx,sy,25,sx,sy,133);
             halo.addColorStop(0,'rgba(255,202,79,'+(.12+.33*daylight)+')');
             halo.addColorStop(1,'rgba(255,210,102,0)');
@@ -532,8 +515,8 @@
                 load(wide?'soft-matte-bg-landscape-reka-master-clean-v6':'soft-matte-bg-reka-master-clean-v7'),
                 load('clouds-layer-'+(wide?'landscape-':'')+'clean-v4'),
                 load('sun-layer-master-clean-v6'), load('sun-layer-orange-v7'),
-                load('globe-relief').catch(()=>null),
-                wide?null:load('predmet-detail').catch(()=>null)
+                mapTexture,
+                wide?null:window.ClayProps.lens
             ]);
         }
         const request=loading;

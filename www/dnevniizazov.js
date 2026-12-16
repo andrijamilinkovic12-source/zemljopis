@@ -753,7 +753,9 @@ const DnevniIzazovManager = {
             const redovi = zadaci.map((zadatak, index) => {
                 const stavka = proveraPoIndeksu.get(index) || {};
                 const tacno = Boolean(stavka.tacno);
-                const odgovor = this.formatirajTekst(stavka.odgovor || '—');
+                const odgovor = this.formatirajTekst(UIManager.odgovorZaPrikaz(
+                    zadatak.kategorija || zadatak.id, tacno, stavka.odgovor || '—', zadatak.slovo
+                ));
                 const kategorijaHtml = this.renderujKategoriju(
                     zadatak,
                     'category-label category-label--daily-summary'
@@ -762,7 +764,7 @@ const DnevniIzazovManager = {
                 return `
                     <div class="solo-answer-row ${tacno ? 'is-correct' : 'is-wrong'}">
                         <span class="solo-answer-category">${kategorijaHtml}</span>
-                        <span class="solo-answer-value">${this.escapeHtml(odgovor)}</span>
+                        <span class="solo-answer-value">${this.escapeHtml(odgovor)}${UIManager.oznakaGradaHtml(zadatak.kategorija || zadatak.id, tacno, stavka.odgovor, zadatak.slovo)}</span>
                         <span class="solo-answer-status" aria-label="${tacno ? 'Tačno' : 'Netačno'}">
                             <i class="${tacno ? 'potvrdi-ikona' : 'otkazi-ikona'}" aria-hidden="true"></i>
                             <span class="solo-answer-status-text">${tacno ? 'TAČNO' : 'NETAČNO'}</span>

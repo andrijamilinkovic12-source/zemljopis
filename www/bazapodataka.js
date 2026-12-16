@@ -21,32 +21,103 @@ const GradoviHrvatske = [
     "DRNIŠ", "KNIN", "SKRADIN", "ŠIBENIK", "VODICE",
     "ILOK", "OTOK", "VINKOVCI", "VUKOVAR", "ŽUPANJA",
     "HVAR", "IMOTSKI", "KAŠTELA", "KOMIŽA", "MAKARSKA", "OMIŠ", "SINJ", "SOLIN", "SPLIT", "STARI GRAD", "SUPETAR", "TRILJ", "TROGIR", "VIS", "VRGORAC", "VRLIKA",
-    "BUJE-BUIE", "BUZET", "LABIN", "NOVIGRAD-CITTANOVA", "PAZIN", "POREČ-PARENZO", "PULA-POLA", "ROVINJ-ROVIGNO", "UMAG-UMAGO", "VODNJAN-DIGNANO",
+    "BUJE", "BUZET", "LABIN", "NOVIGRAD", "PAZIN", "POREČ", "PULA", "ROVINJ", "UMAG", "VODNJAN",
     "ČAKOVEC", "MURSKO SREDIŠĆE", "PRELOG", "ZAGREB"
 ];
 
-// Severna Makedonija nema zaseban pravni status grada osim Grada Skoplja.
-// Zato su ovde samo urbana opštinska sedišta sa najmanje 5.000 stanovnika (Popis 2021),
-// bez gradskih opština Skoplja, ruralnih opština i naziva planskih regiona.
+// Službeni dvojezični zapisi su varijante unosa, a srpski naziv je ključ.
+const DvojezicniNaziviIstre = {
+    "BUJE-BUIE": "BUJE", "NOVIGRAD-CITTANOVA": "NOVIGRAD", "POREČ-PARENZO": "POREČ",
+    "PULA-POLA": "PULA", "ROVINJ-ROVIGNO": "ROVINJ", "UMAG-UMAGO": "UMAG", "VODNJAN-DIGNANO": "VODNJAN"
+};
+
+// Adresar JLP(R)S Ministarstva RH, provera 16. 12. 2026.
+// 428 opština, 427 naziva (dve Privlake). Sprečavaju samo automatsku ispravku.
+const NaziviOpstinaHrvatske = [
+    "BEDENICA", "BISTRA", "BRCKOVLJANI", "BRDOVEC", "DUBRAVA", "DUBRAVICA", "FARKAŠEVAC",
+    "GRADEC", "JAKOVLJE", "KLINČA SELA", "KLOŠTAR IVANIĆ", "KRAŠIĆ", "KRAVARSKO", "KRIŽ",
+    "LUKA", "MARIJA GORICA", "ORLE", "PISAROVINA", "POKUPSKO", "PRESEKA", "PUŠĆA",
+    "RAKOVEC", "RUGVICA", "STUPNIK", "ŽUMBERAK", "BEDEKOVČINA", "BUDINŠČINA", "DESINIĆ",
+    "ĐURMANEC", "GORNJA STUBICA", "HRAŠĆINA", "HUM NA SUTLI", "JESENJE", "KONJŠČINA", "KRALJEVEC NA SUTLI",
+    "KRAPINSKE TOPLICE", "KUMROVEC", "LOBOR", "MAČE", "MARIJA BISTRICA", "MIHOVLJAN", "NOVI GOLUBOVEC",
+    "PETROVSKO", "RADOBOJ", "STUBIČKE TOPLICE", "SVETI KRIŽ ZAČRETJE", "TUHELJ", "VELIKO TRGOVIŠĆE", "ZAGORSKA SELA",
+    "ZLATAR-BISTRICA", "DONJI KUKUZARI", "DVOR", "GVOZD", "HRVATSKA DUBICA", "JASENOVAC", "LEKENIK",
+    "LIPOVLJANI", "MAJUR", "MARTINSKA VES", "SUNJA", "TOPUSKO", "VELIKA LUDINA", "BARILOVIĆ",
+    "BOSILJEVO", "CETINGRAD", "DRAGANIĆ", "GENERALSKI STOL", "JOSIPDOL", "KAMANJE", "KRNJAK",
+    "LASINJA", "NETRETIĆ", "PLAŠKI", "RAKOVICA", "RIBNIK", "SABORSKO", "TOUNJ",
+    "VOJNIĆ", "ŽAKANJE", "BEDNJA", "BERETINEC", "BREZNICA", "BREZNIČKI HUM", "CESTICA",
+    "DONJA VOĆA", "GORNJI KNEGINEC", "JALŽABET", "KLENOVNIK", "LJUBEŠĆICA", "MALI BUKOVEC", "MARTIJANEC",
+    "MARUŠEVEC", "PETRIJANEC", "SRAČINEC", "SVETI ĐURĐ", "SVETI ILIJA", "TRNOVEC BARTOLOVEČKI", "VELIKI BUKOVEC",
+    "VIDOVEC", "VINICA", "VISOKO", "DRNJE", "ĐELEKOVEC", "FERDINANDOVAC", "GOLA",
+    "GORNJA RIJEKA", "HLEBINE", "KALINOVAC", "KALNIK", "KLOŠTAR PODRAVSKI", "KOPRIVNIČKI BREGI", "KOPRIVNIČKI IVANEC",
+    "LEGRAD", "MOLVE", "NOVIGRAD PODRAVSKI", "NOVO VIRJE", "PETERANEC", "PODRAVSKE SESVETE", "RASINJA",
+    "SOKOLOVAC", "SVETI IVAN ŽABNO", "SVETI PETAR OREHOVEC", "VIRJE", "BEREK", "DEŽANOVAC", "ĐULOVAC",
+    "HERCEGOVAC", "IVANSKA", "KAPELA", "KONČANICA", "NOVA RAČA", "ROVIŠĆE", "SEVERIN",
+    "SIRAČ", "ŠANDROVAC", "ŠTEFANJE", "VELIKA PISANICA", "VELIKA TRNOVITICA", "VELIKI GRĐEVAC", "VELIKO TROJSTVO",
+    "ZRINSKI TOPOLOVAC", "BAŠKA", "BROD MORAVICE", "ČAVLE", "DOBRINJ", "FUŽINE", "JELENJE",
+    "KLANA", "KOSTRENA", "LOKVE", "LOPAR", "LOVRAN", "MALINSKA-DUBAŠNICA", "MATULJI",
+    "MOŠĆENIČKA DRAGA", "MRKOPALJ", "OMIŠALJ", "PUNAT", "RAVNA GORA", "SKRAD", "VINODOLSKA",
+    "VIŠKOVO", "VRBNIK", "BRINJE", "DONJI LAPAC", "KARLOBAG", "LOVINAC", "PERUŠIĆ",
+    "PLITVIČKA JEZERA", "UDBINA", "VRHOVINE", "CRNAC", "ČAČINCI", "ČAĐAVICA", "GRADINA",
+    "LUKAČ", "MIKLEUŠ", "NOVA BUKOVICA", "PITOMAČA", "SOPJE", "SUHOPOLJE", "ŠPIŠIĆ BUKOVICA",
+    "VOĆIN", "ZDENCI", "VELIKA", "JAKŠIĆ", "KAPTOL", "BRESTOVAC", "ČAGLIN",
+    "BEBRINA", "BRODSKI STUPNIK", "BUKOVLJE", "CERNIK", "DAVOR", "DONJI ANDRIJEVCI", "DRAGALIĆ",
+    "GARČIN", "GORNJA VRBA", "GORNJI BOGIĆEVCI", "GUNDINCI", "KLAKAR", "NOVA KAPELA", "OKUČANI",
+    "OPRISAVCI", "ORIOVAC", "PODCRKAVLJE", "REŠETARI", "SIBINJ", "SIKIREVCI", "SLAVONSKI ŠAMAC",
+    "STARA GRADIŠKA", "STARO PETROVO SELO", "VELIKA KOPANICA", "VRBJE", "VRPOLJE", "BIBINJE", "GALOVAC",
+    "GRAČAC", "JASENICE", "KALI", "KUKLJICA", "KOLAN", "LIŠANE OSTROVIČKE", "NOVIGRAD",
+    "PAKOŠTANE", "PAŠMAN", "POSEDARJE", "POVLJANA", "POLAČA", "POLIČNIK", "PREKO",
+    "PRIVLAKA", "RAŽANAC", "SALI", "STANKOVCI", "STARIGRAD", "SUKOŠAN", "SVETI FILIP I JAKOV",
+    "ŠKABRNJA", "TKON", "VIR", "VRSI", "ZEMUNIK DONJI", "ANTUNOVAC", "BILJE",
+    "BIZOVAC", "ČEMINAC", "ČEPIN", "DARDA", "DONJA MOTIČINA", "DRAŽ", "DRENJE",
+    "ĐURĐENOVAC", "ERDUT", "ERNESTINOVO", "FERIČANCI", "GORJANI", "JAGODNJAK", "KNEŽEVI VINOGRADI",
+    "KOŠKA", "LEVANJSKA VAROŠ", "MAGADENOVAC", "MARIJANCI", "PETLOVAC", "PETRIJEVCI", "PODGORAČ",
+    "PODRAVSKA MOSLAVINA", "POPOVAC", "PUNITOVCI", "SATNICA ĐAKOVAČKA", "SEMELJCI", "STRIZIVOJNA", "ŠODOLOVCI",
+    "TRNAVA", "VILJEVO", "VIŠKOVCI", "VLADISLAVCI", "VUKA", "BILICE", "BISKUPIJA",
+    "CIVLJANE", "ERVENIK", "KIJEVO", "KISTANJE", "MURTER-KORNATI", "PIROVAC", "PRIMOŠTEN",
+    "PROMINA", "ROGOZNICA", "RUŽIĆ", "UNEŠIĆ", "TISNO", "TRIBUNJ", "ANDRIJAŠEVCI",
+    "BABINA GREDA", "BOGDANOVCI", "BOROVO", "BOŠNJACI", "CERNA", "DRENOVCI", "GRADIŠTE",
+    "GUNJA", "IVANKOVO", "JARMINA", "LOVAS", "MARKUŠICA", "NEGOSLAVCI", "NIJEMCI",
+    "NUŠTAR", "STARI JANKOVCI", "STARI MIKANOVCI", "ŠTITAR", "TOMPOJEVCI", "TORDINCI", "TOVARNIK",
+    "TRPINJA", "VOĐINCI", "VRBANJA", "BOL", "BAŠKA VODA", "BRELA", "CISTA PROVO",
+    "DICMO", "DUGI RAT", "DUGOPOLJE", "GRADAC", "HRVACE", "JELSA", "KLIS",
+    "LEĆEVICA", "LOKVIČIĆI", "LOVREĆ", "MARINA", "MILNA", "MUĆ", "NEREŽIŠĆA",
+    "OKRUG", "OTOK", "PODBABLJE", "PODGORA", "PODSTRANA", "POSTIRA", "PRGOMET",
+    "PRIMORSKI DOLAC", "PROLOŽAC", "PUČIŠĆA", "RUNOVIĆI", "SEGET", "SELCA", "SUĆURAJ",
+    "SUTIVAN", "ŠESTANOVAC", "ŠOLTA", "TUČEPI", "ZADVARJE", "ZAGVOZD", "ZMIJAVCI",
+    "BALE-VALLE", "BARBAN", "BRTONIGLA-VERTENEGLIO", "CEROVLJE", "FAŽANA-FASANA", "FUNTANA", "GRAČIŠĆE",
+    "GROŽNJAN-GRISIGNANA", "KANFANAR", "KAROJBA", "KAŠTELIR-LABINCI-CASTELLIER-SANTA DOMENICA", "KRŠAN", "LANIŠĆE", "LIŽNJAN-LISIGNANO",
+    "LUPOGLAV", "MARČANA", "MEDULIN", "MOTOVUN-MONTONA", "OPRTALJ-PORTOLE", "PIĆAN", "RAŠA",
+    "SVETI LOVREČ", "SVETA NEDELJA", "SVETI PETAR U ŠUMI", "SVETVINČENAT", "TAR-VABRIGA", "TINJAN", "VIŠNJAN-VISIGNANO",
+    "VIŽINADA-VISINADA", "VRSAR-ORSERA", "ŽMINJ", "BLATO", "DUBROVAČKO PRIMORJE", "JANJINA", "KULA NORINSKA",
+    "KONAVLE", "LASTOVO", "LUMBARDA", "MLJET", "OREBIĆ", "POJEZERJE", "SLIVNO",
+    "SMOKVICA", "STON", "TRPANJ", "VELA LUKA", "ZAŽABLJE", "ŽUPA DUBROVAČKA", "BELICA",
+    "DEKANOVEC", "DOMAŠINEC", "DONJA DUBRAVA", "DONJI KRALJEVEC", "DONJI VIDOVEC", "GORIČAN", "GORNJI MIHALJEVEC",
+    "KOTORIBA", "MALA SUBOTICA", "NEDELIŠĆE", "OREHOVICA", "PODTUREN", "PRIBISLAVEC", "SELNICA",
+    "ŠENKOVEC", "STRAHONINEC", "ŠTRIGOVA", "SVETA MARIJA", "SVETI JURAJ NA BREGU", "SVETI MARTIN NA MURI", "VRATIŠINEC"
+];
+
+// Član 10 Zakona o teritorijalnoj organizaciji lokalne samouprave
+// navodi 33 gradska sedišta i Skoplje kao zajedničko sedište gradskih opština.
 const GradoviSeverneMakedonije = [
     "SKOPLJE", "KUMANOVO", "BITOLJ", "PRILEP", "TETOVO", "ŠTIP", "VELES", "OHRID", "STRUMICA",
-    "GOSTIVAR", "KAVADARCI", "KOČANI", "KIČEVO", "GEVGELIJA", "STRUGA", "RADOVIŠ", "KRIVA PALANKA",
-    "NEGOTINO", "DEBAR", "SVETI NIKOLE", "PROBIŠTIP", "DELČEVO", "VINICA", "RESEN", "BEROVO", "KRATOVO", "BOGDANCI"
+    "GOSTIVAR", "KAVADARCI", "KOČANI", "KIČEVO", "ĐEVĐELIJA", "STRUGA", "RADOVIŠ", "KRIVA PALANKA",
+    "NEGOTINO", "DEBAR", "SVETI NIKOLE", "PROBIŠTIP", "DELČEVO", "VINICA", "RESEN", "BEROVO", "KRATOVO", "BOGDANCI",
+    "VALANDOVO", "DEMIR KAPIJA", "DEMIR HISAR", "KRUŠEVO", "MAKEDONSKA KAMENICA", "MAKEDONSKI BROD", "PEHČEVO"
 ];
 
-// Crna Gora nema pravni status „Grad“: lokalne jedinice su opštine, Glavni grad i Prijestonica.
-// Zato su ovde samo veća stvarna urbana sedišta (najmanje 5.000 stanovnika u gradskoj celini,
-// Popis 2023), uključujući Podgoricu i Cetinje. Naselja koja čine iste gradske celine nisu posebni unosi.
+// Čl. 5–7 Zakona o teritorijalnoj organizaciji Crne Gore. Za igru se priznaju
+// sedišta označena kao naselja gradskog karaktera. Sedište opštine Zeta su Golubovci.
 const GradoviCrneGore = [
-    "PODGORICA", "NIKŠIĆ", "PLJEVLJA", "BAR", "CETINJE", "ULCINJ", "TIVAT", "BERANE",
-    "BIJELO POLJE", "BUDVA", "HERCEG NOVI", "ROŽAJE", "KOTOR"
+    "ANDRIJEVICA", "BAR", "BERANE", "BIJELO POLJE", "BUDVA", "CETINJE", "DANILOVGRAD",
+    "GOLUBOVCI", "GUSINJE", "HERCEG NOVI", "KOLAŠIN", "KOTOR", "MOJKOVAC", "NIKŠIĆ",
+    "PETNJICA", "PLAV", "PLJEVLJA", "PLUŽINE", "PODGORICA", "ROŽAJE", "ŠAVNIK",
+    "TIVAT", "TUZI", "ULCINJ", "ŽABLJAK"
 ];
 
-// Opštinski nazivi bez dovoljnog urbanog središta, gradski delovi i geografske celine
-// ne smeju proći kao grad ni preko tolerantne pretrage.
+// Nazivi opštine, drugih naselja, oblasti i administrativnih titula.
 const NaziviKojiNisuGradoviUCrnojGori = new Set([
-    "ANDRIJEVICA", "DANILOVGRAD", "GUSINJE", "KOLAŠIN", "MOJKOVAC", "PETNJICA", "PLAV", "PLUŽINE",
-    "ŠAVNIK", "TUZI", "ZETA", "ŽABLJAK", "GOLUBOVCI", "KLIČEVO", "DOBROTA", "IGALO", "SPUŽ",
+    "ZETA", "KLIČEVO", "DOBROTA", "IGALO", "SPUŽ",
     "GLAVNI GRAD", "PRIJESTONICA", "BOKA KOTORSKA", "CRNOGORSKO PRIMORJE"
 ]);
 
@@ -64,19 +135,36 @@ const GradoviSlovenije = [
     "ŠEMPETER PRI GORICI", "ŠENTJUR", "TREBNJE", "ŽELEZNIKI", "ŽIRI", "LENART V SLOVENSKIH GORICAH", "ZREČE"
 ];
 
-// Izabrani nazivi opština i regija bez statusa mesta, uključujući Ankaran koji bi inače
-// mogao da prođe kao slovna greška za Ankaru.
+// Poređenje spiskova GOV.SI od 16. 12. 2026. Od 212 naziva opština, 66 je
+// na spisku gradova Slovenije. Križevci i Vodice su gradovi u Hrvatskoj.
 const NaziviKojiNisuGradoviUSloveniji = new Set([
-    "ANKARAN", "BOHINJ", "DOBRNA", "DOLENJSKE TOPLICE", "GORNJA VAS-POLJANE", "HODOŠ", "HORJUL",
-    "JEZERSKO", "KOMEN", "KUZMA", "LOŠKI POTOK", "LUKOVICA", "MAJŠPERK", "MIREN-KOSTANJEVICA",
-    "MORAVSKE TOPLICE", "OSILNICA", "PODČETRTEK", "POLZELA", "RAČE-FRAM", "RADENCI", "RAZKRIŽJE",
-    "SREDIŠČE OB DRAVI", "ŠALOVCI", "ŠENČUR", "VERŽEJ", "ZAVRČ", "ŽETALE", "GORENJSKA",
+    "ANKARAN", "APAČE", "BELTINCI", "BENEDIKT", "BISTRICA OB SOTLI", "BLOKE", "BOHINJ",
+    "BOROVNICA", "BRASLOVČE", "BRDA", "BREZOVICA", "CANKOVA", "CERKLJE NA GORENJSKEM", "CERKNO",
+    "CERKVENJAK", "CIRKULANE", "DESTRNIK", "DIVAČA", "DOBJE", "DOBREPOLJE", "DOBRNA",
+    "DOBROVA-POLHOV GRADEC", "DOBROVNIK", "DOL PRI LJUBLJANI", "DOLENJSKE TOPLICE", "DORNAVA", "DUPLEK", "GORENJA VAS-POLJANE",
+    "GORIŠNICA", "GORJE", "GORNJI GRAD", "GORNJI PETROVCI", "GRAD", "HAJDINA", "HODOŠ",
+    "HORJUL", "HOČE-SLIVNICA", "HRPELJE KOZINA", "IG", "IVANČNA GORICA", "JEZERSKO", "JURŠINCI",
+    "KANAL", "KIDRIČEVO", "KOBARID", "KOBILJE", "KOMEN", "KOMENDA", "KOSTEL",
+    "KOZJE", "KRANJSKA GORA", "KUNGOTA", "KUZMA", "LENART", "LJUBNO", "LOG-DRAGOMER",
+    "LOVRENC NA POHORJU", "LOŠKA DOLINA", "LOŠKI POTOK", "LUKOVICA", "LUČE", "MAJŠPERK", "MAKOLE",
+    "MARKOVCI", "MIKLAVŽ NA DRAVSKEM POLJU", "MIREN-KOSTANJEVICA", "MIRNA", "MIRNA PEČ", "MISLINJA", "MOKRONOG-TREBELNO",
+    "MORAVSKE TOPLICE", "MORAVČE", "MOZIRJE", "MUTA", "NAKLO", "NAZARJE", "ODRANCI",
+    "OPLOTNICA", "OSILNICA", "PESNICA", "PIVKA", "PODLEHNIK", "PODVELKA", "PODČETRTEK",
+    "POLJČANE", "POLZELA", "PREBOLD", "PREDDVOR", "PUCONCI", "RADENCI", "RADLJE OB DRAVI",
+    "RAZKRIŽJE", "RAČE-FRAM", "RENČE-VOGRSKO", "REČICA OB SAVINJI", "RIBNICA NA POHORJU", "ROGATEC", "ROGAŠOVCI",
+    "SELNICA OB DRAVI", "SEMIČ", "SODRAŽICA", "SOLČAVA", "SREDIŠČE OB DRAVI", "STARŠE", "STRAŽA",
+    "SVETA ANA", "SVETA TROJICA V SLOVENSKIH GORICAH", "SVETI ANDRAŽ V SLOVENSKIH GORICAH", "SVETI JURIJ OB ŠČAVNICI", "SVETI JURIJ V SLOVENSKIH GORICAH", "SVETI TOMAŽ", "TABOR",
+    "TIŠINA", "TRNOVSKA VAS", "TRZIN", "TURNIŠČE", "VELIKA POLANA", "VELIKE LAŠČE", "VERŽEJ",
+    "VIDEM", "VIPAVA", "VITANJE", "VOJNIK", "VRANSKO", "VUZENICA", "ZAVRČ",
+    "ČRENŠOVCI", "ČRNA NA KOROŠKEM", "ŠALOVCI", "ŠEMPETER-VRTOJBA", "ŠENTILJ", "ŠENTJERNEJ", "ŠENTRUPERT",
+    "ŠENČUR", "ŠKOCJAN", "ŠKOFLJICA", "ŠMARJE PRI JELŠAH", "ŠMARJEŠKE TOPLICE", "ŠMARTNO OB PAKI", "ŠMARTNO PRI LITIJI",
+    "ŠTORE", "ŽETALE", "ŽIROVNICA", "ŽUŽEMBERK",
+    // Varijante pisanja, naselja bez statusa grada i nazivi oblasti.
+    "GORNJA VAS-POLJANE", "HRPELJE-KOZINA", "LAZNICA", "LOKA", "LUCIJA", "PORTOROŽ", "GORENJSKA",
     "DOLENJSKA", "KOROŠKA", "PRIMORSKA", "ŠTAJERSKA", "POMURJE"
 ]);
 
-// BiH nema jedinstven propis za lokalnu samoupravu: status grada određuju entiteti.
-// Ovde su samo zakonske jedinice lokalne samouprave sa statusom Grada, bez opština,
-// gradskih opština, kantona, regiona i Brčko distrikta.
+// Gradovi entiteta i grad Brčko kao sedište Distrikta (član 2 stav 2 Statuta).
 const GradoviFederacijeBiH = [
     "BIHAĆ", "BOSANSKA KRUPA", "ČAPLJINA", "CAZIN", "GORAŽDE", "GRAČANICA", "GRADAČAC", "KONJIC",
     "LIVNO", "LJUBUŠKI", "LUKAVAC", "MOSTAR", "NOVI TRAVNIK", "ORAŠJE", "SARAJEVO", "SREBRENIK",
@@ -85,12 +173,122 @@ const GradoviFederacijeBiH = [
 
 const GradoviRepublikeSrpske = [
     "BANJA LUKA", "BIJELJINA", "ISTOČNO SARAJEVO", "LAKTAŠI", "DOBOJ", "DERVENTA", "PRIJEDOR",
-    "PRNJAVOR", "TREBINJE", "ZVORNIK", "GRADIŠKA", "TESLIĆ"
+    "PRNJAVOR", "TREBINJE", "ZVORNIK", "GRADIŠKA", "TESLIĆ", "FOČA"
 ];
 
 const GradoviBosneIHercegovine = [
     ...GradoviFederacijeBiH,
-    ...GradoviRepublikeSrpske
+    ...GradoviRepublikeSrpske,
+    "BRČKO"
+];
+
+// NSI, 31. 12. 2025. https://www.nsi.bg/statistical-data/206/648
+// Bjala postoji u dve oblasti. Za odgovor bez oblasti računa se jednom.
+const GradoviBugarskePoOblastima = {
+    "Blagoevgrad": ["BANSKO", "BELICA", "BLAGOEVGRAD", "GOCE DELČEV", "DOBRINIŠTE", "KRESNA", "MELNIK", "PETRIČ", "RAZLOG", "SANDANSKI", "SIMITLI", "HADŽIDIMOVO", "JAKORUDA"],
+    "Burgas": ["AJTOS", "AHELOJ", "AHTOPOL", "BURGAS", "BALGAROVO", "KABLEŠKOVO", "KAMENO", "KARNOBAT", "KITEN", "MALO TRNOVO", "NESEBAR", "OBZOR", "POMORIJE", "PRIMORSKO", "SVETI VLAS", "SOZOPOL", "SREDEC", "SUNGURLARE", "CAREVO", "ČERNOMOREC"],
+    "Varna": ["AKSAKOVO", "BELOSLAV", "BJALA", "VARNA", "VLČI DOL", "DEVNJA", "DONJI ČIFLIK", "DALGOPOL", "IGNATIJEVO", "PROVADIJA", "SUVOROVO"],
+    "Veliko Trnovo": ["BJALA ČERKVA", "VELIKO TRNOVO", "GORNJA ORJAHOVICA", "DEBELEC", "DONJA ORJAHOVICA", "ELENA", "ZLATARICA", "KILIFAREVO", "LJASKOVEC", "PAVLIKENI", "POLSKI TRMBEŠ", "SVIŠTOV", "STRAŽICA", "SUHINDOL"],
+    "Vidin": ["BELOGRADČIK", "BREGOVO", "VIDIN", "GRAMADA", "DIMOVO", "DUNAVCI", "KULA"],
+    "Vraca": ["BJALA SLATINA", "VRACA", "KOZLODUJ", "KRIVODOL", "MEZDRA", "MIZIJA", "ORJAHOVO", "ROMAN"],
+    "Gabrovo": ["GABROVO", "DRJANOVO", "PLAČKOVCI", "SEVLIJEVO", "TRJAVNA"],
+    "Dobrič": ["BALČIK", "GENERAL TOŠEVO", "DOBRIČ", "KAVARNA", "TERVEL", "ŠABLA"],
+    "Krdžali": ["ARDINO", "DŽEBEL", "KRUMOVGRAD", "KRDŽALI", "MOMČILGRAD"],
+    "Ćustendil": ["BOBOV DOL", "BOBOŠEVO", "DUPNICA", "KOČERINOVO", "ĆUSTENDIL", "RILA", "SAPAREVA BANJA"],
+    "Loveč": ["APRILCI", "LETNICA", "LOVEČ", "LUKOVIT", "TETEVEN", "TROJAN", "UGRČIN", "JABLANICA"],
+    "Montana": ["BERKOVICA", "BOJČINOVCI", "BRUSARCI", "VALČEDRM", "VRŠEC", "LOM", "MONTANA", "ČIPROVCI"],
+    "Pazardžik": ["BATAK", "BELOVO", "BRACIGOVO", "VELINGRAD", "VETREN", "KOSTANDOVO", "PAZARDŽIK", "PANAĐURIŠTE", "PEŠTERA", "RAKITOVO", "SEPTEMVRI", "STRELČA", "SRNICA"],
+    "Pernik": ["BATANOVCI", "BREZNIK", "ZEMEN", "PERNIK", "RADOMIR", "TRN"],
+    "Pleven": ["BELENE", "GULJANCI", "DONJA MITROPOLIJA", "DONJI DABNIK", "ISKAR", "KNEŽA", "KOJNARE", "LEVSKI", "NIKOPOL", "PLEVEN", "PORDIM", "SLAVJANOVO", "TRSTENIK", "ČERVEN BRJAG"],
+    "Plovdiv": ["ASENOVGRAD", "BANJA", "BREZOVO", "KALOFER", "KARLOVO", "KLISURA", "KRIČIM", "KUKLEN", "LAKI", "PERUŠTICA", "PLOVDIV", "PRVOMAJ", "RAKOVSKI", "SADOVO", "SOPOT", "STAMBOLIJSKI", "SJEDINENIJE", "HISARJA"],
+    "Razgrad": ["ZAVET", "ISPERIH", "KUBRAT", "LOZNICA", "RAZGRAD", "CAR KALOJAN"],
+    "Ruse": ["BOROVO", "BJALA", "VETOVO", "GLODŽEVO", "DVE MOGILI", "MARTEN", "RUSE", "SENOVO", "SLIVO POLJE"],
+    "Silistra": ["ALFATAR", "GLAVINICA", "DULOVO", "SILISTRA", "TUTRAKAN"],
+    "Sliven": ["KERMEN", "KOTEL", "NOVA ZAGORA", "SLIVEN", "TVRDICA", "ŠIVAČEVO"],
+    "Smoljan": ["DEVIN", "DOSPAT", "ZLATOGRAD", "MADAN", "NEDELINO", "RUDOZEM", "SMOLJAN", "ČEPELARE"],
+    "Sofija (glavni grad)": ["BANKJA", "BUHOVO", "NOVI ISKAR", "SOFIJA"],
+    "Sofijska oblast": ["BOŽURIŠTE", "BOTEVGRAD", "GODEČ", "DONJA BANJA", "DRAGOMAN", "ELIN PELIN", "ETROPOLE", "ZLATICA", "IHTIMAN", "KOPRIVŠTICA", "KOSTENEC", "KOSTINBROD", "MOMIN PROHOD", "PIRDOP", "PRAVEC", "SAMOKOV", "SVOGE", "SLIVNICA"],
+    "Stara Zagora": ["GURKOVO", "GALABOVO", "KAZANLAK", "KRN", "MAGLIŽ", "NIKOLAJEVO", "PAVEL BANJA", "RADNEVO", "STARA ZAGORA", "ČIRPAN", "ŠIPKA"],
+    "Trgovište": ["ANTONOVO", "OMURTAG", "OPAKA", "POPOVO", "TRGOVIŠTE"],
+    "Haskovo": ["DIMITROVGRAD", "IVAJLOVGRAD", "LJUBIMEC", "MADŽAROVO", "MERIČLERI", "SVILENGRAD", "SIMEONOVGRAD", "TOPOLOVGRAD", "HARMANLI", "HASKOVO"],
+    "Šumen": ["VELIKI PRESLAV", "VRBICA", "KAOLINOVO", "KASPIČAN", "NOVI PAZAR", "PLISKA", "SMJADOVO", "ŠUMEN"],
+    "Jambol": ["BOLJAROVO", "ELHOVO", "STRALDŽA", "JAMBOL"]
+};
+
+// SIRUTA S1 2025, nivo 2: municipiu i oraș, uključujući Bukurešt.
+// Štefanešti postoji i u okrugu Arđeš i u okrugu Botošani.
+const GradoviRumunijePoOkruzima = {
+    "Alba": ["ALBA JULIJA", "AJUD", "BLAŽ", "SEBEŠ", "ABRUD", "BAJA DE ARIJEŠ", "KAMPENI", "KUĐIR", "OKNA MUREŠ", "TEJUŠ", "ZLATNA"],
+    "Arad": ["ARAD", "KIŠINEU-KRIŠ", "KURTIČI", "JENOPOLJE", "LIPOVA", "NADLAK", "PANKOTA", "PEČKA", "SANTANA", "SEBIŠ"],
+    "Arđeš": ["PITEŠTI", "KAMPULUNG", "KURTEA DE ARĐEŠ", "KOSTEŠTI", "MIOVENI", "ŠTEFANEŠTI", "TOPOLOVENI"],
+    "Bakau": ["BAKAU", "MOINEŠTI", "ONEŠTI", "BUHUŠI", "KOMANEŠTI", "DARMANEŠTI", "SLANIK-MOLDOVA", "TARGU OKNA"],
+    "Bihor": ["VELIKI VARADIN", "MARGITA", "BEJUŠ", "SALONTA", "ALEŠD", "NUČET", "SAKUENI", "ŠTEJ", "VALJA LUJ MIHAJ", "VAŠKAU"],
+    "Bistrica-Nasaud": ["BISTRICA", "BEKLJAN", "NASAUD", "SANĐEORZ-BAJ"],
+    "Botošani": ["BOTOŠANI", "DOROHOJ", "BUČEČA", "DARABANI", "FLAMANZI", "SAVENI", "ŠTEFANEŠTI"],
+    "Brašov": ["BRAŠOV", "KODLJA", "FAGARAŠ", "SAČELE", "GIMBAV", "PREDEAL", "RAŠNOV", "RUPEA", "VIKTORIJA", "ZARNEŠTI"],
+    "Braila": ["BRAILA", "FAUREJ", "JANKA", "INSURACEJ"],
+    "Buzau": ["BUZAU", "RAMNIKU SARAT", "NEHOJU", "PATARLAĐELE", "POGOANELE"],
+    "Karaš-Severin": ["REŠICA", "KARANSEBEŠ", "ANINA", "BAILE HERKULANE", "BOKŠA", "NOVA MOLDAVA", "ORAVICA", "OCELU ROŠU"],
+    "Kalaraši": ["KALARAŠ", "OLTENICA", "BUDEŠTI", "FUNDULJA", "LEHLIJU-GARA"],
+    "Kluž": ["KLUŽ-NAPOKA", "KAMPIJA TURZIJ", "DEŽ", "GERLA", "TURDA", "HUEDIN"],
+    "Konstanca": ["KONSTANCA", "MANGALIJA", "MEDŽIDIJA", "ČERNAVODA", "EFORIJE", "HARŠOVA", "MURFATLAR", "NAVODARI", "NEGRU VODA", "OVIDIJU", "TEKIRGIOL"],
+    "Kovasna": ["SVETI ĐORĐE", "TARGU SEKUJESK", "BARAOLT", "KOVASNA", "INTORSURA BUZAULUJ"],
+    "Dambovica": ["TRGOVIŠTE", "MORENI", "FIJENI", "GAEŠTI", "PUČOASA", "RAKARI", "TITU"],
+    "Dolž": ["KRAJOVA", "BAILEŠTI", "KALAFAT", "BEKET", "DABULENI", "FILIJAŠI", "SEGARČA"],
+    "Galac": ["GALAC", "TEKUČI", "BEREŠTI", "TARGU BUŽOR"],
+    "Đurđu": ["ĐURĐU", "BOLINTIN-VALE", "MIHAILEŠTI"],
+    "Gorž": ["TARGU ŽIJU", "MOTRU", "BUMBEŠTI-ŽIJU", "NOVAČI", "ROVINARI", "TARGU KARBUNEŠTI", "TISMANA", "TURČENI", "CIKLENI"],
+    "Hargita": ["MIJERKUREA ČUK", "GEORGENI", "TOPLICA", "ODORHEJU SEKUJESK", "BAILE TUŠNAD", "BALAN", "BORSEK", "KRISTURU SEKUJESK", "VLAHICA"],
+    "Hunedoara": ["DEVA", "LUPENI", "VULKAN", "BRAD", "HUNEDOARA", "ORAŠTIJE", "PETROŠANI", "ANINOASA", "KALAN", "ĐEOAĐU", "HACEG", "PETRILA", "SIMERIJA", "URIKANI"],
+    "Jalomica": ["SLOBOZIJA", "FETEŠTI", "URZIČENI", "AMARA", "KAZANEŠTI", "FIJERBINCI-TARG", "CANDAREJ"],
+    "Jaši": ["JAŠI", "PAŠKANI", "HARLAU", "PODU ILOAJEJ", "TARGU FRUMOS"],
+    "Ilfov": ["BRAGADIRU", "BUFTEA", "KITILA", "MAGURELE", "OTOPENI", "PANTELIMON", "POPEŠTI-LEORDENI", "VOLUNTARI"],
+    "Maramureš": ["BAJA MARE", "SIGETU MARMACEJ", "BAJA SPRIJE", "BORŠA", "KAVNIK", "DRAGOMIREŠTI", "SALIŠTEA DE SUS", "SEINI", "ŠOMKUTA MARE", "TAUCIJ-MAGERAUŠ", "TARGU LAPUŠ", "ULMENI", "VIŠEU DE SUS"],
+    "Mehedinci": ["DROBETA-TURNU SEVERIN", "ORŠAVA", "BAJA DE ARAMA", "STREHAJA", "VANŽU MARE"],
+    "Mureš": ["TARGU MUREŠ", "REGIN", "SEGEŠVAR", "TARNAVENI", "JERNUT", "LUDUŠ", "MIJERKUREA NIRAŽULUJ", "SARMAŠU", "SANĐEORĐU DE PADURE", "SOVATA", "UNGENI"],
+    "Njamc": ["PJATRA NJAMC", "ROMAN", "BIKAZ", "ROZNOV", "TARGU NJAMC"],
+    "Olt": ["SLATINA", "KARAKAL", "BALŠ", "KORABIJA", "DRAGANEŠTI-OLT", "PIJATRA-OLT", "POTKOAVA", "SKORNIČEŠTI"],
+    "Prahova": ["PLOEŠTI", "KAMPINA", "AZUGA", "BAIKOJ", "BOLDEŠTI-SKAENI", "BREAZA", "BUŠTENI", "KOMARNIK", "MIZIL", "PLOPENI", "SINAJA", "SLANIK", "URLACI", "VALENIJ DE MUNTE"],
+    "Satu Mare": ["SATU MARE", "KAREJ", "ARDUD", "LIVADA", "NEGREŠTI-OAŠ", "TAŠNAD"],
+    "Salaž": ["ZALAU", "ČEHU SILVANIJEJ", "ŽIBOU", "ŠIMLEU SILVANIJEJ"],
+    "Sibinj": ["SIBINJ", "MEDIJAŠ", "AGNITA", "AVRIG", "ČISNADIJE", "KOPŠA MIKA", "DUMBRAVENI", "MIJERKUREA SIBIJULUJ", "OKNA SIBIJULUJ", "SALIŠTE", "TALMAČU"],
+    "Sučava": ["SUČAVA", "KAMPULUNG MOLDOVENESK", "FALTIČENI", "RADAUCI", "VATRA DORNEJ", "BROŠTENI", "KAŽVANA", "DOLHASKA", "FRASIN", "GURA HUMORULUJ", "LITENI", "MILIŠAUCI", "SALČA", "SIRET", "SOLKA", "VIKOVU DE SUS"],
+    "Teleorman": ["ALEKSANDRIJA", "ROŠIORI DE VEDE", "TURNU MAGURELE", "VIDELE", "ZIMNIČA"],
+    "Timiš": ["TEMIŠVAR", "LUGOŠ", "BUZJAŠ", "ČAKOVO", "DETA", "FAĐET", "GATAJA", "ŽOMBOLJ", "REKAŠ", "VELIKI SEMIKLUŠ"],
+    "Tulča": ["TULČA", "BABADAG", "ISAKČA", "MAČIN", "SULINA"],
+    "Vasluj": ["VASLUJ", "BARLAD", "HUŠI", "MURĐENI", "NEGREŠTI"],
+    "Valča": ["RAMNIKU VALČA", "DRAGAŠANI", "BABENI", "BAILE GOVORA", "BAILE OLANEŠTI", "BALČEŠTI", "BERBEŠTI", "BREZOJ", "KALIMANEŠTI", "HOREZU", "OKNELE MARI"],
+    "Vranča": ["FOKŠANI", "ADŽUD", "MARAŠEŠTI", "ODOBEŠTI", "PANČU"],
+    "Grad Bukurešt": ["BUKUREŠT"]
+};
+
+// Zakon Albanije 100/2026, član 2 i tabele naselja po okruzima.
+// Računaju se naselja označena kao grad, uključujući Tiranu sa njenim delovima.
+const GradoviAlbanijePoOkruzima = {
+    "Berat": ["BERAT", "DIMALJ", "POLIČAN", "KUČOVA", "ČOROVODA"],
+    "Diber": ["BULĆIZA", "ŠUPENZA", "MARTANEŠ", "PIŠKOPEJA", "KASTRIOT", "MAĆELARA", "BURELJ", "KLOS", "ULEZ"],
+    "Drač": ["DRAČ", "KROJA", "FUŠE KRUJA", "ŠIJAK"],
+    "Elbasan": ["ELBASAN", "CERIK", "BELŠ", "GRAMŠ", "LIBRAŽD", "PERENJAS", "PEĆIN"],
+    "Fjer": ["FJER", "PATOS", "LUŠNJA", "DIVJAKA", "BALŠ", "ROSKOVEC"],
+    "Đirokastra": ["ĐIROKASTRA", "LIBOHOVA", "PERMET", "KELJCIRA", "TEPELENA", "MEMALIJAJ"],
+    "Korča": ["BILIŠT", "ERSEKA", "KORČA", "MALIĆ", "POGRADEC"],
+    "Kukeš": ["KRUMA", "KUKEŠ", "BAJRAM CURI"],
+    "Lješ": ["LAČ", "MAMURAS", "MILJOT", "LJEŠ", "ŠENĐIN", "REŠEN", "RUBIK"],
+    "Skadar": ["KOPLIK", "KASTRAT", "PUKA", "FUŠE AREZ", "SKADAR", "VELIPOJA", "VAU DEJES", "BUŠAT"],
+    "Tirana": ["KAMZA", "KAVAJA", "ROGOŽINA", "GOLEM", "TIRANA", "VORA"],
+    "Valona": ["DELVINA", "HIMARA", "KONISPOLJ", "SARANDA", "VALONA", "ORIKUM", "SELENICA"]
+};
+
+const VarijanteGradovaAlbanije = {
+    "KRUJA": "KROJA", "LUŠNJE": "LUŠNJA", "PEŠKOPI": "PIŠKOPEJA",
+    "LJEŽ": "LJEŠ", "LJAČ": "LAČ", "MILOT": "MILJOT", "BUREL": "BURELJ",
+    "DIMAL": "DIMALJ", "KONISPOL": "KONISPOLJ", "KELCIRA": "KELJCIRA",
+    "BELŠ ĆENDER": "BELŠ"
+};
+
+const IzuzeciZaAlbaniju = [
+    "DROPUL", "DROPULL", "FINIĆ", "FINIQ", "PUSTEC", "DUKAĐIN", "DUKAGJIN",
+    "KSAMIL", "LESKOVIK", "KRASTA", "BAJZA", "SKRAPAR", "TROPOJA", "KURBIN"
 ];
 
 // Eurostat/GISCO 2024, kategorija C: pojedinačni gradovi 27 država članica EU.
@@ -148,7 +346,7 @@ const GradoviEvropskeUnije = [
     "OLOMOUC", "OLŠTIN", "OOSTENDE", "OPOLE", "ORLEAN", "OSNABRIK", "OSS", "OSTRAVA",
     "OSTROV VJELKOPOLSKI", "OULU", "OURENSE", "OVIEDO", "PABJANJICE", "PADERBORN", "PADOVA", "PALENCIA",
     "PALMA", "PAMPLONA", "PANEVEŽIS", "PARDUBICE", "PAREDES", "PARLA", "PARMA", "PATRA",
-    "PAVIA", "PAZARDZHIK", "PEČUJ", "PERNIK", "PERPINJAN", "PERUĐA", "PESARO", "PESCARA",
+    "PAVIA", "PEČUJ", "PERNIK", "PERPINJAN", "PERUĐA", "PESARO", "PESCARA",
     "PFORCHAJM", "PILA", "PINTO", "PITEŠTI", "PIZA", "PJAČENCA", "PJATRA NJAMC", "PJOTRKOV TRIBUNALSKI",
     "PLAUEN", "PLEVEN", "PLOCK", "PLOEŠTI", "PLZENJ", "PO", "POATJE", "PONFERRADA",
     "PONTA DELGADA", "PONTEVEDRA", "PORDENONE", "POTENCA", "POTSDAM", "PÓVOA DE VARZIM", "POZNANJ", "PRATO",
@@ -159,7 +357,7 @@ const GradoviEvropskeUnije = [
     "SABADELJ", "SAGUNTO", "SAINT-BRIEUC", "SAINT-LOUIS", "SALAMANCA", "SALERNO", "SAN FERNANDO", "SAN SEBASTIJAN",
     "SANKT AUGUSTIN", "SANLÚCAR DE BARRAMEDA", "SANT BOI DE LLOBREGAT", "SANT CUGAT DEL VALLÈS", "SANTA CRUZ DE TENERIFE", "SANTA LUCÍA DE TIRAJANA", "SANTANDER", "SANTIAGO DE COMPOSTELA",
     "SARAGOSA", "SARBRIKEN", "SASARI", "SASSUOLO", "SATU MARE", "SAVONA", "SEGEDIN", "SEN DENI",
-    "SENT ETJEN", "SER", "SETÚBAL", "SEUTA", "SHUMEN", "SIBINJ", "SINTRA", "SIRAKUZA",
+    "SENT ETJEN", "SER", "SETÚBAL", "SEUTA", "SIBINJ", "SINTRA", "SIRAKUZA",
     "SJEDLICE", "SJEMJANOVICE SLONSKJE", "SLIVEN", "SLUPSK", "SÖDERTÄLJE", "SOEST", "SOMBATHELJ",
     "SOSNOVJEC", "STARA ZAGORA", "STARGARD", "STOLNI BEOGRAD", "SUVALKI", "SVJENTOHLOVICE", "ŠAMBERI", "ŠČEĆIN",
     "ŠJAULJAJ", "ŠOPRON", "ŠVAJNFURT", "ŠVERIN", "TALAVERA DE LA REINA", "TARANTO", "TARASA", "TARBES",
@@ -169,7 +367,7 @@ const GradoviEvropskeUnije = [
     "TRIKALA", "TRIR", "TRNAVA", "TROISDORF", "TROYES", "TRST", "TULČA", "TULON",
     "TULUZA", "TUR", "TURKU", "UDINE", "ULM", "UMEÅ", "UNA", "UPSALA",
     "USTI NAD LABOM", "UTREHT", "VALBŽIH", "VALDEMORO", "VALENCE", "VALENCIENNES", "VALLADOLID", "VANNES",
-    "VANTA", "VAREZE", "VASLUJ", "VÄXJÖ", "VEENENDAAL", "VELIKI VARADIN", "VELIKO TARNOVO", "VELS",
+    "VANTA", "VAREZE", "VASLUJ", "VÄXJÖ", "VEENENDAAL", "VELIKI VARADIN", "VELS",
     "VENLO", "VERVIERS", "VESTEROS", "VIANA DO CASTELO", "VÍCAR", "VIČENCA", "VIGEVANO", "VIGO",
     "VILA FRANCA DE XIRA", "VILADECANS", "VILANOVA I LA GELTRÚ", "VIRCBURG", "VISEU", "VITEN", "VITORIJA", "VIZBADEN",
     "VLOCLAVEK", "VOLFSBURG", "VOLOS", "VOTERFORD", "VUPERTAL", "WAIBLINGEN", "ZABŽE",
@@ -7932,17 +8130,18 @@ const NaziviKojiNisuGradoviUBiH = new Set([
     "TEOČAK", "TEŠANJ", "TOMISLAVGRAD", "TRAVNIK", "TRNOVO", "USORA", "VAREŠ", "VELIKA KLADUŠA", "VITEZ",
     "VOGOŠĆA", "ŽEPČE",
 
-    // 52 opštine Republike Srpske nakon što je Teslić dobio status Grada
+    // 51 opština nakon što je Foča dobila status grada 10. 6. 2026. (Sl. glasnik RS 49/26).
     "BERKOVIĆI", "BILEĆA", "BRATUNAC", "BROD", "VIŠEGRAD", "VLASENICA", "VUKOSAVLJE", "GACKO",
     "DONJI ŽABAR", "ISTOČNA ILIDŽA", "ISTOČNI DRVAR", "ISTOČNI MOSTAR", "ISTOČNI STARI GRAD",
     "ISTOČNO NOVO SARAJEVO", "JEZERO", "KALINOVIK", "KNEŽEVO", "KOZARSKA DUBICA", "KOSTAJNICA",
     "KOTOR VAROŠ", "KRUPA NA UNI", "KUPRES", "LOPARE", "LJUBINJE", "MILIĆI", "MODRIČA", "MRKONJIĆ GRAD",
     "NEVESINJE", "NOVI GRAD", "NOVO GORAŽDE", "OSMACI", "OŠTRA LUKA", "PALE", "PELAGIĆEVO", "PETROVAC",
     "PETROVO", "RIBNIK", "ROGATICA", "RUDO", "SOKOLAC", "SRBAC", "SREBRENICA", "STANARI", "ŠAMAC",
-    "ŠEKOVIĆI", "ŠIPOVO", "TRNOVO", "UGLJEVIK", "FOČA", "HAN PIJESAK", "ČAJNIČE", "ČELINAC",
+    "ŠEKOVIĆI", "ŠIPOVO", "TRNOVO", "UGLJEVIK", "HAN PIJESAK", "ČAJNIČE", "ČELINAC",
 
-    // Brčko i entitetsko/kantonalno uređenje nisu jedinice sa statusom Grada.
-    "BRČKO", "BRČKO DISTRIKT", "BRČKO DISTRIKT BIH", "FEDERACIJA BIH", "FEDERACIJA BOSNE I HERCEGOVINE",
+    // Priznaje se grad Brčko, ali ne i naziv administrativne jedinice.
+    "BRČKO DISTRIKT", "DISTRIKT BRČKO", "BRČKO DISTRIKT BIH", "BRČKO DISTRIKT BOSNE I HERCEGOVINE",
+    "FEDERACIJA BIH", "FEDERACIJA BOSNE I HERCEGOVINE",
     "REPUBLIKA SRPSKA", "UNSKO-SANSKI KANTON", "POSAVSKI KANTON", "TUZLANSKI KANTON",
     "ZENIČKO-DOBOJSKI KANTON", "BOSANSKO-PODRINJSKI KANTON GORAŽDE", "SREDNJOBOSANSKI KANTON",
     "HERCEGOVAČKO-NERETVANSKI KANTON", "ZAPADNOHERCEGOVAČKI KANTON", "KANTON SARAJEVO", "KANTON 10"
@@ -8392,7 +8591,7 @@ const BazaPodataka = {
             "URUGVAJ", "UZBEKISTAN", "VANUATU", "VATIKAN", "VELS", "VENECUELA",
             "VIJETNAM", "ZAMBIJA", "ZELENORTSKA OSTRVA", "ZIMBABVE"
         ],
-        grad: [
+        grad: [...new Set([
             "ABIDŽAN", "ABU DABI", "ABUDŽA", "ADELEJD", "ADIS ABEBA", "AKRA", "ALEKSANDRIJA", 
             "ALMATI", "ALŽIR", "AMAN", "AMSTERDAM", "ANDORA LA VELJA", "ANKARA", "ANTANANARIVO", 
             "ANTALIJA", "ANTVERPEN", "APIJA", "ARHUS", "ASMARA", "ASTANA", "ASUNSION",
@@ -8447,8 +8646,11 @@ const BazaPodataka = {
             ...GradoviBosneIHercegovine,
             ...GradoviEvropskeUnije,
             ...GradoviProsireneEvrope,
-            ...GradoviSveta
-        ],
+            ...GradoviSveta,
+            ...Object.values(GradoviBugarskePoOblastima).flat(),
+            ...Object.values(GradoviRumunijePoOkruzima).flat(),
+            ...Object.values(GradoviAlbanijePoOkruzima).flat()
+        ])],
         reka: [
             "AMAZON", "AMU DARJA", "AMUR", "ARAKS", "ARKANZAS", "BANI", "BELI NIL", "BENUE", "BOJANA", "BOSNA", 
             "BRAMAPUTRA", "CETINA", "CRNI TIMOK", "DARLING", "DNJEPAR", "DNJESTAR", "DON", "DRAVA", "DRIM", 
@@ -8815,11 +9017,15 @@ const BazaPodataka = {
 
     // Gradovi RH: 127 gradova + Grad Zagreb (poseban status grada i županije).
     gradoviSaStatusomGradaUHrvatskoj: GradoviHrvatske,
+    naziviOpstinaHrvatske: NaziviOpstinaHrvatske,
 
-    // Veća urbana sedišta Severne Makedonije; ovo nije spisak pravnih „gradova“.
+    // Naselja koja zakon Severne Makedonije navodi kao gradove.
     gradoviSeverneMakedonije: GradoviSeverneMakedonije,
+    gradoviBugarskePoOblastima: GradoviBugarskePoOblastima,
+    gradoviRumunijePoOkruzima: GradoviRumunijePoOkruzima,
+    gradoviAlbanijePoOkruzima: GradoviAlbanijePoOkruzima,
 
-    // Veća urbana sedišta Crne Gore; ovo nije spisak pravnih „gradova“.
+    // Sedišta lokalnih samouprava Crne Gore koja su naselja gradskog karaktera.
     gradoviCrneGore: GradoviCrneGore,
     naziviKojiNisuGradoviUCrnojGori: [...NaziviKojiNisuGradoviUCrnojGori],
 
@@ -8859,12 +9065,9 @@ const BazaPodataka = {
             "SVETI PETARBURG": "SANKT PETERBURG",
             "MÜNCHEN": "MINHEN",
             "FRANKFURT": "FRANKFURT NA MAJNI",
-            "BUJE": "BUJE-BUIE",
-            "POREČ": "POREČ-PARENZO",
-            "PULA": "PULA-POLA",
-            "ROVINJ": "ROVINJ-ROVIGNO",
-            "UMAG": "UMAG-UMAGO",
-            "VODNJAN": "VODNJAN-DIGNANO",
+            "KLUŽ": "KLUŽ-NAPOKA", "PLOJEŠTI": "PLOEŠTI", "KALARAŠI": "KALARAŠ",
+            ...VarijanteGradovaAlbanije,
+            ...DvojezicniNaziviIstre,
             "SKOPJE": "SKOPLJE",
             "STIP": "ŠTIP",
             "SHTIP": "ŠTIP",
@@ -9487,7 +9690,6 @@ const BazaPodataka = {
             "NEVSEHIR": "NEVŠEHIR",
             "NEWCASTLE UPON TYNE": "NJUKASL NA TAJNU",
             "NEWPORT": "NJUPORT",
-            "NIKOPOL": "NIKOPOLJ",
             "NIZHNEKAMSK": "NIŽNJEKAMSK",
             "NIZHNEVARTOVSK": "NIŽNJEVARTOVSK",
             "NIZHNY NOVGOROD": "NIŽNJI NOVGOROD",
@@ -10042,12 +10244,16 @@ const BazaPodataka = {
         grad: {
             "NJUKASL": "NJUKASL NA TAJNU",
             "FRANKFURT": "FRANKFURT NA MAJNI",
+            "KLUŽ": "KLUŽ-NAPOKA", "PLOJEŠTI": "PLOEŠTI", "KALARAŠI": "KALARAŠ",
+            ...VarijanteGradovaAlbanije,
 
             // Uobičajeni srpski i lokalni oblici gradova iz bivše Jugoslavije.
             "SKOPJE": "SKOPLJE", "BITOLA": "BITOLJ", "STIP": "ŠTIP", "SHTIP": "ŠTIP",
+            "GEVGELIJA": "ĐEVĐELIJA",
             "KICEVO": "KIČEVO", "KOPER": "KOPAR", "BANJALUKA": "BANJA LUKA",
             "BIJELOPOLJE": "BIJELO POLJE", "BELO POLJE": "BIJELO POLJE", "NIKSIC": "NIKŠIĆ",
-            "PULA": "PULA-POLA", "ROVINJ": "ROVINJ-ROVIGNO"
+            "HERCEGNOVI": "HERCEG NOVI",
+            ...DvojezicniNaziviIstre
         },
         biljka: {
             // Postojeći regionalni i stručni nazivi biljaka.
@@ -10096,7 +10302,8 @@ const BazaPodataka = {
             for (const naziv of [...this.reci[kategorija], ...Object.keys(oblici)]) {
                 const tekst = this.normalizujBezDijakritika(naziv);
                 tacni.set(naziv, naziv);
-                tacni.set(tekst, naziv);
+                // Tačan zapis ima prednost nezavisno od redosleda (Ruse i Ruše).
+                if (kategorija !== "grad" || !tacni.has(tekst)) tacni.set(tekst, naziv);
                 const slova = this.slovaZaPoredjenje(tekst);
                 const grupa = this.slovoZaProveru(naziv);
                 if (!grupe.has(grupa)) grupe.set(grupa, []);
@@ -10143,16 +10350,6 @@ const BazaPodataka = {
             return null;
         }
 
-        // Pravilo za Sloveniju, Crnu Goru i BiH: isključeni administrativni nazivi ne mogu proći ni
-        // preko tolerantnog poređenja sa istoimenim ili sličnim gradom iz druge države.
-        if (kategorija === "grad" && (
-            NaziviKojiNisuGradoviUSloveniji.has(rec) ||
-            NaziviKojiNisuGradoviUCrnojGori.has(rec) ||
-            NaziviKojiNisuGradoviUBiH.has(rec)
-        )) {
-            return null;
-        }
-
         const { tacni, grupe } = this.indeksPojmova(kategorija);
         const tacan = tacni.get(rec) || tacni.get(normalizovanaRec);
         if (tacan) {
@@ -10174,6 +10371,27 @@ const BazaPodataka = {
             pogodak = kandidat;
         }
         return pogodak?.naziv || null;
+    },
+
+    kljucGradaZaPrikaz: function(unos, slovo) {
+        if (!unos) return "";
+        const naziv = this.presloviULatinicu(unos.trim().toUpperCase());
+        const oblik = this.pronadjiPojamUBazi("grad", naziv, slovo || this.slovoZaProveru(naziv));
+        return this.dozvoljeniKanonskiOblici.grad[oblik] || oblik;
+    },
+
+    nazivGradaZaPrikaz: function(unos, slovo) {
+        const grad = this.kljucGradaZaPrikaz(unos, slovo);
+        if (!provereniGradovi.has(grad)) return unos;
+        return grad.toLowerCase().replace(/\p{L}+/gu, (rec, i) => {
+            if (i && /^(na|pri|ob|v|de|luj)$/.test(rec)) return rec;
+            return rec[0].toUpperCase() + rec.slice(1);
+        });
+    },
+
+    // Oznake nisu deo odgovora ni ključa za bodovanje.
+    oznakaDrzaveGrada: function(unos, slovo) {
+        return oznakeIstoimenihGradova.get(this.kljucGradaZaPrikaz(unos, slovo)) || "";
     },
 
     proveriPojam: function(kategorija, unetaRec, zadatoSlovo) {
@@ -10198,13 +10416,55 @@ const BazaPodataka = {
     }
 };
 
+// Zemlje u kojima je potvrđen grad, bez istoimenih opština i sela.
+const oznakeIstoimenihGradova = new Map();
+const gradoviPoDrzavama = {
+    SRB: BazaPodataka.gradoviSaStatusomGradaUSrbiji,
+    CRO: GradoviHrvatske, BIH: GradoviBosneIHercegovine, MNE: GradoviCrneGore,
+    SLO: GradoviSlovenije, MKD: GradoviSeverneMakedonije,
+    BUL: Object.values(GradoviBugarskePoOblastima).flat(),
+    ROU: Object.values(GradoviRumunijePoOkruzima).flat(),
+    ALB: Object.values(GradoviAlbanijePoOkruzima).flat(),
+    SVK: ["TRNAVA"], GRE: ["JANJINA"],
+    EGY: ["ALEKSANDRIJA"], ISR: ["ARAD"], BRA: ["SANTANA", "PATOS"],
+    SEY: ["VIKTORIJA"], CAN: ["VIKTORIJA"]
+};
+const provereniGradovi = new Set(Object.values(gradoviPoDrzavama).flat());
+const istoimenaMesta = new Set([
+    ...OpstineSrbije, ...NaziviOpstinaHrvatske, ...NaziviKojiNisuGradoviUBiH,
+    ...NaziviKojiNisuGradoviUCrnojGori, ...NaziviKojiNisuGradoviUSloveniji,
+    "SOPOT", "STARI GRAD", "NOVIGRAD", "KRIŽEVCI", "VODICE", "RUSE", "RUŠE", "RESEN", "REŠEN"
+]);
+{
+    const lokacije = new Map();
+    for (const [kod, gradovi] of Object.entries(gradoviPoDrzavama)) {
+        for (const grad of gradovi) {
+            if (lokacije.has(grad)) istoimenaMesta.add(grad);
+            else lokacije.set(grad, new Set());
+            lokacije.get(grad).add(kod);
+        }
+    }
+    for (const grad of istoimenaMesta) {
+        if (lokacije.has(grad)) oznakeIstoimenihGradova.set(grad, [...lokacije.get(grad)].join("/"));
+    }
+}
+
 const bezIspravkeGrada = new Set([
+    ...IzuzeciZaAlbaniju,
+    "LOZOVO", "BUTEL", // Spreči ispravke sela Lozovo i skopske opštine Butel u Lozova i Burel.
+    ...NaziviKojiNisuGradoviUSloveniji,
+    ...NaziviKojiNisuGradoviUCrnojGori,
+    ...NaziviKojiNisuGradoviUBiH,
     ...OpstineSrbije,
     "BARAJEVO", "VOŽDOVAC", "VRAČAR", "GROCKA", "ZVEZDARA", "ZEMUN", "LAZAREVAC",
     "MLADENOVAC", "NOVI BEOGRAD", "OBRENOVAC", "PALILULA", "RAKOVICA", "SAVSKI VENAC",
     "SOPOT", "STARI GRAD", "SURČIN", "ČUKARICA", "CRVENI KRST", "MEDIJANA", "NIŠKA BANJA",
     "PANTELEJ", "KOSTOLAC", "SEVOJNO", "VRANJSKA BANJA",
-    "PRISHTINA", "PRISHTINË", "KALI", "SALI", "SARAJ"
+    "PRISHTINA", "PRISHTINË", "SARAJ",
+    ...NaziviOpstinaHrvatske,
+    "BALE", "BRTONIGLA", "FAŽANA", "GROŽNJAN", "KAŠTELIR-LABINCI", "LIŽNJAN",
+    "MOTOVUN", "OPRTALJ", "VIŠNJAN", "VIŽINADA", "VRSAR",
+    "IVANIĆ" // Nepotpun Ivanić-Grad ne sme postati Ivanec.
 ].map(naziv => BazaPodataka.normalizujBezDijakritika(naziv)));
 
 BazaPodataka.dozvoljeniKanonskiOblici.drzava = BazaPodataka.alijasi.drzava;

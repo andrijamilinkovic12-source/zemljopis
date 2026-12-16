@@ -58,39 +58,46 @@
         }
         return c.canvas;
     }
-    function rose(){
-        const c=layer();
-        c.lineJoin='round';
-        for(const i of [1,3,5,7,0,2,4,6]){
-            c.save();
-            c.rotate(i*tau/8);
-            const len=i%2?57:70;
-            const [dark,mid,light]=i%2===0 ? ['#075466','#12a5b1','#82e3de']
-                : i%4===1 ? ['#9d311c','#fa6842','#ffb08a'] : ['#ab591b','#f6a536','#ffe098'];
-            const edge=new Path2D('M-15 0 L0 -'+len+' L15 0 Z');
-            c.strokeStyle=dark;
-            c.lineWidth=4;
-            c.stroke(edge);
-            const ridge=c.createLinearGradient(-15,0,15,0);
-            [mid,light,mid,dark].forEach((color,j)=>ridge.addColorStop([0,.48,.54,1][j],color));
-            c.fillStyle=ridge;
-            c.fill(edge);
-            c.restore();
+    const dial=face();
+    // Unmodified 99 x 102 tile from theme-live-v2/predmet.png at (165,442).
+    // The animation atlas omits the stationary hub, so use the source tile
+    // for both layers. Trace the silhouette in 6x inspection coordinates.
+    const shelf=new Image();
+    const hand=layer(), hub=layer();
+    function loadRose(){
+        const outline=new Path2D(
+            'M270 51 Q276 42 281 51 L342 220 L424 164 Q437 157 432 172 L385 275 '+
+            'Q514 310 512 323 Q515 331 503 334 L389 362 L451 454 Q458 471 440 464 '+
+            'L362 424 L343 540 Q340 554 322 546 L278 408 L187 467 Q177 472 181 456 '+
+            'L222 355 L97 314 Q84 305 97 297 L208 267 L156 177 Q151 159 170 166 '+
+            'L256 216 Z');
+        const cap=new Path2D();
+        cap.ellipse(321,301,65,66,0,0,tau);
+        for(const [ctx,path] of [[hand,outline],[hub,cap]]){
+            ctx.save();
+            // Undo the shelf perspective before applying the destination pose.
+            ctx.scale(70,70);
+            const m=new DOMMatrix([36,2.3,4.7,43,53,50]).inverse();
+            ctx.transform(m.a,m.b,m.c,m.d,m.e,m.f);
+            ctx.scale(1/6,1/6);
+            ctx.clip(path);
+            ctx.drawImage(shelf,0,0,594,612);
+            ctx.restore();
         }
-        bevel(c,19,'#fff39b','#ffba33','#b6540a');
-        bevel(c,12,'#ffbf83','#ff7645','#bd3717');
-        return c.canvas;
+        refresh();
     }
-    const dial=face(), hand=rose();
     function compass(c,base,x,y,a,b,d,e,angle) {
         c.save();
         c.transform(a/100,b/100,d/100,e/100,x,y);
         c.drawImage(base,-100,-100,200,200);
+        c.save();
         c.rotate(angle);
-        c.shadowColor='#54240080';
+        c.shadowColor='#53280c70';
         c.shadowOffsetY=3;
-        c.shadowBlur=4;
-        c.drawImage(hand,-100,-100,200,200);
+        c.shadowBlur=5;
+        c.drawImage(hand.canvas,-100,-100,200,200);
+        c.restore();
+        c.drawImage(hub.canvas,-100,-100,200,200);
         c.restore();
     }
     // The unscaled texture tile is taken from the desk in theme-live-v2/predmet.png
@@ -171,15 +178,7 @@
             if(img){
                 if(!img.complete || !img.naturalWidth) return;
                 c.drawImage(img,0,0,288,288);
-                if(this.dataset.model==='daily'){
-                    rim(c,143,140,85);
-                    compass(c,dial,143,140,74,0,0,74,angle);
-                    // Calendar sits in front of the dial.
-                    c.save();
-                    c.clip(new Path2D('M180 94 Q180 86 187 85 L189 75 H222 V84 H241 V151 H188 Q180 148 180 141Z'));
-                    c.drawImage(img,0,0,288,288);
-                    c.restore();
-                }else if(img.src.includes('mode-solo-')){
+                if(img.src.includes('mode-solo-')){
                     rim(c,115,220,37);
                     compass(c,dial,115,220,32,0,0,32,angle);
                 }
@@ -208,6 +207,8 @@
             }
         }
     }
+    shelf.onload=loadRose;
+    shelf.src='assets/predmet-clay/compass-source.png';
     customElements.define('clay-compass',ClayCompass);
 
     // Reuse the same cutout for search, quiz rounds and the desk thumbnail.

@@ -8,7 +8,7 @@
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v7.png" media="(orientation: portrait)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
     <link rel="stylesheet" href="style.css?v=124">
-    <script defer src="clay-props.js?v=1"></script>
+    <script defer src="clay-props.js?v=2"></script>
     <script defer src="splash-live.js?v=5"></script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&amp;display=swap" media="print" onload="this.media='all'">
@@ -227,7 +227,7 @@
 
         <div class="icon-menu-row">
             <button class="circle-btn daily-challenge-btn" onclick="DnevniIzazovManager.otvoriEkran()" title="Dnevni izazov" aria-label="Dnevni izazov">
-                <clay-compass data-model="daily" class="daily-challenge-icon" aria-hidden="true"><img src="assets/daily-challenge-clay-3d-navy-v3.png" alt=""></clay-compass>
+                <img loading="lazy" class="daily-challenge-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
             </button>
             
             <button class="circle-btn treasury-btn" onclick="RiznicaManager.otvoriEkran()" title="Riznica" aria-label="Riznica">
@@ -590,7 +590,7 @@
 
     <div id="dnevni-izazov-screen" class="screen">
         <div class="menu-pattern">
-            <clay-compass data-model="daily" class="pattern-icon pattern-img pattern-accent-gold dnevni-pattern-icon" style="top: 13%; left: 50%; font-size: 6.4rem; transform: translateX(-50%); --pattern-opacity: 0.18;" aria-hidden="true"><img src="assets/daily-challenge-clay-3d-navy-v3.png" alt=""></clay-compass>
+            <img loading="lazy" class="pattern-icon pattern-img pattern-accent-gold dnevni-pattern-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async" style="top: 13%; left: 50%; font-size: 6.4rem; transform: translateX(-50%); --pattern-opacity: 0.18;">
         </div>
         
         <h2 class="dnevni-title">Dnevni Izazov</h2>
@@ -1031,7 +1031,7 @@
             <div class="uvod-medaljon dnevni-intro-hero" aria-hidden="true">
                 <span class="dnevni-intro-orbit dnevni-intro-orbit-left"></span>
                 <span class="dnevni-intro-orbit dnevni-intro-orbit-right"></span>
-                <clay-compass data-model="daily" class="dnevni-intro-icon" aria-hidden="true"><img src="assets/daily-challenge-clay-3d-navy-v3.png" alt=""></clay-compass>
+                <img loading="lazy" class="dnevni-intro-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" decoding="async">
             </div>
             <div class="uvod-stavke dnevni-intro-stats" aria-hidden="true">
                 <span class="dnevni-intro-stat"><img loading="lazy" src="assets/stoperica-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>60 SEKUNDI</small></span>

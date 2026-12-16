@@ -11,11 +11,11 @@ const spisak = [
     ...b.gradoviSaStatusomGradaUSloveniji, ...b.gradoviSeverneMakedonije,
     ...Object.values(b.gradoviBugarskePoOblastima).flat(),
     ...Object.values(b.gradoviRumunijePoOkruzima).flat(),
-    ...Object.values(b.gradoviAlbanijePoOkruzima).flat()
+    ...Object.values(b.gradoviAlbanijePoOkruzima).flat(), ...b.gradoviGrcke, ...b.gradoviTurske
 ];
-assert.equal(spisak.length, 971);
+assert.equal(spisak.length, 1342);
 const imena = new Set(spisak);
-assert.equal(imena.size, 963);
+assert.equal(imena.size, 1332);
 const cir = Object.fromEntries([...'АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ'].map(c => [b.presloviULatinicu(c), c]));
 const cirilica = x => x.replace(/DŽ|LJ|NJ|./gu, c => cir[c] ?? c);
 const izvor = ime => readFileSync(new URL('../www/' + ime, import.meta.url), 'utf8');
@@ -70,4 +70,4 @@ for (const [unos, slovo, naziv] of [
     assert.equal(ui.odgovorZaPrikaz('grad', false, unos, slovo), unos);
     assert.equal(ui.odgovorZaPrikaz('reka', true, unos, slovo), unos);
 }
-console.log('Provereno 971 mesto, 963 različita naziva, pisma, prikaz i bodovanje.');
+console.log('Proverena su 1.342 zapisa i 1.332 različita naziva, oba pisma, prikaz i bodovanje.');

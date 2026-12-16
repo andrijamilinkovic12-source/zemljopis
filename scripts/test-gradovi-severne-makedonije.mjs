@@ -26,8 +26,10 @@ for (const grad of urbanaSedista) {
     }
 }
 
+assert.equal(urbanaSedista.has('SARAJ'), false);
+assert.equal(b.oznakaDrzaveGrada('Saraj'), 'TUR');
 for (const nazivKojiNijeGrad of [
-    'AERODROM', 'BUTEL', 'GAZI BABA', 'KARPOŠ', 'KISELA VODA', 'SARAJ', 'ČAIR', 'ŠUTO ORIZARI',
+    'AERODROM', 'BUTEL', 'GAZI BABA', 'KARPOŠ', 'KISELA VODA', 'ČAIR', 'ŠUTO ORIZARI',
     'CENTAR', 'ĐORČE PETROV', 'LOZOVO', 'ЛОЗОВО', 'STAR DOJRAN', 'GRADSKO',
     'MAVROVO I ROSTUŠA', 'CENTAR ŽUPA', 'POLOG', 'PELAGONIJA', 'VARDAR'
 ]) {

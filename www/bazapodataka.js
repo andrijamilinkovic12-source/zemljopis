@@ -478,7 +478,12 @@ const GradskaJezgraTurske = [
     ["SARAJ", 24570], ["KAPAKLI", 20059], ["AKČABAT", 27212], ["ARAKLI", 21847],
     ["AKČAKALE", 21828], ["BIREDŽIK", 21606], ["DŽEJLANPINAR", 20995], ["HILVAN", 23374],
     ["SIVEREK", 21860], ["SURUČ", 27132], ["VIRANŠEHIR", 26244], ["ERDŽIŠ", 23541],
-    ["URLA", 21182], ["BODRUM", 22740]
+    ["URLA", 21182], ["BODRUM", 22519],
+    ["ELMADAG", 21612], ["KEMER", 20029], ["INDŽIRLIOVA", 23056], ["ERDEK", 20056],
+    ["GURSU", 28537], ["KESTEL", 21813], ["OLTU", 20494], ["PAJAS", 21787],
+    ["ILGIN", 22176], ["KARAPINAR", 20626], ["KULU", 21561], ["PAZARDŽIK", 22022],
+    ["KORFEZ", 20724], ["KULA", 20358], ["TERME", 22155], ["GEJVE", 23260],
+    ["GOKSUN", 21056], ["ŠARKOJ", 23500], ["FINIKE", 21667], ["KARTEPE", 23917]
 ];
 const GradoviTurske = [...new Set([
     ...SedistaPokrajinaTurske,
@@ -516,7 +521,9 @@ const VarijanteGradovaTurske = {
     "MIDYAT": "MIDJAT", "FETHIYE": "FETHIJE", "ORTACA": "ORTADŽA",
     "UNYE": "UNJE", "AKYAZI": "AKJAZI", "SAPANCA": "SAPANDŽA",
     "CERKEZKOY": "ČERKEZKOJ", "SARAY": "SARAJ", "AKCAABAT": "AKČABAT",
-    "BIRECIK": "BIREDŽIK", "CEYLANPINAR": "DŽEJLANPINAR", "ERCIS": "ERDŽIŠ"
+    "BIRECIK": "BIREDŽIK", "CEYLANPINAR": "DŽEJLANPINAR", "ERCIS": "ERDŽIŠ",
+    "INCIRLIOVA": "INDŽIRLIOVA", "PAYAS": "PAJAS", "PAZARCIK": "PAZARDŽIK",
+    "GEYVE": "GEJVE", "SARKOY": "ŠARKOJ"
 };
 
 // Eurostat/GISCO 2024, kategorija C: pojedinačni gradovi 27 država članica EU.
@@ -10611,8 +10618,14 @@ const BazaPodataka = {
 
     kljucGradaZaPrikaz: function(unos, slovo) {
         if (!unos) return "";
-        const naziv = this.presloviULatinicu(unos.trim().toUpperCase());
-        const oblik = this.pronadjiPojamUBazi("grad", naziv, slovo || this.slovoZaProveru(naziv));
+        const naziv = this.presloviULatinicu(unos.trim().toUpperCase().normalize("NFC"));
+        // Kviz ponekad šalje samo naziv. Za lokalni zapis uzmi slovo iz indeksa prihvaćenih oblika.
+        if (!slovo) {
+            const { tacni } = this.indeksPojmova("grad");
+            const zapis = tacni.get(naziv) || tacni.get(this.normalizujBezDijakritika(naziv));
+            slovo = this.slovoZaProveru(zapis || naziv);
+        }
+        const oblik = this.pronadjiPojamUBazi("grad", naziv, slovo);
         return this.dozvoljeniKanonskiOblici.grad[oblik] || oblik;
     },
 
@@ -10687,7 +10700,7 @@ const istoimenaMesta = new Set([
 }
 
 const bezIspravkeGrada = new Set([
-    "ČINAR", "HASA", "HASSA", "ČALDIRAN", "KARTEPE", "KORFEZ", // Bez potvrde za samo naselje.
+    "ČINAR", "HASA", "HASSA", "ČALDIRAN", // Bez potvrde za samo naselje.
     "EDESA", "EDESSA", "FLORINA", "NAUSA", "SPARTA", "MENEMENI", "TERMI", "PEFKA", "MANDRA", "GAZI",
     ...IzuzeciZaAlbaniju,
     "LOZOVO", "BUTEL", // Spreči ispravke sela Lozovo i skopske opštine Butel u Lozova i Burel.

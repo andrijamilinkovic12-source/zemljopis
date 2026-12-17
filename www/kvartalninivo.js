@@ -7,54 +7,17 @@ const KvartalniNivoManager = {
         svaVremenaPojmovi: 0
     },
 
-    // Gradovi su dati redom duž etape kao geografska dužina, širina i ime.
-    nivoi: [
-        {
-            id: 0, ime: "Evropa", min: 0, max: 999, boja: "#74b9ff",
-            gradovi: [
-                [-5.99,37.39,"Sevilja"], [-3.70,40.42,"Madrid"], [-2.93,43.26,"Bilbao"],
-                [2.35,48.86,"Pariz"], [-0.13,51.51,"London"], [4.90,52.37,"Amsterdam"],
-                [13.40,52.52,"Berlin"], [14.44,50.08,"Prag"], [16.37,48.21,"Beč"],
-                [19.04,47.50,"Budimpešta"], [20.45,44.79,"Beograd"], [23.32,42.70,"Sofija"],
-                [28.98,41.01,"Istanbul"]
-            ]
-        },
-        {
-            id: 1, ime: "Azija", min: 1000, max: 2499, boja: "#f5af19",
-            gradovi: [
-                [28.98,41.01,"Istanbul"], [51.39,35.69,"Teheran"], [77.21,28.61,"Delhi"],
-                [100.50,13.76,"Bangkok"], [103.82,1.35,"Singapur"], [116.41,39.90,"Peking"], [139.69,35.68,"Tokio"]
-            ]
-        },
-        {
-            id: 2, ime: "Australija i Okeanija", min: 2500, max: 4999, boja: "#38d9a9",
-            gradovi: [
-                [115.86,-31.95,"Pert"], [144.96,-37.81,"Melburn"], [151.21,-33.87,"Sidnej"],
-                [147.18,-9.44,"Port Morsbi"], [174.76,-36.85,"Okland"]
-            ]
-        },
-        {
-            id: 3, ime: "Severna Amerika", min: 5000, max: 7499, boja: "#ff8a65",
-            gradovi: [
-                [-123.12,49.28,"Vankuver"], [-122.33,47.61,"Sijetl"], [-122.42,37.77,"San Francisko"],
-                [-118.24,34.05,"Los Anđeles"], [-99.13,19.43,"Meksiko Siti"], [-82.37,23.11,"Havana"]
-            ]
-        },
-        {
-            id: 4, ime: "Južna Amerika", min: 7500, max: 9499, boja: "#9ccc65",
-            gradovi: [
-                [-74.07,4.71,"Bogota"], [-78.47,-.18,"Kito"], [-77.04,-12.05,"Lima"], [-68.12,-16.49,"La Paz"],
-                [-70.67,-33.45,"Santijago"], [-58.38,-34.60,"Buenos Ajres"], [-43.17,-22.91,"Rio de Žaneiro"]
-            ]
-        },
-        {
-            id: 5, ime: "Afrika", min: 9500, max: Infinity, cilj: 12000, boja: "#f4c36a",
-            gradovi: [
-                [-7.59,33.57,"Kazablanka"], [3.06,36.75,"Alžir"], [31.24,30.04,"Kairo"], [36.82,-1.29,"Najrobi"],
-                [39.21,-6.79,"Dar es Salam"], [18.42,-33.93,"Kejptaun"], [18.42,-70.5,"Antarktik"]
-            ]
-        }
-    ],
+    pregledArhive: null,
+    etapaArhive: null,
+    get ciklus() {
+        return /^\d{4}-Q[1-4]$/.test(this.statistika.ciklus) ? this.statistika.ciklus : Ekspedicije.prva;
+    },
+    get nivoi() { return Ekspedicije.ruta(this.pregledArhive || this.ciklus).nivoi; },
+    get koraciMape() {
+        if (!this.pregledArhive) return this.statistika.sezonskiPojmovi;
+        return Math.min(this.statistika.arhiva?.[this.pregledArhive] || 0,
+            this.nivoi[this.etapaArhive]?.max ?? Ekspedicije.cilj);
+    },
 
     aktivniTab: 'sezona',
     aktivniNivoTab: 0,
@@ -193,7 +156,9 @@ const KvartalniNivoManager = {
 
         this.slanjeUToku = true;
         const dogadjaj = this.dogadjajiNaCekanju[0];
+        const profil = SinhronizacijaManager.generacijaProfila;
         Game.socket.timeout(10000).emit('dodajPojmove', dogadjaj, (greska, odgovor) => {
+            if (profil !== SinhronizacijaManager.generacijaProfila) return;
             this.slanjeUToku = false;
             if (greska || !odgovor || !odgovor.uspeh) return;
 
@@ -222,15 +187,23 @@ const KvartalniNivoManager = {
         if (!podaci) return;
         const prethodniBroj = this.pojmoviPreSlanja ?? this.statistika.sezonskiPojmovi ?? 0;
         this.pojmoviPreSlanja = null;
-        this.statistika.sezonskiPojmovi = podaci.sezonskiPojmovi || 0;
-        this.statistika.svaVremenaPojmovi = podaci.svaVremenaPojmovi || 0;
+        const prethodniCiklus = this.ciklus;
+        const { noveKartice, nagradaPuta, dukati, revizijaPuta, ...stanje } = podaci;
+        this.statistika = stanje;
+        if (nagradaPuta && Number.isFinite(dukati) && revizijaPuta > SinhronizacijaManager.revizija) {
+            SinhronizacijaManager.revizija = revizijaPuta;
+            RiznicaManager.dukati = dukati;
+            RiznicaManager.snimiStanje();
+        }
+        if (prethodniCiklus !== this.ciklus) this.pregledArhive = null;
         localStorage.setItem('zemljopis_kvartal', JSON.stringify(this.statistika));
         if (typeof SinhronizacijaManager !== "undefined") {
             SinhronizacijaManager.zakaziSlanje();
         }
         this.azurirajBedzUMeniju();
         const karta = document.querySelector('#kvartalni-nivo-screen.active .put-oko-sveta-route-card');
-        if (karta && Number(karta.dataset.pojmovi) !== this.statistika.sezonskiPojmovi) {
+        if (karta && (Number(karta.dataset.pojmovi) !== this.koraciMape ||
+            prethodniCiklus !== this.ciklus)) {
             this.renderEkran();
         }
         if (prethodniBroj < this.antarktikPrag && this.statistika.sezonskiPojmovi >= this.antarktikPrag) {
@@ -296,7 +269,7 @@ const KvartalniNivoManager = {
         return this.rezervniAvatarHTML;
     },
 
-    odrediTrenutniNivo: function(pojmovi = this.statistika.sezonskiPojmovi) {
+    odrediTrenutniNivo: function(pojmovi = this.koraciMape) {
         let trenutni = this.nivoi[0];
         let sledeci = this.nivoi[1];
         let nivoIndex = 1;
@@ -313,7 +286,8 @@ const KvartalniNivoManager = {
     },
 
     azurirajBedzUMeniju: function() {
-        const info = this.odrediTrenutniNivo();
+        if (typeof Kolekcije !== 'undefined') Kolekcije.osvezi();
+        const info = this.odrediTrenutniNivo(this.statistika.sezonskiPojmovi);
         const span = document.querySelector('.rank-btn span');
         const btn = document.querySelector('.rank-btn');
         if (span) span.innerText = info.nivoIndex;
@@ -332,6 +306,7 @@ const KvartalniNivoManager = {
     otvoriEkran: function() {
         if (this.otvaranjeUToku) return;
         this.otvaranjeUToku = true;
+        this.pregledArhive = null;
         this.aktivniTab = 'sezona';
         const info = this.odrediTrenutniNivo();
         this.aktivniNivoTab = info.trenutni.id; 
@@ -395,6 +370,7 @@ const KvartalniNivoManager = {
     },
 
     promeniTab: function(tab) {
+        this.pregledArhive = null;
         this.aktivniTab = tab;
         this.renderEkran();
     },
@@ -407,7 +383,7 @@ const KvartalniNivoManager = {
         this.renderEkran();
     },
 
-    procenatEtape: function(nivo, pojmovi = this.statistika.sezonskiPojmovi) {
+    procenatEtape: function(nivo, pojmovi = this.koraciMape) {
         const krajEtape = nivo.cilj || nivo.max;
         if (krajEtape === Infinity) return 100;
         const raspon = krajEtape - nivo.min;
@@ -418,7 +394,7 @@ const KvartalniNivoManager = {
     renderMapaPutaHTML: function(info) {
         const nivo = info.trenutni;
         const procenat = this.procenatEtape(nivo);
-        const antarktikDostignut = nivo.ime === 'Afrika' && this.statistika.sezonskiPojmovi >= (nivo.cilj || Infinity);
+        const antarktikDostignut = nivo.ime === 'Afrika' && this.koraciMape >= (nivo.cilj || Infinity);
         const sledecaEtapa = antarktikDostignut
             ? 'Kruna Antarktika je osvojena'
             : nivo.cilj
@@ -429,17 +405,21 @@ const KvartalniNivoManager = {
         const doCilja = antarktikDostignut
             ? 'Koraci se sada skupljaju na završnoj tački'
             : nivo.cilj
-            ? `Do Antarktika: ${nivo.cilj - this.statistika.sezonskiPojmovi}`
+            ? `Do Antarktika: ${nivo.cilj - this.koraciMape}`
             : nivo.max === Infinity
             ? 'Završna etapa'
-            : `Preostalo koraka: ${info.sledeci.min - this.statistika.sezonskiPojmovi}`;
+            : `Preostalo koraka: ${info.sledeci.min - this.koraciMape}`;
 
         return `
-            <section class="put-oko-sveta-route-card" data-pojmovi="${this.statistika.sezonskiPojmovi}" style="--put-boja: ${nivo.boja}; --put-napredak: ${procenat};">
+            <section class="put-oko-sveta-route-card" data-pojmovi="${this.koraciMape}" style="--put-boja: ${nivo.boja}; --put-napredak: ${procenat};">
                 <div class="put-oko-sveta-route-heading">
                     <div>
-                        <span>AKTUELNA ETAPA</span>
-                        <h3>${nivo.ime}</h3>
+                        <span>${this.pregledArhive ? 'PREĐENE ETAPE' : 'AKTUELNA ETAPA'}</span>
+                        ${this.pregledArhive ? `<select class="put-etape" aria-label="Etapa za pregled"
+                            onchange="KvartalniNivoManager.etapaArhive = Number(this.value); KvartalniNivoManager.renderEkran()">
+                            ${this.nivoi.filter(n => n.min <= (this.statistika.arhiva?.[this.pregledArhive] || 0))
+                                .map(n => `<option value="${n.id}" ${n.id === nivo.id ? 'selected' : ''}>${n.ime}</option>`).join('')}
+                        </select>` : `<h3>${nivo.ime}</h3>`}
                     </div>
                     <button type="button" class="putnik-ponovi" data-zadrzi-izvorno-pismo="true" ${procenat ? '' : 'disabled'}>
                         <img src="assets/igraj-ponovo-clay-3d.png" alt=""><bdi></bdi>
@@ -472,8 +452,8 @@ const KvartalniNivoManager = {
                     <div class="put-prijatelji-lista"></div>
                 </div>
                 <div class="put-oko-sveta-route-footer">
-                    <span>${doCilja}</span>
-                    <b>${sledecaEtapa}</b>
+                    <span>${this.pregledArhive ? 'Arhiva · ' + this.pregledArhive : doCilja}</span>
+                    <b>${this.pregledArhive ? (antarktikDostignut ? 'Osvojen Antarktik' : procenat >= 100 ? 'Etapa završena' : 'Etapa nije završena') : sledecaEtapa}</b>
                 </div>
             </section>
         `;
@@ -567,14 +547,7 @@ const KvartalniNivoManager = {
     },
 
     rastojanjeIzmedjuTacakaKm: function(prva, druga) {
-        const uRadijane = vrednost => vrednost * Math.PI / 180;
-        const [duzina1, sirina1] = prva;
-        const [duzina2, sirina2] = druga;
-        const deltaSirina = uRadijane(sirina2 - sirina1);
-        const deltaDuzina = uRadijane(duzina2 - duzina1);
-        const a = Math.sin(deltaSirina / 2) ** 2
-            + Math.cos(uRadijane(sirina1)) * Math.cos(uRadijane(sirina2)) * Math.sin(deltaDuzina / 2) ** 2;
-        return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return Ekspedicije.rastojanje(prva, druga);
     },
 
     ucitajMapLibre: function() {
@@ -678,7 +651,7 @@ const KvartalniNivoManager = {
             traka.replaceChildren();
             sloj.replaceChildren();
             panel.classList.toggle('bez-prijatelja', !lista.length);
-            putnici = lista.map(({ playerId, ime, avatar, pojmovi }) => {
+            putnici = lista.map(({ playerId, ime, avatar, pojmovi, pozicija }) => {
                 const nivo = this.odrediTrenutniNivo(pojmovi).trenutni;
                 const cilj = this.putNaEtapi(pojmovi, nivo).put.at(-1);
                 const pin = document.createElement('button');
@@ -697,7 +670,7 @@ const KvartalniNivoManager = {
                 imeIgraca.dataset.zadrziIzvornoPismo = 'true';
                 imeIgraca.textContent = ime;
                 const opis = document.createElement('small');
-                opis.textContent = nivo.ime + ' · ' + pojmovi;
+                opis.textContent = (pozicija ? pozicija + '. mesto · ' : '') + nivo.ime + ' · ' + pojmovi;
                 dugme.append(imeIgraca, opis);
                 const putnik = { playerId, cilj, pin, dugme };
                 dugme.onclick = () => izaberi(putnik);
@@ -712,7 +685,7 @@ const KvartalniNivoManager = {
         const osvezi = () => {
             const redni = ++zahtev;
             if (!socket.connected) return popuni([]);
-            socket.timeout(8000).emit('traziPrijateljeNaPutu', (greska, lista) => {
+            socket.timeout(8000).emit('traziPrijateljeNaPutu', this.pregledArhive, (greska, lista) => {
                 if (redni !== zahtev || mapa !== this.mapLibreInstanca) return;
                 popuni(!greska && Array.isArray(lista) ? lista : []);
             });
@@ -835,7 +808,7 @@ const KvartalniNivoManager = {
         if (this.mapLibreInstanca?.getContainer() === kontejner) return;
         this.mapLibreInstanca?.remove();
         const nivo = info.trenutni;
-        const { tacke, put, sledeca } = this.putNaEtapi(this.statistika.sezonskiPojmovi, nivo);
+        const { tacke, put, sledeca } = this.putNaEtapi(this.koraciMape, nivo);
         const granice = tacke.reduce((b, t) => b.extend(t), new maplibregl.LngLatBounds());
         const margine = () => ({
             top: Math.min(78, kontejner.clientHeight * .35),
@@ -918,7 +891,8 @@ const KvartalniNivoManager = {
             mapa.once('idle', () => {
                 if (this.mapLibreInstanca !== mapa) return;
                 const osveziOznake = this.dodajNaziveStajalista(mapa, nivo, tacke, put.at(-1), portreti);
-                const id = typeof PodesavanjaManager !== 'undefined' ? PodesavanjaManager.getAvatarId() : 'atlas';
+                const id = this.statistika.dnevnikPuta?.[this.pregledArhive]?.avatar ||
+                    (typeof PodesavanjaManager !== 'undefined' ? PodesavanjaManager.getAvatarId() : 'atlas');
                 Putnici.naMapi(mapa, put, id, ponovi, osveziOznake);
             });
         });
@@ -955,7 +929,8 @@ const KvartalniNivoManager = {
         const ponovi = sadrzaj.querySelector('.putnik-ponovi');
         if (ponovi) {
             const profil = typeof PodesavanjaManager === 'undefined' ? null : PodesavanjaManager;
-            const ime = String(profil?.postavke?.nadimak || '').trim() || profil?.formatirajTekst('Gost') || 'Gost';
+            const ime = this.statistika.dnevnikPuta?.[this.pregledArhive]?.ime ||
+                String(profil?.postavke?.nadimak || '').trim() || profil?.formatirajTekst('Gost') || 'Gost';
             ponovi.querySelector('bdi').textContent = ime;
             ponovi.title = ime;
             const opis = 'Ponovi put od početka etape';
@@ -977,17 +952,85 @@ const KvartalniNivoManager = {
         });
     },
 
+    otvoriArhivu() {
+        const prozor = document.getElementById('put-arhiva');
+        this.postaviNaslovArhive('Putnički dnevnik');
+        const lista = prozor.querySelector('section');
+        const ids = Ekspedicije.arhiva(this.ciklus);
+        lista.classList.remove("put-uspomene");
+        lista.replaceChildren();
+        for (const id of [this.ciklus, ...ids]) {
+            const aktivna = id === this.ciklus;
+            const koraci = aktivna ? this.statistika.sezonskiPojmovi : this.statistika.arhiva?.[id] || 0;
+            const dugme = document.createElement('button');
+            const plasman = this.statistika.dnevnikPuta?.[id]?.pozicija;
+            dugme.textContent = PodesavanjaManager.formatirajTekst(
+                (aktivna ? 'Aktivna · ' : koraci >= Ekspedicije.cilj ? 'Završena · ' : 'Arhiva · ') + id + ' · ' + Ekspedicije.ruta(id).naziv +
+                '\n' + Math.min(koraci, Ekspedicije.cilj) + ' / ' + Ekspedicije.cilj + (plasman ? ' · ' + plasman + '. mesto' : ''));
+            dugme.onclick = () => {
+                this.pregledArhive = aktivna ? null : id;
+                this.etapaArhive = null;
+                prozor.close();
+                this.renderEkran();
+            };
+            lista.appendChild(dugme);
+        }
+        prozor.querySelector('p').textContent = PodesavanjaManager.formatirajTekst(ids.length
+            ? 'Samo aktivna ekspedicija donosi korake. U arhivi možeš da pogledaš ranije rezultate i mape.'
+            : 'Ovo je prva ekspedicija. Po završetku kvartala ovde će ostati tvoja mapa, kartice i plasman.');
+        prozor.showModal();
+    },
+
+    postaviNaslovArhive(naslov) {
+        document.getElementById('put-arhiva-naslov').textContent = PodesavanjaManager.formatirajTekst(naslov);
+    },
+
+    otvoriZapis() {
+        const id = this.pregledArhive;
+        if (!id) return;
+        const zapis = this.statistika.dnevnikPuta?.[id];
+        const prozor = document.getElementById('put-arhiva');
+        this.postaviNaslovArhive(Ekspedicije.ruta(id).naziv + ' · ' + id);
+        const ukupno = this.statistika.arhiva?.[id] || 0;
+        const tekst = [ukupno + ' / ' + Ekspedicije.cilj + ' koraka'];
+        if (zapis?.pozicija) tekst.push(zapis.pozicija + '. mesto');
+        if (ukupno >= Ekspedicije.cilj) tekst.push('Osvojen Antarktik');
+        tekst.push(zapis?.kartice?.length ? 'Nove kartice (' + zapis.kartice.length + ')' :
+            zapis ? 'Bez novih kartica' : 'Nema sačuvanog zapisa o karticama.');
+        prozor.querySelector('p').textContent = PodesavanjaManager.formatirajTekst(tekst.join(' · '));
+        const lista = prozor.querySelector('section');
+        lista.classList.add('put-uspomene');
+        lista.replaceChildren();
+        for (const kljuc of zapis?.kartice || []) {
+            const kartica = Kolekcije.podaciKartice(kljuc);
+            if (!kartica) continue;
+            const blok = document.createElement('div');
+            const slika = new Image();
+            slika.src = kartica.slika;
+            slika.alt = '';
+            blok.append(slika, PodesavanjaManager.formatirajTekst(kartica.ime));
+            lista.append(blok);
+        }
+        prozor.showModal();
+    },
+
     renderSezonaHTML: function() {
         const info = this.odrediTrenutniNivo();
+        const id = this.pregledArhive || this.ciklus;
+        const ukupno = this.pregledArhive ? this.statistika.arhiva?.[id] || 0 : this.koraciMape;
         let html = `
+            <button type="button" class="put-izbor" onclick="KvartalniNivoManager.otvoriArhivu()">
+                <img src="assets/kolekcije/album.png" alt="">
+                <span>${id} · ${Ekspedicije.ruta(id).naziv}</span><b>Arhiva ›</b>
+            </button>
             <section class="kvartal-summary-card" style="--kvartal-nivo-boja: ${info.trenutni.boja};">
                 <div class="kvartal-summary-copy">
-                    <span class="kvartal-eyebrow">Tvoj istraživački rang</span>
+                    <span class="kvartal-eyebrow">${!this.pregledArhive ? 'Aktivna ekspedicija' : ukupno >= Ekspedicije.cilj ? 'Završena ekspedicija' : 'Arhivirana mapa'}</span>
                     <strong class="kvartal-current-level">${info.trenutni.ime}</strong>
                     <span class="kvartal-route-copy">Etapa ${info.nivoIndex} od ${this.nivoi.length} na putu oko sveta</span>
                 </div>
                 <div class="kvartal-summary-score">
-                    <strong>${this.statistika.sezonskiPojmovi}</strong>
+                    <strong>${ukupno}</strong>
                     <span><i class="potvrdi-ikona" aria-hidden="true"></i> koraka</span>
                 </div>
             </section>
@@ -995,6 +1038,12 @@ const KvartalniNivoManager = {
 
         html += this.renderMapaPutaHTML(info);
 
+        if (this.pregledArhive) {
+            return html + `<div class="put-izbor-akcije">
+                <button onclick="KvartalniNivoManager.promeniTab('sezona')">Aktivna mapa</button>
+                <button onclick="KvartalniNivoManager.otvoriZapis()">Rezultat i kartice
+                </button></div>`;
+        }
         const izabraniNivo = info.trenutni;
         html += `
             <button type="button" class="menu-btn kvartal-explorers-button napred-ikona" onclick="KvartalniNivoManager.otvoriIstraživace()">

@@ -150,7 +150,7 @@ const TrofejiManager = {
     osveziPrikaz: function() {
         const kontejner = document.getElementById('trofeji-sadrzaj');
         if (!kontejner) return;
-        kontejner.innerHTML = this.podaci.map(trofej => {
+        kontejner.innerHTML = '<div id="put-trofeji"></div>' + this.podaci.map(trofej => {
             const zavrsen = trofej.napredak >= trofej.uslov;
             const procenat = Math.min((trofej.napredak / trofej.uslov) * 100, 100);
             const akcija = zavrsen && !trofej.preuzeto
@@ -170,6 +170,7 @@ const TrofejiManager = {
                 <div class="trofej-napredak-red"><div class="trofej-napredak" role="progressbar" aria-label="Napredak: ${trofej.naziv}" aria-valuemin="0" aria-valuemax="${trofej.uslov}" aria-valuenow="${trofej.napredak}"><span class="trofej-napredak-popuna${zavrsen ? ' zavrsen' : ''}" style="width: ${procenat}%;"></span></div><span class="trofej-napredak-vrednost">${trofej.napredak}/${trofej.uslov}</span></div>
             </article>`;
         }).join('');
+        if (typeof Kolekcije !== 'undefined') Kolekcije.osvezi();
     },
 
     preuzmiNagradu: function(trofejId) {

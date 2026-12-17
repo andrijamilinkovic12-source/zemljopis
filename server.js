@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const https = require('https');
 const path = require('path');
 const BazaPodataka = require('./www/bazapodataka.js');
+const Ekspedicije = require('./www/ekspedicije.js');
 const ChatFilter = require('./www/chat-filter.js');
 
 const app = express();
@@ -164,6 +165,11 @@ const IgracSchema = new mongoose.Schema({
     // nikada datum koji šalje uređaj.
     tokeniDatum: { type: String, default: () => datumIdBeograd() },
     sezonskiPojmovi: { type: Number, default: 0 },
+    kartice: { type: [String], default: [] },
+    arhiva: { type: mongoose.Schema.Types.Mixed, default: {} },
+    dnevnikPuta: { type: mongoose.Schema.Types.Mixed, default: {} },
+    trofejiPuta: { type: [String], default: [] },
+    rekordGradova: { type: Number, default: 0 },
     sezonskiCiklus: { type: String, default: () => oznakaKvartala() },
     svaVremenaPojmovi: { type: Number, default: 0 },
     kvartalniObradjeniDogadjaji: { type: [String], default: [] },
@@ -2774,18 +2780,37 @@ function sviKvizRezultati(soba) {
 }
 
 async function upisiPutZaKviz(soba, igrac) {
-    if (soba.testBot || !igrac.bazaId || !soba.partijaId) return;
+    // Atlas nema profil. Stvarnom igraču pripadaju koraci i u meču sa Atlasom.
+    if (!igrac.bazaId || igrac.playerId === KVIZ_TEST_BOT.playerId || !soba.partijaId) return;
     const { ukupnoPoena } = rezultatKvizIgraca(soba, igrac);
     if (!Number.isSafeInteger(ukupnoPoena) || ukupnoPoena <= 0) return;
 
     // Samo konačni zbir sa servera, uključujući već obračunate bonuse.
-    const upis = await dodajKvartalnePojmoveZaIgraca(
-        igrac.bazaId, ukupnoPoena, `kviz:${soba.partijaId}`
-    );
-    if (!upis) return;
+    const id = `kviz:${soba.partijaId}`;
+    let upis;
+    try {
+        upis = await dodajKvartalnePojmoveZaIgraca(igrac.bazaId, ukupnoPoena, id);
+    } catch {
+        // Isti ID štiti od dvostrukog upisa ako se izgubila samo potvrda baze.
+        upis = await dodajKvartalnePojmoveZaIgraca(igrac.bazaId, ukupnoPoena, id);
+    }
+    if (!upis) throw new Error('Nedostaje potvrda upisa puta');
+    return { koraci: ukupnoPoena, duplikat: upis.duplikat, statistika: upis.statistika };
+}
+
+async function potvrdiPutZaKviz(soba, igrac) {
+    let potvrda;
+    try {
+        potvrda = await upisiPutZaKviz(soba, igrac);
+        if (!potvrda) return;
+    } catch (error) {
+        console.error('Greška pri upisu puta za kviz', soba.partijaId, error);
+        potvrda = { greska: true };
+    }
     for (const online of Object.values(onlineIgraci)) {
         if (online.playerId === igrac.playerId) {
-            io.to(online.id).emit('osveziMojeKvartalnePodatke', upis.statistika);
+            if (potvrda.statistika) io.to(online.id).emit('osveziMojeKvartalnePodatke', potvrda.statistika);
+            io.to(online.id).emit('kviz:put', { sobaId: soba.id, ...potvrda });
         }
     }
 }
@@ -2804,20 +2829,18 @@ function zakljuciKvizMec(soba, razlog = 'zavrseno', forsiraniPobednici = null) {
             .map(rezultat => rezultat.playerId);
     soba.pobednikPlayerIds = pobednikPlayerIds;
 
-    for (const igrac of soba.ucesniciMeca) {
-        upisiPutZaKviz(soba, igrac).catch(error => {
-            console.error('Greška pri upisu puta za kviz', soba.partijaId, error);
-        });
-    }
-
     io.to(soba.id).emit('kviz:krajMeca', {
         sobaId: soba.id,
+        potvrdaPuta: true,
         razlog,
         nereseno: pobednikPlayerIds.length !== 1,
         pobednikPlayerIds,
         rezultati
     });
 
+    for (const igrac of soba.ucesniciMeca) {
+        void potvrdiPutZaKviz(soba, igrac);
+    }
     upisiOdigranOnlineMec(soba, pobednikPlayerIds).catch(error => {
         console.error(`Greška pri upisu kviz meča ${soba.partijaId}:`, error);
     });
@@ -3752,10 +3775,29 @@ function stanjeTokenaZaDanas(igrac, danas = datumIdBeograd()) {
     return { stanje: normalizujTokeni(igrac.tokeni), datum: danas };
 }
 
+function stanjePuta(igrac) {
+    const stanje = {
+        ciklus: igrac.sezonskiCiklus || oznakaKvartala(),
+        sezonskiPojmovi: igrac.sezonskiPojmovi || 0,
+        svaVremenaPojmovi: igrac.svaVremenaPojmovi || 0,
+        rekordGradova: igrac.rekordGradova || 0,
+        arhiva: igrac.arhiva || {},
+        dnevnikPuta: igrac.dnevnikPuta || {},
+        trofejiPuta: [...(igrac.trofejiPuta || [])],
+        kartice: igrac.kartice || []
+    };
+    stanje.kartice = [...Ekspedicije.kartice(stanje)];
+    if (stanje.sezonskiPojmovi >= Ekspedicije.cilj && !stanje.trofejiPuta.includes(stanje.ciklus))
+        stanje.trofejiPuta.push(stanje.ciklus);
+    return stanje;
+}
+
 function napredakSaServerskimTokenima(igrac) {
     const napredak = objektIliPrazan(igrac && igrac.cloudNapredak);
     return {
         ...napredak,
+        ...(napredak.riznica ? { riznica: { ...napredak.riznica, dukati: normalizujDukate(igrac.dukati) } } : {}),
+        kvartal: stanjePuta(igrac),
         tokeni: stanjeTokenaZaDanas(igrac)
     };
 }
@@ -4431,8 +4473,10 @@ function primeniNapredakNaBrojkeProfila(igrac, napredak) {
     ) {
         igrac.dukati = normalizujDukate(napredak.riznica.dukati, igrac.dukati || 500);
     }
-    if (napredak.kvartal) {
-        if (typeof napredak.kvartal.sezonskiPojmovi !== "undefined") {
+    // Posle početne migracije samo potvrđeni događaji menjaju broj koraka.
+    if (napredak.kvartal && !igrac.lokalnaMigracijaZavrsena) {
+        if ((!napredak.kvartal.ciklus || napredak.kvartal.ciklus === igrac.sezonskiCiklus)
+            && typeof napredak.kvartal.sezonskiPojmovi !== "undefined") {
             igrac.sezonskiPojmovi = Math.max(
                 Number(igrac.sezonskiPojmovi) || 0,
                 Number(napredak.kvartal.sezonskiPojmovi) || 0
@@ -4858,7 +4902,39 @@ function kvartalniOpsegIgraca() {
     };
 }
 
+// Redosled je isti kao za medalje. Zapis ostaje isti i ako igrač promeni ime.
+async function zakljucajDnevnik(ciklus) {
+    if (!Ekspedicije.arhiva(oznakaKvartala()).includes(ciklus)) return;
+    const igraci = Igrac.find({
+        ...kvartalniOpsegIgraca(), sezonskiCiklus: ciklus, sezonskiPojmovi: { $gt: 0 }
+    }).sort({ sezonskiPojmovi: -1, nadimakNormalizovan: 1, _id: 1 })
+        .select('nadimak avatar sezonskiPojmovi arhiva rekordGradova').lean().cursor();
+    let pozicija = 0;
+    const upisi = [];
+    for await (const igrac of igraci) {
+        const poeni = igrac.sezonskiPojmovi;
+        const ranije = Ekspedicije.prethodneKartice({ arhiva: igrac.arhiva, rekordGradova: igrac.rekordGradova });
+        const kartice = [...Ekspedicije.ruta(ciklus).pragovi]
+            .filter(([id, prag]) => prag <= poeni && !ranije.has(id))
+            .map(([id]) => id);
+        const zapis = { poeni, pozicija: ++pozicija, kartice, ime: igrac.nadimak, avatar: igrac.avatar };
+        upisi.push({ updateOne: {
+            filter: { _id: igrac._id, sezonskiCiklus: ciklus },
+            update: { $set: { ['dnevnikPuta.' + ciklus]: zapis },
+                ...(poeni >= Ekspedicije.cilj ? { $addToSet: { trofejiPuta: ciklus } } : {}) }
+        } });
+        if (upisi.length === 500) await Igrac.bulkWrite(upisi.splice(0));
+    }
+    if (upisi.length) await Igrac.bulkWrite(upisi);
+}
+
+let prelazKvartala;
 async function osigurajAktivniKvartal() {
+    if (!prelazKvartala) prelazKvartala = proveriAktivniKvartal().finally(() => { prelazKvartala = null; });
+    return prelazKvartala;
+}
+
+async function proveriAktivniKvartal() {
     const trenutniCiklus = oznakaKvartala();
     let stanje = await LigaStanje.findOne({ kljuc: KVARTALNI_LIGA_KLJUC });
 
@@ -4876,12 +4952,13 @@ async function osigurajAktivniKvartal() {
 
     if (stanje.aktivniCiklus !== trenutniCiklus) {
         const prethodniCiklus = stanje.aktivniCiklus;
+        await zakljucajDnevnik(prethodniCiklus);
         const najbolji = await Igrac.find({
             ...kvartalniOpsegIgraca(),
             sezonskiCiklus: prethodniCiklus,
             sezonskiPojmovi: { $gt: 0 }
         })
-            .sort({ sezonskiPojmovi: -1, nadimakNormalizovan: 1 })
+            .sort({ sezonskiPojmovi: -1, nadimakNormalizovan: 1, _id: 1 })
             .limit(3)
             .select('playerId nadimak avatar sezonskiPojmovi')
             .lean();
@@ -4911,13 +4988,28 @@ async function osigurajAktivniKvartal() {
                 ...kvartalniOpsegIgraca(),
                 sezonskiCiklus: prethodniCiklus
             },
-            {
+            [{
                 $set: {
+                    kartice: { $setUnion: [
+                        { $ifNull: ['$kartice', []] },
+                        { $map: {
+                            input: { $filter: {
+                                input: [...Ekspedicije.ruta(prethodniCiklus).pragovi].map(([id, prag]) => ({ id, prag })),
+                                as: 'stanica',
+                                cond: { $lte: ['$$stanica.prag', { $ifNull: ['$sezonskiPojmovi', 0] }] }
+                            } },
+                            as: 'stanica', in: '$$stanica.id'
+                        } }
+                    ] },
+                    arhiva: { $mergeObjects: [
+                        { $ifNull: ['$arhiva', {}] },
+                        { [prethodniCiklus]: { $min: [Ekspedicije.cilj, { $ifNull: ['$sezonskiPojmovi', 0] }] } }
+                    ] },
                     sezonskiPojmovi: 0,
-                    sezonskiCiklus: trenutniCiklus,
-                    kvartalniObradjeniDogadjaji: []
+                    sezonskiCiklus: trenutniCiklus
                 }
-            }
+            }],
+            { updatePipeline: true }
         );
 
         await LigaStanje.updateOne(
@@ -5054,33 +5146,40 @@ async function napraviKvartalneListe() {
     };
 }
 
-async function prijateljiNaPutu(bazaId) {
-    await osigurajAktivniKvartal();
+async function prijateljiNaPutu(bazaId, arhiva) {
+    const ciklus = await osigurajAktivniKvartal();
+    if (arhiva && !Ekspedicije.arhiva(ciklus).includes(arhiva)) return [];
     const ja = await Igrac.findById(bazaId).select('playerId prijatelji').lean();
     if (!ja?.playerId || !ja.prijatelji?.length) return [];
     const prijatelji = await Igrac.find({
         ...kvartalniOpsegIgraca(),
         playerId: { $in: ja.prijatelji, $ne: ja.playerId },
         prijatelji: ja.playerId
-    }).select('playerId nadimak avatar sezonskiPojmovi').sort({ nadimak: 1 }).lean();
-    return prijatelji.map(p => igracZaKvartalnuListu(p, 'sezonskiPojmovi'));
+    }).select('playerId nadimak avatar sezonskiPojmovi' + (arhiva ? ' arhiva.' + arhiva + ' dnevnikPuta.' + arhiva : '')).sort({ nadimak: 1 }).lean();
+    return prijatelji.filter(p => !arhiva || p.arhiva?.[arhiva] > 0).map(p => ({
+        ...igracZaKvartalnuListu(p, 'sezonskiPojmovi'),
+        ...(arhiva && p.dnevnikPuta?.[arhiva] ? {
+            ime: p.dnevnikPuta[arhiva].ime, avatar: p.dnevnikPuta[arhiva].avatar,
+            pozicija: p.dnevnikPuta[arhiva].pozicija
+        } : {}),
+        pojmovi: arhiva ? p.arhiva?.[arhiva] || 0 : p.sezonskiPojmovi || 0
+    }));
 }
 
 async function osveziKvartalnePodatkeZaSocket(socketId) {
     const onlineIgrac = onlineIgraci[socketId];
     if (!onlineIgrac) return;
 
-    const ciklus = await osigurajAktivniKvartal();
+    await osigurajAktivniKvartal();
     const igrac = await Igrac.findById(onlineIgrac.bazaId)
-        .select('sezonskiPojmovi svaVremenaPojmovi')
+        .select('sezonskiCiklus sezonskiPojmovi svaVremenaPojmovi rekordGradova arhiva dnevnikPuta trofejiPuta kartice')
         .lean();
-    if (!igrac) return;
-
-    io.to(socketId).emit('osveziMojeKvartalnePodatke', {
-        ciklus,
-        sezonskiPojmovi: igrac.sezonskiPojmovi || 0,
-        svaVremenaPojmovi: igrac.svaVremenaPojmovi || 0
-    });
+    if (!igrac || onlineIgraci[socketId] !== onlineIgrac) return;
+    const stanje = stanjePuta(igrac);
+    if (stanje.kartice.length > (igrac.kartice?.length || 0)) {
+        await Igrac.updateOne({ _id: igrac._id }, { $addToSet: { kartice: { $each: stanje.kartice } } });
+    }
+    if (onlineIgraci[socketId] === onlineIgrac) io.to(socketId).emit('osveziMojeKvartalnePodatke', stanje);
 }
 
 // Pomoćne funkcije za igru
@@ -5326,7 +5425,7 @@ function playerIdsZaUpisOnlineMeca(soba) {
 
 async function upisiOdigranOnlineMec(soba, pobednikPlayerIds = []) {
     if (!soba || !soba.partijaId || !Array.isArray(soba.ucesniciMeca)) return;
-    // Probni mečevi ne treba da utiču ni na statistiku stvarnog igrača.
+    // Meč sa Atlasom nosi korake, ali se ne računa u online pobede i mečeve.
     if (soba.testBot) return;
     if (soba.statistikaMecaPromise) return soba.statistikaMecaPromise;
 
@@ -5417,45 +5516,36 @@ async function dodajKvartalnePojmoveZaIgraca(bazaId, brojPojmova, dogadjajId = "
     }
 
     const ciklus = await osigurajAktivniKvartal();
-    const filter = { _id: bazaId };
-    if (dogadjajId) {
-        filter.kvartalniObradjeniDogadjaji = { $ne: dogadjajId };
-    }
-
-    const azuriranje = {
-        $inc: {
-            sezonskiPojmovi: brojPojmova,
-            svaVremenaPojmovi: brojPojmova
-        },
-        $set: { sezonskiCiklus: ciklus }
-    };
-    if (dogadjajId) {
-        azuriranje.$push = {
-            kvartalniObradjeniDogadjaji: {
-                $each: [dogadjajId],
-                $slice: -300
-            }
+    // Ponovo izračunaj nagrade ako se drugi meč upiše pre ovog.
+    for (let pokusaj = 0; pokusaj < 6; pokusaj++) {
+        const pre = await Igrac.findById(bazaId, 'sezonskiCiklus sezonskiPojmovi svaVremenaPojmovi rekordGradova arhiva dnevnikPuta trofejiPuta kartice kvartalniObradjeniDogadjaji');
+        if (!pre) return null;
+        const stanje = stanjePuta(pre);
+        if (dogadjajId && pre.kvartalniObradjeniDogadjaji?.includes(dogadjajId))
+            return { igrac: pre, duplikat: true, statistika: stanje };
+        const filter = {
+            _id: bazaId, sezonskiCiklus: ciklus, sezonskiPojmovi: stanje.sezonskiPojmovi
         };
-    }
-
-    let igrac = await Igrac.findOneAndUpdate(filter, azuriranje, {
-        returnDocument: 'after'
-    });
-    const duplikat = !igrac;
-    if (!igrac) {
-        igrac = await Igrac.findById(bazaId);
-    }
-    if (!igrac) return null;
-
-    return {
-        igrac,
-        duplikat,
-        statistika: {
-            ciklus,
-            sezonskiPojmovi: igrac.sezonskiPojmovi || 0,
-            svaVremenaPojmovi: igrac.svaVremenaPojmovi || 0
+        const napredak = Ekspedicije.dodaj(stanje, brojPojmova);
+        const azuriranje = {
+            $inc: { sezonskiPojmovi: brojPojmova, svaVremenaPojmovi: brojPojmova },
+            $addToSet: { kartice: { $each: napredak.kartice } }
+        };
+        if (napredak.nagrada) {
+            azuriranje.$inc.dukati = napredak.nagrada;
+            azuriranje.$inc.cloudRevizija = 1;
         }
-    };
+        if (stanje.sezonskiPojmovi + brojPojmova >= Ekspedicije.cilj)
+            azuriranje.$addToSet.trofejiPuta = ciklus;
+        if (dogadjajId) {
+            filter.kvartalniObradjeniDogadjaji = { $ne: dogadjajId };
+            azuriranje.$push = { kvartalniObradjeniDogadjaji: { $each: [dogadjajId], $slice: -300 } };
+        }
+        const igrac = await Igrac.findOneAndUpdate(filter, azuriranje, { returnDocument: 'after' });
+        if (igrac) return { igrac, duplikat: false, statistika: { ...stanjePuta(igrac), noveKartice: napredak.noveKartice,
+            ...(napredak.nagrada ? { nagradaPuta: napredak.nagrada, dukati: igrac.dukati, revizijaPuta: igrac.cloudRevizija } : {}) } };
+    }
+    throw new Error('Promenjen profil prilikom upisa puta');
 }
 
 function zavrsiRunduUSobi(soba, razlog = "svi_odgovorili") {
@@ -6154,7 +6244,7 @@ io.on('connection', (socket) => {
             }
 
             const odgovor = napraviDnevniOdgovor(stanje, {
-                dukati: normalizujDukate(igrac.dukati),
+                dukati: normalizujDukate(kvartalRezultat?.igrac?.dukati ?? igrac.dukati),
                 kvartal: kvartalRezultat ? kvartalRezultat.statistika : null
             });
             callback({ uspeh: true, ...odgovor });
@@ -6516,6 +6606,7 @@ io.on('connection', (socket) => {
         try {
             const googleUid = await potvrdiGoogleIdentitet(podaci, socket);
             const lokalniNapredak = sanitizujCloudNapredak(podaci && podaci.napredak);
+            await osigurajAktivniKvartal();
             let lokalniIgrac = prijavljeniIgrac
                 ? await Igrac.findById(prijavljeniIgrac.bazaId)
                 : await pronadjiIgracaPoProfilKljucu(profilKljuc);
@@ -6558,6 +6649,18 @@ io.on('connection', (socket) => {
                     normalizujDukate(googleIgrac.dukati, 500),
                     normalizujDukate(lokalniIgrac.dukati, 500)
                 );
+                googleIgrac.kartice = [...new Set([...stanjePuta(googleIgrac).kartice, ...stanjePuta(lokalniIgrac).kartice])];
+                const istorija = { ...googleIgrac.arhiva };
+                for (const [id, koraci] of Object.entries(lokalniIgrac.arhiva || {}))
+                    istorija[id] = Math.max(istorija[id] || 0, koraci);
+                googleIgrac.arhiva = istorija;
+                googleIgrac.trofejiPuta = [...new Set([...googleIgrac.trofejiPuta, ...lokalniIgrac.trofejiPuta])];
+                const dnevnik = { ...googleIgrac.dnevnikPuta };
+                for (const [id, zapis] of Object.entries(lokalniIgrac.dnevnikPuta || {})) {
+                    if (!dnevnik[id] || zapis.poeni > dnevnik[id].poeni) dnevnik[id] = zapis;
+                }
+                googleIgrac.dnevnikPuta = dnevnik;
+                googleIgrac.rekordGradova = Math.max(googleIgrac.rekordGradova || 0, lokalniIgrac.rekordGradova || 0);
                 googleIgrac.sezonskiPojmovi = Math.max(
                     Number(googleIgrac.sezonskiPojmovi) || 0,
                     Number(lokalniIgrac.sezonskiPojmovi) || 0
@@ -6679,44 +6782,9 @@ io.on('connection', (socket) => {
         }
 
         try {
-            const ciklus = await osigurajAktivniKvartal();
-            const filter = { _id: prijavljeniIgrac.bazaId };
-            if (dogadjajId) {
-                filter.kvartalniObradjeniDogadjaji = { $ne: dogadjajId };
-            }
-
-            const azuriranje = {
-                $inc: {
-                    sezonskiPojmovi: brojPojmova,
-                    svaVremenaPojmovi: brojPojmova
-                },
-                $set: { sezonskiCiklus: ciklus }
-            };
-            if (dogadjajId) {
-                azuriranje.$push = {
-                    kvartalniObradjeniDogadjaji: {
-                        $each: [dogadjajId],
-                        $slice: -300
-                    }
-                };
-            }
-
-            let igrac = await Igrac.findOneAndUpdate(filter, azuriranje, {
-                returnDocument: 'after'
-            });
-            const duplikat = !igrac;
-            if (!igrac) {
-                igrac = await Igrac.findById(prijavljeniIgrac.bazaId);
-            }
-            if (!igrac) {
-                return callback({ uspeh: false, kod: "PROFIL_NIJE_PRONADJEN" });
-            }
-
-            const statistika = {
-                ciklus,
-                sezonskiPojmovi: igrac.sezonskiPojmovi || 0,
-                svaVremenaPojmovi: igrac.svaVremenaPojmovi || 0
-            };
+            const upis = await dodajKvartalnePojmoveZaIgraca(prijavljeniIgrac.bazaId, brojPojmova, dogadjajId);
+            if (!upis) return callback({ uspeh: false, kod: "PROFIL_NIJE_PRONADJEN" });
+            const { statistika, duplikat } = upis;
             socket.emit('osveziMojeKvartalnePodatke', statistika);
             callback({ uspeh: true, duplikat, statistika });
         } catch (error) {
@@ -6805,12 +6873,13 @@ io.on('connection', (socket) => {
         }
     });
 
-    socket.on('traziPrijateljeNaPutu', async callback => {
+    socket.on('traziPrijateljeNaPutu', async (id, callback) => {
+        if (typeof id === 'function') { callback = id; id = null; }
         if (typeof callback !== 'function') return;
         const profil = onlineIgraci[socket.id];
         if (!profil) return callback([]);
         try {
-            const lista = await prijateljiNaPutu(profil.bazaId);
+            const lista = await prijateljiNaPutu(profil.bazaId, id);
             callback(onlineIgraci[socket.id] === profil ? lista : []);
         } catch (error) {
             console.error('Greška pri učitavanju prijatelja na putu', error);
@@ -7707,7 +7776,12 @@ module.exports.topListaTestApi = {
     playerIdsZaUpisOnlineMeca
 };
 
+if (process.env.ZEMLJOPIS_TEST_MODE === 'true') {
+    module.exports.putTestApi = { prijateljiNaPutu, osigurajAktivniKvartal, stanjePuta };
+}
+
 module.exports.kvizTestApi = {
+    upisiPutZaKviz,
     KVIZ_BROJ_RUNDI,
     KVIZ_RUNDE,
     pripremiKvizRunde,

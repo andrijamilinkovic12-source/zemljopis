@@ -19577,7 +19577,38 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
 
 .kviz-result .kviz-final-score b { font-size: clamp(1.9rem, 8vw, 2.35rem); }
 .kviz-result .kviz-final-score span { font-size: 1.25rem; }
-.kviz-result-scroll > #kviz-result-copy { margin: 0.28rem 0 0; font-size: 0.72rem; line-height: 1.28; }
+.kviz-ishod {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    align-items: center;
+    width: min(100%,356px);
+    gap: 8px 2%;
+    padding: 6px 0;
+    font-size: .78rem;
+    text-align: center;
+}
+#kviz-put:has(.kviz-oznaka) { display: contents; }
+#kviz-put:empty, #kviz-result-copy:empty { display: none; }
+#kviz-put:not(:has(.kviz-oznaka)) { max-width: 58%; }
+.kviz-ishod > #kviz-result-copy, #kviz-put .kviz-oznaka { width: 31%; }
+.kviz-oznaka { display: grid; justify-items: center; align-items: center; gap: 5px; }
+.kviz-oznaka small { color: #dfedff; font-size: clamp(10px,2.9vw,12px); line-height: 1.2; }
+.kviz-oznaka img {
+    width: clamp(39px,7.2dvh,66px);
+    aspect-ratio: 1;
+    object-fit: contain;
+    box-sizing: border-box;
+    filter: drop-shadow(0 3px 3px #07132288);
+}
+.kviz-kartica img { border-radius: 10px; border: 2px solid #ffe296; transform: rotate(-4deg); }
+.kviz-oznaka b { max-width: 100%; overflow-wrap: anywhere; font-size: .84rem; line-height: 1.15; }
+.kviz-koraci b { color: var(--kv-mint); font-size: 1rem; }
+.kviz-pobednik b { color: var(--kv-gold); }
+@media (max-height: 620px) {
+    .kviz-ishod { padding: 2px 0; }
+    .kviz-oznaka { gap: 2px; }
+}
 
 @media (max-height: 670px) {
     .kviz-result .kviz-result-icon { width: 44px; margin-bottom: 0.2rem; font-size: 1.35rem; }

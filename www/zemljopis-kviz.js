@@ -47,6 +47,7 @@ const KvizManager = {
         socket.on('kviz:pitanjeZakljuceno', (podaci = {}) => this.primiPitanjeZakljuceno(podaci));
         socket.on('kviz:rezultatRunde', (podaci = {}) => this.primiRezultatRunde(podaci));
         socket.on('kviz:krajMeca', (podaci = {}) => this.primiKrajMeca(podaci));
+        socket.on('kviz:put', (podaci = {}) => this.primiPotvrduPuta(podaci));
         socket.on('kviz:protivnikNapustio', (podaci = {}) => this.primiPredaju(podaci));
         socket.on('disconnect', () => this.primiPrekidVeze());
         socket.on('connect', () => this.primiPovratakVeze());
@@ -1301,6 +1302,41 @@ const KvizManager = {
         kontejner.appendChild(okvir);
     },
 
+    oznakaIshoda: function(tip, naslov, slika, vrednost) {
+        const oznaka = document.createElement('div');
+        oznaka.className = 'kviz-oznaka ' + tip;
+        const naziv = document.createElement('small');
+        naziv.textContent = PodesavanjaManager.formatirajTekst(naslov);
+        const ikona = new Image();
+        ikona.src = slika;
+        ikona.alt = '';
+        const podatak = document.createElement('b');
+        podatak.textContent = vrednost;
+        oznaka.append(naziv, ikona, podatak);
+        return oznaka;
+    },
+
+    primiPotvrduPuta: function({ sobaId, koraci, statistika, duplikat }) {
+        if (!this.sobaId || sobaId !== this.sobaId) return;
+        clearTimeout(this.tajmerPuta);
+        const put = document.getElementById('kviz-put');
+        if (!statistika) {
+            put.textContent = PodesavanjaManager.formatirajTekst('Put oko sveta · Upis nije potvrđen');
+            return;
+        }
+        put.replaceChildren(this.oznakaIshoda('kviz-koraci', 'Put oko sveta',
+            'assets/put-oko-sveta-clay-3d-navy-v2.png', '+' + koraci));
+        const nove = duplikat ? [] : Kolekcije.noveKartice(statistika, koraci);
+        if (!duplikat && statistika.nagradaPuta) {
+            put.append(this.oznakaIshoda('kviz-dukati', 'Poznata mesta', 'assets/dukat-clay-3d.png',
+                '+' + statistika.nagradaPuta));
+        }
+        for (const grad of nove) {
+            put.append(this.oznakaIshoda('kviz-kartica', 'Nova kartica', grad.slika,
+                PodesavanjaManager.formatirajTekst(grad.ime)));
+        }
+    },
+
     primiKrajMeca: function(podaci) {
         if (!this.sobaId || podaci.sobaId !== this.sobaId) return;
         this.zaustaviTajmer();
@@ -1310,17 +1346,28 @@ const KvizManager = {
         const rezultati = Array.isArray(podaci.rezultati) ? podaci.rezultati : [];
         const ja = rezultati.find(rezultat => rezultat.playerId === this.igracId()) || {};
         const protivnik = rezultati.find(rezultat => rezultat.playerId !== this.igracId()) || {};
-        const jeNereseno = podaci.nereseno || ja.ukupnoPoena === protivnik.ukupnoPoena;
+        const jeNereseno = podaci.pobednikPlayerIds?.length !== 1 &&
+            (podaci.nereseno || ja.ukupnoPoena === protivnik.ukupnoPoena);
         const pobedio = podaci.pobednikPlayerIds?.includes(this.igracId());
         const naslov = jeNereseno ? 'Nerešeno!' : (pobedio ? 'Pobeda!' : 'Poraz');
 
         this.prikaziSekciju('kraj');
+        clearTimeout(this.tajmerPuta);
+        this.postaviTekst('kviz-put', '');
+        if (podaci.potvrdaPuta && ja.ukupnoPoena > 0) {
+            this.postaviTekst('kviz-put', PodesavanjaManager.formatirajTekst('Put oko sveta · Čekam potvrdu…'));
+            this.tajmerPuta = setTimeout(() => this.primiPotvrduPuta({ sobaId: podaci.sobaId }), 15000);
+        }
         this.postaviTekst('kviz-final-moji', String(ja.ukupnoPoena || 0));
         this.postaviTekst('kviz-final-protivnik', String(protivnik.ukupnoPoena || 0));
         this.postaviTekst('kviz-result-title', naslov);
-        this.postaviTekst('kviz-result-copy', jeNereseno
-            ? 'Imate isti broj poena.'
-            : `Pobednik duela je ${pobedio ? this.mojeIme : protivnik.ime || this.protivnik?.ime || 'protivnik'}.`);
+        const pobednik = document.getElementById('kviz-result-copy');
+        pobednik.replaceChildren();
+        if (!jeNereseno) {
+            pobednik.append(this.oznakaIshoda('kviz-pobednik', 'Pobednik',
+                this.izvorAvatara(pobedio ? this.mojAvatar : this.protivnik?.avatar),
+                pobedio ? this.mojeIme : protivnik.ime || this.protivnik?.ime || 'Protivnik'));
+        }
         this.postaviTekst('kviz-result-eyebrow', podaci.razlog === 'predaja' ? 'PROTIVNIK JE NAPUSTIO MEČ' : 'REZULTAT SEDAM RUNDI');
         this.postaviTekst('kviz-final-ja', this.mojeIme);
         this.postaviTekst('kviz-final-rival', protivnik.ime || this.protivnik?.ime || 'Protivnik');

@@ -7,7 +7,8 @@
     <title>ZEMLJOPIS</title>
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v7.png" media="(orientation: portrait)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
-    <link rel="stylesheet" href="style.css?v=133">
+    <link rel="stylesheet" href="style.css?v=135">
+    <link rel="stylesheet" href="kolekcije.css?v=3">
     <script defer src="menu-cutout.js?v=1"></script>
     <script defer src="clay-props.js?v=4"></script>
     <script defer src="splash-live.js?v=5"></script>
@@ -259,6 +260,12 @@
         
         <div class="kvartalni-nivo-content">
             <div id="kvartalni-nivo-sadrzaj" class="kvartalni-nivo-lista"></div>
+            <dialog id="put-arhiva" aria-labelledby="put-arhiva-naslov">
+                <h2 id="put-arhiva-naslov">Ekspedicije</h2>
+                <p></p>
+                <section></section>
+                <button onclick="this.closest('dialog').close()">Nazad</button>
+            </dialog>
         </div>
 
         <div class="settings-footer kvartalni-nivo-footer">
@@ -381,8 +388,18 @@
         </div>
         
         <div class="trofeji-content">
+            <button class="album-ulaz" onclick="Kolekcije.otvori()">
+                <img loading="lazy" src="assets/kolekcije/album.png" alt="">
+                <span>Kolekcije<small id="album-broj">Put oko sveta</small></span>
+                <b aria-hidden="true">›</b>
+            </button>
             <div id="trofeji-sadrzaj" class="trofeji-lista"></div>
         </div>
+        <dialog id="album" aria-labelledby="album-naslov">
+            <header><small id="album-serija"></small><h2 id="album-naslov"></h2></header>
+            <div id="album-lista"></div>
+            <button id="album-nazad" onclick="Kolekcije.nazad()">Nazad</button>
+        </dialog>
 
         <div class="settings-footer trofeji-footer">
             <button class="menu-btn settings-back-button trofeji-back-button" onclick="UIManager.prikaziEkran('main-menu')">
@@ -784,7 +801,10 @@
                     <div id="kviz-final-rounds" class="kviz-final-rounds" aria-label="Rezultati po rundama"></div>
                 </div>
                 <div class="kviz-final-score"><b id="kviz-final-moji">0</b><span>:</span><b id="kviz-final-protivnik">0</b></div>
-                <p id="kviz-result-copy">Dobro odigrano!</p>
+                <div class="kviz-ishod">
+                    <div id="kviz-put" role="status"></div>
+                    <div id="kviz-result-copy"></div>
+                </div>
             </div>
             <div class="kviz-result-actions" aria-label="Akcije nakon meča">
                 <button class="kviz-primary-btn igraj-ponovo-ikona" type="button" onclick="KvizManager.igrajPonovo()">IGRAJ PONOVO <span class="kviz-cost">1 <img src="assets/status-tokeni-clay-3d-v2.png" alt="token" loading="lazy" decoding="async"></span></button>
@@ -1298,21 +1318,23 @@
     <script src="putnici.js?v=4"></script>
     <script src="podesavanja.js?v=18"></script>
     <script src="riznica.js?v=14"></script>
-    <script src="trofeji.js?v=5"></script>
+    <script src="trofeji.js?v=6"></script>
     <script src="tokeni.js?v=3"></script>
     <script src="onlineigraci.js?v=5"></script>
     <script src="sobaprijatelja.js?v=2"></script>
     <script src="category-icons.js?v=3"></script>
     <script src="clay-theme-3d.js"></script>
-    <script src="dnevniizazov.js?v=8"></script>
-    <script src="kvartalninivo.js?v=19"></script>
-    <script src="zemljopis-kviz.js?v=9"></script>
+    <script src="ekspedicije.js?v=2"></script>
+    <script src="dnevniizazov.js?v=10"></script>
+    <script src="kvartalninivo.js?v=23"></script>
+    <script src="kolekcije.js?v=5"></script>
+    <script src="zemljopis-kviz.js?v=12"></script>
     <script src="vendor/socket.io.min.js?v=4.8.3"></script>
     <script src="keyboard.js?v=4"></script>
     <script src="efekti-pobede.js?v=6"></script>
     <script src="managers.js?v=21"></script>
     <script src="globalchat.js?v=2"></script>
-    <script src="sinhronizacija.js"></script>
+    <script src="sinhronizacija.js?v=2"></script>
     <script src="asset-preloader.js?v=20"></script>
     <script>
         window.ZemljopisIntroQuotes = [

@@ -541,12 +541,7 @@ const DnevniIzazovManager = {
         }
 
         if (odgovor.kvartal && typeof KvartalniNivoManager !== 'undefined') {
-            KvartalniNivoManager.statistika = {
-                sezonskiPojmovi: odgovor.kvartal.sezonskiPojmovi || 0,
-                svaVremenaPojmovi: odgovor.kvartal.svaVremenaPojmovi || 0
-            };
-            localStorage.setItem('zemljopis_kvartal', JSON.stringify(KvartalniNivoManager.statistika));
-            KvartalniNivoManager.azurirajBedzUMeniju();
+            KvartalniNivoManager.primiMojePodatke(odgovor.kvartal);
         }
     },
 

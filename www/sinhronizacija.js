@@ -20,6 +20,8 @@ const SinhronizacijaManager = {
         "zemljopis_tokeni_stanje",
         "zemljopis_datum_tokena",
         "zemljopis_kvartal",
+        "zemljopis_kvartal_cekanje",
+        "zemljopis_kvartal_poslato",
         "zemljopis_prijatelji_detalji",
         "zemljopis_zahtevi"
     ],
@@ -94,6 +96,11 @@ const SinhronizacijaManager = {
         }
         if (typeof KvartalniNivoManager !== "undefined") {
             KvartalniNivoManager.statistika = { sezonskiPojmovi: 0, svaVremenaPojmovi: 0 };
+            KvartalniNivoManager.pregledArhive = null;
+            KvartalniNivoManager.dogadjajiNaCekanju = [];
+            KvartalniNivoManager.poslatiDogadjaji = [];
+            KvartalniNivoManager.slanjeUToku = false;
+            KvartalniNivoManager.pojmoviPreSlanja = null;
             KvartalniNivoManager.azurirajBedzUMeniju();
         }
         if (typeof SobaPrijateljaManager !== "undefined") {

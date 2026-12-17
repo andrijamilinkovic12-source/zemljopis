@@ -4,6 +4,7 @@ const require = createRequire(import.meta.url);
 const b = require('../www/bazapodataka.js');
 
 // ADNKS 2025. Izvor za svaki red je https://nufusu.kac.net.tr/{putanja}-nufusu/
+// Za Korfez, Kulu, Terme, Gejve i Goksun korišćen je i https://nufusu.kac.kim/{putanja}-nufusu/
 // Beležimo samo izabrane gradske četvrti koje zajedno prelaze prag.
 const cetvrti = [
     ['DŽEJHAN', 'adana/ceyhan', {"Namık Kemal": 17497, "Cumhuriyet": 12606}],
@@ -123,27 +124,55 @@ const cetvrti = [
     ['VIRANŠEHIR', 'sanliurfa/viransehir', {"Yenişehir": 26244}],
     ['ERDŽIŠ', 'van/ercis', {"Adnan Menderes": 11943, "Vanyolu": 11598}],
     ['URLA', 'izmir/urla', {"Yaka": 4955, "Altıntaş": 3455, "Sıra": 3363, "Yelaltı": 3290, "Yenikent": 3114, "Hacı İsa": 1639, "Rüstem": 1366}],
-    // Dodatni podaci za Čaršiju i Jokušbaši sa https://trnufus.com/mugla/bodrum
-    ['BODRUM', 'mugla/bodrum', {"Umurca": 5552, "Eskiçeşme": 5133, "Kumbahçe": 4932, "Çarşı": 3644, "Yokuşbaşı": 3479}]
+    ['BODRUM', 'mugla/bodrum', {"Umurca": 5552, "Eskiçeşme": 5133, "Kumbahçe": 4932, "Çarşı": 2895, "Yokuşbaşı": 4007}],
+    ['ELMADAG', 'ankara/elmadag', {"İsmetpaşa": 5172, "Tatlıca": 3987, "Kemalpaşa": 3932, "Kurtuluş": 3833, "Gümüşpala": 3015, "Yenice": 1673}],
+    ['KEMER', 'antalya/kemer', {"Arslanbucak": 11961, "Merkez": 4702, "Yeni": 3366}],
+    ['INDŽIRLIOVA', 'aydin/incirliova', {"Cumhuriyet": 12887, "İstiklal": 5289, "Zafer": 4880}],
+    ['ERDEK', 'balikesir/erdek', {"Yalı": 7619, "Atatürk": 4059, "Alaettin": 2812, "Zeytinli": 2398, "Halitpaşa": 2092, "Sahil": 1076}],
+    ['GURSU', 'bursa/gursu', {"Kurtuluş": 28537}],
+    ['KESTEL', 'bursa/kestel', {"Vanimehmet": 21813}],
+    ['OLTU', 'erzurum/oltu', {"Yasin Haşimoğlu": 9138, "Cumhuriyet": 2771, "Karabekir": 2653, "Yusuf Ziyabey": 2291, "Şehitler": 1615, "Aslanpaşa": 1137, "Halitpaşa": 889}],
+    ['PAJAS', 'hatay/payas', {"Karacami": 9247, "Fatih": 4704, "Cumhuriyet": 4370, "İstiklal": 3466}],
+    ['ILGIN', 'konya/ilgin', {"Milli Egemenlik": 5704, "Fatih": 3862, "Camiiatik": 3310, "Ucarı": 3190, "Ayvatdede": 3085, "Şıhcarullah": 3025}],
+    ['KARAPINAR', 'konya/karapinar', {"Sandıklı": 5421, "Adalet": 2859, "Cumhuriyet": 2841, "Pınarbaşı": 2600, "Yeşilyurt": 2541, "Zafer": 2299, "Alaaddin": 2065}],
+    ['KULU', 'konya/kulu', {"Yeni": 5404, "Karşıyaka": 4904, "Kemaliye": 3928, "Camikebir": 3830, "Alparslan": 3495}],
+    ['PAZARDŽIK', 'kahramanmaras/pazarcik', {"Mehmet Emin Arıkoğlu": 5644, "Ahmet Bozdağ": 4273, "Menderes": 3186, "Şehit Nurettin Ademoğlu": 3169, "Cengiz Topel": 3110, "Fatih": 2640}],
+    ['KORFEZ', 'kocaeli/korfez', {"Mimar Sinan": 20724}],
+    ['KULA', 'manisa/kula', {"4 Eylül": 12186, "Zaferiye": 4337, "Seyitali": 3835}],
+    ['TERME', 'samsun/terme', {"Fenk": 9813, "Çay": 9162, "Yeni": 3180}],
+    ['GEJVE', 'sakarya/geyve', {"Tepecikler": 8631, "Yörükler": 4028, "Gazi Süleyman Paşa": 3658, "Orhaniye": 3543, "İnciksuyu": 3400}],
+    ['GOKSUN', 'kahramanmaras/goksun', {"Kurtuluş": 3945, "Harbiye": 3622, "Cumhuriyet": 3610, "Bahçelievler": 2468, "Pınarbaşı": 2074, "Devlettepe": 1947, "Kayabaşı": 1865, "Yeni": 1525}],
+    ['ŠARKOJ', 'tekirdag/sarkoy', {"İstiklal": 9073, "Cumhuriyet": 8057, "Camikebir": 6370}],
+    ['FINIKE', 'antalya/finike', {"Kum": 8829, "Yeni": 6554, "İskele": 3125, "Eski": 1582, "Kale": 1577}],
+    ['KARTEPE', 'kocaeli/kartepe', {"Fatih Sultan Mehmet": 23917}]
 ];
 
 const { sedistaPokrajinaTurske: sedista, centriTurske: centri, gradoviTurske: gradovi } = b;
 assert.equal(new Set(sedista).size, 81);
 assert.equal(centri.length, 74);
 assert.equal(centri.reduce((s, [, , broj]) => s + broj, 0), 3295002);
-assert.equal(new Set(cetvrti.map(([, putanja]) => putanja)).size, 118);
+assert.equal(new Set(cetvrti.map(([, putanja]) => putanja)).size, 138);
 assert.deepEqual(b.gradskaJezgraTurske, cetvrti.map(([ime, , delovi]) =>
     [ime, Object.values(delovi).reduce((s, broj) => s + broj, 0)]));
 for (const [, , broj] of centri) assert.ok(broj > 20000);
 for (const [, minimum] of b.gradskaJezgraTurske) assert.ok(minimum > 20000);
-assert.equal(gradovi.length, 272);
+assert.equal(gradovi.length, 292);
 assert.ok(centri.some(([, ime]) => ime === 'GOLBAŠI'));
 assert.ok(cetvrti.some(([ime]) => ime === 'GOLBAŠI'));
-for (const ime of ['CINAR', 'ČINAR', 'HASSA', 'ČALDIRAN', 'KARTEPE', 'KORFEZ']) {
+for (const ime of ['CINAR', 'ČINAR', 'HASSA', 'ČALDIRAN']) {
     assert.equal(b.proveriPojam('grad', ime, b.slovoZaProveru(ime)), false, ime);
 }
 for (const ime of gradovi) assert.equal(b.reci.grad.filter(x => x === ime).length, 1, ime);
 assert.equal(b.oznakaDrzaveGrada('Бор'), 'SRB/TUR');
+assert.equal(b.oznakaDrzaveGrada('Pazarcık', 'P'), 'BUL/TUR');
+assert.equal(b.nazivGradaZaPrikaz('Körfez', 'K'), 'Korfez');
+assert.equal(b.nazivGradaZaPrikaz('Кемер', 'К'), 'Kemer');
+assert.equal(b.nazivGradaZaPrikaz('Terme', 'T'), 'Terme');
+assert.equal(b.nazivGradaZaPrikaz('Şarköy'), 'Šarkoj');
+assert.equal(b.nazivGradaZaPrikaz('İncirliova'), 'Indžirliova');
+assert.equal(b.nazivGradaZaPrikaz('Çorum'), 'Čorum');
+assert.equal(b.proveriPojam('grad', 'Şarköy', 'K'), false);
+assert.equal(b.nazivGradaZaPrikaz('Şarköy', 'K'), 'Şarköy');
 assert.equal(b.oznakaDrzaveGrada('Sirt'), 'TUR/LBY');
 assert.equal(b.nazivGradaZaPrikaz('Edirne', 'E'), 'Jedrene');
 assert.equal(b.proveriPojam('grad', 'Edirne', 'J'), false);
@@ -160,3 +189,6 @@ const { kvizTestApi: kviz } = require('../server.js');
 const pitanje = { kategorija: 'GRADOVI', pitanje: 'Tri grada na slovo T.' };
 const ocena = kviz.proceniKvizOdgovor('brzopotezne', pitanje, { stavke: ['Trabzon', 'Трапезунт', 'Tarsus'] });
 assert.equal(ocena.poeni, 2);
+const pitanjeP = { ...pitanje, pitanje: 'Tri grada na slovo P.' };
+assert.equal(kviz.proceniKvizOdgovor('brzopotezne', pitanjeP,
+    { stavke: ['Pazarcık', 'Пазарџик', 'Payas'] }).poeni, 2);

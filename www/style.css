@@ -12869,7 +12869,38 @@ body[data-tema][data-tastatura="izvorna"] .kb-enter {
     height: 100%;
     object-fit: contain;
     pointer-events: none;
+    z-index: -2;
+}
+/* Koralni rub prati unutrašnji žleb PNG panela i ostavlja ikone u izvornim bojama. */
+#main-menu .status-bar::before,
+#main-menu .status-split::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 1.1%;
+    width: 97.8%;
+    aspect-ratio: 1105 / 141;
+    margin-block: auto;
+    box-sizing: border-box;
+    border: clamp(2px, .73vw, 3px) solid #e63b60;
+    border-top-color: #fa5874;
+    border-bottom-color: #cf294e;
+    border-radius: 5.25% / 41%;
+    box-shadow: 0 0 0 .7px #40152d, inset 0 0 0 .7px #45152b;
+    pointer-events: none;
     z-index: -1;
+}
+#main-menu .status-split::before,
+#main-menu .status-split::after {
+    left: calc(var(--krilo) * .022);
+    width: calc(var(--krilo) * .956);
+    aspect-ratio: 506 / 133;
+    border-width: calc(var(--krilo) * .016);
+    border-radius: 11% / 42%;
+}
+#main-menu .status-split::after {
+    left: auto;
+    right: calc(var(--krilo) * .022);
 }
 #main-menu .status-field {
     position: relative;
@@ -12914,7 +12945,7 @@ body[data-tema][data-tastatura="izvorna"] .kb-enter {
 #main-menu .status-split button.status-field:first-of-type { padding-inline: 50% 10%; }
 #main-menu .status-split button.status-field:nth-last-child(2) { grid-column: 4; padding-inline: 54% 4%; }
 #main-menu .status-split button.status-field:last-child { padding-inline: 49% 10%; }
-#main-menu button.status-field:active { background-color: #7fffd42b; }
+#main-menu button.status-field:active { background-color: #f548682b; }
 #main-menu button.status-field:focus-visible { outline: 2px solid white; outline-offset: -3px; }
 #main-menu button.status-field:active .status-value { scale: .92; }
 #main-menu .status-label {

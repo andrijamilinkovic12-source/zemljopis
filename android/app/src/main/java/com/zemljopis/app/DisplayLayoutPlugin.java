@@ -1,6 +1,11 @@
 package com.zemljopis.app;
 
 import android.graphics.Rect;
+import android.os.Build;
+import android.os.VibrationAttributes;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
 import android.webkit.WebView;
 import android.view.HapticFeedbackConstants;
 import androidx.core.view.DisplayCutoutCompat;
@@ -19,10 +24,37 @@ public class DisplayLayoutPlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             WebView web = getBridge().getWebView();
             if (web != null && web.hasWindowFocus()) {
-                web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                if (!call.getBoolean("medium", false) || !mediumTap(web)) {
+                    web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                }
             }
             call.resolve();
         });
+    }
+
+    private boolean mediumTap(WebView web) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !web.isHapticFeedbackEnabled()) return false;
+        Vibrator vibrator = web.getContext().getSystemService(Vibrator.class);
+        if (vibrator == null || !vibrator.hasVibrator()) return false;
+        try {
+            // Keep the pulse short enough for rapid two-thumb typing.
+            VibrationEffect pulse = vibrator.hasAmplitudeControl()
+                ? VibrationEffect.createOneShot(14, 140)
+                : VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                vibrator.vibrate(pulse, new VibrationAttributes.Builder()
+                    .setUsage(VibrationAttributes.USAGE_TOUCH).build());
+            } else {
+                if (Settings.System.getInt(web.getContext().getContentResolver(),
+                        Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return true;
+                vibrator.vibrate(pulse, new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            }
+            return true;
+        } catch (SecurityException ignored) {
+            return false;
+        }
     }
 
     @PluginMethod

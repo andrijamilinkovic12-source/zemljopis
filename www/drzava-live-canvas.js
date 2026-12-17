@@ -5,7 +5,7 @@
     const HEIGHT = 1672;
     const LOOP_MS = 12000;
     const ASSET_ROOT = 'assets/theme-live-v3/drzava-sprites/';
-    const SPRITE_VERSION = 6;
+    const SPRITE_VERSION = 7;
     const names = [
         'plane-atlas', 'plane-rotor', 'pin-coral', 'pin-gold', 'pin-africa', 'pin-rose',
         'cloud-left', 'cloud-middle', 'cloud-right',

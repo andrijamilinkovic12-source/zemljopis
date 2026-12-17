@@ -10,12 +10,14 @@ module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplat
     function slobodan(p) {
         return prisutan(p) && !obicanDuel.has(p.playerId) && !zauzet(p);
     }
-    function ukloni(poziv, poruka) {
+    function ukloni(poziv, poruka, bezTokena) {
         if (pozivi.get(poziv.od.playerId) !== poziv) return;
         clearTimeout(poziv.tajmer);
         for (const p of [poziv.od, poziv.za]) {
             pozivi.delete(p.playerId);
-            if (poruka && prisutan(p)) io.to(p.id).emit('kviz:krajPoziva', { id: poziv.id, poruka });
+            if (poruka && prisutan(p)) io.to(p.id).emit('kviz:krajPoziva', p === bezTokena
+                ? { id: poziv.id, kod: 'NEMA_TOKENA', poruka: 'Nemaš token za Zemljopis kviz.' }
+                : { id: poziv.id, poruka });
         }
     }
     function prekini(socket, id, poruka = 'Poziv je otkazan.') {
@@ -72,6 +74,7 @@ module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplat
             clearTimeout(poziv.tajmer);
             const par = [poziv.od, za], naplaceni = [];
             const provera = () => !poziv.prekinut && par.every(slobodan);
+            let bezTokena;
             let poruka = 'Duel nije pokrenut.';
             try {
                 if (!(await prijatelji(poziv.od)).some(p => p.playerId === za.playerId) || !provera())
@@ -79,7 +82,8 @@ module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplat
                 for (const p of par) {
                     const stanje = await naplati(p.bazaId);
                     if (!stanje) {
-                        poruka = 'Oba igrača moraju imati po jedan token.';
+                        bezTokena = p;
+                        poruka = 'Prijatelj nema token za duel. Tvoj token nije potrošen.';
                         throw new Error(poruka);
                     }
                     naplaceni.push({ p, stanje });
@@ -95,7 +99,7 @@ module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplat
                         if (prisutan(p)) osveziTokene(p.id, stanje);
                     } catch (error) { console.error('Neuspešno vraćanje tokena za kviz', error); }
                 }
-                ukloni(poziv, poruka);
+                ukloni(poziv, poruka, bezTokena);
             }
         });
         socket.on('disconnecting', () => prekini(socket, null, 'Prijatelj je prekinuo vezu.'));

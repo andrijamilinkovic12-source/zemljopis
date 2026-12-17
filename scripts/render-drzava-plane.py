@@ -9,10 +9,11 @@ TILE = (160, 112)
 POSES = 128
 ROTOR_PHASES = 12  # Three identical blades repeat after 120 degrees.
 ROTOR_TILE = 40
-CORAL = (232, 113, 93)
-CREAM = (246, 224, 184)
-GOLD = (233, 177, 82)
-TEAL = (54, 146, 149)
+CORAL = (239, 69, 55)
+CREAM = (255, 229, 183)
+GOLD = (255, 182, 57)
+NAVY = (32, 67, 110)
+SKY = (110, 200, 223)
 
 
 def rotation(yaw=0, pitch=0, roll=0):
@@ -33,15 +34,22 @@ def part(center, radii, color, orientation=None, material=None):
     parts.append((np.array(center), axes @ np.diag(1 / np.array(radii)), color, material))
 
 
-part((0, -.08, .02), (.38, 1.36, .38), CREAM, material="hull")
-part((0, .94, .02), (.355, .44, .345), CORAL)
-part((0, .19, .28), (.302, .49, .28), TEAL, material="glass")
+part((0, -.08, .02), (.407, 1.36, .405), CREAM, material="hull")
+part((0, .905, .02), (.378, .45, .375), CORAL)
+# A raised cream lip seats the blue canopy in the fuselage.
+part((0, .22, .30), (.36, .52, .208), CREAM)
+part((0, .22, .32), (.324, .46, .29), NAVY, material="glass")
 for side in (-1, 1):
-    part((side*.84, -.03, -.075), (.91, .325, .093), CORAL, rotation(yaw=side*6, roll=-side*3))
-    part((side*.33, -1.08, .10), (.50, .212, .065), CORAL, rotation(yaw=side*10))
-part((0, -1.04, .31), (.084, .30, .45), CREAM, rotation(pitch=20), "fin")
+    part((side*.84, -.045, -.075), (.91, .365, .118), CORAL,
+         rotation(yaw=side*6, roll=-side*4), "wing")
+    part((side*.33, -1.08, .10), (.50, .23, .085), CORAL, rotation(yaw=side*10))
+    for y in (-.36, -.65):
+        x = .407*np.sqrt(1 - ((y+.08)/1.36)**2 - (.145/.405)**2)
+        part((side*(x-.021), y, .156), (.048, .093, .086), NAVY,
+             rotation(roll=-side*23), "window")
+part((0, -1.06, .31), (.095, .315, .475), CORAL, rotation(pitch=20), "fin")
 hub = np.array([0, 1.38, .02])
-part(hub, (.135, .123, .135), GOLD)
+part(hub, (.145, .142, .145), GOLD)
 
 
 def render(index, rotor_phase=None):
@@ -90,11 +98,14 @@ def render(index, rotor_phase=None):
         normal /= np.linalg.norm(normal, axis=1)[:, None]
         pigment = np.tile(base, (len(normal), 1))
         if material == "fin":
-            pigment[(surface[:, 2] > .27) & (surface[:, 2] < .54)] = (58, 104, 131)
+            pigment[(surface[:, 2] > .24) & (surface[:, 2] < .51)] = CREAM
+        if material == "wing":
+            span = np.abs(surface[:, 0])
+            pigment[(span > .53) & (span < .72)] = CREAM
         if material == "glass":
-            pigment[np.abs(surface[:, 1]+.09) < .045] = (94, 166, 161)
+            pigment[np.abs(surface[:, 1]+.10) < .061] = CREAM
         if material == "hull":
-            pigment[(surface[:, 1] > .56) & (surface[:, 1] < .60)] = GOLD
+            pigment[(surface[:, 1] > .44) & (surface[:, 1] < .54)] = GOLD
         diffuse = np.maximum(0, normal @ light)
         # Soft contact shadows anchor the wing roots, cockpit and propeller.
         hit = origin[visible] + t[visible, None]*eye + .008*normal
@@ -110,6 +121,11 @@ def render(index, rotor_phase=None):
             shade = np.maximum(shade, cover)
         half = (light+eye) / np.linalg.norm(light+eye)
         sheen = 12 * np.maximum(0, normal @ half)**9
+        if material in ("glass", "window"):
+            # Camera-relative softbox reflection follows the curvature through turns.
+            reflection = np.maximum(0, normal @ half)**22
+            pigment = pigment + (SKY - pigment)*(.42*diffuse[:, None]**3)
+            sheen += 100*reflection
         grain = 1.35*np.sin(surface[:, 0]*92 + surface[:, 2]*48)*np.sin(surface[:, 1]*112)
         rgb = pigment*(.67+.35*diffuse[:, None])*(1-.18*shade[:, None]) + (sheen+grain)[:, None]
         colors[visible, :3] = np.clip(rgb, 0, 255)

@@ -48,7 +48,7 @@ const Kolekcije = (() => {
 
     const el = id => document.getElementById(id);
     const tekst = s => PodesavanjaManager.formatirajTekst(s);
-    const slika = id => 'assets/kolekcije/' + id + '.png';
+    const slika = id => 'assets/kolekcije/' + id + '.png?v=2';
     let albumi, sve, album, izbor, pomeraj = 0;
 
     let otkljucane = new Set();

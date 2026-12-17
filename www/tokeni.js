@@ -61,7 +61,7 @@ const TokeniManager = {
         const btnReklama = document.getElementById('btn-gledaj-reklamu');
         if (btnReklama) {
             btnReklama.classList.remove('is-loading', 'is-maxed');
-            if (this.reklamaUToku) {
+            if (this.reklamaUToku || this.upisNagrade) {
                 btnReklama.disabled = true;
                 btnReklama.innerHTML = '<img class="pescani-sat-ikona" src="assets/pescani-sat-clay-3d.png" alt="" decoding="async"> Reklama se prikazuje...';
                 btnReklama.classList.add('is-loading');
@@ -177,10 +177,27 @@ const TokeniManager = {
         return true;
     },
     
-    otvoriEkran: function() {
+    ponudiDopunu: function(poruka, nastavi, odustani) {
+        UIManager.zatvoriObavestenje();
+        UIManager.prikaziPotvrdu('Nemaš dovoljno tokena', poruka, () => {
+            if (typeof hidePlayerSelect === 'function') hidePlayerSelect();
+            this.otvoriEkran({ nastavi, odustani });
+        }, 'Dopuni tokene', 'Odustani', {
+            ikona: 'assets/status-tokeni-clay-3d-v2.png', odustani
+        });
+    },
+
+    otkaziNastavak: function() {
+        const akcija = this.nakonDopune;
+        this.nakonDopune = null;
+        akcija?.odustani?.();
+    },
+
+    otvoriEkran: function(akcija = null) {
         if (this.otvaranjeUToku) return;
 
         this.otvaranjeUToku = true;
+        this.nakonDopune = akcija;
         if (typeof KeyboardManager !== 'undefined') KeyboardManager.hideKeyboard();
         this.ucitajLokalniPrikaz();
         this.azurirajPrikaz();
@@ -234,11 +251,12 @@ const TokeniManager = {
     },
     
     pogledajReklamu: function() {
-        if (this.reklamaUToku || this.tokeni >= this.maxTokena) {
+        if (this.reklamaUToku || this.upisNagrade || this.tokeni >= this.maxTokena) {
             this.azurirajPrikaz();
             return;
         }
 
+        const akcija = this.nakonDopune;
         this.prikaziReklamu('rewarded', {
             naslov: 'TOKEN REKLAMA',
             opis: 'Odgledaj reklamu do kraja da dobiješ +1 token za igru.',
@@ -247,12 +265,22 @@ const TokeniManager = {
                     UIManager.prikaziObavestenje("Nagrada nije sačuvana", "Poveži se sa serverom pa pokušaj ponovo.", null, "U redu");
                     return;
                 }
+                this.upisNagrade = true;
+                this.azurirajPrikaz();
                 Game.socket.timeout(12000).emit('preuzmiTokenNagradu', (greska, odgovor) => {
+                    this.upisNagrade = false;
+                    this.azurirajPrikaz();
                     if (greska || !odgovor || !odgovor.uspeh) {
                         UIManager.prikaziObavestenje("Nagrada nije sačuvana", "Token trenutno nije moguće dodati. Pokušaj ponovo kasnije.", null, "U redu");
                         return;
                     }
                     this.postaviServerskoStanje(odgovor.tokeni, odgovor.datum);
+                    if (akcija && this.nakonDopune !== akcija) return;
+                    if (akcija && this.imaTokena()) {
+                        this.nakonDopune = null;
+                        akcija.nastavi();
+                        return;
+                    }
                     UIManager.prikaziObavestenje(
                         "Čestitamo!",
                         "Uspešno si odgledao reklamu i dobio <b style='color:#38ef7d; font-size:1.2rem;'>+1 token</b>!",

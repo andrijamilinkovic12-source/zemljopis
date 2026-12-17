@@ -24,6 +24,9 @@ const UIManager = {
             return;
         }
 
+        if (ekranId !== 'tokeni-screen' && typeof TokeniManager !== 'undefined') {
+            TokeniManager.otkaziNastavak();
+        }
         if (ekranId !== 'kvartalni-nivo-screen' && typeof KvartalniNivoManager !== 'undefined'
             && KvartalniNivoManager.mapLibreInstanca) {
             KvartalniNivoManager.mapLibreInstanca.remove();
@@ -69,26 +72,20 @@ const UIManager = {
         const podaciModa = {
             solo: {
                 ikona: 'assets/mode-solo-clay-3d-navy-v3.png',
-                naziv: 'SOLO',
-                ucitavanje: 'UČITAVANJE SOLO IGRE'
+                naziv: 'SOLO IGRA'
             },
             multi: {
                 ikona: 'assets/mode-multiplayer-clay-3d-navy-v3.png',
-                naziv: 'MULTIPLAYER',
-                ucitavanje: 'UČITAVANJE MULTIPLAYER IGRE'
+                naziv: 'MULTIPLAYER'
             },
             prijatelji: {
                 ikona: 'assets/mode-pozovi-prijatelje-clay-3d-navy-v3.png',
-                naziv: 'POZOVI PRIJATELJE',
-                ucitavanje: 'UČITAVANJE IGRE SA PRIJATELJIMA'
+                naziv: 'SA PRIJATELJIMA'
             }
         }[prikazModa];
 
         overlay.dataset.mode = prikazModa;
-        overlay.querySelectorAll('.door-mode-icon').forEach(ikona => {
-            ikona.src = podaciModa.ikona;
-            ikona.alt = podaciModa.naziv;
-        });
+        overlay.querySelector('.door-mode-icon').src = podaciModa.ikona;
 
         const formatiraj = tekst => (
             typeof PodesavanjaManager !== 'undefined' && typeof PodesavanjaManager.formatirajTekst === 'function'
@@ -103,10 +100,7 @@ const UIManager = {
             slovo.hidden = pismo === 'cirilica';
         });
 
-        const tekstPripreme = overlay.querySelector('.door-text');
-        const tekstUcitavanja = overlay.querySelector('.door-subtext');
-        if (tekstPripreme) tekstPripreme.textContent = formatiraj('PRIPREMA');
-        if (tekstUcitavanja) tekstUcitavanja.textContent = formatiraj(podaciModa.ucitavanje);
+        overlay.querySelector('.door-text').textContent = formatiraj(podaciModa.naziv);
     },
 
     pokreniTranzicijuVrata: function(callbackNaZatvaranju, callbackPoOtvaranju, opcije = {}) {
@@ -124,7 +118,15 @@ const UIManager = {
         this.podesiTranzicijuVrata(opcije.mod || 'solo', opcije.tipOnlineModa || '');
         const smanjeniPokret = window.matchMedia
             && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const trajanjeIzlazaLogotipa = smanjeniPokret ? 220 : 320;
+        const izlaz = smanjeniPokret ? 100 : 400;
+        const klizanje = smanjeniPokret ? 150 : 1100;
+        // Online meč počinje u istom trenutku na svim uređajima.
+        const zadrzavanje = opcije.mod === 'multi'
+            ? 5700 - 2 * klizanje - izlaz
+            : (smanjeniPokret ? 650 : 1650);
+        overlay.style.setProperty('--klizanje', klizanje + 'ms');
+        overlay.style.setProperty('--zadrzavanje', zadrzavanje + 'ms');
+        overlay.style.setProperty('--izlaz', izlaz + 'ms');
 
         const cekajTransformaciju = (element, rezervnoVreme, callback) => {
             let zavrseno = false;
@@ -139,7 +141,7 @@ const UIManager = {
             };
 
             const obradiKraj = (dogadjaj) => {
-                if (dogadjaj.propertyName === 'transform') zavrsi();
+                if (dogadjaj.target === element && dogadjaj.propertyName === 'transform') zavrsi();
             };
 
             element.addEventListener('transitionend', obradiKraj);
@@ -152,7 +154,7 @@ const UIManager = {
         void overlay.offsetWidth;
         overlay.classList.add('active', 'closing');
 
-        cekajTransformaciju(levaVrata, 2140, () => {
+        cekajTransformaciju(levaVrata, klizanje + 120, () => {
             overlay.classList.remove('closing');
             overlay.classList.add('holding');
 
@@ -161,9 +163,6 @@ const UIManager = {
             }
 
             setTimeout(() => {
-                // Logo ostaje potpuno sastavljen dok se ne ugasi. Tek zatim se
-                // skidaju zatvorena vrata, pa polovine ne mogu vidljivo da se
-                // vrate u početne rotirane položaje tokom razdvajanja.
                 overlay.classList.add('opening');
 
                 setTimeout(() => {
@@ -172,7 +171,7 @@ const UIManager = {
                     }
                     overlay.classList.remove('active', 'holding');
 
-                    cekajTransformaciju(levaVrata, 2140, () => {
+                    cekajTransformaciju(levaVrata, klizanje + 120, () => {
                         overlay.classList.remove('opening');
                         overlay.dataset.tranzicijaUToku = 'false';
                         overlay.setAttribute('aria-hidden', 'true');
@@ -181,8 +180,8 @@ const UIManager = {
                             callbackPoOtvaranju();
                         }
                     });
-                }, trajanjeIzlazaLogotipa);
-            }, 2200);
+                }, izlaz);
+            }, zadrzavanje);
         });
     },
 
@@ -551,10 +550,12 @@ const UIManager = {
         document.getElementById('custom-modal').classList.remove('active');
     },
 
-    prikaziPotvrdu: function(naslov, poruka, akcijaPotvrde, tekstPotvrde = "Završi rundu", tekstOdustani = "Odustani") {
+    prikaziPotvrdu: function(naslov, poruka, akcijaPotvrde, tekstPotvrde = "Završi rundu", tekstOdustani = "Odustani", opcije = {}) {
         const modal = document.getElementById('confirm-modal');
         if (!modal) return;
 
+        modal.querySelector('.confirm-icon').src = opcije.ikona || 'assets/upitnik-clay-3d.png';
+        modal.classList.toggle('dopuna-tokena', Boolean(opcije.ikona));
         const naslovEl = document.getElementById('confirm-title');
         const porukaEl = document.getElementById('confirm-message');
 
@@ -590,6 +591,7 @@ const UIManager = {
         // Akcija za NE
         novoDugmeOdustani.addEventListener('click', () => {
             modal.classList.remove('active');
+            opcije.odustani?.();
         });
 
         modal.classList.add('active');

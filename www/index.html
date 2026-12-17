@@ -7,10 +7,10 @@
     <title>ZEMLJOPIS</title>
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v7.png" media="(orientation: portrait)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
-    <link rel="stylesheet" href="style.css?v=139">
+    <link rel="stylesheet" href="style.css?v=143">
     <link rel="stylesheet" href="kviz-pozivi.css?v=1">
     <link rel="stylesheet" href="kviz-prikaz.css?v=4">
-    <link rel="stylesheet" href="kolekcije.css?v=3">
+    <link rel="stylesheet" href="kolekcije.css?v=4">
     <script defer src="menu-cutout.js?v=1"></script>
     <script defer src="clay-props.js?v=4"></script>
     <script defer src="splash-live.js?v=5"></script>
@@ -565,7 +565,7 @@
                 <label class="settings-label" style="margin-bottom: 2px;"><img loading="lazy" class="klizaci-ikona" src="assets/klizaci-clay-3d.png" alt="" decoding="async" fetchpriority="low"> Sistem</label>
                 
                 <button type="button" class="menu-btn" id="btn-haptika" aria-pressed="true" onclick="PodesavanjaManager.toggleHaptika()">
-                    <span><img src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" width="22" height="22" style="vertical-align:middle;object-fit:contain"> Vibracija tastature</span><span>UKLJ</span>
+                    <span><img src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" width="22" height="22" style="vertical-align:middle;object-fit:contain"> Vibracija tastature</span><span>SREDNJA</span>
                 </button>
                 <button class="menu-btn" id="btn-zvuk" style="margin-bottom: 0; border: 1px solid transparent; display: flex; justify-content: space-between; align-items: center; width: 100%; padding: min(0.6rem, 1.2vh);" onclick="PodesavanjaManager.toggleZvuk()">
                     <span style="font-size: min(0.9rem, 2vh);"><span id="ikona-zvuk" aria-hidden="true"></span> Zvuk</span>
@@ -912,52 +912,27 @@
     </div>
 
     <div id="door-transition" class="door-overlay" aria-hidden="true" data-mode="solo">
-        <div class="door door-left">
-            <div class="door-panel-content" aria-hidden="true">
-                <div class="door-word-slice door-word-left">
-                    <span class="door-logo-letter door-logo-icon logo-z"></span>
-                    <span class="door-logo-letter door-logo-icon door-logo-e"><img loading="lazy" class="logo-river-e" src="assets/zemljopis-e-clay-3d.png" width="192" height="128" alt="" decoding="async"></span>
-                    <span class="door-logo-letter door-logo-icon door-logo-m"><img loading="lazy" class="logo-mountains-m" src="assets/zemljopis-m-clay-3d.png" width="192" height="118" alt="" decoding="async"></span>
-                    <span class="door-logo-letter door-logo-icon logo-l"></span>
-                </div>
-                <div class="door-category-watermarks door-category-watermarks-left" aria-hidden="true">
-                    <img loading="lazy" class="door-category-watermark watermark-drzava" src="assets/category-drzava-clay-3d.png" alt="" decoding="async">
-                    <img loading="lazy" class="door-category-watermark watermark-reka" src="assets/category-reka-clay-3d.png" alt="" decoding="async">
-                    <img loading="lazy" class="door-category-watermark watermark-planina" src="assets/category-planina-clay-3d.png" alt="" decoding="async">
-                    <img loading="lazy" class="door-category-watermark watermark-biljka" src="assets/category-biljka-clay-3d.png" alt="" decoding="async">
-                </div>
-                <div class="door-panel-cubes door-panel-cubes-left"><span></span><span></span><span></span></div>
-            </div>
-        </div>
-        <div class="door door-right">
-            <div class="door-panel-content" aria-hidden="true">
-                <div class="door-word-slice door-word-right">
-                    <span class="door-logo-letter door-logo-icon logo-j" data-door-hide-cirilica="true"></span>
-                    <span class="door-logo-letter door-logo-icon door-logo-o"><clay-compass data-model="world" class="logo-globe-o" aria-hidden="true"></clay-compass></span>
-                    <span class="door-logo-letter door-logo-icon logo-p"></span>
-                    <span class="door-logo-letter door-logo-icon logo-i"></span>
-                    <span class="door-logo-letter door-logo-icon logo-s"></span>
-                </div>
-                <div class="door-category-watermarks door-category-watermarks-right" aria-hidden="true">
-                    <img loading="lazy" class="door-category-watermark watermark-grad" src="assets/category-grad-clay-3d.png" alt="" decoding="async">
-                    <img loading="lazy" class="door-category-watermark watermark-zivotinja" src="assets/category-zivotinja-clay-3d.png" alt="" decoding="async">
-                    <img loading="lazy" class="door-category-watermark watermark-predmet" src="assets/category-predmet-clay-3d.png" alt="" decoding="async">
-                </div>
-                <div class="door-panel-cubes door-panel-cubes-right"><span></span><span></span><span></span></div>
-            </div>
-        </div>
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
         <div class="door-stage" role="status" aria-live="polite">
-            <div class="door-mode-assembly" aria-hidden="true">
-                <span class="door-mode-half door-mode-half-left"><img loading="lazy" class="door-mode-icon" src="assets/mode-solo-clay-3d-navy-v3.png" alt="" decoding="async"></span>
-                <span class="door-mode-half door-mode-half-right"><img loading="lazy" class="door-mode-icon" src="assets/mode-solo-clay-3d-navy-v3.png" alt="" decoding="async"></span>
+            <div class="door-word" aria-hidden="true">
+                <span class="door-logo-letter door-logo-icon logo-z"></span>
+                <span class="door-logo-letter door-logo-icon door-logo-e"><img loading="lazy" class="logo-river-e" src="assets/zemljopis-e-clay-3d.png" width="192" height="128" alt="" decoding="async"></span>
+                <span class="door-logo-letter door-logo-icon door-logo-m"><img loading="lazy" class="logo-mountains-m" src="assets/zemljopis-m-clay-3d.png" width="192" height="118" alt="" decoding="async"></span>
+                <span class="door-logo-letter door-logo-icon logo-l"></span>
+                <span class="door-logo-letter door-logo-icon logo-j" data-door-hide-cirilica="true"></span>
+                <span class="door-logo-letter door-logo-icon door-logo-o"><clay-compass data-model="world" class="logo-globe-o" aria-hidden="true"></clay-compass></span>
+                <span class="door-logo-letter door-logo-icon logo-p"></span>
+                <span class="door-logo-letter door-logo-icon logo-i"></span>
+                <span class="door-logo-letter door-logo-icon logo-s"></span>
             </div>
-            <div class="door-loading-copy">
-                <span class="door-text">PRIPREMA</span>
-                <span class="door-subtext">UČITAVANJE MODA</span>
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
+                <img class="door-mode-icon" src="assets/mode-solo-clay-3d-navy-v3.png" alt="" decoding="async">
             </div>
-            <div class="door-progress" aria-hidden="true"><span></span></div>
-            <div class="door-dots" aria-hidden="true">
-                <span></span><span></span><span></span>
+            <div class="door-label">
+                <span class="door-text"></span>
+                <div class="door-progress" aria-hidden="true"><span></span></div>
             </div>
         </div>
     </div>
@@ -1310,24 +1285,24 @@
     <script src="toplista.js?v=4"></script>
     <script src="auth.js?v=2"></script>
     <script src="putnici.js?v=4"></script>
-    <script src="podesavanja.js?v=19"></script>
+    <script src="podesavanja.js?v=20"></script>
     <script src="riznica.js?v=14"></script>
     <script src="trofeji.js?v=6"></script>
-    <script src="tokeni.js?v=3"></script>
+    <script src="tokeni.js?v=4"></script>
     <script src="onlineigraci.js?v=5"></script>
     <script src="sobaprijatelja.js?v=2"></script>
     <script src="category-icons.js?v=3"></script>
     <script src="clay-theme-3d.js"></script>
     <script src="ekspedicije.js?v=2"></script>
     <script src="dnevniizazov.js?v=11"></script>
-    <script src="kvartalninivo.js?v=23"></script>
-    <script src="kolekcije.js?v=5"></script>
-    <script src="kviz-pozivi.js?v=1"></script>
-    <script src="zemljopis-kviz.js?v=17"></script>
+    <script src="kvartalninivo.js?v=24"></script>
+    <script src="kolekcije.js?v=6"></script>
+    <script src="kviz-pozivi.js?v=2"></script>
+    <script src="zemljopis-kviz.js?v=18"></script>
     <script src="vendor/socket.io.min.js?v=4.8.3"></script>
-    <script src="keyboard.js?v=7"></script>
+    <script src="keyboard.js?v=8"></script>
     <script src="efekti-pobede.js?v=6"></script>
-    <script src="managers.js?v=22"></script>
+    <script src="managers.js?v=24"></script>
     <script src="globalchat.js?v=2"></script>
     <script src="sinhronizacija.js?v=2"></script>
     <script src="asset-preloader.js?v=20"></script>
@@ -1386,7 +1361,7 @@
             window.ZemljopisIntro.izaberiCitat();
         }
     </script>
-    <script src="drzava-live-canvas.js?v=7"></script>
+    <script src="drzava-live-canvas.js?v=8"></script>
     <script src="grad-live-canvas.js?v=7"></script>
     <script src="planina-live-canvas.js?v=1"></script>
     <script src="reka-lily-tracks.js?v=1"></script>
@@ -1396,7 +1371,7 @@
     <script src="predmet-live-canvas.js?v=3"></script>
     <script src="theme-live-png.js?v=28"></script>
     <script type="module" src="splash-logo-3d.js?v=5"></script>
-    <script src="game.js?v=14"></script>
+    <script src="game.js?v=15"></script>
 
     <script>
         let izabraniPrijateljiZaSobu = [];

@@ -6047,6 +6047,7 @@ async function zapocniRunduUSobi(soba, io, planiraniPocetakAt = null) {
     if (soba.trenutnaRunda === 0) {
         if (soba.igraci.length < 2) return;
         if (soba.naplataTokenaUToku) return;
+        soba.cekaDopunu = null;
         soba.naplataTokenaUToku = true;
         let naplata;
         try {
@@ -6061,11 +6062,16 @@ async function zapocniRunduUSobi(soba, io, planiraniPocetakAt = null) {
         }
         soba.naplataTokenaUToku = false;
         if (!naplata.uspeh) {
-            io.to(soba.id).emit('pocetakMecaOdbijen', {
-                poruka: naplata.sastavSobeSePromenio
-                    ? 'Sastav sobe se promenio. Sačekajte sve igrače pa pokušajte ponovo.'
-                    : `${naplata.bezTokena.ime} nema dovoljan broj tokena za početak meča.`
-            });
+            if (naplata.sastavSobeSePromenio) {
+                io.to(soba.id).emit('pocetakMecaOdbijen', { poruka: 'Sastav sobe se promenio. Sačekajte sve igrače pa pokušajte ponovo.' });
+            } else {
+                soba.cekaDopunu = { id: naplata.bezTokena.id, igraci: [...soba.igraci] };
+                for (const p of soba.igraci) {
+                    io.to(p.id).emit('pocetakMecaOdbijen', p === naplata.bezTokena
+                        ? { kod: 'NEMA_TOKENA', kodSobe: soba.id, poruka: 'Nemaš token za ovaj meč.' }
+                        : { poruka: 'Čekamo da drugi igrač dopuni tokene. Tvoj token nije potrošen.' });
+                }
+            }
             return;
         }
         pripremiIdentitetOnlineMeca(soba);
@@ -6383,9 +6389,11 @@ io.on('connection', (socket) => {
                 const stanje = await potrosiServerskiToken(igrac.bazaId);
                 if (!stanje) {
                     await Promise.all(naplaceni.map(naplacen => vratiServerskiToken(naplacen.igrac.bazaId)));
-                    if (igrac.id === protivnikSocketId) kvizRedCekanja.push(socket.id);
-                    else kvizRedCekanja.push(protivnikSocketId);
-                    return callback({ uspeh: false, kod: 'NEMA_TOKENA', poruka: 'Jedan od igrača nema token za Zemljopis kviz.' });
+                    const odbijen = p => p === igrac
+                        ? { uspeh: false, kod: 'NEMA_TOKENA', poruka: 'Nemaš token za Zemljopis kviz.' }
+                        : { uspeh: false, kod: 'PROTIVNIK_BEZ_TOKENA', poruka: 'Protivnik nema token. Tvoj token nije potrošen. Pokušaj ponovo.' };
+                    protivnikSocket.emit('kviz:mecOdbijen', odbijen(protivnikNaMrezi));
+                    return callback(odbijen(igracNaMrezi));
                 }
                 naplaceni.push({ igrac, stanje });
             }
@@ -7465,7 +7473,15 @@ io.on('connection', (socket) => {
         });
     });
 
-    // --- 3. POKRETANJE IGRE (Privatna soba) ---
+    // Nastavak već odobrenog početka meča važi samo za isti sastav sobe.
+    socket.on('nastaviPosleDopune', kod => {
+        const soba = sobe[kod];
+        const ceka = soba?.cekaDopunu;
+        if (ceka?.id !== socket.id || soba.status !== 'cekanje' || soba.trenutnaRunda !== 0) return;
+        if (ceka.igraci.length !== soba.igraci.length || !ceka.igraci.every(p => soba.igraci.includes(p))) return;
+        return zapocniRunduUSobi(soba, io);
+    });
+
     socket.on('pokreniIgru', (kodSobe) => {
         const soba = sobe[kodSobe];
         if (soba && soba.host === socket.id && soba.status === 'cekanje') {
@@ -8179,6 +8195,7 @@ module.exports.topListaTestApi = {
 
 if (process.env.ZEMLJOPIS_TEST_MODE === 'true') {
     module.exports.prikazKviza = { pokreniKvizPitanje, zakljuciKvizRundu, upisiKvizOdgovor, napraviJavniPrikazKvizRunde, javnoResenjeKvizRunde, napraviKvizPovratneInformacije };
+    module.exports.sobaTestApi = { sobe, zapocniRunduUSobi, ocistiTajmereSobe };
     module.exports.duelTestApi = { server, io, onlineIgraci, kvizSobe, ocistiKvizTajmere };
     module.exports.putTestApi = { prijateljiNaPutu, osigurajAktivniKvartal, stanjePuta };
 }

@@ -41,11 +41,7 @@ const Game = {
     krajRundeAt: 0,
     aktivnaRundaId: null,
 
-    // === PAMĆENJE SOBE ZA AUTO-JOIN NAKON REKLAME ===
-    sobaNaCekanjuZbotTokena: null,
-    akcijaNakonTokena: null,
     aktivniPozivSobe: null,
-    proveraTokenaInterval: null,
     naplataSoloUToku: false,
 
     escapeHtml: function(tekst) {
@@ -257,6 +253,10 @@ const Game = {
             });
 
             this.socket.on('pozivUSobu', (podaci) => {
+                if (TokeniManager.nakonDopune || document.querySelector('#confirm-modal.dopuna-tokena.active')) {
+                    this.socket.emit('odbijPozivUSobu', { kodSobe: podaci.kodSobe });
+                    return;
+                }
                 const modal = document.getElementById('game-invite-modal');
                 if (modal) {
                     this.aktivniPozivSobe = podaci;
@@ -342,6 +342,16 @@ const Game = {
             });
 
             this.socket.on('pocetakMecaOdbijen', (podaci = {}) => {
+                if (podaci.kod === 'NEMA_TOKENA') {
+                    const kod = podaci.kodSobe;
+                    if (this.trenutnaSoba !== kod) return;
+                    TokeniManager.postaviServerskoStanje(0);
+                    return this.dopunaZaIgru(() => {
+                        if (this.trenutnaSoba === kod) this.socket.emit('nastaviPosleDopune', kod);
+                    }, () => {
+                        if (this.trenutnaSoba === kod) this.napustiAktivnuSobu('bez_tokena');
+                    });
+                }
                 UIManager.prikaziObavestenje(
                     'Meč nije počeo',
                     podaci.poruka || 'Jedan od igrača nema token za ovaj meč.',
@@ -689,33 +699,6 @@ const Game = {
         });
     },
 
-    zapocniProveruTokenaZaSobu: function() {
-        if (this.proveraTokenaInterval) clearInterval(this.proveraTokenaInterval);
-        
-        this.proveraTokenaInterval = setInterval(() => {
-            if (typeof TokeniManager !== 'undefined' && TokeniManager.imaTokena() && (this.akcijaNakonTokena || this.sobaNaCekanjuZbotTokena)) {
-                clearInterval(this.proveraTokenaInterval);
-                const akcija = this.akcijaNakonTokena || { tip: "pridruziPoziv", kodSobe: this.sobaNaCekanjuZbotTokena };
-                this.sobaNaCekanjuZbotTokena = null; 
-                this.akcijaNakonTokena = null;
-                
-                UIManager.prikaziEkran('main-menu');
-                UIManager.prikaziObavestenje(
-                    "Token je spreman",
-                    "Reklama je završena i token je dodat.<br><br>Nastavljam tamo gde si stao...",
-                    null,
-                    "..."
-                );
-                setTimeout(() => this.izvrsiAkcijuNakonTokena(akcija), 650);
-            } 
-            else if (document.getElementById('main-menu').classList.contains('active')) {
-                clearInterval(this.proveraTokenaInterval);
-                this.sobaNaCekanjuZbotTokena = null;
-                this.akcijaNakonTokena = null;
-            }
-        }, 1000);
-    },
-
     mojeIme: function() {
         return typeof PodesavanjaManager !== 'undefined'
             ? PodesavanjaManager.postavke.nadimak
@@ -920,26 +903,11 @@ const Game = {
         }
     },
 
-    zatraziTokenZaAkciju: function(naslov, poruka, akcija) {
-        this.akcijaNakonTokena = akcija;
-        if (akcija && akcija.kodSobe) this.sobaNaCekanjuZbotTokena = akcija.kodSobe;
-        UIManager.prikaziObavestenje(
-            naslov,
-            `${poruka}<br><br>Posle odgledane reklame automatski nastavljamo ovaj korak.`,
-            () => {
-                TokeniManager.otvoriEkran();
-                this.zapocniProveruTokenaZaSobu();
-            },
-            "Gledaj reklamu"
-        );
-    },
-
-    izvrsiAkcijuNakonTokena: function(akcija) {
-        if (!akcija) return;
-        if (akcija.tip === "javnaSoba") this.traziSobu(akcija.brojIgraca);
-        else if (akcija.tip === "privatnaSoba") this.kreirajPrivatnuSobu(akcija.brojIgraca);
-        else if (akcija.tip === "pozoviPrijatelje") this.kreirajPrivatnuSobuIPozoviSaListom(akcija.pozvani || []);
-        else if (akcija.tip === "pridruziKod" || akcija.tip === "pridruziPoziv") this.pridruziSeSobiDirektno(akcija.kodSobe);
+    dopunaZaIgru: function(nastavi, odustani) {
+        TokeniManager.ponudiDopunu('Za igru ti je potreban 1 token. Posle dopune nastavljamo automatski.', () => {
+            UIManager.prikaziEkran('main-menu');
+            nastavi();
+        }, odustani);
     },
 
     prikaziCekanjeJavneSobe: function(brojIgraca, max) {
@@ -969,11 +937,7 @@ const Game = {
         }
 
         if (typeof TokeniManager !== 'undefined' && !TokeniManager.imaTokena()) {
-            this.zatraziTokenZaAkciju(
-                "Potrošio si sve tokene!", 
-                "Za javni multiplejer potreban ti je 1 token.",
-                { tip: "javnaSoba", brojIgraca }
-            );
+            this.dopunaZaIgru(() => this.traziSobu(brojIgraca));
             return;
         }
 
@@ -1018,11 +982,7 @@ const Game = {
         }
 
         if (typeof TokeniManager !== 'undefined' && !TokeniManager.imaTokena()) {
-            this.zatraziTokenZaAkciju(
-                "Nemaš više tokena!", 
-                "Da bi kreirao sobu potreban ti je 1 token.",
-                { tip: "privatnaSoba", brojIgraca }
-            );
+            this.dopunaZaIgru(() => this.kreirajPrivatnuSobu(brojIgraca));
             return;
         }
 
@@ -1062,11 +1022,7 @@ const Game = {
         }
 
         if (typeof TokeniManager !== 'undefined' && !TokeniManager.imaTokena()) {
-            this.zatraziTokenZaAkciju(
-                "Nemaš tokena za ulazak!", 
-                "Nemaš više tokena za igru, a za ulazak u sobu potreban je 1 token.",
-                { tip: "pridruziKod", kodSobe: kod }
-            );
+            this.dopunaZaIgru(() => this.pridruziSeSobiDirektno(kod));
             return;
         }
 
@@ -1098,11 +1054,7 @@ const Game = {
         if (!this.socket) return alert("Nema konekcije sa serverom!");
 
         if (typeof TokeniManager !== 'undefined' && !TokeniManager.imaTokena()) {
-            this.zatraziTokenZaAkciju(
-                "Nemaš tokena za ulazak!", 
-                "Prijatelj te čeka u sobi, ali ti je potreban 1 token za ulazak.",
-                { tip: "pridruziPoziv", kodSobe }
-            );
+            this.dopunaZaIgru(() => this.pridruziSeSobiDirektno(kodSobe), () => this.socket.emit("odbijPozivUSobu", { kodSobe }));
             return;
         }
 
@@ -1148,17 +1100,13 @@ const Game = {
             return;
         }
 
-        if (typeof TokeniManager !== 'undefined' && !TokeniManager.imaTokena()) {
-            this.zatraziTokenZaAkciju(
-                "Nemaš više tokena!", 
-                "Da bi kreirao sobu i pozvao prijatelje potreban ti je 1 token.",
-                { tip: "pozoviPrijatelje", pozvani: [...pozvani] }
-            );
+        if (pozvani.length === 0) {
+            UIManager.prikaziObavestenje("Nema prijatelja", "Moraš dodati barem jednog prijatelja u slot da bi započeo igru!", null, "U redu");
             return;
         }
 
-        if (pozvani.length === 0) {
-            UIManager.prikaziObavestenje("Nema prijatelja", "Moraš dodati barem jednog prijatelja u slot da bi započeo igru!", null, "U redu");
+        if (typeof TokeniManager !== 'undefined' && !TokeniManager.imaTokena()) {
+            this.dopunaZaIgru(() => this.kreirajPrivatnuSobuIPozoviSaListom(pozvani));
             return;
         }
 
@@ -1214,14 +1162,12 @@ const Game = {
             this.socket.timeout(12000).emit('potrosiTokenZaSolo', (greska, odgovor) => {
                 this.naplataSoloUToku = false;
                 if (greska || !odgovor?.uspeh) {
-                    UIManager.prikaziObavestenje(
-                        'Solo partija nije pokrenuta',
-                        odgovor?.poruka || 'Nemaš token za novu partiju.',
-                        () => {
-                            if (typeof TokeniManager !== 'undefined') TokeniManager.otvoriEkran();
-                        },
-                        'Tokeni'
-                    );
+                    if (!greska && odgovor?.kod === 'NEMA_TOKENA') {
+                        TokeniManager.postaviServerskoStanje(0);
+                        return this.dopunaZaIgru(() => this.pokreniIgru('solo'));
+                    }
+                    UIManager.prikaziObavestenje('Solo partija nije pokrenuta',
+                        odgovor?.poruka || 'Proveri vezu i pokušaj ponovo.');
                     return;
                 }
                 if (typeof TokeniManager !== 'undefined') {

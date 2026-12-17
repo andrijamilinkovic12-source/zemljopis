@@ -13,6 +13,7 @@ const PodesavanjaManager = {
         profilZavrsen: false,
         zvuk: true,
         haptika: true,
+        jacinaHaptike: 'srednja',
         tema: "drzava",
         pismo: "latinica" // Podrazumevano pismo
     },
@@ -30,6 +31,7 @@ const PodesavanjaManager = {
             profilZavrsen: false,
             zvuk: true,
             haptika: true,
+            jacinaHaptike: 'srednja',
             tema: "drzava",
             pismo: "latinica"
         };
@@ -1405,7 +1407,15 @@ const PodesavanjaManager = {
     },
 
     toggleHaptika: function() {
-        this.postavke.haptika = this.postavke.haptika === false;
+        const p = this.postavke;
+        if (p.haptika === false) {
+            p.haptika = true;
+            p.jacinaHaptike = 'blaga';
+        } else if (p.jacinaHaptike === 'blaga') {
+            p.jacinaHaptike = 'srednja';
+        } else {
+            p.haptika = false;
+        }
         this.snimiULokalnuMemoriju();
         this.azurirajDugmeHaptika();
         if (this.postavke.haptika) KeyboardManager.vibracijaTastera();
@@ -1416,7 +1426,8 @@ const PodesavanjaManager = {
         if (!dugme) return;
         const aktivno = this.postavke.haptika !== false;
         dugme.setAttribute('aria-pressed', String(aktivno));
-        dugme.lastElementChild.textContent = this.formatirajTekst(aktivno ? 'UKLJ' : 'ISKLJ');
+        const oznaka = this.postavke.jacinaHaptike === 'blaga' ? 'BLAGA' : 'SREDNJA';
+        dugme.lastElementChild.textContent = this.formatirajTekst(aktivno ? oznaka : 'ISKLJ');
     },
 
     azurirajDugmeZvuk: function() {

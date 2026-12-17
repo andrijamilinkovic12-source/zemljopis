@@ -40,6 +40,7 @@ const KvizManager = {
         this.socket = socket;
         KvizPoziv.povezi(socket);
 
+        socket.on('kviz:mecOdbijen', odgovor => this.odbijenMec(odgovor));
         socket.on('kviz:pronadjenMec', (podaci = {}) => this.primiPronadjenMec(podaci));
         socket.on('kviz:runda', (podaci = {}) => this.primiRundu(podaci));
         socket.on('kviz:trag', (podaci = {}) => this.primiTrag(podaci));
@@ -102,6 +103,28 @@ const KvizManager = {
         this.ulazakTajmer = setTimeout(() => ekran.classList.remove('kviz-entering'), 720);
     },
 
+    dopunaZaKviz: function(prijateljski = false) {
+        TokeniManager.ponudiDopunu(prijateljski
+            ? 'Za duel ti je potreban 1 token. Posle dopune izaberi prijatelja za novi poziv.'
+            : 'Za kviz ti je potreban 1 token. Posle dopune ponovo tražimo protivnika.', () => {
+            this.resetujPrikaz();
+            UIManager.prikaziEkran('zemljopis-kviz-screen');
+            if (prijateljski) KvizPoziv.lista();
+            else this.traziMec();
+        });
+    },
+
+    odbijenMec: function(odgovor) {
+        if (!this.cekanjeUToku) return;
+        this.cekanjeUToku = false;
+        this.prikaziCekanje(false);
+        if (odgovor.kod === 'NEMA_TOKENA') {
+            TokeniManager.postaviServerskoStanje(0);
+            return this.dopunaZaKviz();
+        }
+        this.postaviStatus(odgovor.poruka || 'Meč trenutno nije moguće pronaći.', true);
+    },
+
     traziMec: function() {
         if (typeof PodesavanjaManager !== 'undefined' && !PodesavanjaManager.zahtevajProfil()) return;
         if (!this.socket || !this.socket.connected) {
@@ -110,15 +133,13 @@ const KvizManager = {
         }
         if (this.cekanjeUToku || this.mecUToku) return;
 
+        if (!TokeniManager.imaTokena()) return this.dopunaZaKviz();
         this.cekanjeUToku = true;
         this.prikaziCekanje(true);
         this.postaviStatus('', false);
 
         this.socket.emit('kviz:traziMec', (odgovor = {}) => {
-            if (odgovor.uspeh) return;
-            this.cekanjeUToku = false;
-            this.prikaziCekanje(false);
-            this.postaviStatus(odgovor.poruka || 'Meč trenutno nije moguće pronaći.', true);
+            if (!odgovor.uspeh) this.odbijenMec(odgovor);
         });
     },
 

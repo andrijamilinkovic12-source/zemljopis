@@ -49,6 +49,17 @@ for (const slucaj of ['prihvati','odbij','otkazi','prekid','bez tokena','obrisan
     assert.deepEqual(t.stanje.tokeni, slucaj === 'prihvati' ? { a: 1, b: 1 } : { a: 2, b: slucaj === 'bez tokena' ? 0 : 2 });
     assert.ok(!t.pozivi.ima('a') && !t.pozivi.ima('b'));
 }
+for (const id of ['a', 'b']) {
+    const t = pripremi();
+    t.stanje.tokeni[id] = 0;
+    await t.odgovori((await t.pozovi()).id);
+    for (const p of [t.a, t.b]) {
+        const { dogadjaj, podaci } = p.primljeno.at(-1);
+        assert.equal(dogadjaj, 'kviz:krajPoziva');
+        assert.equal(podaci.kod === 'NEMA_TOKENA', p.id === id);
+        assert.equal(t.stanje.tokeni[p.id], p.id === id ? 0 : 2);
+    }
+}
 assert.ok(!(await pripremi().pozovi('c')).id);
 const t = pripremi();
 t.stanje.zauzet = true;

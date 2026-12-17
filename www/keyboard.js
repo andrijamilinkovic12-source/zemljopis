@@ -22,10 +22,20 @@ const KeyboardManager = {
         this.sinhronizujPismo();
         this.renderKeyboard();
         this.bindInputs();
-        document.getElementById('custom-keyboard')?.addEventListener('click', e => {
-            if (!e.isTrusted || !e.target.closest('button.kb-key:enabled') || !this.activeInput || this.activeInput.disabled) return;
-            this.vibracijaTastera();
-        }, true);
+        const tastatura = document.getElementById('custom-keyboard');
+        tastatura.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
+            const dugme = e.target.closest('button.kb-key:enabled');
+            if (!dugme) return;
+            e.preventDefault(); // Fokus ostaje na polju čak i pri brzom unosu sa dva prsta.
+            this.pritisniTaster(dugme.dataset.key, e.isTrusted);
+        });
+        tastatura.addEventListener('click', e => {
+            // Fizička tastatura i čitači ekrana mogu poslati samo click.
+            if (e.detail > 0 && window.PointerEvent) return;
+            const dugme = e.target.closest('button.kb-key:enabled');
+            if (dugme) this.pritisniTaster(dugme.dataset.key, e.isTrusted);
+        });
 
         // Sakrij tastaturu klikom van nje i polja
         document.addEventListener('click', (e) => {
@@ -35,13 +45,22 @@ const KeyboardManager = {
         });
     },
 
+    pritisniTaster: function(key, vibriraj) {
+        if (!this.activeInput || this.activeInput.disabled) return;
+        if (key === '{enter}') this.handleEnter();
+        else if (key === '{backspace}') this.handleBackspace();
+        else this.handleKeyPress(key === '{space}' ? ' ' : key);
+        if (vibriraj) this.vibracijaTastera();
+    },
+
     vibracijaTastera: function() {
         if (PodesavanjaManager.postavke.haptika === false) return;
+        const medium = PodesavanjaManager.postavke.jacinaHaptike !== 'blaga';
         const native = window.Capacitor?.Plugins?.DisplayLayout;
         if (native?.keyboardTap) {
-            native.keyboardTap().catch(() => {});
+            native.keyboardTap({ medium }).catch(() => {});
         } else {
-            navigator.vibrate?.(9);
+            navigator.vibrate?.(medium ? 14 : 9);
         }
     },
 
@@ -179,27 +198,25 @@ const KeyboardManager = {
             row.forEach(key => {
                 const keyEl = document.createElement('button');
                 keyEl.className = 'kb-key';
+                keyEl.type = 'button';
+                keyEl.dataset.key = key;
                 
                 if (key === '{space}') {
                     keyEl.classList.add('kb-special', 'kb-space');
                     keyEl.setAttribute('aria-label', this.pismo === 'cirilica' ? 'Размак' : 'Razmak');
                     keyEl.innerHTML = '<img class="levo-desno-ikona" src="assets/levo-desno-clay-3d.png" alt="" decoding="async">';
-                    keyEl.onclick = () => this.handleKeyPress(' ');
                 } else if (key === '{backspace}') {
                     keyEl.classList.add('kb-special');
                     keyEl.setAttribute('aria-label', this.pismo === 'cirilica' ? 'Обриши знак' : 'Obriši znak');
                     keyEl.innerHTML = '<img class="brisanje-ikona" src="assets/brisanje-clay-3d.png" alt="" decoding="async">';
-                    keyEl.onclick = () => this.handleBackspace();
                 } else if (key === '{enter}') {
                     keyEl.classList.add('kb-special', 'kb-enter');
                     keyEl.innerText = 'OK';
-                    keyEl.onclick = () => this.handleEnter();
                 } else {
                     if (['LJ', 'NJ', 'DŽ', 'Љ', 'Њ', 'Џ'].includes(key)) {
                         keyEl.classList.add('kb-digraph');
                     }
                     keyEl.innerText = key;
-                    keyEl.onclick = () => this.handleKeyPress(key);
                 }
                 
                 rowEl.appendChild(keyEl);

@@ -32,7 +32,13 @@ const KvizPoziv = (() => {
         zatvori();
     }
 
+    function dopuna() {
+        zatvori();
+        KvizManager.dopunaZaKviz(true);
+    }
+
     function posalji(osoba) {
+        if (!TokeniManager.imaTokena()) return dopuna();
         if (!socket?.connected) return kraj('Proveri internet vezu i pokušaj ponovo.');
         const red = ++zahtev;
         prikazi('Šaljem poziv', 'Duel kroz sedam rundi', osoba, 'Otkaži');
@@ -49,6 +55,7 @@ const KvizPoziv = (() => {
     }
 
     function lista() {
+        if (!TokeniManager.imaTokena()) return dopuna();
         if (!socket?.connected) return kraj('Proveri internet vezu i pokušaj ponovo.');
         const red = ++zahtev;
         prikazi('Pozovi prijatelja', 'Učitavam prijatelje…');
@@ -84,7 +91,7 @@ const KvizPoziv = (() => {
             const ekran = document.querySelector('.screen.active')?.id;
             if (!['main-menu', 'zemljopis-kviz-screen', 'soba-prijatelja-screen', 'online-igraci-screen', 'global-chat-screen',
                 'trofeji-main-screen', 'kvartalni-nivo-screen', 'toplista-screen', 'riznica-screen', 'tokeni-screen'].includes(ekran)
-                || document.hidden || KvizManager.otvaranjeUToku || KvizManager.cekanjeUToku || KvizManager.mecUToku
+                || TokeniManager.nakonDopune || document.hidden || KvizManager.otvaranjeUToku || KvizManager.cekanjeUToku || KvizManager.mecUToku
                 || document.querySelector('dialog[open], #game-invite-modal.active, .modal-overlay.active')) {
                 socket.emit('kviz:otkaziPoziv', p.id);
                 return;
@@ -103,7 +110,12 @@ const KvizPoziv = (() => {
             };
         });
         socket.on('kviz:krajPoziva', p => {
-            if (aktivan === p.id) kraj(p.poruka);
+            if (aktivan !== p.id) return;
+            if (p.kod === 'NEMA_TOKENA') {
+                TokeniManager.postaviServerskoStanje(0);
+                return dopuna();
+            }
+            kraj(p.poruka);
         });
         socket.on('disconnect', () => { if (prozor.open) kraj('Veza je prekinuta. Poziv je zatvoren.'); });
     }

@@ -11,7 +11,7 @@ const KvizPoziv = (() => {
     }
 
     function prikazi(naslov, opis, osoba, nazad = 'Nazad') {
-        el('slika').src = osoba ? KvizManager.izvorAvatara(osoba.avatar) : 'assets/mode-pozovi-prijatelje-clay-3d-navy-v3.png';
+        el('slika').src = osoba ? KvizManager.izvorAvatara(osoba.avatar) : 'assets/sobe-mat/poziv.png';
         el('naslov').textContent = tekst(naslov);
         el('ime').textContent = osoba?.ime || '';
         el('opis').textContent = tekst(opis);

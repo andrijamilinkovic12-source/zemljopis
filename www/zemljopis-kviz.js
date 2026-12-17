@@ -1069,7 +1069,7 @@ const KvizManager = {
             return;
         }
         put.replaceChildren(this.oznakaIshoda('kviz-koraci', 'Put oko sveta',
-            'assets/put-oko-sveta-clay-3d-navy-v2.png', '+' + koraci));
+            'assets/sobe-mat/put.png', '+' + koraci));
         const nove = duplikat ? [] : Kolekcije.noveKartice(statistika, koraci);
         if (!duplikat && statistika.nagradaPuta) {
             put.append(this.oznakaIshoda('kviz-dukati', 'Poznata mesta', 'assets/dukat-clay-3d.png',

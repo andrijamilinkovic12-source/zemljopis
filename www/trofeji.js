@@ -10,7 +10,7 @@ const TrofejiManager = {
     ikone: {
         r1: 'dijamant-clay-3d.png',
         r2: 'zvezda-dostignuca-clay-3d-192.png',
-        r3: 'riznica-clay-3d-navy-v3.png',
+        r3: 'sobe-mat/riznica.png',
         r4: 'riznica-teme-clay-3d-navy-v2.png',
         r5: 'riznica-efekti-clay-3d-navy-v2.png',
         r6: 'riznica-tastature-clay-3d-navy-v2.png',

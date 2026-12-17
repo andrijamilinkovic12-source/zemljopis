@@ -10,6 +10,7 @@
 
     const GLAVNI_MENI_SELEKTORI = [
         '#main-menu .status-panel-art',
+        '#main-menu img.status-room-icon, #main-menu .room-token img',
         '#main-menu .top-menu-icon',
         '#main-menu .rank-icon-bg',
         '#main-menu .big-mode-icon',
@@ -60,7 +61,7 @@
         ],
         'tokeni-screen': [
             '#tokeni-screen .screen-pattern-icon',
-            '#tokeni-screen .page-title-icon',
+            '#tokeni-screen .page-title-icon img',
             '#tokeni-screen .tokeni-main-icon'
         ]
     };

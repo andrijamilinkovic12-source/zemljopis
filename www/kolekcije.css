@@ -43,8 +43,14 @@
     body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-heading > div > span { display: none; }
     body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-heading,
     body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-footer { padding-block: 4px; }
-    body[data-tema] #kvartalni-nivo-screen .page-heading { margin-block: 0 4px; }
-    body[data-tema] #kvartalni-nivo-screen .page-heading img { display: none; }
+    body[data-tema] #kvartalni-nivo-screen .page-heading {
+        margin-block: 0 4px;
+        flex-direction: row;
+        justify-content: center;
+        gap: 7px;
+    }
+    body[data-tema] #kvartalni-nivo-screen .page-heading img { width: 28px; height: 28px; margin: 0; }
+    body[data-tema] #kvartalni-nivo-screen .kvartalni-nivo-title { margin: 0; }
 }
 .put-izbor b { margin-left: auto; color: #ffdb83; white-space: nowrap; }
 #put-arhiva {

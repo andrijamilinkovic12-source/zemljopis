@@ -7,10 +7,10 @@
     <title>ZEMLJOPIS</title>
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v7.png" media="(orientation: portrait)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
-    <link rel="stylesheet" href="style.css?v=144">
+    <link rel="stylesheet" href="style.css?v=149">
     <link rel="stylesheet" href="kviz-pozivi.css?v=1">
     <link rel="stylesheet" href="kviz-prikaz.css?v=4">
-    <link rel="stylesheet" href="kolekcije.css?v=4">
+    <link rel="stylesheet" href="kolekcije.css?v=5">
     <script defer src="menu-cutout.js?v=1"></script>
     <script defer src="clay-props.js?v=4"></script>
     <script defer src="splash-live.js?v=5"></script>
@@ -135,14 +135,17 @@
                 <span class="status-value" id="meni-dukati">500</span>
             </div>
             <button type="button" class="status-field" onclick="TokeniManager.otvoriEkran()" title="Preostali tokeni za danas">
+                <span class="status-room-icon room-token" aria-hidden="true"><img src="assets/status-tokeni-clay-3d-v2.png" alt="" decoding="async"></span>
                 <span class="status-label">Tokeni</span>
                 <span class="status-value" id="meni-tokeni">3/3</span>
             </button>
             <button type="button" class="status-field" onclick="OnlineIgraciManager.otvoriEkran()" title="Igrači trenutno na mreži">
+                <img class="status-room-icon" src="assets/sobe-mat/online.png" alt="" decoding="async">
                 <span class="status-label">Igrači uživo</span>
                 <span class="status-value" id="meni-online">...</span>
             </button>
             <button type="button" class="status-field" onclick="GlobalChatManager.proveriIPrikazi()" title="Global Chat">
+                <img class="status-room-icon" src="assets/sobe-mat/chat.png" alt="" decoding="async">
                 <span class="status-label">Global Chat, nepročitane poruke</span>
                 <span class="status-value" id="meni-chat">0</span>
             </button>
@@ -150,11 +153,11 @@
 
         <div class="top-header-menu">
             <button class="top-circle-btn rank-btn quarterly-level-btn" onclick="KvartalniNivoManager.otvoriEkran()" title="Put oko sveta" aria-label="Put oko sveta">
-                <img loading="lazy" class="rank-icon-bg quarterly-level-icon" src="assets/put-oko-sveta-clay-3d-navy-v2.png" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="rank-icon-bg quarterly-level-icon" src="assets/sobe-mat/put.png" alt="" aria-hidden="true" decoding="async">
             </button>
 
             <button class="top-circle-btn trophy-room-btn" onclick="TrofejiManager.otvoriEkran()" title="Trofeji" aria-label="Soba trofeja">
-                <img loading="lazy" class="top-menu-icon trophy-room-icon" src="assets/soba-trofeja-clay-3d-navy-v4.png" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="top-menu-icon trophy-room-icon" src="assets/sobe-mat/trofeji.png" alt="" aria-hidden="true" decoding="async">
             </button>
         </div>
 
@@ -163,7 +166,7 @@
             <div class="big-circle">
                 <div class="circle-half top-half" onclick="showPlayerSelect('multi')">
                     <span class="big-mode-icon-slot multiplayer-icon-slot">
-                        <img loading="lazy" class="big-mode-icon multiplayer-mode-icon" src="assets/mode-multiplayer-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+                        <img loading="lazy" class="big-mode-icon multiplayer-mode-icon" src="assets/sobe-mat/multi.png" alt="" aria-hidden="true" decoding="async">
                     </span>
                     <span class="big-mode-label">MULTIPLAYER</span>
                 </div>
@@ -173,7 +176,7 @@
                 <div class="circle-half bottom-half" onclick="showPlayerSelect('private')">
                     <span class="big-mode-label invite-friends-label">POZOVI PRIJATELJE</span>
                     <span class="big-mode-icon-slot invite-friends-icon-slot">
-                        <img loading="lazy" class="big-mode-icon invite-friends-mode-icon" src="assets/mode-pozovi-prijatelje-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+                        <img loading="lazy" class="big-mode-icon invite-friends-mode-icon" src="assets/sobe-mat/poziv.png" alt="" aria-hidden="true" decoding="async">
                     </span>
                 </div>
                 
@@ -213,13 +216,13 @@
             <div class="sub-modes-row">
                 <div class="sub-mode-wrapper" onclick="Game.pokreniIgru('solo')">
                     <button class="sub-mode-btn solo-btn" aria-label="Solo">
-                        <img loading="lazy" class="sub-mode-icon solo-mode-icon" src="assets/mode-solo-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+                        <img loading="lazy" class="sub-mode-icon solo-mode-icon" src="assets/sobe-mat/solo.png" alt="" aria-hidden="true" decoding="async">
                     </button>
                 </div>
 
                 <div class="sub-mode-wrapper" onclick="KvizManager.otvoriEkran()">
                     <button class="sub-mode-btn kviz-btn" aria-label="Zemljopis kviz 1 na 1">
-                        <img loading="lazy" class="sub-mode-icon kviz-mode-icon" src="assets/mode-kviz-clay-3d-navy-v2.png" alt="" aria-hidden="true" decoding="async">
+                        <img loading="lazy" class="sub-mode-icon kviz-mode-icon" src="assets/sobe-mat/kviz.png" alt="" aria-hidden="true" decoding="async">
                     </button>
                 </div>
             </div>
@@ -228,35 +231,35 @@
 
         <div class="icon-menu-row">
             <button class="circle-btn daily-challenge-btn" onclick="DnevniIzazovManager.otvoriEkran()" title="Dnevni izazov" aria-label="Dnevni izazov">
-                <img loading="lazy" class="daily-challenge-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="daily-challenge-icon" src="assets/sobe-mat/izazov.png" alt="" aria-hidden="true" decoding="async">
             </button>
             
             <button class="circle-btn treasury-btn" onclick="RiznicaManager.otvoriEkran()" title="Riznica" aria-label="Riznica">
-                <img loading="lazy" class="menu-action-icon treasury-icon" src="assets/riznica-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="menu-action-icon treasury-icon" src="assets/sobe-mat/riznica.png" alt="" aria-hidden="true" decoding="async">
             </button>
             
             <button class="circle-btn leaderboard-btn" onclick="TopListaManager.otvoriEkran()" title="Top lista" aria-label="Top lista">
-                <img loading="lazy" class="menu-action-icon leaderboard-icon" src="assets/top-lista-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="menu-action-icon leaderboard-icon" src="assets/sobe-mat/rang.png" alt="" aria-hidden="true" decoding="async">
             </button>
 
             <button class="circle-btn friend-room-btn" onclick="SobaPrijateljaManager.otvoriEkran()" title="Soba prijatelja" aria-label="Soba prijatelja" style="position: relative;">
-                <img loading="lazy" class="menu-action-icon friend-room-icon" src="assets/soba-prijatelja-menu-clay-soft-3d-v2.png" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="menu-action-icon friend-room-icon" src="assets/sobe-mat/prijatelji.png" alt="" aria-hidden="true" decoding="async">
                 <span id="main-badge-zahtevi" style="display:none; position:absolute; top:-5px; right:-5px; background:#ff416c; color:white; font-size:0.6rem; font-weight:bold; padding:2px 6px; border-radius:50%;">0</span>
             </button>
             
             <button class="circle-btn settings-btn" onclick="PodesavanjaManager.otvoriEkran()" title="Podešavanja" aria-label="Podešavanja">
-                <img loading="lazy" class="menu-action-icon settings-icon" src="assets/podesavanja-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="menu-action-icon settings-icon" src="assets/sobe-mat/podesavanja.png" alt="" aria-hidden="true" decoding="async">
             </button>
         </div>
     </div>
 
     <div id="kvartalni-nivo-screen" class="screen">
         <div class="menu-pattern">
-            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/put-oko-sveta-clay-3d-navy-v2.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/sobe-mat/put.png" alt="" aria-hidden="true" decoding="async">
         </div>
         
         <div class="page-heading">
-            <img loading="lazy" class="page-title-icon" src="assets/put-oko-sveta-clay-3d-navy-v2.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="page-title-icon" src="assets/sobe-mat/put.png" alt="" aria-hidden="true" decoding="async">
             <h2 class="page-title kvartalni-nivo-title">PUT OKO SVETA</h2>
         </div>
         
@@ -279,11 +282,11 @@
 
     <div id="online-igraci-screen" class="screen">
         <div class="menu-pattern">
-            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon online-igraci-pattern-icon" src="assets/status-igraci-uzivo-clay-3d-v2.png" alt="" aria-hidden="true" decoding="async" style="top: 20%; left: 50%; transform: translateX(-50%);">
+            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon online-igraci-pattern-icon" src="assets/sobe-mat/online.png" alt="" aria-hidden="true" decoding="async" style="top: 20%; left: 50%; transform: translateX(-50%);">
         </div>
         
         <div class="page-heading">
-            <img loading="lazy" class="page-title-icon online-igraci-title-icon" src="assets/status-igraci-uzivo-clay-3d-v2.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="page-title-icon online-igraci-title-icon" src="assets/sobe-mat/online.png" alt="" aria-hidden="true" decoding="async">
             <h2 class="page-title online-igraci-title">IGRAČI UŽIVO</h2>
         </div>
         
@@ -303,11 +306,11 @@
 
     <div id="soba-prijatelja-screen" class="screen">
         <div class="menu-pattern">
-            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon soba-prijatelja-pattern-icon" src="assets/soba-prijatelja-prijatelji-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async" style="top: 20%; left: 50%; font-size: 6rem; transform: translateX(-50%);">
+            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon soba-prijatelja-pattern-icon" src="assets/sobe-mat/prijatelji.png" width="256" height="256" alt="" aria-hidden="true" decoding="async" style="top: 20%; left: 50%; font-size: 6rem; transform: translateX(-50%);">
         </div>
         
         <div class="page-heading">
-            <img loading="lazy" class="page-title-icon soba-prijatelja-title-icon" src="assets/soba-prijatelja-menu-clay-soft-3d-v2.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="page-title-icon soba-prijatelja-title-icon" src="assets/sobe-mat/prijatelji.png" alt="" aria-hidden="true" decoding="async">
             <h2 class="page-title soba-prijatelja-title">SOBA PRIJATELJA</h2>
         </div>
         
@@ -350,7 +353,7 @@
         </div>
         
         <div class="page-heading">
-            <img loading="lazy" class="page-title-icon tokeni-title-icon" src="assets/status-tokeni-clay-3d-v2.png" alt="" aria-hidden="true" decoding="async">
+            <span class="page-title-icon tokeni-title-icon room-token" aria-hidden="true"><img src="assets/status-tokeni-clay-3d-v2.png" alt="" decoding="async"></span>
             <h2 class="page-title tokeni-title">TOKENI ZA IGRU</h2>
         </div>
         
@@ -381,11 +384,11 @@
 
     <div id="trofeji-main-screen" class="screen">
         <div class="menu-pattern">
-            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/soba-trofeja-clay-3d-navy-v4.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/sobe-mat/trofeji.png" alt="" aria-hidden="true" decoding="async">
         </div>
         
         <div class="page-heading">
-            <img loading="lazy" class="page-title-icon" src="assets/soba-trofeja-clay-3d-navy-v4.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="page-title-icon" src="assets/sobe-mat/trofeji.png" alt="" aria-hidden="true" decoding="async">
             <h2 class="page-title trofeji-title">SOBA TROFEJA</h2>
         </div>
         
@@ -412,7 +415,7 @@
 
     <div id="riznica-screen" class="screen">
         <header class="page-heading">
-            <img loading="lazy" class="page-title-icon" src="assets/riznica-clay-3d-navy-v3.png" alt="" decoding="async">
+            <img loading="lazy" class="page-title-icon" src="assets/sobe-mat/riznica.png" alt="" decoding="async">
             <h2 class="page-title">Riznica</h2>
             <div class="riznica-stanje" role="status">
                 <img loading="lazy" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
@@ -442,28 +445,36 @@
     
     <div id="toplista-screen" class="screen">
         <div class="menu-pattern">
-            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/top-lista-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/sobe-mat/rang.png" alt="" aria-hidden="true" decoding="async">
         </div>
         
         <div class="page-heading">
-            <img loading="lazy" class="page-title-icon" src="assets/top-lista-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="page-title-icon" src="assets/sobe-mat/rang.png" alt="" aria-hidden="true" decoding="async">
             <h2 class="toplista-title page-title">Top Lista</h2>
         </div>
         
         <div class="toplista-shell">
-            
-            <div class="toplista-group-tabs">
+            <div class="toplista-group-tabs toplista-igre" role="group" aria-label="Igra">
+                <button type="button" class="menu-btn toplista-tab active" id="igra-zemljopis" onclick="TopListaManager.promeniIgru('zemljopis')">
+                    <img class="toplista-group-tab-icon" src="assets/zemljopis-app-icon-512.png" alt="" loading="lazy" decoding="async"><span>Zemljopis</span>
+                </button>
+                <button type="button" class="menu-btn toplista-tab" id="igra-kviz" onclick="TopListaManager.promeniIgru('kviz')">
+                    <img class="toplista-group-tab-icon" src="assets/sobe-mat/kviz.png" alt="" loading="lazy" decoding="async"><span>Zemljopis kviz</span>
+                </button>
+            </div>
+
+            <div class="toplista-group-tabs" role="group" aria-label="Igrači">
                 <button class="menu-btn toplista-tab active" id="tab-globalno" onclick="TopListaManager.promeniGrupu('globalno')"><img loading="lazy" class="toplista-group-tab-icon" src="assets/toplista-globalno-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span>Globalno</span></button>
                 <button class="menu-btn toplista-tab" id="tab-prijatelji" onclick="TopListaManager.promeniGrupu('prijatelji')"><img loading="lazy" class="toplista-group-tab-icon" src="assets/toplista-prijatelji-clay-3d.png" width="256" height="256" alt="" aria-hidden="true" decoding="async"><span>Prijatelji</span></button>
             </div>
 
-            <div class="toplista-period-tabs">
+            <div class="toplista-period-tabs" role="group" aria-label="Period">
                 <button class="menu-btn toplista-period-tab" id="subtab-nedeljni" onclick="TopListaManager.promeniKategoriju('nedeljni')">Nedeljno</button>
                 <button class="menu-btn toplista-period-tab" id="subtab-mesecni" onclick="TopListaManager.promeniKategoriju('mesecni')">Mesečno</button>
                 <button class="menu-btn toplista-period-tab active" id="subtab-svaVremena" onclick="TopListaManager.promeniKategoriju('svaVremena')">Sva vremena</button>
             </div>
 
-            <div id="toplista-moj-plasman" class="toplista-moj-plasman" aria-live="polite" hidden></div>
+            <button type="button" id="toplista-moj-plasman" class="toplista-moj-plasman" aria-controls="toplista-sadrzaj" hidden disabled></button>
 
             <div id="toplista-sadrzaj">
             </div>
@@ -479,11 +490,11 @@
 
     <div id="podesavanja-screen" class="screen">
         <div class="menu-pattern">
-            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/podesavanja-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/sobe-mat/podesavanja.png" alt="" aria-hidden="true" decoding="async">
         </div>
         
         <div class="page-heading">
-            <img loading="lazy" class="page-title-icon" src="assets/podesavanja-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="page-title-icon" src="assets/sobe-mat/podesavanja.png" alt="" aria-hidden="true" decoding="async">
             <h2 class="page-title" style="color: #38ef7d; margin-bottom: min(0.35rem, 0.65vh); z-index: 5; font-size: min(1.45rem, 3.3vh); text-transform: uppercase; text-shadow: 0 0 15px rgba(56, 239, 125, 0.3); text-align: center;">Podešavanja</h2>
         </div>
 
@@ -610,10 +621,10 @@
 
     <div id="dnevni-izazov-screen" class="screen">
         <div class="menu-pattern">
-            <img loading="lazy" class="pattern-icon pattern-img pattern-accent-gold dnevni-pattern-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" aria-hidden="true" decoding="async" style="top: 13%; left: 50%; font-size: 6.4rem; transform: translateX(-50%); --pattern-opacity: 0.18;">
+            <img loading="lazy" class="pattern-icon pattern-img pattern-accent-gold dnevni-pattern-icon" src="assets/sobe-mat/izazov.png" alt="" aria-hidden="true" decoding="async" style="top: 13%; left: 50%; font-size: 6.4rem; transform: translateX(-50%); --pattern-opacity: 0.18;">
         </div>
         
-        <h2 class="dnevni-title">Dnevni Izazov</h2>
+        <h2 class="dnevni-title"><img src="assets/sobe-mat/izazov.png" alt="" decoding="async">Dnevni Izazov</h2>
         
         <div class="dnevni-timer-wrap">
             <span id="dnevni-tajmer">01:00</span>
@@ -712,6 +723,7 @@
         <div class="kviz-screen-header">
             <button class="kviz-back-btn nazad-ikona" type="button" onclick="KvizManager.zatraziIzlazak()" aria-label="Izađi iz kviza"></button>
             <div class="kviz-active-brand" aria-label="Zemljopis kviz">
+                <img src="assets/sobe-mat/kviz.png" alt="" decoding="async">
                 <span>ZEMLJOPIS</span><b>KVIZ</b>
             </div>
             <button id="kviz-round-info-btn" class="kviz-header-icon kviz-round-info-btn" type="button" onclick="KvizManager.prikaziInfoRunde()" aria-label="Pravila kviza">
@@ -733,7 +745,7 @@
                     <span class="kviz-duel-search"><img loading="lazy" class="lupa-ikona" src="assets/splash-predmet-detail.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> TRAŽIMO...</span>
                 </button>
                 <button id="kviz-prijatelj-btn" class="kviz-secondary-btn" type="button" onclick="KvizPoziv.lista()">
-                    <img src="assets/mode-pozovi-prijatelje-clay-3d-navy-v3.png" alt="" loading="lazy">
+                    <img src="assets/sobe-mat/poziv.png" alt="" loading="lazy">
                     POZOVI PRIJATELJA <span class="kviz-cost">1 <img src="assets/status-tokeni-clay-3d-v2.png" alt="token" loading="lazy"></span>
                 </button>
                 <button id="kviz-cancel-btn" class="kviz-secondary-btn otkazi-dugme" type="button" onclick="KvizManager.otkaziCekanje()" hidden>
@@ -815,11 +827,11 @@
 
     <div id="global-chat-screen" class="screen">
         <div class="menu-pattern">
-            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/global-chat-clay-3d-navy-v4.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/sobe-mat/chat.png" alt="" aria-hidden="true" decoding="async">
         </div>
         
         <div class="page-heading">
-            <img loading="lazy" class="page-title-icon global-chat-title-icon" src="assets/global-chat-clay-3d-navy-v4.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="page-title-icon global-chat-title-icon" src="assets/sobe-mat/chat.png" alt="" aria-hidden="true" decoding="async">
             <h2 class="page-title global-chat-title" data-pismo-tekst-latinica="GLOBAL CHAT" data-pismo-tekst-cirilica="ГЛОБАЛНИ ЧЕТ">GLOBAL CHAT</h2>
         </div>
         
@@ -928,7 +940,7 @@
             </div>
             <div class="door-lock" aria-hidden="true">
                 <div class="door-dial"></div>
-                <img class="door-mode-icon" src="assets/mode-solo-clay-3d-navy-v3.png" alt="" decoding="async">
+                <img class="door-mode-icon" src="assets/sobe-mat/solo.png" alt="" decoding="async">
             </div>
             <div class="door-label">
                 <span class="door-text"></span>
@@ -1008,247 +1020,280 @@
         </div>
     </div>
 
-    <div id="dnevni-intro-overlay" class="uvod-sobe dnevni-intro-overlay" aria-hidden="true">
-        <div class="dnevni-intro-stage" role="status" aria-live="polite">
-            <span class="dnevni-intro-kicker">IZAZOV ZA DANAS</span>
-            <div class="dnevni-intro-title">
-                <span class="dnevni-intro-word">DNEVNI IZAZOV</span>
+    <div id="dnevni-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--daily-intro-ms, 5200ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">IZAZOV ZA DANAS</span>
+            <div class="room-title">
+                <span class="room-word">DNEVNI IZAZOV</span>
                 <span class="dnevni-intro-star" aria-hidden="true"><span class="zvezda-ikona"></span></span>
             </div>
-            <div class="uvod-medaljon dnevni-intro-hero" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <span class="dnevni-intro-orbit dnevni-intro-orbit-left"></span>
                 <span class="dnevni-intro-orbit dnevni-intro-orbit-right"></span>
-                <img loading="lazy" class="dnevni-intro-icon" src="assets/daily-challenge-clay-3d-navy-v3.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/izazov.png" alt="" decoding="async">
             </div>
-            <div class="uvod-stavke dnevni-intro-stats" aria-hidden="true">
-                <span class="dnevni-intro-stat"><img loading="lazy" src="assets/stoperica-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>60 SEKUNDI</small></span>
-                <span class="dnevni-intro-stat"><img loading="lazy" src="assets/lista-pojmova-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small id="dnevni-intro-broj-pojmova">4 POJMA</small></span>
-                <span class="dnevni-intro-stat"><img loading="lazy" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>100 DUKATA</small></span>
+            <div class="room-items" aria-hidden="true">
+                <span class="room-item"><img loading="lazy" src="assets/stoperica-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>60 SEKUNDI</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/lista-pojmova-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small id="dnevni-intro-broj-pojmova">4 POJMA</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>100 DUKATA</small></span>
             </div>
-            <p class="dnevni-intro-copy">BRZO <span>•</span> TAČNO <span>•</span> JEDNOM DNEVNO</p>
-            <div class="dnevni-intro-line" aria-hidden="true"></div>
+            <p class="room-copy">BRZO <span>•</span> TAČNO <span>•</span> JEDNOM DNEVNO</p>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
-    <div id="global-chat-intro-overlay" class="uvod-sobe global-chat-intro-overlay" aria-hidden="true">
-        <div class="global-chat-intro-stage" role="status" aria-live="polite">
-            <span class="global-chat-intro-kicker">POVEŽI SE SA SVIMA</span>
-            <div class="global-chat-intro-title">
-                <span class="global-chat-intro-word" data-pismo-tekst-latinica="GLOBAL CHAT" data-pismo-tekst-cirilica="ГЛОБАЛНИ ЧЕТ">GLOBAL CHAT</span>
+    <div id="global-chat-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--global-chat-intro-ms, 5200ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">POVEŽI SE SA SVIMA</span>
+            <div class="room-title">
+                <span class="room-word" data-pismo-tekst-latinica="GLOBAL CHAT" data-pismo-tekst-cirilica="ГЛОБАЛНИ ЧЕТ">GLOBAL CHAT</span>
                 <img loading="lazy" class="global-chat-intro-globe" src="assets/globus-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low">
             </div>
-            <div class="uvod-medaljon global-chat-intro-hero" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <span class="global-chat-intro-orbit global-chat-intro-orbit-left"></span>
                 <span class="global-chat-intro-orbit global-chat-intro-orbit-right"></span>
-                <img loading="lazy" class="global-chat-intro-icon" src="assets/global-chat-clay-3d-navy-v4.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/chat.png" alt="" decoding="async">
             </div>
-            <div class="uvod-stavke global-chat-intro-actions" aria-hidden="true">
-                <span class="global-chat-intro-action"><img loading="lazy" src="assets/poruke-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>PORUKE</small></span>
-                <span class="global-chat-intro-action"><img loading="lazy" src="assets/papirni-avion-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>POŠALJI</small></span>
-                <span class="global-chat-intro-action"><img loading="lazy" src="assets/dva-igraca-clay-3d.png" width="192" height="124" alt="" decoding="async" fetchpriority="low"><small>ZAJEDNO</small></span>
+            <div class="room-items" aria-hidden="true">
+                <span class="room-item"><img loading="lazy" src="assets/poruke-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>PORUKE</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/papirni-avion-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>POŠALJI</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/dva-igraca-clay-3d.png" width="192" height="124" alt="" decoding="async" fetchpriority="low"><small>ZAJEDNO</small></span>
             </div>
-            <p class="global-chat-intro-copy">PRIČAJ <span>•</span> UPOZNAJ <span>•</span> IGRAJ ZAJEDNO</p>
-            <div class="global-chat-intro-line" aria-hidden="true"></div>
+            <p class="room-copy">PRIČAJ <span>•</span> UPOZNAJ <span>•</span> IGRAJ ZAJEDNO</p>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
-    <div id="kvartalni-nivo-intro-overlay" class="kvartalni-nivo-intro-overlay" aria-hidden="true">
-        <div class="kvartalni-nivo-intro-stage" role="status" aria-live="polite">
-            <span class="kvartalni-nivo-intro-kicker">KRENI U AVANTURU</span>
-            <div class="kvartalni-nivo-intro-title">
-                <span class="kvartalni-nivo-intro-word">PUT OKO SVETA</span>
+    <div id="kvartalni-nivo-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--kvartalni-nivo-intro-ms, 5200ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">KRENI U AVANTURU</span>
+            <div class="room-title">
+                <span class="room-word">PUT OKO SVETA</span>
                 <span class="kvartalni-nivo-intro-crown kruna-ikona" aria-hidden="true"></span>
             </div>
-            <div class="kvartalni-nivo-intro-hero" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <span class="kvartalni-nivo-intro-orbit kvartalni-nivo-intro-orbit-left"></span>
                 <span class="kvartalni-nivo-intro-orbit kvartalni-nivo-intro-orbit-right"></span>
-                <img loading="lazy" class="kvartalni-nivo-intro-icon" src="assets/put-oko-sveta-clay-3d-navy-v2.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/put.png" alt="" decoding="async">
             </div>
-            <div class="kvartalni-nivo-intro-actions" aria-hidden="true">
-                <span class="kvartalni-nivo-intro-action"><clay-compass data-model="travel" aria-hidden="true"></clay-compass><small>MOJ PUT</small></span>
-                <span class="kvartalni-nivo-intro-action"><img loading="lazy" src="assets/put-rekordi-clay-3d.png" alt="" decoding="async"><small>REKORDI</small></span>
-                <span class="kvartalni-nivo-intro-action"><img loading="lazy" src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async"><small>SLAVNI</small></span>
+            <div class="room-items" aria-hidden="true">
+                <span class="room-item"><clay-compass data-model="travel" aria-hidden="true"></clay-compass><small>MOJ PUT</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/put-rekordi-clay-3d.png" alt="" decoding="async"><small>REKORDI</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async"><small>SLAVNI</small></span>
             </div>
-            <p class="kvartalni-nivo-intro-copy">ISTRAŽUJ <span>•</span> NAPREDUJ <span>•</span> POSTANI LEGENDA</p>
-            <div class="kvartalni-nivo-intro-line" aria-hidden="true"></div>
+            <p class="room-copy">ISTRAŽUJ <span>•</span> NAPREDUJ <span>•</span> POSTANI LEGENDA</p>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
-    <div id="trofeji-intro-overlay" class="uvod-sobe trofeji-intro-overlay" aria-hidden="true">
-        <div class="trofeji-intro-stage" role="status" aria-live="polite">
-            <span class="trofeji-intro-kicker">TVOJA DOSTIGNUĆA</span>
-            <div class="trofeji-intro-title">
-                <span class="trofeji-intro-word">SOBA TROFEJA</span>
+    <div id="trofeji-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--trofeji-intro-ms, 5200ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">TVOJA DOSTIGNUĆA</span>
+            <div class="room-title">
+                <span class="room-word">SOBA TROFEJA</span>
                 <span class="trofeji-intro-cup" aria-hidden="true"><span class="pehar-ikona"></span></span>
             </div>
-            <div class="uvod-medaljon trofeji-intro-hero" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <span class="trofeji-intro-orbit trofeji-intro-orbit-left"></span>
                 <span class="trofeji-intro-orbit trofeji-intro-orbit-right"></span>
-                <img loading="lazy" class="trofeji-intro-icon" src="assets/soba-trofeja-clay-3d-navy-v4.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/trofeji.png" alt="" decoding="async">
             </div>
-            <div class="uvod-stavke trofeji-intro-medals" aria-hidden="true">
-                <span class="trofeji-intro-medal"><img loading="lazy" src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async"><small>ZLATO</small></span>
-                <span class="trofeji-intro-medal"><img loading="lazy" src="assets/medalja-srebrna-clay-3d.png" alt="" decoding="async"><small>SREBRO</small></span>
-                <span class="trofeji-intro-medal"><img loading="lazy" src="assets/medalja-bronzana-clay-3d.png" alt="" decoding="async"><small>BRONZA</small></span>
+            <div class="room-items" aria-hidden="true">
+                <span class="room-item"><img loading="lazy" src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async"><small>ZLATO</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/medalja-srebrna-clay-3d.png" alt="" decoding="async"><small>SREBRO</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/medalja-bronzana-clay-3d.png" alt="" decoding="async"><small>BRONZA</small></span>
             </div>
-            <p class="trofeji-intro-copy">OSVOJI <span>•</span> PREUZMI <span>•</span> ZABLISTAJ</p>
-            <div class="trofeji-intro-line" aria-hidden="true"></div>
+            <p class="room-copy">OSVOJI <span>•</span> PREUZMI <span>•</span> ZABLISTAJ</p>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
-    <div id="tokeni-intro-overlay" class="uvod-sobe tokeni-intro-overlay" aria-hidden="true">
-        <div class="tokeni-intro-stage" role="status" aria-live="polite">
-            <span class="tokeni-intro-kicker">SPREMAN ZA IGRU</span>
-            <div class="tokeni-intro-title">
-                <span class="tokeni-intro-word">TOKENI ZA IGRU</span>
+    <div id="tokeni-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--tokeni-intro-ms, 5200ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">SPREMAN ZA IGRU</span>
+            <div class="room-title">
+                <span class="room-word">TOKENI ZA IGRU</span>
                 <span class="tokeni-intro-bolt" aria-hidden="true"><i class="munja-ikona"></i></span>
             </div>
-            <div class="uvod-medaljon tokeni-intro-hero" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <span class="tokeni-intro-orbit tokeni-intro-orbit-left"></span>
                 <span class="tokeni-intro-orbit tokeni-intro-orbit-right"></span>
-                <img loading="lazy" class="tokeni-intro-icon" src="assets/status-tokeni-clay-3d-v2.png" alt="" decoding="async">
+                <span class="door-mode-icon room-token" aria-hidden="true"><img src="assets/status-tokeni-clay-3d-v2.png" alt="" decoding="async"></span>
             </div>
-            <div class="uvod-stavke tokeni-intro-actions" aria-hidden="true">
-                <span class="tokeni-intro-action"><img loading="lazy" class="kalendar-ikona" src="assets/kalendar-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>SVAKI DAN</small></span>
-                <span class="tokeni-intro-action"><img loading="lazy" class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>1 ZA IGRU</small></span>
-                <span class="tokeni-intro-action"><img loading="lazy" class="dopuni-ikona" src="assets/dopuni-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>DOPUNI</small></span>
+            <div class="room-items" aria-hidden="true">
+                <span class="room-item"><img loading="lazy" class="kalendar-ikona" src="assets/kalendar-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>SVAKI DAN</small></span>
+                <span class="room-item"><img loading="lazy" class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>1 ZA IGRU</small></span>
+                <span class="room-item"><img loading="lazy" class="dopuni-ikona" src="assets/dopuni-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>DOPUNI</small></span>
             </div>
-            <p class="tokeni-intro-copy">IGRAJ <span>•</span> SAKUPI <span>•</span> NASTAVI</p>
-            <div class="tokeni-intro-line" aria-hidden="true"></div>
+            <p class="room-copy">IGRAJ <span>•</span> SAKUPI <span>•</span> NASTAVI</p>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
-    <div id="online-igraci-intro-overlay" class="uvod-sobe online-igraci-intro-overlay" aria-hidden="true">
-        <div class="online-igraci-intro-stage" role="status" aria-live="polite">
-            <span class="online-igraci-intro-kicker">ZAVIRI KO JE U IGRI</span>
-            <div class="online-igraci-intro-title">
-                <span class="online-igraci-intro-word">IGRAČI UŽIVO</span>
+    <div id="online-igraci-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--online-igraci-intro-ms, 5200ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">ZAVIRI KO JE U IGRI</span>
+            <div class="room-title">
+                <span class="room-word">IGRAČI UŽIVO</span>
                 <img loading="lazy" class="online-igraci-intro-signal" src="assets/antena-clay-3d.png" alt="" decoding="async" fetchpriority="low">
             </div>
-            <div class="uvod-medaljon online-igraci-intro-hero" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <span class="online-igraci-intro-orbit online-igraci-intro-orbit-left"></span>
                 <span class="online-igraci-intro-orbit online-igraci-intro-orbit-right"></span>
-                <img loading="lazy" class="online-igraci-intro-icon" src="assets/status-igraci-uzivo-clay-3d-v2.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/online.png" alt="" decoding="async">
             </div>
-            <div class="uvod-stavke online-igraci-intro-actions" aria-hidden="true">
-                <span class="online-igraci-intro-action"><img loading="lazy" class="na-mrezi-ikona" src="assets/na-mrezi-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>NA MREŽI</small></span>
-                <span class="online-igraci-intro-action"><img loading="lazy" class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>PRIJATELJI</small></span>
-                <span class="online-igraci-intro-action"><img loading="lazy" class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>IGRAJTE</small></span>
+            <div class="room-items" aria-hidden="true">
+                <span class="room-item"><img loading="lazy" class="na-mrezi-ikona" src="assets/na-mrezi-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>NA MREŽI</small></span>
+                <span class="room-item"><img loading="lazy" class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>PRIJATELJI</small></span>
+                <span class="room-item"><img loading="lazy" class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>IGRAJTE</small></span>
             </div>
-            <p class="online-igraci-intro-copy">UPOZNAJ <span>•</span> POVEŽI SE <span>•</span> ZAIGRAJ</p>
-            <div class="online-igraci-intro-line" aria-hidden="true"></div>
+            <p class="room-copy">UPOZNAJ <span>•</span> POVEŽI SE <span>•</span> ZAIGRAJ</p>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
-    <div id="riznica-intro-overlay" class="riznica-intro-overlay" aria-hidden="true">
-        <div class="riznica-intro-stage" role="status" aria-live="polite">
-            <span class="riznica-intro-kicker">TVOJA KOLEKCIJA</span>
-            <div class="riznica-intro-title">
-                <span class="riznica-intro-word">RIZNICA</span>
+    <div id="riznica-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--riznica-intro-ms, 5200ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">TVOJA KOLEKCIJA</span>
+            <div class="room-title">
+                <span class="room-word">RIZNICA</span>
                 <img loading="lazy" class="riznica-intro-gem" src="assets/dijamant-clay-3d.png" alt="" decoding="async" fetchpriority="low">
             </div>
-            <div class="riznica-intro-vault" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <img loading="lazy" class="riznica-intro-orbit riznica-intro-orbit-left" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
                 <img loading="lazy" class="riznica-intro-orbit riznica-intro-orbit-right" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
-                <img loading="lazy" class="riznica-intro-icon" src="assets/riznica-clay-3d-navy-v3.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/riznica.png" alt="" decoding="async">
             </div>
-            <div class="riznica-intro-categories">
-                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-teme-clay-3d-navy-v2.png" alt="" decoding="async"><small>TEME</small></span>
-                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-efekti-clay-3d-navy-v2.png" alt="" decoding="async"><small>EFEKTI</small></span>
-                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" decoding="async"><small>TASTATURE</small></span>
-                <span class="riznica-intro-category"><img loading="lazy" src="assets/riznica-avatari-clay-3d-navy-v2.png" alt="" decoding="async"><small>AVATARI</small></span>
+            <div class="room-items">
+                <span class="room-item"><img loading="lazy" src="assets/riznica-teme-clay-3d-navy-v2.png" alt="" decoding="async"><small>TEME</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/riznica-efekti-clay-3d-navy-v2.png" alt="" decoding="async"><small>EFEKTI</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" decoding="async"><small>TASTATURE</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/riznica-avatari-clay-3d-navy-v2.png" alt="" decoding="async"><small>AVATARI</small></span>
             </div>
-            <div class="riznica-intro-line" aria-hidden="true"></div>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
-    <div id="toplista-intro-overlay" class="uvod-sobe toplista-intro-overlay" aria-hidden="true">
-        <div class="toplista-intro-stage" role="status" aria-live="polite">
-            <span class="toplista-intro-kicker">NAJBOLJI IGRAČI</span>
-            <div class="toplista-intro-title">
-                <span class="toplista-intro-word">TOP LISTA</span>
+    <div id="toplista-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--toplista-intro-ms, 5200ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">NAJBOLJI IGRAČI</span>
+            <div class="room-title">
+                <span class="room-word">TOP LISTA</span>
                 <span class="toplista-intro-star zvezda-ikona" aria-hidden="true"></span>
             </div>
-            <div class="uvod-medaljon toplista-intro-podium" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <span class="toplista-intro-orbit toplista-intro-orbit-left"></span>
                 <span class="toplista-intro-orbit toplista-intro-orbit-right"></span>
-                <img loading="lazy" class="toplista-intro-icon" src="assets/top-lista-clay-3d-navy-v3.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/rang.png" alt="" decoding="async">
             </div>
-            <div class="uvod-stavke toplista-intro-scopes" aria-hidden="true">
-                <span class="toplista-intro-scope"><img loading="lazy" src="assets/toplista-globalno-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>GLOBALNO</small></span>
-                <span class="toplista-intro-scope"><img loading="lazy" src="assets/toplista-prijatelji-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>PRIJATELJI</small></span>
+            <div class="room-items" aria-hidden="true">
+                <span class="room-item"><img loading="lazy" src="assets/toplista-globalno-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>GLOBALNO</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/toplista-prijatelji-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>PRIJATELJI</small></span>
             </div>
-            <div class="toplista-intro-medals" aria-hidden="true">
+            <div class="room-medals" aria-hidden="true">
                 <img loading="lazy" src="assets/medalja-srebrna-clay-3d.png" alt="" decoding="async">
                 <img loading="lazy" src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async">
                 <img loading="lazy" src="assets/medalja-bronzana-clay-3d.png" alt="" decoding="async">
             </div>
-            <div class="toplista-intro-line" aria-hidden="true"></div>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
-    <div id="soba-prijatelja-intro-overlay" class="uvod-sobe soba-prijatelja-intro-overlay" aria-hidden="true">
-        <div class="soba-prijatelja-intro-stage" role="status" aria-live="polite">
-            <span class="soba-prijatelja-intro-kicker">POVEŽI SE I IGRAJ</span>
-            <div class="soba-prijatelja-intro-title">
-                <span class="soba-prijatelja-intro-word">SOBA PRIJATELJA</span>
+    <div id="soba-prijatelja-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--soba-prijatelja-intro-ms, 5200ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">POVEŽI SE I IGRAJ</span>
+            <div class="room-title">
+                <span class="room-word">SOBA PRIJATELJA</span>
                 <img class="soba-prijatelja-intro-plus" loading="lazy" src="assets/plus-clay-3d.png" alt="" decoding="async">
             </div>
-            <div class="uvod-medaljon soba-prijatelja-intro-hero" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <span class="soba-prijatelja-intro-orbit soba-prijatelja-intro-orbit-left"></span>
                 <span class="soba-prijatelja-intro-orbit soba-prijatelja-intro-orbit-right"></span>
-                <img loading="lazy" class="soba-prijatelja-intro-icon" src="assets/soba-prijatelja-menu-clay-soft-3d-v2.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/prijatelji.png" alt="" decoding="async">
             </div>
-            <div class="uvod-stavke soba-prijatelja-intro-actions" aria-hidden="true">
-                <span class="soba-prijatelja-intro-action"><img loading="lazy" src="assets/soba-prijatelja-prijatelji-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>LISTA</small></span>
-                <span class="soba-prijatelja-intro-action"><img loading="lazy" src="assets/soba-prijatelja-zahtevi-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>ZAHTEVI</small></span>
+            <div class="room-items" aria-hidden="true">
+                <span class="room-item"><img loading="lazy" src="assets/soba-prijatelja-prijatelji-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>LISTA</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/soba-prijatelja-zahtevi-clay-3d.png" width="256" height="256" alt="" decoding="async"><small>ZAHTEVI</small></span>
             </div>
-            <p class="soba-prijatelja-intro-copy">DODAJ <span>•</span> POVEŽI <span>•</span> IGRAJ ZAJEDNO</p>
-            <div class="soba-prijatelja-intro-line" aria-hidden="true"></div>
+            <p class="room-copy">DODAJ <span>•</span> POVEŽI <span>•</span> IGRAJ ZAJEDNO</p>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
-    <div id="podesavanja-intro-overlay" class="uvod-sobe podesavanja-intro-overlay" aria-hidden="true">
-        <div class="podesavanja-intro-stage" role="status" aria-live="polite">
-            <span class="podesavanja-intro-kicker">PRILAGODI SVOJU IGRU</span>
-            <div class="podesavanja-intro-title">
-                <span class="podesavanja-intro-word">PODEŠAVANJA</span>
+    <div id="podesavanja-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--podesavanja-intro-ms, 5200ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">PRILAGODI SVOJU IGRU</span>
+            <div class="room-title">
+                <span class="room-word">PODEŠAVANJA</span>
                 <img loading="lazy" class="podesavanja-intro-gear" src="assets/zupcanik-clay-3d.png" width="192" height="192" alt="" decoding="async">
             </div>
-            <div class="uvod-medaljon podesavanja-intro-hero" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <span class="podesavanja-intro-orbit podesavanja-intro-orbit-left"></span>
                 <span class="podesavanja-intro-orbit podesavanja-intro-orbit-right"></span>
-                <img loading="lazy" class="podesavanja-intro-icon" src="assets/podesavanja-clay-3d-navy-v3.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/podesavanja.png" alt="" decoding="async">
             </div>
-            <div class="uvod-stavke podesavanja-intro-sections" aria-hidden="true">
-                <span class="podesavanja-intro-section"><img loading="lazy" src="assets/podesavanja-profil-clay-3d.png" width="192" height="192" alt="" decoding="async"><small>PROFIL</small></span>
-                <span class="podesavanja-intro-section"><img loading="lazy" src="assets/podesavanja-sistem-clay-3d.png" width="192" height="192" alt="" decoding="async"><small>SISTEM</small></span>
-                <span class="podesavanja-intro-section"><img loading="lazy" src="assets/knjiga-clay-3d.png" width="192" height="144" alt="" decoding="async"><small>PRAVILA</small></span>
-                <span class="podesavanja-intro-section"><img loading="lazy" src="assets/novosti-clay-3d.png" width="192" height="168" alt="" decoding="async"><small>NOVOSTI</small></span>
+            <div class="room-items" aria-hidden="true">
+                <span class="room-item"><img loading="lazy" src="assets/podesavanja-profil-clay-3d.png" width="192" height="192" alt="" decoding="async"><small>PROFIL</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/podesavanja-sistem-clay-3d.png" width="192" height="192" alt="" decoding="async"><small>SISTEM</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/knjiga-clay-3d.png" width="192" height="144" alt="" decoding="async"><small>PRAVILA</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/novosti-clay-3d.png" width="192" height="168" alt="" decoding="async"><small>NOVOSTI</small></span>
             </div>
-            <div class="podesavanja-intro-line" aria-hidden="true"></div>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
-    <div id="zemljopis-kviz-intro-overlay" class="uvod-sobe soba-prijatelja-intro-overlay zemljopis-kviz-intro-overlay" aria-hidden="true">
-        <div class="soba-prijatelja-intro-stage" role="status" aria-live="polite">
-            <span class="soba-prijatelja-intro-kicker">SPREMAN ZA DUEL</span>
-            <div class="soba-prijatelja-intro-title">
-                <span class="soba-prijatelja-intro-word">ZEMLJOPIS KVIZ</span>
+    <div id="zemljopis-kviz-intro-overlay" class="door-overlay room-door" style="--trajanje:var(--soba-prijatelja-intro-ms, 1800ms)" aria-hidden="true">
+        <div class="door door-left"></div>
+        <div class="door door-right"></div>
+        <div class="door-stage" role="status" aria-live="polite">
+            <span class="room-kicker">SPREMAN ZA DUEL</span>
+            <div class="room-title">
+                <span class="room-word">ZEMLJOPIS KVIZ</span>
                 <span class="soba-prijatelja-intro-plus" aria-hidden="true"><i class="munja-ikona"></i></span>
             </div>
-            <div class="uvod-medaljon soba-prijatelja-intro-hero" aria-hidden="true">
+            <div class="door-lock" aria-hidden="true">
+                <div class="door-dial"></div>
                 <span class="soba-prijatelja-intro-orbit soba-prijatelja-intro-orbit-left"></span>
                 <span class="soba-prijatelja-intro-orbit soba-prijatelja-intro-orbit-right"></span>
-                <img loading="lazy" class="soba-prijatelja-intro-icon" src="assets/mode-kviz-clay-3d-navy-v2.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/kviz.png" alt="" decoding="async">
             </div>
-            <div class="uvod-stavke soba-prijatelja-intro-actions" aria-hidden="true">
-                <span class="soba-prijatelja-intro-action"><img loading="lazy" src="assets/dva-igraca-clay-3d.png" width="192" height="124" alt="" decoding="async" fetchpriority="low"><small>1 NA 1</small></span>
-                <span class="soba-prijatelja-intro-action"><img loading="lazy" src="assets/sedam-rundi-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>7 RUNDI</small></span>
-                <span class="soba-prijatelja-intro-action"><img loading="lazy" src="assets/pin-meta-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>VELIKO FINALE</small></span>
+            <div class="room-items" aria-hidden="true">
+                <span class="room-item"><img loading="lazy" src="assets/dva-igraca-clay-3d.png" width="192" height="124" alt="" decoding="async" fetchpriority="low"><small>1 NA 1</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/sedam-rundi-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>7 RUNDI</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/pin-meta-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"><small>VELIKO FINALE</small></span>
             </div>
-            <p class="soba-prijatelja-intro-copy">IZAZOV <span>•</span> ODGOVORI <span>•</span> POBEDI</p>
-            <div class="soba-prijatelja-intro-line" aria-hidden="true"></div>
+            <p class="room-copy">IZAZOV <span>•</span> ODGOVORI <span>•</span> POBEDI</p>
+            <div class="door-progress" aria-hidden="true"><span></span></div>
         </div>
     </div>
 
@@ -1282,12 +1327,12 @@
 
     <script src="bazapodataka.js?v=4"></script>
     <script src="kosovo-poruka.js?v=4"></script>
-    <script src="toplista.js?v=4"></script>
+    <script src="toplista.js?v=6"></script>
     <script src="auth.js?v=2"></script>
     <script src="putnici.js?v=4"></script>
     <script src="podesavanja.js?v=20"></script>
     <script src="riznica.js?v=14"></script>
-    <script src="trofeji.js?v=6"></script>
+    <script src="trofeji.js?v=7"></script>
     <script src="tokeni.js?v=4"></script>
     <script src="onlineigraci.js?v=5"></script>
     <script src="sobaprijatelja.js?v=2"></script>
@@ -1297,15 +1342,15 @@
     <script src="dnevniizazov.js?v=11"></script>
     <script src="kvartalninivo.js?v=24"></script>
     <script src="kolekcije.js?v=6"></script>
-    <script src="kviz-pozivi.js?v=2"></script>
-    <script src="zemljopis-kviz.js?v=18"></script>
+    <script src="kviz-pozivi.js?v=3"></script>
+    <script src="zemljopis-kviz.js?v=19"></script>
     <script src="vendor/socket.io.min.js?v=4.8.3"></script>
     <script src="keyboard.js?v=8"></script>
     <script src="efekti-pobede.js?v=6"></script>
-    <script src="managers.js?v=24"></script>
+    <script src="managers.js?v=25"></script>
     <script src="globalchat.js?v=2"></script>
     <script src="sinhronizacija.js?v=2"></script>
-    <script src="asset-preloader.js?v=20"></script>
+    <script src="asset-preloader.js?v=21"></script>
     <script>
         window.ZemljopisIntroQuotes = [
             { text: 'Zemlja je ono što nam je svima zajedničko.', author: 'Wendell Berry' },

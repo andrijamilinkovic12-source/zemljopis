@@ -140,6 +140,15 @@ function nazivKvartala(oznaka) {
 // ==========================================
 // 2. MODEL IGRAČA U BAZI
 // ==========================================
+const poljaTopListe = {
+    nedeljniPoeni: { type: Number, default: 0 },
+    topListaNedeljniPeriod: { type: String, default: "" },
+    mesecniPoeni: { type: Number, default: 0 },
+    topListaMesecniPeriod: { type: String, default: "" },
+    svaVremenaPoeni: { type: Number, default: 0 },
+    topListaObradjeniMecevi: { type: [String], default: [] },
+};
+
 const IgracSchema = new mongoose.Schema({
     playerId: { type: String, unique: true, sparse: true, default: () => crypto.randomUUID() },
     nadimak: { type: String, required: true, unique: true },
@@ -178,13 +187,8 @@ const IgracSchema = new mongoose.Schema({
     onlinePobede: { type: Number, default: 0 },
     onlineObradjeniMecevi: { type: [String], default: [] },
     onlineObradjenePobede: { type: [String], default: [] },
-    // POLJA ZA TOP LISTU POENA
-    nedeljniPoeni: { type: Number, default: 0 },
-    topListaNedeljniPeriod: { type: String, default: "" },
-    mesecniPoeni: { type: Number, default: 0 },
-    topListaMesecniPeriod: { type: String, default: "" },
-    svaVremenaPoeni: { type: Number, default: 0 },
-    topListaObradjeniMecevi: { type: [String], default: [] },
+    ...poljaTopListe,
+    kvizTopLista: { ...poljaTopListe },
     cloudNapredak: { type: mongoose.Schema.Types.Mixed, default: {} },
     dnevniIzazov: { type: mongoose.Schema.Types.Mixed, default: {} },
     dnevniNiz: { type: mongoose.Schema.Types.Mixed, default: {} },
@@ -3196,6 +3200,10 @@ function zakljuciKvizMec(soba, razlog = 'zavrseno', forsiraniPobednici = null) {
             .map(rezultat => rezultat.playerId);
     soba.pobednikPlayerIds = pobednikPlayerIds;
 
+    upisiKvizTopListu(soba, razlog).catch(error => {
+        console.error('Greška pri upisu kviz top liste', soba.partijaId, error);
+    });
+
     io.to(soba.id).emit('kviz:krajMeca', {
         sobaId: soba.id,
         potvrdaPuta: true,
@@ -4745,13 +4753,7 @@ function spojiJedinstveneVrednosti(...liste) {
     return [...new Set(liste.flatMap(lista => Array.isArray(lista) ? lista : []).filter(Boolean))];
 }
 
-function spojiServerskiNapredakProfila(ciljniIgrac, lokalniIgrac, datum = new Date()) {
-    if (!ciljniIgrac || !lokalniIgrac || !lokalniIgrac.playerId) return false;
-
-    const vecSpojen = (ciljniIgrac.spojeniPlayerIds || []).includes(lokalniIgrac.playerId);
-    if (vecSpojen) return false;
-
-    const period = oznakePeriodaTopListe(datum);
+function spojiPoeneTopListe(ciljniIgrac, lokalniIgrac, period) {
     const poeniZaPeriod = (igrac, poljePerioda, poljePoena, aktivniPeriod) => (
         igrac[poljePerioda] === aktivniPeriod ? Number(igrac[poljePoena]) || 0 : 0
     );
@@ -4771,6 +4773,20 @@ function spojiServerskiNapredakProfila(ciljniIgrac, lokalniIgrac, datum = new Da
         ciljniIgrac.topListaObradjeniMecevi,
         lokalniIgrac.topListaObradjeniMecevi
     ).slice(-MAKSIMALNO_SACUVANIH_ONLINE_MECEVA);
+}
+
+function spojiServerskiNapredakProfila(ciljniIgrac, lokalniIgrac, datum = new Date()) {
+    if (!ciljniIgrac || !lokalniIgrac || !lokalniIgrac.playerId) return false;
+
+    const vecSpojen = (ciljniIgrac.spojeniPlayerIds || []).includes(lokalniIgrac.playerId);
+    if (vecSpojen) return false;
+
+    const period = oznakePeriodaTopListe(datum);
+    spojiPoeneTopListe(ciljniIgrac, lokalniIgrac, period);
+    if (lokalniIgrac.kvizTopLista) {
+        if (!ciljniIgrac.kvizTopLista) ciljniIgrac.kvizTopLista = {};
+        spojiPoeneTopListe(ciljniIgrac.kvizTopLista, lokalniIgrac.kvizTopLista, period);
+    }
     ciljniIgrac.onlineObradjeniMecevi = spojiJedinstveneVrednosti(
         ciljniIgrac.onlineObradjeniMecevi,
         lokalniIgrac.onlineObradjeniMecevi
@@ -5618,50 +5634,88 @@ async function upisiPoeneTopListe(onlineIgrac, soba, poeni) {
         return false;
     }
 
-    const period = oznakePeriodaTopListe();
+    return dodajPoeneNaListu(onlineIgrac.bazaId, soba.partijaId, potvrdjeniPoeni, oznakePeriodaTopListe(), '');
+}
+
+// Ista pravila perioda i zaštita od ponovljenog upisa, odvojeni brojači po igri.
+async function dodajPoeneNaListu(bazaId, partijaId, poeni, period, prefiks) {
+    const zbir = (polje, oznaka, vrednost) => ({
+        $add: [{
+            $cond: [
+                { $eq: ['$' + prefiks + oznaka, vrednost] },
+                { $ifNull: ['$' + prefiks + polje, 0] },
+                0
+            ]
+        }, poeni]
+    });
+    const mecevi = prefiks + 'topListaObradjeniMecevi';
     const rezultat = await Igrac.updateOne(
-        {
-            _id: onlineIgrac.bazaId,
-            topListaObradjeniMecevi: { $ne: soba.partijaId }
-        },
+        { _id: bazaId, [mecevi]: { $ne: partijaId } },
         [{
             $set: {
-                nedeljniPoeni: {
-                    $add: [{
-                        $cond: [
-                            { $eq: ['$topListaNedeljniPeriod', period.nedeljni] },
-                            { $ifNull: ['$nedeljniPoeni', 0] },
-                            0
-                        ]
-                    }, potvrdjeniPoeni]
+                [prefiks + 'nedeljniPoeni']: zbir('nedeljniPoeni', 'topListaNedeljniPeriod', period.nedeljni),
+                [prefiks + 'topListaNedeljniPeriod']: period.nedeljni,
+                [prefiks + 'mesecniPoeni']: zbir('mesecniPoeni', 'topListaMesecniPeriod', period.mesecni),
+                [prefiks + 'topListaMesecniPeriod']: period.mesecni,
+                [prefiks + 'svaVremenaPoeni']: {
+                    $add: [{ $ifNull: ['$' + prefiks + 'svaVremenaPoeni', 0] }, poeni]
                 },
-                topListaNedeljniPeriod: period.nedeljni,
-                mesecniPoeni: {
-                    $add: [{
-                        $cond: [
-                            { $eq: ['$topListaMesecniPeriod', period.mesecni] },
-                            { $ifNull: ['$mesecniPoeni', 0] },
-                            0
-                        ]
-                    }, potvrdjeniPoeni]
-                },
-                topListaMesecniPeriod: period.mesecni,
-                svaVremenaPoeni: {
-                    $add: [{ $ifNull: ['$svaVremenaPoeni', 0] }, potvrdjeniPoeni]
-                },
-                topListaObradjeniMecevi: {
+                [mecevi]: {
                     $slice: [{
-                        $concatArrays: [
-                            { $ifNull: ['$topListaObradjeniMecevi', []] },
-                            [soba.partijaId]
-                        ]
+                        $concatArrays: [{ $ifNull: ['$' + mecevi, []] }, [partijaId]]
                     }, -MAKSIMALNO_SACUVANIH_ONLINE_MECEVA]
                 }
             }
-        }]
+        }],
+        { updatePipeline: true }
     );
-
     return rezultat.modifiedCount > 0;
+}
+
+async function upisiKvizTopListu(soba, razlog) {
+    const igraci = soba?.ucesniciMeca;
+    if (razlog !== 'zavrseno' || soba?.status !== 'zavrsena' || soba.testBot || !soba.partijaId
+        || soba.runde?.length !== KVIZ_BROJ_RUNDI || soba.indeksRunde !== KVIZ_BROJ_RUNDI - 1
+        || !soba.rundaZakljucena || !trenutnoKvizPitanje(soba)
+        || soba.indeksPitanja !== soba.runde[soba.indeksRunde].pitanja.length - 1
+        || igraci?.length !== 2 || String(igraci[0].bazaId) === String(igraci[1].bazaId)
+        || igraci[0].playerId === igraci[1].playerId
+        || igraci.some(i => !i.bazaId || !i.playerId || i.playerId === KVIZ_TEST_BOT.playerId)) return [];
+
+    const period = oznakePeriodaTopListe();
+    return Promise.all(igraci.map(async igrac => {
+        const { ukupnoPoena } = rezultatKvizIgraca(soba, igrac);
+        if (!Number.isSafeInteger(ukupnoPoena) || ukupnoPoena <= 0) return false;
+        return dodajPoeneNaListu(igrac.bazaId, soba.partijaId, ukupnoPoena, period, 'kvizTopLista.');
+    }));
+}
+
+async function ucitajTopListu(bazaId, igra) {
+    const profil = await Igrac.findById(bazaId).select('playerId prijatelji').lean();
+    if (!profil) return { greska: true };
+    const prijatelji = new Set([profil.playerId, ...(profil.prijatelji || [])]);
+    const period = oznakePeriodaTopListe();
+    const prefiks = igra === 'kviz' ? 'kvizTopLista.' : '';
+    const globalno = {};
+    const grupaPrijatelja = {};
+    const periodi = [
+        ['nedeljni', 'nedeljniPoeni', { [prefiks + 'topListaNedeljniPeriod']: period.nedeljni }],
+        ['mesecni', 'mesecniPoeni', { [prefiks + 'topListaMesecniPeriod']: period.mesecni }],
+        ['svaVremena', 'svaVremenaPoeni', {}]
+    ];
+    await Promise.all(periodi.map(async ([kljuc, polje, filter]) => {
+        const putanja = prefiks + polje;
+        const redovi = await Igrac.find({ ...filter, spojenUPlayerId: null, [putanja]: { $gt: 0 } })
+            .sort({ [putanja]: -1, nadimak: 1, playerId: 1 })
+            .select('playerId nadimak avatar ' + putanja)
+            .lean();
+        globalno[kljuc] = redovi.map(i => ({
+            playerId: i.playerId, nadimak: i.nadimak, avatar: i.avatar,
+            [polje]: (prefiks ? i.kvizTopLista : i)[polje]
+        }));
+        grupaPrijatelja[kljuc] = globalno[kljuc].filter(i => prijatelji.has(i.playerId));
+    }));
+    return { globalno, prijatelji: grupaPrijatelja };
 }
 
 function raspodeliPoeneZaPojmove(tacniPojmovi = []) {
@@ -7231,54 +7285,16 @@ io.on('connection', (socket) => {
     });
 
     // --- TRAŽENJE GLOBALNE I PRIJATELJSKE TOP LISTE ---
-    socket.on('traziTopListu', async () => {
+    socket.on('traziTopListu', async (igra, potvrdi) => {
+        // Stariji klijenti i dalje očekuju Zemljopis kroz zaseban događaj.
+        const odgovori = typeof potvrdi === 'function' ? potvrdi : data => socket.emit('topListaOdgovor', data);
         try {
-            const onlineIgrac = onlineIgraci[socket.id];
-            if (!onlineIgrac) {
-                return socket.emit('topListaOdgovor', { globalno: {}, prijatelji: {} });
-            }
-
-            const period = oznakePeriodaTopListe();
-            const mojProfil = await Igrac.findById(onlineIgrac.bazaId)
-                .select('playerId prijatelji')
-                .lean();
-            const prijateljskiIds = [...new Set([
-                mojProfil?.playerId,
-                ...(mojProfil?.prijatelji || [])
-            ].filter(Boolean))];
-
-            const ucitajListu = (polje, dodatniFilter = {}) => Igrac.find({
-                ...dodatniFilter,
-                spojenUPlayerId: null,
-                [polje]: { $gt: 0 }
-            })
-                .sort({ [polje]: -1, nadimak: 1 })
-                .select(`playerId nadimak avatar ${polje}`)
-                .lean();
-
-            const ucitajGrupu = async filterIgraca => {
-                const [nedeljni, mesecni, svaVremena] = await Promise.all([
-                    ucitajListu('nedeljniPoeni', {
-                        ...filterIgraca,
-                        topListaNedeljniPeriod: period.nedeljni
-                    }),
-                    ucitajListu('mesecniPoeni', {
-                        ...filterIgraca,
-                        topListaMesecniPeriod: period.mesecni
-                    }),
-                    ucitajListu('svaVremenaPoeni', filterIgraca)
-                ]);
-                return { nedeljni, mesecni, svaVremena };
-            };
-
-            const [globalno, prijatelji] = await Promise.all([
-                ucitajGrupu({}),
-                ucitajGrupu({ playerId: { $in: prijateljskiIds } })
-            ]);
-
-            socket.emit('topListaOdgovor', { globalno, prijatelji });
+            const profil = onlineIgraci[socket.id];
+            if (!profil) return odgovori({ greska: true });
+            odgovori(await ucitajTopListu(profil.bazaId, igra));
         } catch (err) {
             console.error("Greška pri povlačenju top liste:", err);
+            odgovori({ greska: true });
         }
     });
 
@@ -8185,6 +8201,9 @@ module.exports.dnevniTestApi = {
 };
 
 module.exports.topListaTestApi = {
+    upisiKvizTopListu,
+    upisiPoeneTopListe,
+    ucitajTopListu,
     oznakePeriodaTopListe,
     MAKSIMALNO_POENA_PO_MECU,
     raspodeliPoeneZaPojmove,

@@ -7,22 +7,37 @@ const TopListaManager = {
         { src: 'assets/medalja-bronzana-clay-3d.png', alt: 'Treće mesto' }
     ],
 
-    // Podaci su sada prazni jer ih čekamo sa servera
-    podaci: {
-        globalno: { nedeljni: [], mesecni: [], svaVremena: [] },
-        prijatelji: { nedeljni: [], mesecni: [], svaVremena: [] }
-    },
-
+    podaci: {},
+    aktivnaIgra: 'zemljopis',
     aktivnaGrupa: 'globalno',
     aktivnaKategorija: 'svaVremena', // Početna kategorija
-    listenerPostavljen: false,
     introTrajanjeMs: 5200,
     introTajmer: null,
     ulazakTajmer: null,
     otvaranjeUToku: false,
 
     init: function() {
-        console.log("TopListaManager je učitan.");
+        const lista = document.getElementById('toplista-sadrzaj');
+        const plasman = document.getElementById('toplista-moj-plasman');
+        const osveziSkok = () => {
+            const red = this.mojRed;
+            if (!red || plasman.hidden) return;
+            const vrh = red.offsetTop - lista.scrollTop;
+            const vidljiv = vrh >= -1 && vrh + red.offsetHeight <= lista.clientHeight + 1;
+            plasman.disabled = vidljiv && lista.scrollTop <= 1;
+            plasman.classList.toggle('skok-na-vrh', vidljiv);
+        };
+        plasman.addEventListener('click', () => {
+            if (!this.mojRed) return;
+            const red = this.mojRed;
+            lista.scrollTop = plasman.classList.contains('skok-na-vrh')
+                ? 0
+                : red.offsetTop - (lista.clientHeight - red.offsetHeight) / 2;
+            osveziSkok();
+        });
+        lista.addEventListener('scroll', osveziSkok, { passive: true });
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(osveziSkok).observe(lista);
+        this.osveziSkok = osveziSkok;
     },
 
     // Prikazuje glavni ekran za top listu i povlači podatke iz baze
@@ -43,41 +58,26 @@ const TopListaManager = {
 
     otvoriSadrzaj: function() {
         UIManager.prikaziEkran('toplista-screen');
+        this.podaci = {};
+        this.aktivnaGrupa = 'globalno';
+        this.aktivnaKategorija = 'svaVremena';
+        this.promeniIgru('zemljopis');
+    },
 
-        // --- TRAŽENJE NOVIH PODATAKA SA SERVERA ---
-        if (typeof Game !== 'undefined' && Game.socket) {
-            // Postavljamo osluškivač samo jednom
-            if (!this.listenerPostavljen) {
-                Game.socket.on('topListaOdgovor', (data) => {
-                    
-                    const formatiraj = (niz = [], polje) => niz.map((igrac, index) => ({
-                        mesto: index + 1,
-                        playerId: igrac.playerId,
-                        ime: igrac.nadimak,
-                        avatar: igrac.avatar || 'atlas',
-                        poeni: igrac[polje]
-                    }));
-
-                    ['globalno', 'prijatelji'].forEach(grupa => {
-                        const izvor = data[grupa] || {};
-                        this.podaci[grupa].nedeljni = formatiraj(izvor.nedeljni, 'nedeljniPoeni');
-                        this.podaci[grupa].mesecni = formatiraj(izvor.mesecni, 'mesecniPoeni');
-                        this.podaci[grupa].svaVremena = formatiraj(izvor.svaVremena, 'svaVremenaPoeni');
-                    });
-
-                    // Osvežavamo prikaz ako je korisnik na ovom ekranu
-                    if(document.getElementById('toplista-screen').classList.contains('active')) {
-                        this.osveziPrikaz();
-                    }
-                });
-                this.listenerPostavljen = true;
-            }
-
-            Game.socket.emit('traziTopListu');
-        }
-
-        this.promeniGrupu('globalno');
-        this.promeniKategoriju('svaVremena');
+    promeniIgru: function(igra) {
+        if (igra !== 'zemljopis' && igra !== 'kviz') return;
+        this.aktivnaIgra = igra;
+        const sesija = this.podaci;
+        if (sesija[igra] && !sesija[igra].greska) return this.osveziPrikaz();
+        sesija[igra] = { ucitavanje: true };
+        this.osveziPrikaz();
+        const prikazi = (greska, data) => {
+            if (sesija !== this.podaci) return;
+            sesija[igra] = greska || !data?.globalno || !data?.prijatelji ? { greska: true } : data;
+            if (this.aktivnaIgra === igra) this.osveziPrikaz();
+        };
+        if (typeof Game === 'undefined' || !Game.socket) return prikazi(true);
+        Game.socket.timeout(10000).emit('traziTopListu', igra, prikazi);
     },
 
     prikaziIntro: function(callback) {
@@ -119,27 +119,13 @@ const TopListaManager = {
         this.ulazakTajmer = setTimeout(() => ekran.classList.remove('toplista-entering'), 720);
     },
 
-    promeniGrupu: function(novaGrupa) {
-        this.aktivnaGrupa = novaGrupa;
-        
-        const tabPrijatelji = document.getElementById('tab-prijatelji');
-        const tabGlobalno = document.getElementById('tab-globalno');
-
-        if (tabPrijatelji) tabPrijatelji.classList.toggle('active', novaGrupa === 'prijatelji');
-        if (tabGlobalno) tabGlobalno.classList.toggle('active', novaGrupa === 'globalno');
-
+    promeniGrupu: function(grupa) {
+        this.aktivnaGrupa = grupa;
         this.osveziPrikaz();
     },
 
-    promeniKategoriju: function(novaKat) {
-        this.aktivnaKategorija = novaKat;
-        
-        const kategorije = ['nedeljni', 'mesecni', 'svaVremena'];
-        kategorije.forEach(kat => {
-            const btn = document.getElementById('subtab-' + kat);
-            if (btn) btn.classList.toggle('active', kat === novaKat);
-        });
-
+    promeniKategoriju: function(period) {
+        this.aktivnaKategorija = period;
         this.osveziPrikaz();
     },
 
@@ -171,6 +157,7 @@ const TopListaManager = {
 
         const sadrzaj = document.createElement('span');
         sadrzaj.className = 'toplista-moj-plasman-sadrzaj';
+        sadrzaj.setAttribute('aria-live', 'polite');
         const naslov = document.createElement('small');
         naslov.textContent = 'Tvoj plasman';
         sadrzaj.append(naslov);
@@ -187,11 +174,39 @@ const TopListaManager = {
         }
 
         plasman.append(ikona, sadrzaj);
+        plasman.disabled = true;
+        if (mojIndex !== -1) {
+            const skok = document.createElement('span');
+            skok.className = 'toplista-skok';
+            skok.innerHTML = '<span class="toplista-skok-do-mene">Pronađi me</span><span class="toplista-skok-na-vrh">Na vrh ↑</span>';
+            plasman.append(skok);
+        }
+        return mojIndex;
     },
 
     osveziPrikaz: function() {
         const kontejner = document.getElementById('toplista-sadrzaj');
-        const lista = this.podaci[this.aktivnaGrupa][this.aktivnaKategorija];
+        const izbor = ['igra-' + this.aktivnaIgra, 'tab-' + this.aktivnaGrupa, 'subtab-' + this.aktivnaKategorija];
+        document.querySelectorAll('#toplista-screen .toplista-shell .menu-btn').forEach(btn => {
+            const aktivno = izbor.includes(btn.id);
+            btn.classList.toggle('active', aktivno);
+            btn.setAttribute('aria-pressed', String(aktivno));
+        });
+        this.mojRed = null;
+        kontejner.scrollTop = 0;
+        const podaci = this.podaci[this.aktivnaIgra];
+        if (!podaci || podaci.ucitavanje || podaci.greska) {
+            document.getElementById('toplista-moj-plasman').hidden = true;
+            kontejner.innerHTML = '<div class="toplista-empty"></div>';
+            kontejner.firstChild.textContent = podaci?.greska
+                ? 'Lista nije dostupna. Dodirni naziv igre da pokušaš ponovo.'
+                : 'Učitavanje liste…';
+            return;
+        }
+        const polje = { nedeljni: 'nedeljniPoeni', mesecni: 'mesecniPoeni', svaVremena: 'svaVremenaPoeni' }[this.aktivnaKategorija];
+        const lista = (podaci[this.aktivnaGrupa][this.aktivnaKategorija] || []).map(i => ({
+            playerId: i.playerId, ime: i.nadimak, avatar: i.avatar || 'atlas', poeni: i[polje]
+        }));
 
         // Čitamo identitet lokalnog igrača da bi njegova kartica bila jasno označena.
         const mojePostavke = typeof PodesavanjaManager !== 'undefined'
@@ -200,10 +215,13 @@ const TopListaManager = {
         const mojPlayerId = mojePostavke.playerId;
         const mojNadimak = mojePostavke.nadimak || "Igrač";
 
-        this.prikaziMojPlasman(lista || [], mojPlayerId, mojNadimak);
+        const mojIndex = this.prikaziMojPlasman(lista, mojPlayerId, mojNadimak);
 
-        if (!lista || lista.length === 0) {
-            kontejner.innerHTML = '<div class="toplista-empty">Još uvek nema podataka. Odigraj partiju i upiši se prvi na listu!</div>';
+        if (!lista.length) {
+            kontejner.innerHTML = '<div class="toplista-empty"></div>';
+            kontejner.firstChild.textContent = this.aktivnaIgra === 'kviz'
+                ? 'Za plasman završi svih sedam rundi protiv drugog igrača.'
+                : 'Za plasman završi partiju u Multiplayeru ili sa prijateljima.';
             return;
         }
 
@@ -234,9 +252,7 @@ const TopListaManager = {
             }
             else medalja = `<span class="toplista-redni-broj">${index + 1}.</span>`;
 
-            // Za stare zapise bez playerId-a zadržavamo prepoznavanje po nadimku.
-            const isMe = (mojPlayerId && igrac.playerId === mojPlayerId)
-                || (!igrac.playerId && igrac.ime === mojNadimak);
+            const isMe = index === mojIndex;
             const poeni = Number.isFinite(Number(igrac.poeni)) ? Number(igrac.poeni) : 0;
             html += `
                 <article class="toplista-red${isMe ? ' ja' : ''}" style="--toplista-red-delay: ${Math.min(index, 10) * 55}ms;">
@@ -255,6 +271,8 @@ const TopListaManager = {
         });
 
         kontejner.innerHTML = html;
+        this.mojRed = kontejner.querySelector('.toplista-red.ja');
+        this.osveziSkok();
     }
 };
 

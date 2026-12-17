@@ -102,3 +102,83 @@ assert.deepEqual(
 );
 
 console.log('Top lista: periodi, bodovanje, spajanje profila, pobednik i izlazak iz meča rade.');
+
+// Presrećemo pozive kolekcije tek nakon što ih Mongoose obradi.
+const mongoose = require('mongoose');
+const Igrac = mongoose.model('Igrac');
+const { pripremiKvizRunde, KVIZ_TEST_BOT } = require('../server.js').kvizTestApi;
+const ucesniciMeca = ['a', 'b'].map(playerId => ({ playerId, bazaId: new mongoose.Types.ObjectId() }));
+const runde = pripremiKvizRunde();
+const soba = {
+    status: 'zavrsena', partijaId: 'kviz-test', ucesniciMeca, runde,
+    indeksRunde: 6, indeksPitanja: runde[6].pitanja.length - 1, rundaZakljucena: true,
+    rezultati: { a: { ukupnoPoena: 75 }, b: { ukupnoPoena: 38 } }
+};
+const upisi = new Map();
+Igrac.collection.updateOne = async (filter, pipeline) => {
+    const [polje] = Object.keys(filter).filter(k => k.endsWith('topListaObradjeniMecevi'));
+    const id = filter[polje].$ne;
+    const kljuc = [filter._id, polje, id].join(':');
+    if (upisi.has(kljuc)) return { modifiedCount: 0 };
+    const set = pipeline[0].$set;
+    assert.deepEqual(set[polje].$slice[0].$concatArrays[1], [id]);
+    upisi.set(kljuc, set);
+    return { modifiedCount: 1 };
+};
+for (const razlog of ['predaja', 'diskonekt']) {
+    assert.deepEqual(await api.upisiKvizTopListu(soba, razlog), []);
+}
+for (const izmena of [
+    { testBot: true }, { indeksRunde: 5 }, { rundaZakljucena: false },
+    { ucesniciMeca: [ucesniciMeca[0], KVIZ_TEST_BOT] },
+    { ucesniciMeca: [ucesniciMeca[0], ucesniciMeca[0]] }
+]) assert.deepEqual(await api.upisiKvizTopListu({ ...soba, ...izmena }, 'zavrseno'), []);
+assert.equal(upisi.size, 0);
+assert.deepEqual(await api.upisiKvizTopListu(soba, 'zavrseno'), [true, true]);
+assert.deepEqual(await api.upisiKvizTopListu(soba, 'zavrseno'), [false, false]);
+assert.equal(upisi.size, 2);
+const period = api.oznakePeriodaTopListe();
+for (const i of ucesniciMeca) {
+    const set = upisi.get(i.bazaId + ':kvizTopLista.topListaObradjeniMecevi:kviz-test');
+    assert(Object.keys(set).every(k => k.startsWith('kvizTopLista.')));
+    for (const ime of ['nedeljniPoeni','mesecniPoeni','svaVremenaPoeni']) {
+        assert.equal(set['kvizTopLista.' + ime].$add[1], soba.rezultati[i.playerId].ukupnoPoena);
+    }
+    assert.equal(set['kvizTopLista.topListaNedeljniPeriod'], period.nedeljni);
+    assert.equal(set['kvizTopLista.topListaMesecniPeriod'], period.mesecni);
+}
+assert.equal(await api.upisiPoeneTopListe(ucesniciMeca[0], {tipSobe:'solo', partijaId:'solo'}, 90), false);
+assert.equal(await api.upisiPoeneTopListe(ucesniciMeca[0], {tipSobe:'poziv', partijaId:'online'}, 90), true);
+assert.equal(upisi.get(ucesniciMeca[0].bazaId + ':topListaObradjeniMecevi:online').svaVremenaPoeni.$add[1], 90);
+
+const nalog = { playerId: 'nov', kvizTopLista: { svaVremenaPoeni: 8, nedeljniPoeni: 8, topListaNedeljniPeriod: '2026-06-29' } };
+const gost = { playerId: 'star', kvizTopLista: { svaVremenaPoeni: 75, nedeljniPoeni: 75, topListaNedeljniPeriod: '2026-06-22' } };
+api.spojiServerskiNapredakProfila(nalog, gost, new Date('2026-07-02T12:00:00Z'));
+assert.equal(nalog.kvizTopLista.nedeljniPoeni, 8);
+assert.equal(nalog.kvizTopLista.svaVremenaPoeni, 83);
+assert.equal(nalog.svaVremenaPoeni, 0);
+
+Igrac.collection.findOne = async () => ({playerId:'a', prijatelji:['b']});
+Igrac.collection.find = (filter, options) => {
+    const putanja = Object.keys(options.sort)[0];
+    assert.deepEqual(filter[putanja], { $gt: 0 });
+    assert.equal(options.sort[putanja], -1);
+    assert.equal(filter.spojenUPlayerId, null);
+    const kviz = putanja.startsWith('kvizTopLista.');
+    const polje = putanja.split('.').at(-1);
+    const prefiks = kviz ? 'kvizTopLista.' : '';
+    if (polje === 'nedeljniPoeni') assert.equal(filter[prefiks + 'topListaNedeljniPeriod'], period.nedeljni);
+    if (polje === 'mesecniPoeni') assert.equal(filter[prefiks + 'topListaMesecniPeriod'], period.mesecni);
+    return { toArray: async () => ['c','a','b'].map((playerId,i) => ({
+        playerId, nadimak: playerId, [polje]: 150-i, kvizTopLista: { [polje]: 75-i }
+    })) };
+};
+for (const igra of ['zemljopis', 'kviz']) {
+    const rang = await api.ucitajTopListu(ucesniciMeca[0].bazaId, igra);
+    for (const k of ['nedeljni','mesecni','svaVremena']) {
+        assert.deepEqual(rang.globalno[k].map(i => i.playerId), ['c','a','b']);
+        assert.deepEqual(rang.prijatelji[k].map(i => i.playerId), ['a','b']);
+        assert.equal(rang.prijatelji[k][0][k+'Poeni'], igra === 'kviz' ? 74 : 149);
+    }
+}
+console.log('Provereni odvojeni poeni, 12 lista, duplikati, Atlas i prekinuti dueli.');

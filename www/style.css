@@ -790,8 +790,6 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 }
 
 .top-circle-btn {
-    width: min(50px, 12vw);
-    height: min(50px, 12vw);
     border-radius: 50%;
     background: rgba(0, 0, 0, 0.4);
     border: 2px solid rgba(255, 255, 255, 0.1);
@@ -1043,11 +1041,13 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 }
 
 .toplista-moj-plasman {
+    font: inherit;
+    text-align: left;
     width: 100%;
     box-sizing: border-box;
     flex-shrink: 0;
     display: grid;
-    grid-template-columns: 1.85rem minmax(0, 1fr);
+    grid-template-columns: 1.85rem minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.42rem;
     margin: -0.1rem 0 0.68rem;
@@ -1060,6 +1060,22 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 }
 
 .toplista-moj-plasman[hidden] { display: none; }
+.toplista-moj-plasman:enabled { cursor: pointer; }
+.toplista-moj-plasman:disabled { opacity: 1; grid-template-columns: 1.85rem minmax(0, 1fr); }
+.toplista-moj-plasman:disabled .toplista-skok,
+.toplista-moj-plasman.skok-na-vrh .toplista-skok-do-mene,
+.toplista-moj-plasman:not(.skok-na-vrh) .toplista-skok-na-vrh { display: none; }
+.toplista-skok {
+    color: #ffe3a3;
+    font-size: clamp(10px, 3vw, 13px);
+    font-weight: 800;
+    white-space: nowrap;
+    padding: .45em .6em;
+    border-radius: 1em;
+    background: #102749;
+    border: 1px solid #ffda8988;
+}
+.toplista-moj-plasman:active .toplista-skok { background: #214c80; }
 
 .toplista-moj-plasman > img {
     width: 100%;
@@ -1101,6 +1117,7 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 }
 
 #toplista-sadrzaj {
+    position: relative;
     box-sizing: border-box;
     min-height: 0;
     padding: 0.28rem 0.06rem 0.85rem;
@@ -1121,13 +1138,13 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     isolation: isolate;
     box-sizing: border-box;
     width: 100%;
-    min-height: 5.15rem;
+    min-height: 4.15rem;
     flex: 0 0 auto;
     display: grid;
     grid-template-columns: 2.05rem 3.42rem minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.46rem;
-    padding: 0.48rem 0.62rem 0.48rem 0.42rem;
+    padding: 0.24rem 0.62rem 0.24rem 0.42rem;
     overflow: hidden;
     border: 1px solid rgba(205, 239, 255, 0.46);
     border-radius: 19px 24px 18px 25px / 22px 18px 24px 20px;
@@ -1141,6 +1158,13 @@ body[data-tema="svetla"] #profil-setup-nadimak {
         inset -5px -6px 10px rgba(3, 39, 84, 0.18);
     animation: toplistaKarticaUlazak 420ms var(--toplista-red-delay, 0ms) cubic-bezier(.18, .82, .28, 1) both;
 }
+
+.toplista-red:nth-child(n+11) {
+    animation: none;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 3.42rem;
+}
+.toplista-red.ja { content-visibility: visible; }
 
 .toplista-red::before {
     position: absolute;
@@ -1329,7 +1353,7 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 
 @media (max-width: 350px) {
     .toplista-red {
-        min-height: 4.72rem;
+        min-height: 3.75rem;
         grid-template-columns: 1.8rem 3rem minmax(0, 1fr) auto;
         gap: 0.34rem;
         padding-inline: 0.3rem 0.48rem;
@@ -1338,6 +1362,7 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     .toplista-medalja-slot { width: 1.8rem; height: 1.8rem; }
     .toplista-medalja { width: 2rem; height: 2rem; }
     .toplista-redni-broj { width: 1.6rem; height: 1.6rem; font-size: 0.61rem; }
+    .toplista-red:nth-child(n+11) { contain-intrinsic-block-size: auto 3rem; }
     .toplista-avatar { width: 3rem; height: 3rem; }
     .toplista-poeni { min-width: 2.92rem; }
     .toplista-poeni > b { font-size: 1rem; }
@@ -2043,15 +2068,13 @@ body[data-tema="svetla"] #postavke-nadimak {
 .icon-menu-row {
     display: flex;
     justify-content: center;
-    gap: 1.2rem;
+    gap: clamp(0px, (100% - 5 * var(--room-size)) / 4, var(--room-gap));
     width: 100%;
     z-index: 5;
     margin-top: 1rem;
 }
 
 .circle-btn {
-    width: min(60px, 14vw);
-    height: min(60px, 14vw);
     border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.1);
     background: rgba(255, 255, 255, 0.08);
@@ -2096,15 +2119,6 @@ body[data-tema="svetla"] #postavke-nadimak {
 .settings-btn {
     position: relative;
     overflow: hidden;
-}
-
-.daily-challenge-btn::before {
-    content: "";
-    position: absolute;
-    inset: 8px;
-    border-radius: 50%;
-    border: 1px solid rgba(245, 175, 25, 0.24);
-    opacity: 0.9;
 }
 
 .daily-challenge-icon {
@@ -2361,8 +2375,6 @@ body[data-tema="svetla"] #postavke-nadimak {
 }
 
 .sub-mode-btn {
-    width: 60px;
-    height: 60px;
     border-radius: 50%;
     display: flex;
     justify-content: center;
@@ -4248,6 +4260,12 @@ body[data-tema="planina"] #main-menu .menu-pattern::after {
     filter: drop-shadow(0 0 20px rgba(56, 239, 125, 0.24)) !important;
 }
 
+.dnevni-title > img {
+    width: 1.24em;
+    height: 1.24em;
+    margin-right: .28em;
+    vertical-align: middle;
+}
 .dnevni-title {
     z-index: 5;
     color: #f5af19;
@@ -9002,6 +9020,119 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 .door-overlay.holding .door-progress span { animation: doorProgress var(--zadrzavanje) linear forwards; }
 @keyframes doorProgress { to { transform: scaleX(1); } }
 
+/* Uvodi soba dele vrata, brojčanik i traku sa modovima. Menadžeri
+   otkrivaju sadržaj sobe 420 ms pre isteka njenog tajmera. */
+.room-door {
+    --klizanje: min(1100ms, calc(var(--trajanje) * .2));
+    --izlaz: min(400ms, calc(var(--trajanje) * .1));
+    --zadrzavanje: calc(var(--trajanje) - var(--klizanje) - var(--izlaz) - 420ms);
+    --otkljucano: calc(var(--klizanje) + var(--zadrzavanje));
+    color: #fff3cf;
+    text-align: center;
+    font-weight: 800;
+    text-shadow: 0 2px 3px #001738;
+}
+.room-door:not(.active) .door-stage { display: none; }
+.room-door:not(.active) .door { transition: none; }
+.room-door.active.closing .door {
+    transform: translate3d(var(--odmak),0,0);
+    transition-duration: 420ms;
+}
+.room-door .door-stage {
+    gap: min(3vw, 1.55vh, 19px);
+    padding-inline: 3vw;
+}
+.room-door.active .door-stage {
+    animation: roomAppear min(490ms, var(--zadrzavanje)) cubic-bezier(.22,1.42,.42,1) var(--klizanje) forwards,
+        roomLeave var(--izlaz) ease-in var(--otkljucano) forwards;
+}
+@keyframes roomAppear {
+    0% { opacity: 0; transform: scale(.82); }
+    50% { opacity: 1; }
+    100% { opacity: 1; transform: scale(1); }
+}
+@keyframes roomLeave {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(.82); }
+}
+.room-door.active .door-dial { animation: doorUnlock var(--zadrzavanje) ease var(--klizanje) both; }
+.room-door.active .door-progress span { animation: doorProgress var(--zadrzavanje) linear var(--klizanje) both; }
+.room-door .door-progress {
+    width: min(49vw, 26vh, 284px);
+    height: min(1.5vw, .75vh, 8px);
+    box-shadow: 0 1px 1px #5584ad;
+}
+.room-kicker {
+    padding: .4em 1.1em;
+    font-size: min(3.3vw, 1.75vh, 19px);
+    letter-spacing: .1em;
+    line-height: 1.25;
+    border-radius: 2em;
+    background: linear-gradient(#214c89, #0d2a5c);
+    border: .13em solid #ffcd72;
+    box-shadow: inset 0 2px 2px #5681ae, 0 .18em #b76a24, 0 .42em .62em #001532a6;
+}
+.room-title {
+    display: flex;
+    align-items: center;
+    gap: .27em;
+    font-size: min(7.1vw, 3.65vh, 44px);
+    line-height: 1.2;
+    text-shadow: 0 .09em #673c27, 0 .16em .24em #001637;
+}
+.room-title > :last-child {
+    display: grid;
+    place-items: center;
+    width: 1.15em;
+    height: 1.15em;
+    object-fit: contain;
+    font-size: inherit;
+    margin: 0;
+    opacity: 1;
+    transform: none;
+    animation: none;
+}
+.room-title > :last-child > * { width: 100%; height: 100%; }
+.room-door .door-lock > [class*="-intro-orbit"] { animation: none; opacity: 1; }
+.room-items, .room-medals {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: min(2vw, 1.2vh);
+}
+.room-item {
+    display: grid;
+    justify-items: center;
+    width: min(26vw, 14vh, 155px);
+    gap: .38em;
+    font-size: min(3vw, 1.65vh, 18px);
+}
+.room-items:has(:nth-child(4)) .room-item { width: min(21vw, 11vh, 124px); }
+.room-item > :first-child {
+    width: min(13vw, 6.8vh, 78px);
+    height: min(13vw, 6.8vh, 78px);
+    object-fit: contain;
+    filter: drop-shadow(0 3px 3px #00163185);
+}
+.room-item small { font-size: inherit; white-space: nowrap; }
+.room-item small, .room-copy {
+    text-shadow: 0 1px 2px #001335, 0 0 4px #001335, 0 0 7px #001335;
+}
+.room-door .door-lock > span[class*="-intro-orbit-left"] { left: -10%; }
+.room-door .door-lock > span[class*="-intro-orbit-right"] { right: -10%; }
+.room-copy { margin: 0; font-size: min(3.1vw, 1.68vh, 19px); }
+.room-copy span { color: #ffca68; margin: 0 .12em; }
+.room-medals img { width: min(9vw, 4vh, 48px); }
+.room-medals img:nth-child(2) { transform: scale(1.18); }
+@media (prefers-reduced-motion: reduce) {
+    .room-door .door { transition: none; }
+    .room-door.active .door-stage { animation: none; opacity: 1; }
+    .room-door.active .door-dial, .room-door.active .door-progress span { animation: none; }
+    .room-door .door-progress { display: none; }
+    .room-door.active.closing .door-stage { opacity: 0; }
+}
+
+
 #game-board.game-mode-entry-soft .game-header,
 #game-board.game-mode-entry-soft .inputs-container,
 #game-board.game-mode-entry-soft .action-footer {
@@ -11111,7 +11242,6 @@ body[data-tema] .menu-btn {
 body[data-tema] .btn-primary,
 body[data-tema] .btn-finish,
 body[data-tema] .loading-bar,
-body[data-tema] .badge-multi,
 body[data-tema] .current-player .player-score {
     background: var(--theme-primary-gradient) !important;
     color: var(--theme-on-primary) !important;
@@ -12017,6 +12147,8 @@ button.invite-btn:active {
 }
 
 #main-menu {
+    --room-size: 60px;
+    --room-gap: 1.2rem;
     padding-inline: var(--screen-inline-padding);
     padding-block: clamp(1.2rem, 3.8vh, 2rem);
 }
@@ -12060,6 +12192,8 @@ button.invite-btn:active {
     }
 
     #main-menu {
+        --room-size: max(52px, min(60px, 14vw));
+        --room-gap: clamp(0.55rem, 3vw, 0.9rem);
         padding-block: clamp(0.75rem, 2.5vh, 1.2rem);
     }
 
@@ -12079,8 +12213,6 @@ button.invite-btn:active {
     }
 
     .top-circle-btn {
-        width: 44px;
-        height: 44px;
         font-size: 1rem;
     }
 
@@ -12101,19 +12233,14 @@ button.invite-btn:active {
     }
 
     .sub-mode-btn {
-        width: 52px;
-        height: 52px;
         font-size: 1.25rem;
     }
 
     .icon-menu-row {
-        gap: clamp(0.55rem, 3vw, 0.9rem);
         margin-top: 0.65rem;
     }
 
     .circle-btn {
-        width: min(48px, 13vw);
-        height: min(48px, 13vw);
         font-size: min(1.15rem, 4.5vw);
     }
 
@@ -12152,6 +12279,10 @@ button.invite-btn:active {
 }
 
 @media (min-width: 600px) and (max-width: 1099px), (min-width: 600px) and (hover: none) {
+    #main-menu {
+        --room-size: clamp(68px, 8vw, 86px);
+        --room-gap: clamp(1.4rem, 4vw, 2.6rem);
+    }
     :root {
         --screen-inline-padding: clamp(1.5rem, 5vw, 3rem);
         --menu-content-max: 560px;
@@ -12180,8 +12311,6 @@ button.invite-btn:active {
     }
 
     .top-circle-btn {
-        width: clamp(56px, 8vw, 76px);
-        height: clamp(56px, 8vw, 76px);
         font-size: clamp(1.15rem, 2vw, 1.6rem);
     }
 
@@ -12206,8 +12335,6 @@ button.invite-btn:active {
     }
 
     .sub-mode-btn {
-        width: clamp(68px, 8vw, 86px);
-        height: clamp(68px, 8vw, 86px);
         font-size: clamp(1.55rem, 2.4vw, 2rem);
     }
 
@@ -12216,13 +12343,10 @@ button.invite-btn:active {
     }
 
     .icon-menu-row {
-        gap: clamp(1.4rem, 4vw, 2.6rem);
         margin-top: clamp(1rem, 2vh, 1.8rem);
     }
 
     .circle-btn {
-        width: clamp(64px, 7.5vw, 82px);
-        height: clamp(64px, 7.5vw, 82px);
         font-size: clamp(1.45rem, 2.4vw, 1.9rem);
     }
 
@@ -12319,6 +12443,8 @@ button.invite-btn:active {
 
 @media (min-width: 900px) and (max-height: 720px) {
     #main-menu {
+        --room-size: 60px;
+        --room-gap: 1.2rem;
         padding-block: clamp(0.65rem, 1.8vh, 1rem);
     }
 
@@ -12333,8 +12459,6 @@ button.invite-btn:active {
     }
 
     .top-circle-btn {
-        width: 54px;
-        height: 54px;
         font-size: 1.15rem;
     }
 
@@ -12355,19 +12479,14 @@ button.invite-btn:active {
     }
 
     .sub-mode-btn {
-        width: 54px;
-        height: 54px;
         font-size: 1.25rem;
     }
 
     .icon-menu-row {
-        gap: 1.2rem;
         margin-top: 0.4rem;
     }
 
     .circle-btn {
-        width: 58px;
-        height: 58px;
         font-size: 1.25rem;
     }
 }
@@ -12799,20 +12918,17 @@ body[data-tema][data-tastatura="izvorna"] .kb-enter {
     border-color: rgba(255, 255, 255, 0.42) !important;
 }
 
-/* Top utilities use the same navy soft-matte medallion treatment as the lower action row. */
-#main-menu .top-header-menu .top-circle-btn {
-    width: min(60px, 14vw);
-    height: min(60px, 14vw);
-    padding: 0;
-    position: relative;
-    overflow: hidden;
+/* Isti prečnik za devet soba, bez sabijanja krugova u donjem redu. */
+#main-menu :is(.top-circle-btn, .sub-mode-btn, .circle-btn) {
+    width: var(--room-size);
+    height: var(--room-size);
+    flex-shrink: 0;
 }
 
+/* Top utilities use the same navy soft-matte medallion treatment as the lower action row. */
 #main-menu .top-header-menu .rank-btn {
-    border-width: 2px;
     font-size: inherit;
     font-weight: inherit;
-    overflow: hidden;
 }
 
 #main-menu .top-header-menu .top-menu-icon,
@@ -12945,6 +13061,56 @@ body[data-tema][data-tastatura="izvorna"] .kb-enter {
 #main-menu .status-split button.status-field:first-of-type { padding-inline: 50% 10%; }
 #main-menu .status-split button.status-field:nth-last-child(2) { grid-column: 4; padding-inline: 54% 4%; }
 #main-menu .status-split button.status-field:last-child { padding-inline: 49% 10%; }
+/* Sadržaj dugmadi koristi iste medaljone kao ulazna vrata i zaglavlja.
+   Originalni dukati i pregrade ostaju na podlozi panela. */
+#main-menu button.status-field {
+    --icon-center: 30%;
+    --icon-size: 43%;
+}
+#main-menu button.status-field::before {
+    content: "";
+    position: absolute;
+    left: 3%;
+    top: 50%;
+    width: 55%;
+    aspect-ratio: 1.24;
+    transform: translateY(-50%);
+    background: linear-gradient(#101a30, #1b263e 55%, #121c33);
+    border-radius: 24%;
+    pointer-events: none;
+}
+#main-menu button.status-field:last-child { --icon-center: 26%; --icon-size: 38%; }
+#main-menu button.status-field:last-child::before { width: 47%; border-radius: 12%; }
+#main-menu .status-split button.status-field { --icon-center: 27%; --icon-size: 41%; }
+#main-menu .status-split button.status-field::before { width: 49%; }
+#main-menu .status-split button.status-field:nth-last-child(2) { --icon-center: 34%; --icon-size: 44%; }
+#main-menu .status-split button.status-field:nth-last-child(2)::before { left: 11%; width: 48%; }
+#main-menu .status-room-icon {
+    position: absolute;
+    left: var(--icon-center);
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: var(--icon-size);
+    aspect-ratio: 1;
+    filter: drop-shadow(0 2px 2px #020c23);
+    pointer-events: none;
+}
+/* Isti zeleni tokeni, sa teget i ljubičastim obodom samo za ulaz u sobu. */
+.room-token {
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle closest-side, #0d1c35 76%, transparent 78% 84%, #101f3b 86%, #263c64 93%, #11203d 97%, transparent 98%),
+        radial-gradient(circle closest-side, #ad65e7 82%, transparent 85%);
+}
+.room-token > img {
+    width: 100%;
+    height: 100%;
+    clip-path: circle(34.5%);
+    transform: scale(1.07);
+}
 #main-menu button.status-field:active { background-color: #f548682b; }
 #main-menu button.status-field:focus-visible { outline: 2px solid white; outline-offset: -3px; }
 #main-menu button.status-field:active .status-value { scale: .92; }
@@ -13061,6 +13227,60 @@ body[data-tema] #private-room-setup > div > div {
     box-shadow: var(--theme-shadow) !important;
     backdrop-filter: blur(16px) saturate(1.16);
     -webkit-backdrop-filter: blur(16px) saturate(1.16);
+}
+
+/* Mat PNG ima zajednički rub. Pulsira samo oreol, bez promene dodirne površine. */
+#main-menu .quarterly-level-btn { --halo: #65efe3; }
+#main-menu .trophy-room-btn     { --halo: #ffda8a; --phase: -1.9s; }
+#main-menu .multiplayer-icon-slot { --halo: #8ddfff; --phase: -.8s; }
+#main-menu .invite-friends-icon-slot { --halo: #d4a3ff; --phase: -2.6s; }
+#main-menu .solo-btn           { --halo: #ff8991; --phase: -2.2s; }
+#main-menu .kviz-btn           { --halo: #ae99ff; --phase: -.3s; }
+#main-menu .daily-challenge-btn { --halo: #ffae8b; --phase: -1.4s; }
+#main-menu .treasury-btn       { --halo: #79edd0; --phase: -2.4s; }
+#main-menu .leaderboard-btn    { --halo: #ffdb88; --phase: -3.4s; }
+#main-menu .friend-room-btn    { --halo: #ff90be; --phase: -.6s; }
+#main-menu .settings-btn       { --halo: #98cbff; --phase: -1.6s; }
+
+#main-menu :is(.top-circle-btn, .circle-btn, .sub-mode-btn, .big-mode-icon-slot) {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    border-radius: 50%;
+    background: transparent !important;
+    border: 0;
+    padding: 0;
+    box-shadow: none !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+#main-menu :is(.top-circle-btn, .circle-btn, .sub-mode-btn, .big-mode-icon-slot) > img {
+    filter: none;
+}
+#main-menu #main-badge-zahtevi { z-index: 2; }
+#main-menu :is(.top-circle-btn, .circle-btn, .sub-mode-btn, .big-mode-icon-slot)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 50%;
+    border: 2px solid var(--halo);
+    box-shadow: 0 0 7px 1px var(--halo), inset 0 0 5px var(--halo);
+    opacity: .66;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #main-menu.active :is(.top-circle-btn, .circle-btn, .sub-mode-btn, .big-mode-icon-slot)::after {
+        animation: roomHalo 4s ease-in-out var(--phase, 0s) infinite;
+    }
+}
+/* Kada je razmak između pet dugmadi mali, pojačava se sjaj bez širenja. */
+@media (max-width: 360px) {
+    #main-menu .icon-menu-row { --halo-peak: 1.026; }
+}
+@keyframes roomHalo {
+    0%, 100% { opacity: .43; transform: scale(1.01); }
+    50% { opacity: .91; transform: scale(var(--halo-peak, 1.075)); }
 }
 
 /* Sve pomocne kontrole su tamno staklo; nema svetlih providnih kartica. */
@@ -14081,6 +14301,55 @@ body[data-tema] #toplista-screen .toplista-shell {
     box-shadow: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+}
+
+/* Tri nezavisna izbora. Samo redovi sa rezultatima se pomeraju. */
+body[data-tema] #toplista-screen .toplista-shell {
+    max-width: 430px;
+    padding-inline: clamp(8px, 3vw, 16px);
+}
+#toplista-screen .toplista-group-tabs,
+#toplista-screen .toplista-period-tabs {
+    gap: 6px;
+    margin-bottom: clamp(6px, 1vh, 10px);
+}
+body[data-tema] #toplista-screen .toplista-tab {
+    min-width: 0;
+    min-height: clamp(42px, 6vh, 52px);
+    padding: 4px;
+    gap: clamp(4px, 1.4vw, 8px);
+    font-size: clamp(12px, 3.55vw, 15px);
+    line-height: 1.12;
+}
+#toplista-screen .toplista-group-tab-icon {
+    width: clamp(25px, 7.8vw, 33px);
+    height: auto;
+    aspect-ratio: 1;
+}
+body[data-tema] #toplista-screen .toplista-igre .toplista-tab {
+    min-height: clamp(46px, 7vh, 60px);
+}
+#toplista-screen .toplista-igre img { width: clamp(32px, 9.5vw, 42px); }
+body[data-tema] #toplista-screen .toplista-shell button.active {
+    border-color: #ffdc91 !important;
+    background: linear-gradient(150deg, #275487, #142f60) !important;
+    color: #ffebc4 !important;
+    box-shadow: inset 0 2px 2px #77b5eb55, 0 2px 0 #805528 !important;
+}
+body[data-tema] #toplista-screen .toplista-period-tab {
+    font-size: clamp(11px, 3.2vw, 13px);
+    line-height: 1.12;
+}
+@media (max-height: 740px) {
+    body[data-tema] #toplista-screen .page-heading {
+        flex-direction: row;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    body[data-tema] #toplista-screen .page-heading > * { margin: 0; }
+    body[data-tema] #toplista-screen .page-title-icon { width: 32px; height: 32px; }
+    #toplista-screen .toplista-moj-plasman { margin: 0 0 5px; padding-block: 4px; }
 }
 
 /* ========================================================
@@ -18169,6 +18438,12 @@ body.keyboard-open #zemljopis-kviz-screen .kviz-round-form { gap: 0.4rem; }
     white-space: nowrap;
 }
 
+.kviz-active-brand > img {
+    flex: none;
+    align-self: center;
+    width: clamp(22px, 7vw, 32px);
+    aspect-ratio: 1;
+}
 .kviz-active-brand > span {
     overflow: hidden;
     color: #fff0dc;
@@ -19346,7 +19621,7 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
 }
 
 /* Zemljopis kviz – zajednička paleta uvoda, duela i rezultata. */
-#zemljopis-kviz-screen, #zemljopis-kviz-intro-overlay, #kviz-match-intro {
+#zemljopis-kviz-screen, #kviz-match-intro {
     --kv-panel: linear-gradient(155deg, #324f71, #1c3452 88%);
     --kv-edge: 1px solid #abd9fc38;
     --kv-relief: inset 0 2px 1px #ffffff15, inset 0 -3px 3px #0e203960, 0 4px 7px #07142944;
@@ -19870,12 +20145,24 @@ clay-compass { display: inline-block; pointer-events: none; }
 .door-overlay:not(.active):not(.opening) clay-compass { display: none; }
 
 /* Tabla sa sedam kategorija u solo, javnoj i prijateljskoj partiji. */
+#game-board.control-panel-compact .game-header::before {
+    content: "";
+    position: absolute;
+    left: clamp(4px, 1.6vw, 10px);
+    width: clamp(23px, 7vw, 32px);
+    aspect-ratio: 1;
+    background: var(--mode-icon) center / contain no-repeat;
+}
+#game-board.solo-mode-active { --mode-icon: url("assets/sobe-mat/solo.png"); }
+#game-board.multi-mode-active { --mode-icon: url("assets/sobe-mat/multi.png"); }
+#game-board.friends-mode-active { --mode-icon: url("assets/sobe-mat/poziv.png"); }
 #game-board.control-panel-compact .game-info-left {
-    margin-inline-start: -1.3rem;
+    margin-inline-start: -.4rem;
     padding-inline: 3px;
     align-items: center;
 }
 #game-board.control-panel-compact .mode-badge {
+    color: #ffe4a3;
     letter-spacing: .035em;
     font-size: clamp(10px, 2.8vw, 12px);
 }

@@ -1,0 +1,57 @@
+#kviz-prijatelj-btn[hidden], #kviz-poziv [hidden] { display: none; }
+#kviz-prijatelj-btn:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding-block: 4px;
+}
+#kviz-prijatelj-btn > img { width: 35px; height: 35px; object-fit: contain; }
+#kviz-poziv {
+    width: min(90vw, 360px);
+    max-height: 85dvh;
+    margin: auto;
+    padding: 18px;
+    box-sizing: border-box;
+    background: linear-gradient(#285987, #102744);
+    color: white;
+    border: 2px solid #ffdd87;
+    border-radius: 25px;
+    text-align: center;
+}
+#kviz-poziv[open] { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+#kviz-poziv::backdrop { background: #041429c9; }
+#kviz-poziv-slika { width: 84px; height: min(12dvh,84px); object-fit: contain; }
+#kviz-poziv h2 { font-size: 21px; margin: 0; }
+#kviz-poziv-ime { color: #ffdc85; font-size: 18px; overflow-wrap: anywhere; }
+#kviz-poziv p { font-size: 14px; line-height: 1.4; margin: 0; text-wrap: balance; }
+#kviz-poziv :is(strong,div):empty { display: none; }
+#kviz-poziv-lista { width: 100%; overflow-y: auto; overscroll-behavior: contain; }
+#kviz-poziv button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    border-radius: 15px;
+    background: #113050;
+    color: white;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    min-height: 44px;
+    border: 1px solid #ffffff40;
+    cursor: pointer;
+    padding: 6px 10px;
+}
+#kviz-poziv-lista button { gap: 8px; margin-bottom: 6px; }
+#kviz-poziv-lista img { width: 42px; height: 42px; object-fit: contain; }
+#kviz-poziv-lista bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#kviz-poziv-lista span { margin-left: auto; font-size: 12px; white-space: nowrap; }
+#kviz-poziv-lista button:enabled span, #kviz-poziv #kviz-poziv-da { background: linear-gradient(#a3ffe2,#5bd3b5); color: #102c42; }
+#kviz-poziv-lista button:enabled span { border-radius: 18px; padding: 7px 12px; }
+#kviz-poziv-lista button:disabled { opacity: .7; cursor: default; }
+@media (max-height: 730px) and (orientation: portrait) {
+    #kviz-lobi .kviz-globe { height: 11dvh; }
+    #kviz-lobi:not([hidden]) { gap: 7px; }
+}

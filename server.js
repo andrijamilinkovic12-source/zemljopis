@@ -321,8 +321,7 @@ const KVIZ_PAUZA_IZMEDJU_RUNDI_MS = 7000;
 const KVIZ_PAUZA_PRE_KRAJA_MS = 9000;
 const KVIZ_PAUZA_IZMEDJU_PITANJA_MS = 6000;
 const KVIZ_PAUZA_IZMEDJU_OBLASTI_BRZOPOTEZNE_MS = 6000;
-const KVIZ_PAUZA_IZMEDJU_SPOJNICA_MS = 6500;
-const KVIZ_PAUZA_POSLEDNJE_PITANJE_MS = 4500;
+const KVIZ_PAUZA_IZMEDJU_SPOJNICA_MS = 10000;
 const KVIZ_ODBROJAVANJE_POCETKA_MS = 3200;
 const KVIZ_TIPOVI_SA_BONUSOM_BRZINE = new Set(['anagram', 'uljez', 'emoji']);
 // Privremeno za interno testiranje: svaki kviz se odmah pokreće protiv Atlas Bota.
@@ -529,7 +528,7 @@ const KVIZ_RUNDE = [
                 id: 'gradovi-a', kategorija: 'GRADOVI',
                 pitanje: 'Napiši tačno tri grada na slovo A.',
                 uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Amsterdam', 'Ankara', 'Atina', 'Adis Abeba', 'Aleksandrija', 'Auckland', 'Asunsion']
+                prihvaceni: ['Amsterdam', 'Ankara', 'Atina', 'Adis Abeba', 'Aleksandrija', 'Ankona', 'Asunsion']
             },
             {
                 id: 'drzave-j', kategorija: 'DRŽAVE',
@@ -541,13 +540,13 @@ const KVIZ_RUNDE = [
                 id: 'planine-s', kategorija: 'PLANINE',
                 pitanje: 'Napiši tačno tri planine ili planinska masiva na slovo S.',
                 uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Sierra Nevada', 'Stara planina', 'Stenovite planine', 'Srednji Atlas', 'Sveta Gora']
+                prihvaceni: ['Sijera Nevada', 'Stara planina', 'Stenovite planine', 'Srednji Atlas', 'Sveta Gora']
             },
             {
                 id: 'reke-a', kategorija: 'REKE',
                 pitanje: 'Napiši tačno tri reke na slovo A.',
                 uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Aare', 'Amazon', 'Amur', 'Arno', 'Arkansas', 'Araguaja']
+                prihvaceni: ['Amazon', 'Amur', 'Arno', 'Arkansas', 'Araguaja']
             },
             {
                 id: 'biljke-b', kategorija: 'BILJKE',
@@ -583,7 +582,7 @@ const KVIZ_RUNDE = [
                 id: 'reke-o', kategorija: 'REKE',
                 pitanje: 'Napiši tačno tri reke na slovo O.',
                 uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Ob', 'Oder', 'Oka', 'Omo', 'Orinoko']
+                prihvaceni: ['Ob', 'Odra', 'Oka', 'Omo', 'Orinoko']
             }
         ]
     },
@@ -651,7 +650,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'gradovi-i-reke-balkan', kategorija: 'GRADOVI I REKE',
-                pitanje: 'Spoji gradove sa rekama koje kroz njih protiču.',
+                pitanje: 'Spoji svaki grad sa rekom na kojoj leži.',
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Novi Sad', desno: 'Dunav' }, { levo: 'Niš', desno: 'Nišava' },
@@ -674,9 +673,9 @@ const KVIZ_RUNDE = [
                 pitanje: 'Spoji znamenitosti sa gradovima u kojima se nalaze.',
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
-                    { levo: 'Sagrada Familija', desno: 'Barselona' }, { levo: 'Opera', desno: 'Sidnej' },
+                    { levo: 'Sagrada Familija', desno: 'Barselona' }, { levo: 'Opera sa krovom u obliku jedara', desno: 'Sidnej' },
                     { levo: 'Akropolj', desno: 'Atina' }, { levo: 'Kremlj', desno: 'Moskva' },
-                    { levo: 'Taj Mahal', desno: 'Agra' }, { levo: 'Burj Kalifa', desno: 'Dubai' }
+                    { levo: 'Tadž Mahal', desno: 'Agra' }, { levo: 'Burdž Kalifa', desno: 'Dubai' }
                 ]
             },
             {
@@ -701,7 +700,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'reke-i-usca', kategorija: 'REKE',
-                pitanje: 'Spoji reke sa morima, jezerima ili rekama u koje se ulivaju.',
+                pitanje: 'Spoji svaku reku sa vodom u koju se uliva.',
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Dunav', desno: 'Crno more' }, { levo: 'Nil', desno: 'Sredozemno more' },
@@ -731,7 +730,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'ostrva-i-drzave', kategorija: 'DRŽAVE I PLANINE',
-                pitanje: 'Spoji ostrva i planinske vrhove sa državama u kojima se nalaze.',
+                pitanje: 'Spoji svako ostrvo i planinu sa jednom od država na čijoj se teritoriji nalaze.',
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Sicilija', desno: 'Italija' }, { levo: 'Krit', desno: 'Grčka' },
@@ -751,7 +750,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'gradovi-i-reke-svet', kategorija: 'GRADOVI I REKE',
-                pitanje: 'Spoji gradove sa rekama koje kroz njih protiču.',
+                pitanje: 'Spoji svaki grad sa rekom na kojoj leži.',
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Kairo', desno: 'Nil' }, { levo: 'Budimpešta', desno: 'Dunav' },
@@ -766,12 +765,12 @@ const KVIZ_RUNDE = [
                 parovi: [
                     { levo: 'Mont Everest', desno: 'Azija' }, { levo: 'Akonkagva', desno: 'Južna Amerika' },
                     { levo: 'Kilimandžaro', desno: 'Afrika' }, { levo: 'Denali', desno: 'Severna Amerika' },
-                    { levo: 'Koscjuško', desno: 'Australija' }, { levo: 'Elbrus', desno: 'Evropa' }
+                    { levo: 'Vinson', desno: 'Antarktik' }, { levo: 'Elbrus', desno: 'Evropa' }
                 ]
             },
             {
                 id: 'znamenitosti-i-gradovi-nove', kategorija: 'GRADOVI I PREDMETI',
-                pitanje: 'Spoji znamenitosti sa gradovima kojima pripadaju.',
+                pitanje: 'Spoji svaku znamenitost sa gradom u kojem se nalazi ili sa obližnjim gradom.',
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Alhambra', desno: 'Granada' }, { levo: 'Hrist Spasitelj', desno: 'Rio de Žaneiro' },
@@ -801,12 +800,12 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'biljke-i-oblasti', kategorija: 'BILJKE',
-                pitanje: 'Spoji biljke sa oblastima za koje su naročito poznate.',
+                pitanje: 'Poveži svaki biljni proizvod sa državom ili oblašću na koju upućuje trag.',
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
-                    { levo: 'Lavanda', desno: 'Provansa' }, { levo: 'Čaj', desno: 'Šri Lanka' },
-                    { levo: 'Kakao', desno: 'Ekvador' }, { levo: 'Kafa', desno: 'Etiopija' },
-                    { levo: 'Pirinač', desno: 'Vijetnam' }, { levo: 'Vinova loza', desno: 'Francuska' }
+                    { levo: 'Lavanda sa visoravni Valansol', desno: 'Provansa' }, { levo: 'Cejlonski čaj', desno: 'Šri Lanka' },
+                    { levo: 'Kakao iz pokrajine Gvajas', desno: 'Ekvador' }, { levo: 'Divlja arabika iz rezervata Kafa', desno: 'Etiopija' },
+                    { levo: 'Pirinač iz delte Mekonga', desno: 'Vijetnam' }, { levo: 'Grožđe iz Bordoa', desno: 'Francuska' }
                 ]
             },
             {
@@ -836,7 +835,7 @@ const KVIZ_RUNDE = [
                 parovi: [
                     { levo: 'Jadransko more', desno: 'Italija' }, { levo: 'Karipsko more', desno: 'Kuba' },
                     { levo: 'Japansko more', desno: 'Japan' }, { levo: 'Arabijsko more', desno: 'Indija' },
-                    { levo: 'Barencovo more', desno: 'Norveška' }, { levo: 'Koralsko more', desno: 'Australija' }
+                    { levo: 'Barencovo more', desno: 'Norveška' }, { levo: 'Koralno more', desno: 'Australija' }
                 ]
             },
             {
@@ -865,7 +864,7 @@ const KVIZ_RUNDE = [
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Čičen Ica', desno: 'Meksiko' }, { levo: 'Piramide u Gizi', desno: 'Egipat' },
-                    { levo: 'Kineski zid', desno: 'Kina' }, { levo: 'Moai statue', desno: 'Čile' },
+                    { levo: 'Kineski zid', desno: 'Kina' }, { levo: 'Statue moai', desno: 'Čile' },
                     { levo: 'Petra', desno: 'Jordan' }, { levo: 'Borobudur', desno: 'Indonezija' }
                 ]
             },
@@ -874,9 +873,9 @@ const KVIZ_RUNDE = [
                 pitanje: 'Spoji gradove sa kontinentima na kojima se nalaze.',
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
-                    { levo: 'Lima', desno: 'Južna Amerika' }, { levo: 'Nairobi', desno: 'Afrika' },
+                    { levo: 'Lima', desno: 'Južna Amerika' }, { levo: 'Najrobi', desno: 'Afrika' },
                     { levo: 'Delhi', desno: 'Azija' }, { levo: 'Vankuver', desno: 'Severna Amerika' },
-                    { levo: 'Auckland', desno: 'Australija i Okeanija' }, { levo: 'Madrid', desno: 'Evropa' }
+                    { levo: 'Okland', desno: 'Australija i Okeanija' }, { levo: 'Madrid', desno: 'Evropa' }
                 ]
             },
             {
@@ -891,12 +890,12 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'jezera-i-drzave', kategorija: 'REKE I DRŽAVE',
-                pitanje: 'Spoji jezera sa državama uz čije se teritorije nalaze.',
+                pitanje: 'Spoji svako jezero sa jednom od država na njegovoj obali.',
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Titikaka', desno: 'Peru' }, { levo: 'Viktorijino jezero', desno: 'Tanzanija' },
                     { levo: 'Bajkalsko jezero', desno: 'Rusija' }, { levo: 'Čadsko jezero', desno: 'Čad' },
-                    { levo: 'Malavi jezero', desno: 'Malavi' }, { levo: 'Taupo', desno: 'Novi Zeland' }
+                    { levo: 'Jezero Malavi', desno: 'Malavi' }, { levo: 'Taupo', desno: 'Novi Zeland' }
                 ]
             },
             {
@@ -931,12 +930,12 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'okeani-i-mora-svet', kategorija: 'REKE',
-                pitanje: 'Spoji vodene površine sa okeanima kojima pripadaju ili njihovom klasifikacijom.',
+                pitanje: 'Spoji svako more sa okeanom kojem pripada, a jezero sa njegovom odlikom.',
                 uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Beringovo more', desno: 'Tihi okean' }, { levo: 'Sargaško more', desno: 'Atlantski okean' },
-                    { levo: 'Andamansko more', desno: 'Indijski okean' }, { levo: 'Laptevskog more', desno: 'Severni ledeni okean' },
-                    { levo: 'Vedelovo more', desno: 'Južni okean' }, { levo: 'Kaspijsko jezero', desno: 'Najveće jezero' }
+                    { levo: 'Andamansko more', desno: 'Indijski okean' }, { levo: 'Laptevsko more', desno: 'Severni ledeni okean' },
+                    { levo: 'Vedelovo more', desno: 'Južni okean' }, { levo: 'Kaspijsko jezero', desno: 'Najveće jezero po površini' }
                 ]
             }
         ]
@@ -950,7 +949,7 @@ const KVIZ_RUNDE = [
         pitanja: [
             {
                 id: 'dunav', kategorija: 'REKE',
-                pitanje: 'Mutna voda je ispretumbala slova. Koja je reka na slovo D?',
+                pitanje: 'Složi naziv reke na slovo D koja protiče kroz Novi Sad.',
                 uputstvo: 'Dodirni slova redom i složi tačan naziv reke.', trajanjeMs: 30000,
                 slova: ['A', 'U', 'V', 'N', 'D'], prihvaceni: ['Dunav'], resenje: 'Dunav', poeni: 3
             },
@@ -1058,7 +1057,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'morava', kategorija: 'REKE',
-                pitanje: 'Složi naziv velike reke u Srbiji.',
+                pitanje: 'Složi reč koja dopunjuje nazive reka Južna, Zapadna i Velika ___.',
                 uputstvo: 'Dodirni slova redom i složi tačan naziv reke.', trajanjeMs: 30000,
                 slova: ['M', 'O', 'R', 'A', 'V', 'A'], prihvaceni: ['Morava'], resenje: 'Morava', poeni: 3
             },
@@ -1114,13 +1113,13 @@ const KVIZ_RUNDE = [
                 id: 'amazon', kategorija: 'REKE',
                 pitanje: 'Složi naziv reke sa najvećim protokom na svetu.',
                 uputstvo: 'Dodirni slova redom i složi tačan naziv reke.', trajanjeMs: 30000,
-                slova: ['A', 'M', 'A', 'Z', 'O', 'N'], prihvaceni: ['Amazon', 'Amazonka'], resenje: 'Amazon', poeni: 3
+                slova: ['A', 'M', 'A', 'Z', 'O', 'N'], prihvaceni: ['Amazon'], resenje: 'Amazon', poeni: 3
             },
             {
                 id: 'orinoko', kategorija: 'REKE',
                 pitanje: 'Složi naziv velike reke u severnom delu Južne Amerike.',
                 uputstvo: 'Dodirni slova redom i složi tačan naziv reke.', trajanjeMs: 30000,
-                slova: ['O', 'R', 'I', 'N', 'O', 'K', 'O'], prihvaceni: ['Orinoko', 'Orinoco'], resenje: 'Orinoko', poeni: 3
+                slova: ['O', 'R', 'I', 'N', 'O', 'K', 'O'], prihvaceni: ['Orinoko'], resenje: 'Orinoko', poeni: 3
             },
             {
                 id: 'andi', kategorija: 'PLANINE',
@@ -1132,7 +1131,7 @@ const KVIZ_RUNDE = [
                 id: 'kairo', kategorija: 'GRADOVI',
                 pitanje: 'Složi naziv glavnog grada Egipta.',
                 uputstvo: 'Dodirni slova redom i složi tačan naziv grada.', trajanjeMs: 30000,
-                slova: ['K', 'A', 'I', 'R', 'O'], prihvaceni: ['Kairo', 'Cairo'], resenje: 'Kairo', poeni: 3
+                slova: ['K', 'A', 'I', 'R', 'O'], prihvaceni: ['Kairo'], resenje: 'Kairo', poeni: 3
             },
             {
                 id: 'lima', kategorija: 'GRADOVI',
@@ -1142,21 +1141,21 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'cile', kategorija: 'DRŽAVE',
-                pitanje: 'Složi naziv duge države na zapadnoj obali Južne Amerike.',
+                pitanje: 'Složi naziv države koja se pruža između Anda i Tihog okeana, južno od Perua.',
                 uputstvo: 'Dodirni slova redom i složi tačan naziv države.', trajanjeMs: 30000,
-                slova: ['Č', 'I', 'L', 'E'], prihvaceni: ['Čile', 'Chile'], resenje: 'Čile', poeni: 3
+                slova: ['Č', 'I', 'L', 'E'], prihvaceni: ['Čile'], resenje: 'Čile', poeni: 3
             },
             {
                 id: 'indija', kategorija: 'DRŽAVE',
                 pitanje: 'Složi naziv države čiji je glavni grad Nju Delhi.',
                 uputstvo: 'Dodirni slova redom i složi tačan naziv države.', trajanjeMs: 30000,
-                slova: ['I', 'N', 'D', 'I', 'J', 'A'], prihvaceni: ['Indija', 'India'], resenje: 'Indija', poeni: 3
+                slova: ['I', 'N', 'D', 'I', 'J', 'A'], prihvaceni: ['Indija'], resenje: 'Indija', poeni: 3
             },
             {
                 id: 'bambus', kategorija: 'BILJKE',
                 pitanje: 'Složi naziv biljke kojom se hrani panda.',
                 uputstvo: 'Dodirni slova redom i složi tačan naziv biljke.', trajanjeMs: 30000,
-                slova: ['B', 'A', 'M', 'B', 'U', 'S'], prihvaceni: ['Bambus', 'Bamboo'], resenje: 'Bambus', poeni: 3
+                slova: ['B', 'A', 'M', 'B', 'U', 'S'], prihvaceni: ['Bambus'], resenje: 'Bambus', poeni: 3
             },
             {
                 id: 'koala', kategorija: 'ŽIVOTINJE',
@@ -1208,7 +1207,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'drzave-grad', kategorija: 'DRŽAVE I GRADOVI',
-                pitanje: 'Tri pojma su države, a jedan je grad.',
+                pitanje: 'Koji od ponuđenih naziva ne označava državu?',
                 uputstvo: 'Odaberi uljeza.', trajanjeMs: 25000,
                 opcije: ['Portugal', 'Peru', 'Pariz', 'Panama'],
                 uljezIndeks: 2,
@@ -1305,7 +1304,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'drzave-prestonica', kategorija: 'DRŽAVE I GRADOVI',
-                pitanje: 'Tri pojma su države, a jedan je njihov glavni grad.',
+                pitanje: 'Koji naziv označava prestonicu jedne od preostale tri države?',
                 uputstvo: 'Odaberi uljeza.', trajanjeMs: 25000,
                 opcije: ['Austrija', 'Italija', 'Češka', 'Beč'], uljezIndeks: 3,
                 objasnjenje: 'Beč je glavni grad Austrije, dok su ostali pojmovi države.', poeni: 2
@@ -1354,7 +1353,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'kartografski-predmeti', kategorija: 'PREDMETI I REKE',
-                pitanje: 'Tri pojma služe za snalaženje na karti, a jedan je reka.',
+                pitanje: 'Koji od ovih pojmova označava reku?',
                 uputstvo: 'Odaberi uljeza.', trajanjeMs: 25000,
                 opcije: ['Atlas', 'Globus', 'Kompas', 'Drina'], uljezIndeks: 3,
                 objasnjenje: 'Drina je reka, dok su atlas, globus i kompas predmeti za snalaženje.', poeni: 2
@@ -1382,10 +1381,10 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'africke-reke-drzava', kategorija: 'REKE I DRŽAVE',
-                pitanje: 'Tri pojma su afričke reke, a jedan je država.',
+                pitanje: 'Koji od ovih naziva ne označava afričku reku?',
                 uputstvo: 'Odaberi uljeza.', trajanjeMs: 25000,
                 opcije: ['Nil', 'Kongo', 'Niger', 'Angola'], uljezIndeks: 3,
-                objasnjenje: 'Angola je država, dok su Nil, Kongo i Niger reke u Africi.', poeni: 2
+                objasnjenje: 'Nil, Kongo i Niger su nazivi afričkih reka. Angola je država u jugozapadnoj Africi.', poeni: 2
             },
             {
                 id: 'okeani-pustinja', kategorija: 'REKE',
@@ -1427,7 +1426,7 @@ const KVIZ_RUNDE = [
                 pitanje: 'Tri pojma su jezera, a jedan je reka.',
                 uputstvo: 'Odaberi uljeza.', trajanjeMs: 25000,
                 opcije: ['Bajkalsko jezero', 'Viktorijino jezero', 'Titikaka', 'Amazon'], uljezIndeks: 3,
-                objasnjenje: 'Amazon je reka, dok su Bajkalsko, Viktorijino jezero i Titikaka jezera.', poeni: 2
+                objasnjenje: 'Amazon je reka. Ostala tri naziva označavaju jezera.', poeni: 2
             },
             {
                 id: 'ostrva-kontinent', kategorija: 'DRŽAVE',
@@ -1503,7 +1502,7 @@ const KVIZ_RUNDE = [
                 tragovi: [
                     'Ja sam reka na slovo D i protičem kroz više evropskih prestonica.',
                     'Protičem kroz Beč, Bratislavu, Budimpeštu i Beograd.',
-                    'Druga sam najduža reka Evrope.'
+                    'Po dužini sam druga reka u Evropi, posle Volge.'
                 ],
                 prihvaceni: ['Dunav', 'Danube']
             },
@@ -1513,8 +1512,8 @@ const KVIZ_RUNDE = [
                 uputstvo: 'Pogađaj odmah ili sačekaj sledeći trag.', trajanjeMs: 33000,
                 tragovi: [
                     'Ja sam država na zapadu Evrope i izlazim na Atlantski okean.',
-                    'Moj glavni grad je Lisabon.',
-                    'Poznat/a sam po fadu i gradu Portu.'
+                    'Poznata sam po muzici koja se zove fado.',
+                    'Moja prestonica je Lisabon.'
                 ],
                 prihvaceni: ['Portugal']
             },
@@ -1590,7 +1589,7 @@ const KVIZ_RUNDE = [
                 uputstvo: 'Pogađaj odmah ili sačekaj sledeći trag.', trajanjeMs: 33000,
                 tragovi: [
                     'Ja sam drvo sa veoma širokim stablom.',
-                    'Prepoznatljiv/a sam za savane Afrike i Madagaskar.',
+                    'Neke moje vrste rastu samo na Madagaskaru.',
                     'U svom stablu mogu da skladištim velike količine vode.'
                 ],
                 prihvaceni: ['Baobab']
@@ -1601,8 +1600,8 @@ const KVIZ_RUNDE = [
                 uputstvo: 'Pogađaj odmah ili sačekaj sledeći trag.', trajanjeMs: 33000,
                 tragovi: [
                     'Nalazim se blizu Napulja u Italiji.',
-                    'Moja velika erupcija u prvom veku zatrpala je Pompeju.',
-                    'Ja sam jedan od najpoznatijih aktivnih vulkana Evrope.'
+                    'Moja erupcija 79. godine zatrpala je Pompeju.',
+                    'Nadvisujem Napuljski zaliv.'
                 ],
                 prihvaceni: ['Vezuv', 'Vesuvius']
             },
@@ -1646,7 +1645,7 @@ const KVIZ_RUNDE = [
                 tragovi: [
                     'Nalazim se u Julijskim Alpima.',
                     'Najviši sam vrh Slovenije.',
-                    'Moje ime znači da imam tri glave ili vrha.'
+                    'Moj obris je na grbu Slovenije.'
                 ],
                 prihvaceni: ['Triglav']
             },
@@ -1678,8 +1677,8 @@ const KVIZ_RUNDE = [
                 uputstvo: 'Pogađaj odmah ili sačekaj sledeći trag.', trajanjeMs: 33000,
                 tragovi: [
                     'Nalazim se na jugoistočnoj obali Australije.',
-                    'Poznat sam po zgradi opere i lučkom mostu.',
-                    'Najveći sam grad Australije, ali nisam njen glavni grad.'
+                    'Poznat sam po zgradi opere čiji krov podseća na jedra.',
+                    'Glavni sam grad australijske savezne države Novi Južni Vels.'
                 ],
                 prihvaceni: ['Sidnej', 'Sydney']
             },
@@ -1723,7 +1722,7 @@ const KVIZ_RUNDE = [
                 tragovi: [
                     'Nalazim se oko Južnog pola.',
                     'Najhladniji sam kontinent na Zemlji.',
-                    'Prekriven/a sam ogromnim ledenim pokrivačem.'
+                    'Led prekriva gotovo celu moju površinu.'
                 ],
                 prihvaceni: ['Antarktik', 'Antarktika', 'Antarctica']
             },
@@ -1744,7 +1743,7 @@ const KVIZ_RUNDE = [
                 uputstvo: 'Pogađaj odmah ili sačekaj sledeći trag.', trajanjeMs: 33000,
                 tragovi: [
                     'Nastajem u Sloveniji, spajanjem dve reke.',
-                    'Protičem kroz Zagreb i čini deo granice Srbije i Bosne i Hercegovine.',
+                    'Protičem kroz Zagreb i uz obale Sremske Mitrovice.',
                     'U Beogradu se ulivam u Dunav.'
                 ],
                 prihvaceni: ['Sava']
@@ -1755,8 +1754,8 @@ const KVIZ_RUNDE = [
                 uputstvo: 'Pogađaj odmah ili sačekaj sledeći trag.', trajanjeMs: 33000,
                 tragovi: [
                     'Nalazim se u istočnoj Africi.',
-                    'Najviša sam planina Afrike i ugasli vulkan.',
-                    'Nalazim se u Tanzaniji.'
+                    'Imam tri vulkanske kupe. Najviša se zove Kibo.',
+                    'Najviša sam planina Afrike i nalazim se u Tanzaniji.'
                 ],
                 prihvaceni: ['Kilimandžaro', 'Kilimanjaro']
             },
@@ -1766,7 +1765,7 @@ const KVIZ_RUNDE = [
                 uputstvo: 'Pogađaj odmah ili sačekaj sledeći trag.', trajanjeMs: 33000,
                 tragovi: [
                     'Protičem kroz severni deo Južne Amerike.',
-                    'Velikim delom činim granicu Venecuele i Kolumbije.',
+                    'Delom svog toka razdvajam Venecuelu i Kolumbiju.',
                     'Ulivam se u Atlantski okean.'
                 ],
                 prihvaceni: ['Orinoko', 'Orinoco']
@@ -1777,8 +1776,8 @@ const KVIZ_RUNDE = [
                 uputstvo: 'Pogađaj odmah ili sačekaj sledeći trag.', trajanjeMs: 33000,
                 tragovi: [
                     'Ja sam ostrvska država u jugozapadnom Tihom okeanu.',
-                    'Moj najveći grad je Auckland, a glavni grad Velington.',
-                    'Prepoznatljiv/a sam po ptici kivi i maorskoj kulturi.'
+                    'Moj najveći grad je Okland.',
+                    'Moja prestonica je Velington, a jedan od mojih simbola je ptica kivi.'
                 ],
                 prihvaceni: ['Novi Zeland', 'New Zealand']
             },
@@ -1831,7 +1830,7 @@ const KVIZ_RUNDE = [
                 pitanje: 'Pogodi geografski pojam što ranije.',
                 uputstvo: 'Pogađaj odmah ili sačekaj sledeći trag.', trajanjeMs: 33000,
                 tragovi: [
-                    'Ja pokrivam više površine od bilo kog drugog okeana.',
+                    'U meni se nalazi Marijanski rov.',
                     'Nalazim se između Azije i Australije na zapadu, te Amerika na istoku.',
                     'Najveći sam okean na Zemlji.'
                 ],
@@ -1855,7 +1854,7 @@ const KVIZ_RUNDE = [
                 tragovi: [
                     'Ja sam veliko ostrvo uz jugoistočnu obalu Afrike.',
                     'Od afričkog kopna odvaja me Mozambički moreuz.',
-                    'Poznat/a sam po lemurima i baobabima.'
+                    'Na meni žive lemuri i rastu baobabi.'
                 ],
                 prihvaceni: ['Madagaskar', 'Madagascar']
             }
@@ -1870,9 +1869,9 @@ const KVIZ_RUNDE = [
         pitanja: [
             {
                 id: 'pariz', kategorija: 'GRADOVI', tezina: 3,
-                pitanje: 'Koji grad predstavljaju emodžiji?',
+                pitanje: 'Koju prestonicu na Seni predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv grada.', trajanjeMs: 28000,
-                emoji: '🗼  🥐  🎨', prihvaceni: ['Pariz', 'Paris'], resenje: 'Pariz', poeni: 3
+                emoji: '🥐  🎨  🇫🇷', prihvaceni: ['Pariz', 'Paris'], resenje: 'Pariz', poeni: 3
             },
             {
                 id: 'australija', kategorija: 'DRŽAVE I ŽIVOTINJE', tezina: 3,
@@ -1894,13 +1893,13 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'dunav', kategorija: 'REKE',
-                pitanje: 'Koju reku predstavljaju emodžiji?',
+                pitanje: 'Koja reka protiče kroz Beč, Budimpeštu i Beograd?',
                 uputstvo: 'Upiši naziv reke.', trajanjeMs: 28000,
-                emoji: '🇷🇸  🏰  🚢', prihvaceni: ['Dunav', 'Danube'], resenje: 'Dunav', poeni: 3
+                emoji: '🇦🇹  🇭🇺  🇷🇸  🚢', prihvaceni: ['Dunav', 'Danube'], resenje: 'Dunav', poeni: 3
             },
             {
                 id: 'kopaonik', kategorija: 'PLANINE',
-                pitanje: 'Koju planinu predstavljaju emodžiji?',
+                pitanje: 'Na kojoj se planini nalazi Pančićev vrh?',
                 uputstvo: 'Upiši naziv planine.', trajanjeMs: 28000,
                 emoji: '🏔️  🎿  🇷🇸', prihvaceni: ['Kopaonik'], resenje: 'Kopaonik', poeni: 3
             },
@@ -1918,7 +1917,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'rim', kategorija: 'GRADOVI', tezina: 3,
-                pitanje: 'Koji grad predstavljaju emodžiji?',
+                pitanje: 'Koji grad prepoznaješ po Koloseumu?',
                 uputstvo: 'Upiši naziv grada.', trajanjeMs: 28000,
                 emoji: '🏛️  🍕  🇮🇹', prihvaceni: ['Rim', 'Rome'], resenje: 'Rim', poeni: 3
             },
@@ -1930,7 +1929,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'tokio', kategorija: 'GRADOVI', tezina: 3,
-                pitanje: 'Koji grad predstavljaju emodžiji?',
+                pitanje: 'Koja je prestonica države prikazane zastavom?',
                 uputstvo: 'Upiši naziv grada.', trajanjeMs: 28000,
                 emoji: '🍣  🚄  🇯🇵', prihvaceni: ['Tokio', 'Tokyo'], resenje: 'Tokio', poeni: 3
             },
@@ -1942,19 +1941,19 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'sahara', kategorija: 'PRIRODNA GEOGRAFIJA',
-                pitanje: 'Koji geografski pojam predstavljaju emodžiji?',
+                pitanje: 'Koja je najveća topla pustinja na svetu?',
                 uputstvo: 'Upiši naziv pojma.', trajanjeMs: 28000,
                 emoji: '🐪  ☀️  🏜️', prihvaceni: ['Sahara'], resenje: 'Sahara', poeni: 3
             },
             {
                 id: 'nil', kategorija: 'REKE',
-                pitanje: 'Koju reku predstavljaju emodžiji?',
+                pitanje: 'Koja reka protiče kroz glavni grad prikazane države?',
                 uputstvo: 'Upiši naziv reke.', trajanjeMs: 28000,
                 emoji: '🏜️  🇪🇬  🚣', prihvaceni: ['Nil', 'Nile'], resenje: 'Nil', poeni: 3
             },
             {
                 id: 'everest', kategorija: 'PLANINE',
-                pitanje: 'Koju planinu predstavljaju emodžiji?',
+                pitanje: 'Koji je najviši vrh na granici Nepala i Kine?',
                 uputstvo: 'Upiši naziv planine.', trajanjeMs: 28000,
                 emoji: '🏔️  🧗  🇳🇵', prihvaceni: ['Everest', 'Mont Everest', 'Mount Everest'], resenje: 'Everest', poeni: 3
             },
@@ -1990,15 +1989,15 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'alpi', kategorija: 'PLANINE',
-                pitanje: 'Koji planinski masiv predstavljaju emodžiji?',
+                pitanje: 'Koji planinski venac se pruža kroz Švajcarsku i Austriju?',
                 uputstvo: 'Upiši naziv planine ili masiva.', trajanjeMs: 28000,
                 emoji: '🏔️  🎿  🇨🇭', prihvaceni: ['Alpi', 'Alps'], resenje: 'Alpi', poeni: 3
             },
             {
                 id: 'sava', kategorija: 'REKE',
-                pitanje: 'Koju reku predstavljaju emodžiji?',
+                pitanje: 'Koja reka protiče kroz Zagreb i uliva se u Dunav u Beogradu?',
                 uputstvo: 'Upiši naziv reke.', trajanjeMs: 28000,
-                emoji: '🇷🇸  🌉  🚣', prihvaceni: ['Sava'], resenje: 'Sava', poeni: 3
+                emoji: '🇸🇮  🇭🇷  🇷🇸  🌉', prihvaceni: ['Sava'], resenje: 'Sava', poeni: 3
             },
             {
                 id: 'maslina', kategorija: 'BILJKE',
@@ -2020,15 +2019,15 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'kairo', kategorija: 'GRADOVI', tezina: 3,
-                pitanje: 'Koji grad predstavljaju emodžiji?',
+                pitanje: 'Koji se glavni grad nalazi u blizini piramida u Gizi?',
                 uputstvo: 'Upiši naziv grada.', trajanjeMs: 28000,
                 emoji: '🐪  🔺  🇪🇬', prihvaceni: ['Kairo', 'Cairo'], resenje: 'Kairo', poeni: 3
             },
             {
                 id: 'nijagarini-slapovi', kategorija: 'PRIRODNA GEOGRAFIJA',
-                pitanje: 'Koji prirodni fenomen predstavljaju emodžiji?',
+                pitanje: 'Koji se poznati vodopadi nalaze na granici Kanade i SAD?',
                 uputstvo: 'Upiši naziv pojma.', trajanjeMs: 28000,
-                emoji: '💦  🍁  🇨🇦', prihvaceni: ['Nijagarini slapovi', 'Nijagara', 'Niagara Falls'], resenje: 'Nijagarini slapovi', poeni: 3
+                emoji: '💦  🍁  🇨🇦', prihvaceni: ['Nijagarini slapovi', 'Nijagarini vodopadi', 'Nijagara', 'Niagara Falls'], resenje: 'Nijagarini slapovi', poeni: 3
             },
             {
                 id: 'meksiko', kategorija: 'DRŽAVE', tezina: 3,
@@ -2040,7 +2039,7 @@ const KVIZ_RUNDE = [
                 id: 'juzna-afrika', kategorija: 'DRŽAVE', tezina: 3,
                 pitanje: 'Koju državu predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv države.', trajanjeMs: 28000,
-                emoji: '🦁  ⛰️  🇿🇦', prihvaceni: ['Južna Afrika', 'South Africa'], resenje: 'Južna Afrika', poeni: 3
+                emoji: '🦁  ⛰️  🇿🇦', prihvaceni: ['Južna Afrika', 'Južnoafrička Republika', 'JAR', 'South Africa'], resenje: 'Južna Afrika', poeni: 3
             },
             {
                 id: 'peru', kategorija: 'DRŽAVE', tezina: 3,
@@ -2056,13 +2055,13 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'amazon', kategorija: 'REKE',
-                pitanje: 'Koju reku predstavljaju emodžiji?',
+                pitanje: 'Koja reka u Brazilu ima najveći prosečan protok na svetu?',
                 uputstvo: 'Upiši naziv reke.', trajanjeMs: 28000,
                 emoji: '🌿  🐬  🇧🇷', prihvaceni: ['Amazon', 'Amazonka'], resenje: 'Amazon', poeni: 3
             },
             {
                 id: 'kilimandzaro', kategorija: 'PLANINE',
-                pitanje: 'Koju planinu predstavljaju emodžiji?',
+                pitanje: 'Koja je najviša planina prikazane države?',
                 uputstvo: 'Upiši naziv planine.', trajanjeMs: 28000,
                 emoji: '🏔️  🌍  🇹🇿', prihvaceni: ['Kilimandžaro', 'Kilimanjaro'], resenje: 'Kilimandžaro', poeni: 3
             },
@@ -2080,9 +2079,9 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'mapa', kategorija: 'PREDMETI',
-                pitanje: 'Koji predmet predstavljaju emodžiji?',
+                pitanje: 'Kako se zove prikaz terena na ravnoj podlozi koji koristiš uz kompas?',
                 uputstvo: 'Upiši naziv predmeta.', trajanjeMs: 28000,
-                emoji: '🗺️  📍  🧭', prihvaceni: ['Mapa', 'Map'], resenje: 'Mapa', poeni: 3
+                emoji: '🗺️  📍  🧭', prihvaceni: ['Mapa', 'Karta', 'Geografska karta', 'Map'], resenje: 'Mapa', poeni: 3
             },
             {
                 id: 'antarktik', kategorija: 'PRIRODNA GEOGRAFIJA',
@@ -2102,133 +2101,133 @@ const KVIZ_RUNDE = [
             {
                 id: 'pariz', kategorija: 'GRADOVI · FRANCUSKA',
                 pitanje: 'Postavi pin što bliže Parizu.',
-                uputstvo: 'Klikni na nemu kartu Francuske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Francuske i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'francuska', grad: 'Pariz', cilj: { x: 50.48, y: 28.62 }
             },
             {
                 id: 'kopaonik', kategorija: 'PLANINE · SRBIJA',
                 pitanje: 'Postavi pin što bliže Kopaoniku.',
-                uputstvo: 'Klikni na nemu kartu Srbije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Srbije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'srbija', grad: 'Kopaonik', cilj: { x: 48.9, y: 63.38 }
             },
             {
                 id: 'rim', kategorija: 'GRADOVI · ITALIJA',
                 pitanje: 'Postavi pin što bliže Rimu.',
-                uputstvo: 'Klikni na nemu kartu Italije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Italije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'italija', grad: 'Rim', cilj: { x: 49.8, y: 45.8 }
             },
             {
                 id: 'lion', kategorija: 'GRADOVI · FRANCUSKA',
                 pitanje: 'Postavi pin što bliže Lionu.',
-                uputstvo: 'Klikni na nemu kartu Francuske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Francuske i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'francuska', grad: 'Lion', cilj: { x: 59.1, y: 53.4 }
             },
             {
                 id: 'marsej', kategorija: 'GRADOVI · FRANCUSKA',
                 pitanje: 'Postavi pin što bliže Marseju.',
-                uputstvo: 'Klikni na nemu kartu Francuske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Francuske i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'francuska', grad: 'Marsej', cilj: { x: 60.9, y: 72.9 }
             },
             {
                 id: 'bordo', kategorija: 'GRADOVI · FRANCUSKA',
                 pitanje: 'Postavi pin što bliže Bordou.',
-                uputstvo: 'Klikni na nemu kartu Francuske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Francuske i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'francuska', grad: 'Bordo', cilj: { x: 41.0, y: 60.7 }
             },
             {
                 id: 'strasbur', kategorija: 'GRADOVI · FRANCUSKA',
                 pitanje: 'Postavi pin što bliže Strazburu.',
-                uputstvo: 'Klikni na nemu kartu Francuske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Francuske i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'francuska', grad: 'Strazbur', cilj: { x: 68.8, y: 30.7 }
             },
             {
                 id: 'beograd', kategorija: 'GRADOVI · SRBIJA',
                 pitanje: 'Postavi pin što bliže Beogradu.',
-                uputstvo: 'Klikni na nemu kartu Srbije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Srbije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'srbija', grad: 'Beograd', cilj: { x: 45.87, y: 36.28 }
             },
             {
                 id: 'novi-sad', kategorija: 'GRADOVI · SRBIJA',
                 pitanje: 'Postavi pin što bliže Novom Sadu.',
-                uputstvo: 'Klikni na nemu kartu Srbije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Srbije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'srbija', grad: 'Novi Sad', cilj: { x: 40.48, y: 27.62 }
             },
             {
                 id: 'nis', kategorija: 'GRADOVI · SRBIJA',
                 pitanje: 'Postavi pin što bliže Nišu.',
-                uputstvo: 'Klikni na nemu kartu Srbije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Srbije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'srbija', grad: 'Niš', cilj: { x: 58.36, y: 62.73 }
             },
             {
                 id: 'kragujevac', kategorija: 'GRADOVI · SRBIJA',
                 pitanje: 'Postavi pin što bliže Kragujevcu.',
-                uputstvo: 'Klikni na nemu kartu Srbije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Srbije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'srbija', grad: 'Kragujevac', cilj: { x: 49.87, y: 50.24 }
             },
             {
                 id: 'milano', kategorija: 'GRADOVI · ITALIJA',
                 pitanje: 'Postavi pin što bliže Milanu.',
-                uputstvo: 'Klikni na nemu kartu Italije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Italije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'italija', grad: 'Milano', cilj: { x: 39.5, y: 16.3 }
             },
             {
                 id: 'napulj', kategorija: 'GRADOVI · ITALIJA',
                 pitanje: 'Postavi pin što bliže Napulju.',
-                uputstvo: 'Klikni na nemu kartu Italije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
-                mapa: 'italija', grad: 'Napulj', cilj: { x: 55.5, y: 53.71 }
+                uputstvo: 'Izaberi mesto na karti Italije i potvrdi položaj pina.', trajanjeMs: 40000,
+                mapa: 'italija', grad: 'Napulj', cilj: { x: 55.5, y: 53.35 }
             },
             {
                 id: 'tuluz', kategorija: 'GRADOVI · FRANCUSKA',
                 pitanje: 'Postavi pin što bliže Tuluzu.',
-                uputstvo: 'Klikni na nemu kartu Francuske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Francuske i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'francuska', grad: 'Tuluz', cilj: { x: 47.44, y: 70.7 }
             },
             {
                 id: 'nantes', kategorija: 'GRADOVI · FRANCUSKA',
                 pitanje: 'Postavi pin što bliže Nantu.',
-                uputstvo: 'Klikni na nemu kartu Francuske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Francuske i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'francuska', grad: 'Nant', cilj: { x: 37.43, y: 41.76 }
             },
             {
                 id: 'lil', kategorija: 'GRADOVI · FRANCUSKA',
                 pitanje: 'Postavi pin što bliže Lilu.',
-                uputstvo: 'Klikni na nemu kartu Francuske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Francuske i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'francuska', grad: 'Lil', cilj: { x: 52.84, y: 14.42 }
             },
             {
                 id: 'nica', kategorija: 'GRADOVI · FRANCUSKA',
                 pitanje: 'Postavi pin što bliže Nici.',
-                uputstvo: 'Klikni na nemu kartu Francuske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
-                mapa: 'francuska', grad: 'Nica', cilj: { x: 66.9, y: 72.1 }
+                uputstvo: 'Izaberi mesto na karti Francuske i potvrdi položaj pina.', trajanjeMs: 40000,
+                mapa: 'francuska', grad: 'Nica', cilj: { x: 66.9, y: 71.85 }
             },
             {
                 id: 'torino', kategorija: 'GRADOVI · ITALIJA',
                 pitanje: 'Postavi pin što bliže Torinu.',
-                uputstvo: 'Klikni na nemu kartu Italije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Italije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'italija', grad: 'Torino', cilj: { x: 34.74, y: 19.47 }
             },
             {
                 id: 'venecija', kategorija: 'GRADOVI · ITALIJA',
                 pitanje: 'Postavi pin što bliže Veneciji.',
-                uputstvo: 'Klikni na nemu kartu Italije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Italije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'italija', grad: 'Venecija', cilj: { x: 49.23, y: 16.45 }
             },
             {
                 id: 'bolonja', kategorija: 'GRADOVI · ITALIJA',
                 pitanje: 'Postavi pin što bliže Bolonji.',
-                uputstvo: 'Klikni na nemu kartu Italije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Italije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'italija', grad: 'Bolonja', cilj: { x: 46.18, y: 24.27 }
             },
             {
                 id: 'palermo', kategorija: 'GRADOVI · ITALIJA',
                 pitanje: 'Postavi pin što bliže Palermu.',
-                uputstvo: 'Klikni na nemu kartu Italije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
-                mapa: 'italija', grad: 'Palermo', cilj: { x: 52.7, y: 77.1 }
+                uputstvo: 'Izaberi mesto na karti Italije i potvrdi položaj pina.', trajanjeMs: 40000,
+                mapa: 'italija', grad: 'Palermo', cilj: { x: 52.7, y: 71.9 }
             },
             {
                 id: 'pristina', kategorija: 'GRADOVI · SRBIJA',
                 pitanje: 'Postavi pin što bliže Prištini.',
-                uputstvo: 'Klikni na nemu kartu Srbije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Srbije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'srbija', grad: 'Priština', cilj: { x: 52.02, y: 74.6 }
             },
             {
@@ -2240,68 +2239,68 @@ const KVIZ_RUNDE = [
             {
                 id: 'lisabon-evropa', kategorija: 'GRADOVI · PORTUGAL',
                 pitanje: 'Postavi pin što bliže Lisabonu.',
-                uputstvo: 'Klikni na nemu kartu Portugala i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Portugala i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'portugal', grad: 'Lisabon', cilj: { x: 40.21, y: 64.01 }
             },
             {
                 id: 'madrid-evropa', kategorija: 'GRADOVI · ŠPANIJA',
                 pitanje: 'Postavi pin što bliže Madridu.',
-                uputstvo: 'Klikni na nemu kartu Španije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Španije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'spanija', grad: 'Madrid', cilj: { x: 44.39, y: 42.29 }
             },
             {
                 id: 'dablin-evropa', kategorija: 'GRADOVI · IRSKA',
                 pitanje: 'Postavi pin što bliže Dablinu.',
-                uputstvo: 'Klikni na nemu kartu Irske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Irske i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'irska', grad: 'Dablin', cilj: { x: 65.28, y: 52.34 }
             },
             {
                 id: 'london-evropa', kategorija: 'GRADOVI · UJEDINJENO KRALJEVSTVO',
                 pitanje: 'Postavi pin što bliže Londonu.',
-                uputstvo: 'Klikni na nemu kartu Ujedinjenog Kraljevstva i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Ujedinjenog Kraljevstva i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'ujedinjeno-kraljevstvo', grad: 'London', cilj: { x: 58.70, y: 80.55 }
             },
             {
-                id: 'pariz-evropa', kategorija: 'GRADOVI · FRANCUSKA',
-                pitanje: 'Postavi pin što bliže Parizu.',
-                uputstvo: 'Klikni na nemu kartu Francuske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
-                mapa: 'francuska', grad: 'Pariz', cilj: { x: 50.48, y: 28.62 }
+                id: 'sombor', kategorija: 'GRADOVI · SRBIJA',
+                pitanje: 'Postavi pin što bliže Somboru.',
+                uputstvo: 'Izaberi mesto na karti Srbije i potvrdi položaj pina.', trajanjeMs: 40000,
+                mapa: 'srbija', grad: 'Sombor', cilj: { x: 34.24, y: 18.01 }
             },
             {
                 id: 'berlin-nemacka', kategorija: 'GRADOVI · NEMAČKA',
                 pitanje: 'Postavi pin što bliže Berlinu.',
-                uputstvo: 'Klikni na nemu kartu Nemačke i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Nemačke i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'nemacka', grad: 'Berlin', cilj: { x: 62.19, y: 37.26 }
             },
             {
                 id: 'prag-evropa', kategorija: 'GRADOVI · ČEŠKA',
                 pitanje: 'Postavi pin što bliže Pragu.',
-                uputstvo: 'Klikni na nemu kartu Češke i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Češke i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'ceska', grad: 'Prag', cilj: { x: 38.30, y: 42.50 }
             },
             {
                 id: 'budimpesta-evropa', kategorija: 'GRADOVI · MAĐARSKA',
                 pitanje: 'Postavi pin što bliže Budimpešti.',
-                uputstvo: 'Klikni na nemu kartu Mađarske i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Mađarske i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'madjarska', grad: 'Budimpešta', cilj: { x: 44.90, y: 41.18 }
             },
             {
                 id: 'atina-grcka', kategorija: 'GRADOVI · GRČKA',
                 pitanje: 'Postavi pin što bliže Atini.',
-                uputstvo: 'Klikni na nemu kartu Grčke i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Grčke i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'grcka', grad: 'Atina', cilj: { x: 48.81, y: 54.53 }
             },
             {
                 id: 'bukurest-evropa', kategorija: 'GRADOVI · RUMUNIJA',
                 pitanje: 'Postavi pin što bliže Bukureštu.',
-                uputstvo: 'Klikni na nemu kartu Rumunije i zaključaš pin kada si siguran/na.', trajanjeMs: 40000,
+                uputstvo: 'Izaberi mesto na karti Rumunije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'rumunija', grad: 'Bukurešt', cilj: { x: 58.70, y: 77.89 }
             }
         ]
     }
 ];
 
-// Proširena baza: po dvadeset novih zadataka za svaku od sedam rundi.
+// Pomoćne funkcije za dopune svih sedam rundi.
 const napraviKvizTrojku = (id, kategorija, pitanje, prihvaceni) => ({
     id, kategorija, pitanje,
     uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.',
@@ -2333,34 +2332,217 @@ const napraviKvizEmoji = (id, kategorija, pitanje, emoji, resenje, prihvaceni = 
 });
 const napraviKvizPikado = (id, kategorija, grad, mapa, cilj) => ({
     id, kategorija, grad, mapa, cilj,
-    pitanje: `Postavi pin što bliže ${grad}.`,
-    uputstvo: 'Klikni na nemu kartu i zaključaš pin kada si siguran/na.', trajanjeMs: 40000
+    pitanje: `Gde se na karti nalazi ${grad}?`,
+    uputstvo: 'Izaberi mesto na karti i potvrdi položaj pina.', trajanjeMs: 40000
 });
+
+function regionalnaTrojka(id, drzava, slovo, gradovi) {
+    const odgovori = Array.from(gradovi).filter(grad => grad.startsWith(slovo))
+        .map(grad => BazaPodataka.nazivGradaZaPrikaz(grad, slovo));
+    return {
+        ...napraviKvizTrojku(id, 'GRADOVI ' + drzava.toUpperCase(), `Navedi tri grada ${drzava} na slovo ${slovo}.`, odgovori),
+        ogranicenaKategorija: 'grad'
+    };
+}
 
 const KVIZ_DODATNA_PITANJA = {
     'brzopotezne-trojke': [
+        {
+            ...napraviKvizTrojku('priroda-jezera-b', 'ALPSKA I DINARSKA JEZERA', 'Navedi tri jezera na slovo B. Jedno je kod Bleda, drugo prima Savicu, a treće je u prašumi na Bjelasici.', ['Bledsko jezero', 'Bohinjsko jezero', 'Biogradsko jezero']),
+            varijante: { Bledsko: 'Bledsko jezero', Bled: 'Bledsko jezero', Blejsko: 'Bledsko jezero', 'Blejsko jezero': 'Bledsko jezero', Bohinjsko: 'Bohinjsko jezero', Bohinj: 'Bohinjsko jezero', Biogradsko: 'Biogradsko jezero' }
+        },
+        {
+            ...napraviKvizTrojku('priroda-jezera-p', 'JEZERA BALKANA', 'Navedi tri jezera na slovo P. Iz jednog ističe Lim, drugo je iza brane Mratinje, a treće dele Severna Makedonija, Albanija i Grčka.', ['Plavsko jezero', 'Pivsko jezero', 'Prespansko jezero']),
+            varijante: { Plavsko: 'Plavsko jezero', Pivsko: 'Pivsko jezero', Prespansko: 'Prespansko jezero', Prespa: 'Prespansko jezero', 'Veliko Prespansko jezero': 'Prespansko jezero' }
+        },
+        {
+            ...napraviKvizTrojku('priroda-ostrva-k', 'JADRANSKA OSTRVA', 'Navedi tri ostrva na slovo K. Na jednom je Punat, na drugom Vela Luka, a treće je najveće u Kornatima.', ['Krk', 'Korčula', 'Kornat']),
+            bezIspravke: ['Kornati']
+        },
+        {
+            ...napraviKvizTrojku('priroda-reke-s', 'REKE SLOVENIJE', 'Navedi tri reke na slovo S koje teku kroz Sloveniju. Jedna teče i kroz Zagreb, druga kroz Celje, a treća pored Bovca.', ['Sava', 'Savinja', 'Soča']),
+            ogranicenaKategorija: 'reka'
+        },
+        {
+            ...napraviKvizTrojku('priroda-reke-m', 'REKE REGIONA', 'Navedi tri reke na slovo M. Jedna teče kroz Sarajevo, druga kroz Podgoricu, a treća je pritoka Drave severno od Međimurja.', ['Miljacka', 'Morača', 'Mura']),
+            ogranicenaKategorija: 'reka'
+        },
+        regionalnaTrojka('region-bih-b', 'Bosne i Hercegovine', 'B', BazaPodataka.gradoviSaStatusomGradaUBosniIHercegovini),
+        regionalnaTrojka('region-hr-v', 'Hrvatske', 'V', BazaPodataka.gradoviSaStatusomGradaUHrvatskoj),
+        regionalnaTrojka('region-cg-b', 'Crne Gore', 'B', BazaPodataka.gradoviCrneGore),
+        regionalnaTrojka('region-si-k', 'Slovenije', 'K', BazaPodataka.gradoviSaStatusomGradaUSloveniji),
+        regionalnaTrojka('region-mk-k', 'Severne Makedonije', 'K', BazaPodataka.gradoviSeverneMakedonije),
+        napraviKvizTrojku('srbija-sedista-k', 'GRADOVI SRBIJE', 'Navedi tri grada na slovo K koja su sedišta Šumadijskog, Raškog i Rasinskog okruga.', ['Kragujevac', 'Kraljevo', 'Kruševac']),
+        napraviKvizTrojku('srbija-sedista-p', 'GRADOVI SRBIJE', 'Navedi tri grada na slovo P koja su sedišta Južnobanatskog, Braničevskog i Topličkog okruga.', ['Pančevo', 'Požarevac', 'Prokuplje']),
+        napraviKvizTrojku('srbija-dunav-t', 'PRITOKE DUNAVA', 'Navedi tri pritoke Dunava na slovo T koje se u njega ulivaju u Srbiji ili na njenoj granici.', ['Tisa', 'Tamiš', 'Timok']),
+        napraviKvizTrojku('srbija-planine-r', 'PLANINE SRBIJE', 'Navedi tri planine na slovo R. Tragovi su vrh Šiljak, Cvijićev vrh i Đavolja varoš.', ['Rtanj', 'Rudnik', 'Radan']),
+        {
+            ...napraviKvizTrojku('srbija-pecine-r', 'PEĆINE', 'Navedi tri pećine na slovo R, po jednu iz okoline Majdanpeka, Despotovca i Aranđelovca.', ['Rajkova pećina', 'Resavska pećina', 'Risovačka pećina']),
+            varijante: { Rajkova: 'Rajkova pećina', Resavska: 'Resavska pećina', Risovačka: 'Risovačka pećina', Risovača: 'Risovačka pećina' }
+        },
+        napraviKvizTrojku('gradovi-c-kvacica', 'GRADOVI', 'Napiši tri različita grada na slovo Č.', ['Čačak', 'Čapljina', 'Čakovec', 'Čabar', 'Čikago']),
+        napraviKvizTrojku('reke-b', 'REKE', 'Napiši tri različite reke na slovo B.', ['Begej', 'Beli Timok', 'Beli Drim', 'Bosna', 'Bojana', 'Bregalnica']),
+        napraviKvizTrojku('planine-r', 'PLANINE', 'Napiši tri različite planine na slovo R.', ['Rtanj', 'Rudnik', 'Radan', 'Rogozna', 'Romanija']),
+        napraviKvizTrojku('biljke-h', 'BILJKE', 'Napiši tri različite biljke na slovo H.', ['Hrast', 'Heljda', 'Hmelj', 'Hajdučka trava', 'Hibiskus']),
+        napraviKvizTrojku('zivotinje-j', 'ŽIVOTINJE', 'Napiši tri različite životinje na slovo J.', ['Jež', 'Jazavac', 'Jelen', 'Jarebica', 'Jastreb', 'Jegulja']),
         napraviKvizTrojku('plus-gradovi-r', 'GRADOVI', 'Napiši tačno tri grada na slovo R.', ['Rim', 'Rabat', 'Riga', 'Rijeka', 'Roterdam', 'Rodos']),
         napraviKvizTrojku('plus-gradovi-l', 'GRADOVI', 'Napiši tačno tri grada na slovo L.', ['London', 'Lisabon', 'Lima', 'Lion', 'Lagos', 'Los Anđeles']),
         napraviKvizTrojku('plus-drzave-i', 'DRŽAVE', 'Napiši tačno tri države na slovo I.', ['Indija', 'Indonezija', 'Irak', 'Iran', 'Irska', 'Island', 'Izrael', 'Italija']),
         napraviKvizTrojku('plus-drzave-t', 'DRŽAVE', 'Napiši tačno tri države na slovo T.', ['Tadžikistan', 'Tajland', 'Tanzanija', 'Togo', 'Tonga', 'Tunis', 'Turska', 'Turkmenistan']),
-        napraviKvizTrojku('plus-reke-s', 'REKE', 'Napiši tačno tri reke na slovo S.', ['Sava', 'Sena', 'San', 'Sutlej', 'Salvin']),
+        napraviKvizTrojku('plus-reke-s', 'REKE', 'Napiši tačno tri reke na slovo S.', ['Sava', 'Sena', 'San', 'Sutla', 'Spreča']),
         napraviKvizTrojku('plus-reke-k', 'REKE', 'Napiši tačno tri reke na slovo K.', ['Kolorado', 'Kongo', 'Kura', 'Kuban', 'Kaveri']),
         napraviKvizTrojku('plus-reke-v', 'REKE', 'Napiši tačno tri reke na slovo V.', ['Vardar', 'Visla', 'Volga', 'Vrbas', 'Vltava']),
         napraviKvizTrojku('plus-planine-p', 'PLANINE', 'Napiši tačno tri planine ili planinska masiva na slovo P.', ['Pamir', 'Pind', 'Pirineji', 'Prokletije']),
-        napraviKvizTrojku('plus-planine-h', 'PLANINE', 'Napiši tačno tri planine ili planinska masiva na slovo H.', ['Himalaji', 'Hindu Kuš', 'Hekla', 'Hercinidi']),
+        napraviKvizTrojku('plus-planine-h', 'PLANINE', 'Napiši tačno tri planine ili planinska masiva na slovo H.', ['Himalaji', 'Hindu Kuš', 'Hekla', 'Homoljske planine']),
         napraviKvizTrojku('plus-biljke-l', 'BILJKE', 'Napiši tačno tri biljke na slovo L.', ['Lavanda', 'Limun', 'Lešnik', 'Lipa', 'Lala']),
         napraviKvizTrojku('plus-biljke-k', 'BILJKE', 'Napiši tačno tri biljke na slovo K.', ['Kamilica', 'Kesten', 'Kukuruz', 'Kupus', 'Krompir']),
         napraviKvizTrojku('plus-zivotinje-m', 'ŽIVOTINJE', 'Napiši tačno tri životinje na slovo M.', ['Medved', 'Majmun', 'Meduza', 'Miš', 'Morski pas']),
         napraviKvizTrojku('plus-zivotinje-v', 'ŽIVOTINJE', 'Napiši tačno tri životinje na slovo V.', ['Vuk', 'Vidra', 'Veverica', 'Vrana', 'Vombat']),
         napraviKvizTrojku('plus-zivotinje-d', 'ŽIVOTINJE', 'Napiši tačno tri životinje na slovo D.', ['Dabar', 'Delfin', 'Divlja svinja', 'Divokoza', 'Detlić']),
-        napraviKvizTrojku('plus-predmeti-r', 'PREDMETI', 'Napiši tačno tri predmeta na slovo R.', ['Ranac', 'Ravnalo', 'Radio', 'Računar', 'Rukavice']),
+        napraviKvizTrojku('plus-predmeti-r', 'PREDMETI', 'Napiši tačno tri predmeta na slovo R.', ['Ranac', 'Reket', 'Radio', 'Računar', 'Rukavice']),
         napraviKvizTrojku('plus-predmeti-l', 'PREDMETI', 'Napiši tačno tri predmeta na slovo L.', ['Lampa', 'Laptop', 'Lenjir', 'Lopta', 'Lupa']),
         napraviKvizTrojku('plus-predmeti-p', 'PREDMETI', 'Napiši tačno tri predmeta na slovo P.', ['Papir', 'Pernica', 'Peškir', 'Punjač', 'Pribor']),
-        napraviKvizTrojku('plus-ostrva-b', 'OSTRVA', 'Napiši tačno tri ostrva na slovo B.', ['Bali', 'Barbados', 'Brač', 'Borneo']),
-        napraviKvizTrojku('plus-pustinje-s', 'PUSTINJE', 'Napiši tačno tri pustinje na slovo S.', ['Sahara', 'Sonora', 'Sirijska pustinja']),
-        napraviKvizTrojku('plus-jezera-v', 'JEZERA', 'Napiši tačno tri jezera na slovo V.', ['Viktorijino jezero', 'Venern', 'Vostok'])
+        napraviKvizTrojku('plus-ostrva-b', 'OSTRVA', 'Navedi tri ostrva na slovo B. Tragovi su Zlatni rat, Bridžtaun i ostrvo koje dele tri države.', ['Brač', 'Barbados', 'Borneo']),
+        {
+            ...napraviKvizTrojku('plus-pustinje-s', 'PUSTINJE', 'Navedi tri pustinje na slovo S. Njihovi nazivi počinju sa Sah-, Son- i Sir-.', ['Sahara', 'Sonora', 'Sirijska pustinja']),
+            varijante: { 'Sonorska pustinja': 'Sonora' }
+        },
+        {
+            ...napraviKvizTrojku('plus-jezera-v', 'JEZERA', 'Navedi tri jezera na slovo V. Traže se najveća jezera Afrike i Švedske i najveće podledničko jezero Antarktika.', ['Viktorijino jezero', 'Venern', 'Vostok']),
+            varijante: { 'Viktorija': 'Viktorijino jezero', 'Vänern': 'Venern', 'Vostok jezero': 'Vostok' }
+        }
     ],
     'geografske-spojnice': [
+        napraviKvizSpojnice('priroda-pritoke', 'REKE I PRITOKE', 'Spoji svaku pritoku sa rekom u koju se neposredno uliva.', [
+            { levo: 'Dobra', desno: 'Kupa' },
+            { levo: 'Lašva', desno: 'Bosna' },
+            { levo: 'Rama', desno: 'Neretva' },
+            { levo: 'Bregalnica', desno: 'Vardar' },
+            { levo: 'Vrbas', desno: 'Sava' },
+            { levo: 'Lim', desno: 'Drina' }
+        ]),
+        napraviKvizSpojnice('priroda-vrhovi', 'PLANINE I VRHOVI', 'Spoji svaki vrh sa planinom ili planinskim vencem kojem pripada.', [
+            { levo: 'Vaganski vrh', desno: 'Velebit' },
+            { levo: 'Sveti Jure', desno: 'Biokovo' },
+            { levo: 'Vojak', desno: 'Učka' },
+            { levo: 'Bobotov kuk', desno: 'Durmitor' },
+            { levo: 'Štirovnik', desno: 'Lovćen' },
+            { levo: 'Triglav', desno: 'Julijske Alpe' }
+        ]),
+        napraviKvizSpojnice('priroda-vodopadi', 'REKE I ZNAMENITOSTI', 'Spoji svaki vodopad, kanjon ili most sa odgovarajućom rekom.', [
+            { levo: 'Štrbački buk', desno: 'Una' },
+            { levo: 'Kravica', desno: 'Trebižat' },
+            { levo: 'Skradinski buk', desno: 'Krka' },
+            { levo: 'Kanjon Matka', desno: 'Treska' },
+            { levo: 'Stari most u Mostaru', desno: 'Neretva' },
+            { levo: 'Most Mehmed-paše Sokolovića', desno: 'Drina' }
+        ]),
+        napraviKvizSpojnice('priroda-ostrva', 'OSTRVSKI VRHOVI', 'Spoji svako jadransko ostrvo sa njegovim najvišim vrhom.', [
+            { levo: 'Vis', desno: 'Hum' },
+            { levo: 'Krk', desno: 'Obzova' },
+            { levo: 'Brač', desno: 'Vidova gora' },
+            { levo: 'Pag', desno: 'Sveti Vid' },
+            { levo: 'Rab', desno: 'Kamenjak' },
+            { levo: 'Lošinj', desno: 'Televrina' }
+        ]),
+        napraviKvizSpojnice('priroda-vode', 'JEZERA REGIONA', 'Spoji svako jezero sa tragom koji ga opisuje.', [
+            { levo: 'Skadarsko jezero', desno: 'Iz njega ističe Bojana' },
+            { levo: 'Ohridsko jezero', desno: 'Na njegovoj obali je Struga' },
+            { levo: 'Bohinjsko jezero', desno: 'Iz njega ističe Sava Bohinjka' },
+            { levo: 'Jezero Jasna', desno: 'Na putu od Kranjske Gore ka Vršiču' },
+            { levo: 'Dojransko jezero', desno: 'Na granici sa Grčkom' },
+            { levo: 'Jablaničko jezero', desno: 'Akumulacija na Neretvi' }
+        ]),
+        napraviKvizSpojnice('region-si-reke', 'REKE SLOVENIJE', 'Spoji svaki grad u Sloveniji sa rekom koja kroz njega protiče.', [
+            { levo: 'Škofja Loka', desno: 'Sora' },
+            { levo: 'Kranj', desno: 'Kokra' },
+            { levo: 'Novo Mesto', desno: 'Krka' },
+            { levo: 'Ljubljana', desno: 'Ljubljanica' },
+            { levo: 'Celje', desno: 'Savinja' },
+            { levo: 'Ptuj', desno: 'Drava' }
+        ]),
+        napraviKvizSpojnice('region-ostrva', 'JADRANSKA OSTRVA', 'Spoji svako naselje u Hrvatskoj sa ostrvom na kojem se nalazi.', [
+            { levo: 'Bol', desno: 'Brač' },
+            { levo: 'Komiža', desno: 'Vis' },
+            { levo: 'Vela Luka', desno: 'Korčula' },
+            { levo: 'Novalja', desno: 'Pag' },
+            { levo: 'Lopar', desno: 'Rab' },
+            { levo: 'Punat', desno: 'Krk' }
+        ]),
+        napraviKvizSpojnice('region-bih-reke', 'REKE BOSNE I HERCEGOVINE', 'Spoji svako mesto sa rekom na kojoj leži.', [
+            { levo: 'Bihać', desno: 'Una' },
+            { levo: 'Zenica', desno: 'Bosna' },
+            { levo: 'Mostar', desno: 'Neretva' },
+            { levo: 'Banja Luka', desno: 'Vrbas' },
+            { levo: 'Trebinje', desno: 'Trebišnjica' },
+            { levo: 'Višegrad', desno: 'Drina' }
+        ]),
+        napraviKvizSpojnice('region-cg', 'CRNA GORA', 'Spoji svaki trag sa odgovarajućim mestom, planinom ili nacionalnim parkom.', [
+            { levo: 'Njegošev mauzolej', desno: 'Lovćen' },
+            { levo: 'Prašuma na Bjelasici', desno: 'Biogradska gora' },
+            { levo: 'Gospa od Škrpjela', desno: 'Perast' },
+            { levo: 'Istorijska prestonica', desno: 'Cetinje' },
+            { levo: 'Velika plaža', desno: 'Ulcinj' },
+            { levo: 'Crno jezero', desno: 'Durmitor' }
+        ]),
+        napraviKvizSpojnice('region-znamenitosti', 'ZNAMENITOSTI', 'Spoji svaku znamenitost sa mestom u kojem se nalazi ili u čijoj je okolini.', [
+            { levo: 'Rimska arena', desno: 'Pula' },
+            { levo: 'Sebilj na Baščaršiji', desno: 'Sarajevo' },
+            { levo: 'Zmajski most', desno: 'Ljubljana' },
+            { levo: 'Markove kule', desno: 'Prilep' },
+            { levo: 'Most Mehmed-paše Sokolovića', desno: 'Višegrad' },
+            { levo: 'Stara maslina na Mirovici', desno: 'Bar' }
+        ]),
+        napraviKvizSpojnice('srbija-nalazista', 'ARHEOLOŠKA NALAZIŠTA', 'Spoji svako nalazište sa mestom u kojem se nalazi ili sa najbližim ponuđenim mestom.', [
+            { levo: 'Lepenski Vir', desno: 'Donji Milanovac' }, { levo: 'Viminacijum', desno: 'Kostolac' },
+            { levo: 'Medijana', desno: 'Niš' }, { levo: 'Sirmijum', desno: 'Sremska Mitrovica' },
+            { levo: 'Feliks Romulijana', desno: 'Zaječar' }, { levo: 'Caričin grad', desno: 'Lebane' }
+        ]),
+        napraviKvizSpojnice('srbija-manastiri', 'MANASTIRI, CRKVE I NASELJA', 'Spoji svaki manastir ili crkvu sa najbližim ponuđenim naseljem.', [
+            { levo: 'Manasija', desno: 'Despotovac' }, { levo: 'Žiča', desno: 'Kraljevo' },
+            { levo: 'Mileševa', desno: 'Prijepolje' }, { levo: 'Ravanica', desno: 'Senje' },
+            { levo: 'Sopoćani', desno: 'Novi Pazar' }, { levo: 'Crkva Lazarica', desno: 'Kruševac' }
+        ]),
+        napraviKvizSpojnice('srbija-opstine-okruzi', 'OPŠTINE I UPRAVNI OKRUZI', 'Spoji svaku opštinu sa upravnim okrugom kojem pripada.', [
+            { levo: 'Ljig', desno: 'Kolubarski' }, { levo: 'Arilje', desno: 'Zlatiborski' },
+            { levo: 'Krupanj', desno: 'Mačvanski' }, { levo: 'Rekovac', desno: 'Pomoravski' },
+            { levo: 'Žagubica', desno: 'Braničevski' }, { levo: 'Boljevac', desno: 'Zaječarski' }
+        ]),
+        napraviKvizSpojnice('srbija-pecine', 'PEĆINE I NASELJA', 'Spoji svaku pećinu sa najbližim ponuđenim naseljem.', [
+            { levo: 'Stopića pećina', desno: 'Rožanstvo' }, { levo: 'Lazareva pećina', desno: 'Zlot' },
+            { levo: 'Potpećka pećina', desno: 'Užice' }, { levo: 'Risovačka pećina', desno: 'Aranđelovac' },
+            { levo: 'Resavska pećina', desno: 'Jelovac' }, { levo: 'Rajkova pećina', desno: 'Majdanpek' }
+        ]),
+        napraviKvizSpojnice('srbija-spomenici', 'ZNAMENITOSTI I NASELJA', 'Spoji svaku znamenitost sa naseljem u kojem se nalazi.', [
+            { levo: 'Ćele-kula', desno: 'Niš' }, { levo: 'Vukova spomen-kuća', desno: 'Tršić' },
+            { levo: 'Muzej „Staro selo“', desno: 'Sirogojno' }, { levo: 'Most ljubavi', desno: 'Vrnjačka Banja' },
+            { levo: 'Drvengrad', desno: 'Mokra Gora' }, { levo: 'Petrovaradinska tvrđava', desno: 'Petrovaradin' }
+        ]),
+        napraviKvizSpojnice('srbija-gradovi-reke', 'GRADOVI I REKE', 'Spoji svaki grad u Srbiji sa rekom koja protiče kroz njega.', [
+            { levo: 'Valjevo', desno: 'Kolubara' }, { levo: 'Užice', desno: 'Đetinja' },
+            { levo: 'Čačak', desno: 'Zapadna Morava' }, { levo: 'Pirot', desno: 'Nišava' },
+            { levo: 'Leskovac', desno: 'Veternica' }, { levo: 'Zrenjanin', desno: 'Begej' }
+        ]),
+        napraviKvizSpojnice('srbija-okruzi', 'UPRAVNI OKRUZI I GRADOVI', 'Spoji svaki upravni okrug Srbije sa gradom u kojem je njegovo sedište.', [
+            { levo: 'Zapadnobački', desno: 'Sombor' }, { levo: 'Kolubarski', desno: 'Valjevo' },
+            { levo: 'Jablanički', desno: 'Leskovac' }, { levo: 'Raški', desno: 'Kraljevo' },
+            { levo: 'Rasinski', desno: 'Kruševac' }, { levo: 'Pirotski', desno: 'Pirot' }
+        ]),
+        napraviKvizSpojnice('srbija-planine-vrhovi', 'PLANINE I VRHOVI', 'Spoji svaki vrh sa planinom na kojoj se nalazi.', [
+            { levo: 'Šiljak', desno: 'Rtanj' }, { levo: 'Tornik', desno: 'Zlatibor' },
+            { levo: 'Midžor', desno: 'Stara planina' }, { levo: 'Crveni čot', desno: 'Fruška gora' },
+            { levo: 'Pančićev vrh', desno: 'Kopaonik' }, { levo: 'Cvijićev vrh', desno: 'Rudnik' }
+        ]),
+        napraviKvizSpojnice('srbija-pritoke', 'REKE I PRITOKE', 'Spoji svaku reku sa rekom u koju se direktno uliva.', [
+            { levo: 'Kolubara', desno: 'Sava' }, { levo: 'Timok', desno: 'Dunav' },
+            { levo: 'Begej', desno: 'Tisa' }, { levo: 'Nišava', desno: 'Južna Morava' },
+            { levo: 'Studenica', desno: 'Ibar' }, { levo: 'Ibar', desno: 'Zapadna Morava' }
+        ]),
+        napraviKvizSpojnice('srbija-akumulacije', 'JEZERA I REKE', 'Spoji svako veštačko jezero sa rekom na kojoj je nastalo.', [
+            { levo: 'Đerdapsko jezero', desno: 'Dunav' }, { levo: 'Gazivode', desno: 'Ibar' },
+            { levo: 'Zlatarsko jezero', desno: 'Uvac' }, { levo: 'Perućačko jezero', desno: 'Drina' },
+            { levo: 'Potpećko jezero', desno: 'Lim' }, { levo: 'Gružansko jezero', desno: 'Gruža' }
+        ]),
         napraviKvizSpojnice('plus-prestonice-sveta', 'DRŽAVE I PRESTONICE', 'Spoji države sa njihovim prestonicama.', [
             { levo: 'Kanada', desno: 'Otava' }, { levo: 'Australija', desno: 'Kanbera' }, { levo: 'Brazil', desno: 'Brazilija' },
             { levo: 'Nigerija', desno: 'Abudža' }, { levo: 'Kazahstan', desno: 'Astana' }, { levo: 'Novi Zeland', desno: 'Velington' }
@@ -2373,31 +2555,31 @@ const KVIZ_DODATNA_PITANJA = {
             { levo: 'Australija', desno: 'Uluru' }, { levo: 'Jordan', desno: 'Petra' }, { levo: 'Kambodža', desno: 'Angkor Vat' },
             { levo: 'Peru', desno: 'Maču Pikču' }, { levo: 'Indija', desno: 'Tadž Mahal' }, { levo: 'Grčka', desno: 'Akropolj' }
         ]),
-        napraviKvizSpojnice('plus-jezera-drzave', 'JEZERA I DRŽAVE', 'Spoji jezera sa državama u kojima se nalaze.', [
+        napraviKvizSpojnice('plus-jezera-drzave', 'JEZERA I DRŽAVE', 'Spoji svaku državu sa jezerom na čiju obalu izlazi.', [
             { levo: 'Rusija', desno: 'Bajkalsko jezero' }, { levo: 'Tanzanija', desno: 'Viktorijino jezero' }, { levo: 'Bolivija', desno: 'Titikaka' },
             { levo: 'Mađarska', desno: 'Balaton' }, { levo: 'Kanada', desno: 'Veliko Medveđe jezero' }, { levo: 'Finska', desno: 'Sajma' }
         ]),
-        napraviKvizSpojnice('plus-planine-drzave', 'PLANINE I DRŽAVE', 'Spoji planinu sa državom u kojoj se nalazi.', [
+        napraviKvizSpojnice('plus-planine-drzave', 'PLANINE I DRŽAVE', 'Spoji svaku državu sa planinom koja se bar delom nalazi u njoj.', [
             { levo: 'Nepal', desno: 'Everest' }, { levo: 'Tanzanija', desno: 'Kilimandžaro' }, { levo: 'Japan', desno: 'Fudži' },
             { levo: 'Grčka', desno: 'Olimp' }, { levo: 'Argentina', desno: 'Akonkagva' }, { levo: 'Francuska', desno: 'Mon Blan' }
         ]),
-        napraviKvizSpojnice('plus-ostrva-polozaj', 'OSTRVA I DRŽAVE', 'Spoji ostrvo sa državom ili okeanom kojem pripada.', [
+        napraviKvizSpojnice('plus-ostrva-polozaj', 'OSTRVA I DRŽAVE', 'Spoji ostrva sa odgovarajućim državama, morem ili okeanom.', [
             { levo: 'Grenland', desno: 'Danska' }, { levo: 'Sicilija', desno: 'Italija' }, { levo: 'Hokaido', desno: 'Japan' },
             { levo: 'Tasmanija', desno: 'Australija' }, { levo: 'Madagaskar', desno: 'Indijski okean' }, { levo: 'Kuba', desno: 'Karipsko more' }
         ]),
-        napraviKvizSpojnice('plus-mora-okeani', 'MORA I OKEANI', 'Spoji more sa okeanom ili oblašću kojoj pripada.', [
-            { levo: 'Jonsko more', desno: 'Sredozemno more' }, { levo: 'Koralno more', desno: 'Australija' }, { levo: 'Arabijsko more', desno: 'Indijski okean' },
-            { levo: 'Barencovo more', desno: 'Severni ledeni okean' }, { levo: 'Tasmanovo more', desno: 'Novi Zeland' }, { levo: 'Sargaško more', desno: 'Atlantski okean' }
+        napraviKvizSpojnice('plus-mora-okeani', 'MORA I OKEANI', 'Spoji svako more sa većim morem ili okeanom čiji je deo.', [
+            { levo: 'Jonsko more', desno: 'Sredozemno more' }, { levo: 'Koralno more', desno: 'Tihi okean' }, { levo: 'Arabijsko more', desno: 'Indijski okean' },
+            { levo: 'Barencovo more', desno: 'Severni ledeni okean' }, { levo: 'Rosovo more', desno: 'Južni okean' }, { levo: 'Sargaško more', desno: 'Atlantski okean' }
         ]),
         napraviKvizSpojnice('plus-gradovi-drzave', 'GRADOVI I DRŽAVE', 'Spoji grad sa državom u kojoj se nalazi.', [
             { levo: 'Kito', desno: 'Ekvador' }, { levo: 'La Paz', desno: 'Bolivija' }, { levo: 'Hanoj', desno: 'Vijetnam' },
             { levo: 'Ulan Bator', desno: 'Mongolija' }, { levo: 'Kigali', desno: 'Ruanda' }, { levo: 'Talin', desno: 'Estonija' }
         ]),
         napraviKvizSpojnice('plus-gradovi-kontinenti', 'GRADOVI I KONTINENTI', 'Spoji grad sa kontinentom na kojem se nalazi.', [
-            { levo: 'Lima', desno: 'Južna Amerika' }, { levo: 'Nairobi', desno: 'Afrika' }, { levo: 'Bangkok', desno: 'Azija' },
+            { levo: 'Lima', desno: 'Južna Amerika' }, { levo: 'Najrobi', desno: 'Afrika' }, { levo: 'Bangkok', desno: 'Azija' },
             { levo: 'Oslo', desno: 'Evropa' }, { levo: 'Kanbera', desno: 'Australija i Okeanija' }, { levo: 'Otava', desno: 'Severna Amerika' }
         ]),
-        napraviKvizSpojnice('plus-pustinje-drzave', 'PUSTINJE I DRŽAVE', 'Spoji pustinju sa državom u kojoj se najvećim delom nalazi.', [
+        napraviKvizSpojnice('plus-pustinje-drzave', 'PUSTINJE I DRŽAVE', 'Spoji svaku pustinju sa ponuđenom državom na čijoj se teritoriji prostire.', [
             { levo: 'Atakama', desno: 'Čile' }, { levo: 'Namib', desno: 'Namibija' }, { levo: 'Gobi', desno: 'Mongolija' },
             { levo: 'Kalahari', desno: 'Bocvana' }, { levo: 'Takla Makan', desno: 'Kina' }, { levo: 'Rub el-Hali', desno: 'Saudijska Arabija' }
         ]),
@@ -2405,16 +2587,16 @@ const KVIZ_DODATNA_PITANJA = {
             { levo: 'Slovenija', desno: 'Ljubljana' }, { levo: 'Hrvatska', desno: 'Zagreb' }, { levo: 'Crna Gora', desno: 'Podgorica' },
             { levo: 'Severna Makedonija', desno: 'Skoplje' }, { levo: 'Albanija', desno: 'Tirana' }, { levo: 'Bugarska', desno: 'Sofija' }
         ]),
-        napraviKvizSpojnice('plus-reke-usca', 'REKE I UŠĆA', 'Spoji reku sa morem ili zalivom u koji se uliva.', [
+        napraviKvizSpojnice('plus-reke-usca', 'REKE I UŠĆA', 'Spoji svaku reku sa vodenom površinom u koju se uliva.', [
             { levo: 'Dunav', desno: 'Crno more' }, { levo: 'Volga', desno: 'Kaspijsko jezero' }, { levo: 'Nil', desno: 'Sredozemno more' },
             { levo: 'Amazon', desno: 'Atlantski okean' }, { levo: 'Misisipi', desno: 'Meksički zaliv' }, { levo: 'Jangce', desno: 'Istočnokinesko more' }
         ]),
         napraviKvizSpojnice('plus-zivotinje-kontinenti', 'ŽIVOTINJE I KONTINENTI', 'Spoji životinju sa kontinentom za koji je karakteristična.', [
             { levo: 'Koala', desno: 'Australija i Okeanija' }, { levo: 'Lama', desno: 'Južna Amerika' }, { levo: 'Panda', desno: 'Azija' },
-            { levo: 'Pingvin', desno: 'Antarktik' }, { levo: 'Bizon', desno: 'Severna Amerika' }, { levo: 'Žirafa', desno: 'Afrika' }
+            { levo: 'Carski pingvin', desno: 'Antarktik' }, { levo: 'Američki bizon', desno: 'Severna Amerika' }, { levo: 'Žirafa', desno: 'Afrika' }
         ]),
         napraviKvizSpojnice('plus-biljke-drzave', 'BILJKE I DRŽAVE', 'Spoji biljku sa državom za koju je prepoznatljiva.', [
-            { levo: 'Tulipan', desno: 'Holandija' }, { levo: 'Cedar', desno: 'Liban' }, { levo: 'Baobab', desno: 'Madagaskar' },
+            { levo: 'Tulipan', desno: 'Holandija' }, { levo: 'Kedar', desno: 'Liban' }, { levo: 'Baobab', desno: 'Madagaskar' },
             { levo: 'Javor', desno: 'Kanada' }, { levo: 'Maslina', desno: 'Grčka' }, { levo: 'Bambus', desno: 'Kina' }
         ]),
         napraviKvizSpojnice('plus-valute-drzave', 'DRŽAVE I VALUTE', 'Spoji državu sa njenom valutom.', [
@@ -2422,11 +2604,11 @@ const KVIZ_DODATNA_PITANJA = {
             { levo: 'Meksiko', desno: 'Peso' }, { levo: 'Mađarska', desno: 'Forinta' }, { levo: 'Češka', desno: 'Kruna' }
         ]),
         napraviKvizSpojnice('plus-drzave-reke', 'DRŽAVE I REKE', 'Spoji državu sa poznatom rekom koja kroz nju protiče.', [
-            { levo: 'Nemačka', desno: 'Rajna' }, { levo: 'Portugal', desno: 'Tajo' }, { levo: 'Srbija', desno: 'Morava' },
+            { levo: 'Nemačka', desno: 'Rajna' }, { levo: 'Portugal', desno: 'Tajo' }, { levo: 'Srbija', desno: 'Velika Morava' },
             { levo: 'Francuska', desno: 'Loara' }, { levo: 'Kina', desno: 'Jangce' }, { levo: 'SAD', desno: 'Kolorado' }
         ]),
-        napraviKvizSpojnice('plus-vulkani-drzave', 'VULKANI I DRŽAVE', 'Spoji vulkan sa državom ili oblašću u kojoj se nalazi.', [
-            { levo: 'Vezuv', desno: 'Italija' }, { levo: 'Etna', desno: 'Sicilija' }, { levo: 'Fudži', desno: 'Japan' },
+        napraviKvizSpojnice('plus-vulkani-drzave', 'VULKANI I DRŽAVE', 'Spoji svaki vulkan sa državom u kojoj se nalazi.', [
+            { levo: 'Vezuv', desno: 'Italija' }, { levo: 'Teide', desno: 'Španija' }, { levo: 'Fudži', desno: 'Japan' },
             { levo: 'Kilimandžaro', desno: 'Tanzanija' }, { levo: 'Hekla', desno: 'Island' }, { levo: 'Krakatau', desno: 'Indonezija' }
         ]),
         napraviKvizSpojnice('plus-gradovi-znamenitosti', 'GRADOVI I ZNAMENITOSTI', 'Spoji grad sa znamenitošću po kojoj je poznat.', [
@@ -2439,24 +2621,44 @@ const KVIZ_DODATNA_PITANJA = {
         ]),
         napraviKvizSpojnice('plus-obale-drzave', 'OBLASTI I DRŽAVE', 'Spoji poznati zaliv sa državom uz koju se nalazi.', [
             { levo: 'Bengalski zaliv', desno: 'Bangladeš' }, { levo: 'Biskajski zaliv', desno: 'Francuska' }, { levo: 'Kalifornijski zaliv', desno: 'Meksiko' },
-            { levo: 'Omanski zaliv', desno: 'Oman' }, { levo: 'Hudsonov zaliv', desno: 'Kanada' }, { levo: 'Alašski zaliv', desno: 'SAD' }
+            { levo: 'Omanski zaliv', desno: 'Oman' }, { levo: 'Hadsonov zaliv', desno: 'Kanada' }, { levo: 'Aljaski zaliv', desno: 'SAD' }
         ])
     ],
     'mutna-voda': [
-        napraviKvizAnagram('plus-amazon', 'REKE', 'Koja velika južnoamerička reka je skrivena u slovima?', 'Amazon'),
+        napraviKvizAnagram('priroda-korana', 'REKE', 'Složi ime reke koja izlazi iz sistema Plitvičkih jezera i uliva se u Kupu.', 'Korana'),
+        napraviKvizAnagram('priroda-dinara', 'PLANINE', 'Složi naziv planine na kojoj se nalazi najviši vrh Hrvatske, poznat i kao Sinjal.', 'Dinara'),
+        napraviKvizAnagram('priroda-istra', 'POLUOSTRVA', 'Složi naziv jadranskog poluostrva na kojem se nalaze Pula i Pazin.', 'Istra'),
+        napraviKvizAnagram('priroda-zrmanja', 'REKE', 'Složi ime reke koja protiče kroz Obrovac i uliva se u Novigradsko more.', 'Zrmanja'),
+        napraviKvizAnagram('priroda-piva', 'REKE', 'Složi ime reke koja se kod Šćepan Polja sastaje sa Tarom i tako nastaje Drina.', 'Piva'),
+        napraviKvizAnagram('region-struga', 'GRADOVI', 'Složi ime grada u kojem Crni Drim ističe iz Ohridskog jezera.', 'Struga'),
+        napraviKvizAnagram('region-pelister', 'PLANINSKI VRHOVI', 'Složi naziv najvišeg vrha planine Babe u Severnoj Makedoniji.', 'Pelister'),
+        napraviKvizAnagram('region-blagaj', 'NASELJA', 'Složi ime mesta kod Mostara poznatog po tekiji na vrelu Bune.', 'Blagaj'),
+        napraviKvizAnagram('region-lipica', 'NASELJA', 'Složi ime mesta u Sloveniji po čijoj su ergeli lipicanci dobili ime.', 'Lipica'),
+        napraviKvizAnagram('region-mljet', 'OSTRVA', 'Složi ime hrvatskog ostrva u čijem se nacionalnom parku nalaze Veliko i Malo jezero.', 'Mljet'),
+        napraviKvizAnagram('srbija-maglic', 'TVRĐAVE', 'Složi ime srednjovekovne tvrđave iznad Ibra u blizini Kraljeva.', 'Maglič'),
+        napraviKvizAnagram('srbija-sopotnica', 'REKE', 'Koja pritoka Lima kraj Prijepolja ima čuvene kaskadne slapove?', 'Sopotnica'),
+        napraviKvizAnagram('srbija-ovcar', 'PLANINE', 'Složi ime planine na slovo O koja sa Kablarom uokviruje klisuru Zapadne Morave.', 'Ovčar'),
+        napraviKvizAnagram('srbija-oplenac', 'BRDA', 'Kako se zove brdo u Topoli na kojem je mauzolej Karađorđevića?', 'Oplenac'),
+        napraviKvizAnagram('srbija-tamis', 'REKE', 'Složi naziv reke na čijem ušću u Dunav kod Pančeva stoje dva svetionika.', 'Tamiš'),
+        napraviKvizAnagram('nisava', 'REKE', 'Složi naziv reke koja je usekla Sićevačku klisuru.', 'Nišava'),
+        napraviKvizAnagram('radan', 'PLANINE', 'Na kojoj planini se nalazi Đavolja varoš?', 'Radan'),
+        napraviKvizAnagram('sirogojno', 'SELA', 'Kako se zove selo na Zlatiboru u kojem je muzej na otvorenom „Staro selo“?', 'Sirogojno'),
+        napraviKvizAnagram('smederevo', 'GRADOVI', 'U kom gradu je despot Đurađ Branković podigao tvrđavu na ušću Jezave u Dunav?', 'Smederevo'),
+        napraviKvizAnagram('palic', 'NASELJA', 'Složi naziv naselja kraj istoimenog jezera u blizini Subotice.', 'Palić'),
+        napraviKvizAnagram('plus-begej', 'REKE', 'Složi naziv reke koja protiče kroz Zrenjanin.', 'Begej'),
         napraviKvizAnagram('plus-nil', 'REKE', 'Koja afrička reka je skrivena u slovima?', 'Nil'),
-        napraviKvizAnagram('plus-volga', 'REKE', 'Koja najduža evropska reka je skrivena u slovima?', 'Volga'),
+        napraviKvizAnagram('plus-volga', 'REKE', 'Složi naziv najduže reke u Evropi.', 'Volga'),
         napraviKvizAnagram('plus-temza', 'REKE', 'Koja reka protiče kroz London?', 'Temza'),
         napraviKvizAnagram('plus-sena', 'REKE', 'Koja reka protiče kroz Pariz?', 'Sena'),
         napraviKvizAnagram('plus-alpi', 'PLANINE', 'Koji planinski venac je skriven u slovima?', 'Alpi'),
-        napraviKvizAnagram('plus-andi', 'PLANINE', 'Koji planinski venac se pruža uz zapad Južne Amerike?', 'Andi'),
+        napraviKvizAnagram('plus-tara', 'PLANINE', 'Složi naziv planine iznad Drine na kojoj raste Pančićeva omorika.', 'Tara'),
         napraviKvizAnagram('plus-atlas', 'PLANINE', 'Koji afrički planinski venac je skriven u slovima?', 'Atlas'),
-        napraviKvizAnagram('plus-everest', 'PLANINE', 'Koji najviši vrh sveta je skriven u slovima?', 'Everest'),
+        napraviKvizAnagram('plus-everest', 'PLANINE', 'Složi naziv najvišeg vrha sveta po nadmorskoj visini.', 'Everest'),
         napraviKvizAnagram('plus-olimp', 'PLANINE', 'Koja grčka planina je skrivena u slovima?', 'Olimp'),
         napraviKvizAnagram('plus-pamir', 'PLANINE', 'Koji planinski masiv u Aziji je skriven u slovima?', 'Pamir'),
-        napraviKvizAnagram('plus-kairo', 'GRADOVI', 'Koji glavni grad Egipta je skriven u slovima?', 'Kairo'),
+        napraviKvizAnagram('plus-kragujevac', 'GRADOVI', 'Složi naziv grada u Šumadiji kroz koji protiče Lepenica.', 'Kragujevac'),
         napraviKvizAnagram('plus-tokio', 'GRADOVI', 'Koji glavni grad Japana je skriven u slovima?', 'Tokio'),
-        napraviKvizAnagram('plus-lima', 'GRADOVI', 'Koji glavni grad Perua je skriven u slovima?', 'Lima'),
+        napraviKvizAnagram('plus-zrenjanin', 'GRADOVI', 'Složi naziv grada u Banatu koji se nekada zvao Veliki Bečkerek.', 'Zrenjanin'),
         napraviKvizAnagram('plus-oslo', 'GRADOVI', 'Koji glavni grad Norveške je skriven u slovima?', 'Oslo'),
         napraviKvizAnagram('plus-riga', 'GRADOVI', 'Koji glavni grad Letonije je skriven u slovima?', 'Riga'),
         napraviKvizAnagram('plus-peru', 'DRŽAVE', 'Koja država Anda je skrivena u slovima?', 'Peru'),
@@ -2465,6 +2667,26 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizAnagram('plus-jemen', 'DRŽAVE', 'Koja država na Arabijskom poluostrvu je skrivena u slovima?', 'Jemen')
     ],
     'pronadji-uljeza': [
+        napraviKvizUljeza('priroda-krka', 'VODOPADI', 'Koji od ovih vodopada nije na Krki u Hrvatskoj?', ['Roški slap', 'Bilušića buk', 'Rinka', 'Skradinski buk'], 2, 'Rinka je u Sloveniji, u Logarskoj dolini. Ostala tri vodopada su na Krki.'),
+        napraviKvizUljeza('priroda-kornati', 'OSTRVA', 'Koje ostrvo ne pripada Kornatskom arhipelagu?', ['Žut', 'Hvar', 'Piškera', 'Levrnaka'], 1, 'Hvar pripada srednjodalmatinskim ostrvima. Ostala tri ostrva pripadaju Kornatima.'),
+        napraviKvizUljeza('priroda-sava', 'PRITOKE', 'Koja se reka ne uliva direktno u Savu?', ['Una', 'Bosna', 'Drina', 'Glina'], 3, 'Glina se uliva u Kupu, a Kupa u Savu.'),
+        napraviKvizUljeza('priroda-plitvice', 'JEZERA', 'Koje jezero nije deo Plitvičkih jezera?', ['Plavsko jezero', 'Galovac', 'Milanovac', 'Gavanovac'], 0, 'Plavsko jezero je u Crnoj Gori. Ostala tri su u Hrvatskoj.'),
+        napraviKvizUljeza('priroda-slovenija', 'VODOPADI', 'Koji se od ovih vodopada ne nalazi u Sloveniji?', ['Peričnik', 'Savica', 'Manojlovački slap', 'Kozjak'], 2, 'Manojlovački slap je na Krki u Hrvatskoj.'),
+        napraviKvizUljeza('region-cg-parkovi', 'NACIONALNI PARKOVI', 'Koji naziv ne pripada nijednom nacionalnom parku Crne Gore?', ['Lovćen', 'Bjelasica', 'Durmitor', 'Prokletije'], 1, 'Na Bjelasici se nalazi nacionalni park Biogradska gora. Ostala tri naziva nose nacionalni parkovi Crne Gore.'),
+        napraviKvizUljeza('region-obala', 'SLOVENIJA', 'Koji od ovih gradova nije na obali Jadranskog mora?', ['Kopar', 'Izola', 'Piran', 'Postojna'], 3, 'Postojna je u unutrašnjosti Slovenije. Kopar, Izola i Piran su na obali.'),
+        napraviKvizUljeza('region-hr-parkovi', 'NACIONALNI PARKOVI', 'Koji od ovih hrvatskih nacionalnih parkova nije na morskim ostrvima?', ['Krka', 'Kornati', 'Mljet', 'Brioni'], 0, 'Nacionalni park Krka obuhvata deo toka istoimene reke. Preostala tri parka nalaze se na jadranskim ostrvima.'),
+        napraviKvizUljeza('region-jezera', 'JEZERA', 'Koje jezero nema obalu u Severnoj Makedoniji?', ['Ohridsko', 'Prespansko', 'Skadarsko', 'Dojransko'], 2, 'Skadarsko jezero dele Crna Gora i Albanija.'),
+        napraviKvizUljeza('region-neretva', 'NASELJA I REKE', 'Koje mesto ne leži na Neretvi?', ['Konjic', 'Jajce', 'Jablanica', 'Mostar'], 1, 'Jajce je na ušću Plive u Vrbas. Kroz ostala tri mesta protiče Neretva.'),
+        napraviKvizUljeza('srbija-tvrdjave-dunav', 'TVRĐAVE I REKE', 'Koja od ovih tvrđava ne leži na Dunavu?', ['Ramska tvrđava', 'Maglič', 'Smederevska tvrđava', 'Golubačka tvrđava'], 1, 'Maglič je iznad Ibra. Ostale tri tvrđave su na Dunavu.'),
+        napraviKvizUljeza('srbija-srem', 'UPRAVNI OKRUZI', 'Koja opština ne pripada Sremskom upravnom okrugu?', ['Irig', 'Ruma', 'Sremski Karlovci', 'Pećinci'], 2, 'Sremski Karlovci su u geografskom Sremu, ali administrativno pripadaju Južnobačkom upravnom okrugu.'),
+        napraviKvizUljeza('srbija-rimsko-doba', 'ARHEOLOŠKA NALAZIŠTA', 'Koji je od ovih lokaliteta poznat po praistorijskom naselju na obali Dunava u Đerdapu?', ['Lepenski Vir', 'Sirmijum', 'Viminacijum', 'Feliks Romulijana'], 0, 'Lepenski Vir je praistorijsko naselje u Đerdapu. Ostala tri lokaliteta poznata su po građevinama iz rimskog doba.'),
+        napraviKvizUljeza('srbija-obale-drine', 'JEZERA I REKE', 'Koje od ovih jezera nije na Drini?', ['Zvorničko jezero', 'Perućačko jezero', 'Višegradsko jezero', 'Potpećko jezero'], 3, 'Potpećko jezero je na Limu. Ostala tri jezera su na Drini.'),
+        napraviKvizUljeza('srbija-borski', 'UPRAVNI OKRUZI', 'Koja opština ne pripada Borskom upravnom okrugu?', ['Kladovo', 'Knjaževac', 'Majdanpek', 'Negotin'], 1, 'Knjaževac je u Zaječarskom upravnom okrugu. Kladovo, Majdanpek i Negotin su u Borskom.'),
+        napraviKvizUljeza('srbija-banat', 'GRADOVI I OBLASTI', 'Koji od ovih gradova nije u Banatu?', ['Kikinda', 'Sombor', 'Vršac', 'Zrenjanin'], 1, 'Sombor se nalazi u Bačkoj. Kikinda, Vršac i Zrenjanin su u Banatu.'),
+        napraviKvizUljeza('srbija-dunav', 'GRADOVI I REKE', 'Kroz koji od ovih gradova ne protiče Dunav?', ['Beograd', 'Novi Sad', 'Niš', 'Smederevo'], 2, 'Kroz Niš protiče Nišava. Ostala tri grada leže na Dunavu.'),
+        napraviKvizUljeza('srbija-jezera', 'JEZERA', 'Koje od ovih jezera nije nastalo izgradnjom brane?', ['Palićko jezero', 'Đerdapsko jezero', 'Zlatarsko jezero', 'Potpećko jezero'], 0, 'Palićko jezero je prirodno. Ostala tri su veštačka jezera.'),
+        napraviKvizUljeza('srbija-pritoke-save', 'REKE', 'Koja se od ovih reka ne uliva direktno u Savu?', ['Drina', 'Kolubara', 'Bosna', 'Tisa'], 3, 'Tisa se uliva u Dunav. Drina, Kolubara i Bosna su pritoke Save.'),
+        napraviKvizUljeza('srbija-susedi', 'DRŽAVE', 'Koja od ovih država nema zajedničku granicu sa Srbijom?', ['Rumunija', 'Slovenija', 'Mađarska', 'Bugarska'], 1, 'Slovenija se ne graniči sa Srbijom. Ostale tri države su susedi Srbije.'),
         napraviKvizUljeza('plus-nordijske-prestonice', 'GRADOVI I DRŽAVE', 'Tri pojma su nordijske prestonice, a jedan je država.', ['Oslo', 'Helsinki', 'Stokholm', 'Švedska'], 3, 'Švedska je država, dok su Oslo, Helsinki i Stokholm prestonice.'),
         napraviKvizUljeza('plus-reke-peru', 'REKE I DRŽAVE', 'Tri pojma su velike reke, a jedan je država.', ['Amazon', 'Kongo', 'Misisipi', 'Peru'], 3, 'Peru je država, dok su ostali pojmovi reke.'),
         napraviKvizUljeza('plus-planine-sahara', 'PLANINE I PUSTINJE', 'Tri pojma su planinski venci, a jedan je pustinja.', ['Alpi', 'Andi', 'Himalaji', 'Sahara'], 3, 'Sahara je pustinja, dok su ostali pojmovi planinski venci.'),
@@ -2473,9 +2695,9 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizUljeza('plus-prestonice-evropa', 'GRADOVI I KONTINENTI', 'Tri pojma su evropske prestonice, a jedan je kontinent.', ['Madrid', 'Lisabon', 'Rim', 'Evropa'], 3, 'Evropa je kontinent, dok su ostali pojmovi gradovi.'),
         napraviKvizUljeza('plus-reke-pariz', 'REKE I GRADOVI', 'Tri pojma su reke, a jedan je grad.', ['Nil', 'Sena', 'Temza', 'Pariz'], 3, 'Pariz je grad, dok su ostali pojmovi reke.'),
         napraviKvizUljeza('plus-drzave-amazon', 'DRŽAVE I REKE', 'Tri pojma su države Južne Amerike, a jedan je reka.', ['Brazil', 'Argentina', 'Peru', 'Amazon'], 3, 'Amazon je reka, dok su Brazil, Argentina i Peru države Južne Amerike.'),
-        napraviKvizUljeza('plus-ostrva-indonezija', 'OSTRVA I DRŽAVE', 'Tri pojma su ostrva Indonezije, a jedan je država.', ['Java', 'Sumatra', 'Borneo', 'Indonezija'], 3, 'Indonezija je država, dok su ostali pojmovi ostrva.'),
+        napraviKvizUljeza('plus-ostrva-indonezija', 'OSTRVA I DRŽAVE', 'Koji od ovih naziva označava državu u jugoistočnoj Aziji?', ['Java', 'Sumatra', 'Borneo', 'Indonezija'], 3, 'Indonezija je država. Java, Sumatra i Borneo su ostrva.'),
         napraviKvizUljeza('plus-zivotinje-kaktus', 'ŽIVOTINJE I BILJKE', 'Tri pojma su velike mačke, a jedan je biljka.', ['Tigar', 'Lav', 'Jaguar', 'Kaktus'], 3, 'Kaktus je biljka, dok su ostali pojmovi životinje.'),
-        napraviKvizUljeza('plus-ostrva-tasmanija', 'OSTRVA I DRŽAVE', 'Tri pojma su velika ostrva, a jedan je država.', ['Tasmanija', 'Borneo', 'Madagaskar', 'Australija'], 3, 'Australija je država i kontinent, dok su ostali pojmovi ostrva.'),
+        napraviKvizUljeza('plus-ostrva-tasmanija', 'OSTRVA I DRŽAVE', 'Koji od ovih naziva označava kontinent?', ['Tasmanija', 'Borneo', 'Madagaskar', 'Australija'], 3, 'Australija je kontinent. Tasmanija, Borneo i Madagaskar su ostrva.'),
         napraviKvizUljeza('plus-vulkani-nil', 'VULKANI I REKE', 'Tri pojma su vulkani, a jedan je reka.', ['Etna', 'Vezuv', 'Fudži', 'Nil'], 3, 'Nil je reka, dok su ostali pojmovi vulkani.'),
         napraviKvizUljeza('plus-glavni-gradovi-kilimandzaro', 'GRADOVI I PLANINE', 'Tri pojma su glavni gradovi, a jedan je planina.', ['Kairo', 'Lima', 'Oslo', 'Kilimandžaro'], 3, 'Kilimandžaro je planina, dok su ostali pojmovi glavni gradovi.'),
         napraviKvizUljeza('plus-pustinje-pingvin', 'PUSTINJE I ŽIVOTINJE', 'Tri pojma su pustinje, a jedan je životinja.', ['Gobi', 'Namib', 'Atakama', 'Pingvin'], 3, 'Pingvin je životinja, dok su ostali pojmovi pustinje.'),
@@ -2487,70 +2709,210 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizUljeza('plus-reke-atlas', 'REKE I PLANINE', 'Tri pojma su reke, a jedan je planinski venac.', ['Rajna', 'Loara', 'Tajo', 'Atlas'], 3, 'Atlas je planinski venac, dok su ostali pojmovi reke.')
     ],
     'ko-sam-ja': [
-        napraviKvizMisteriju('plus-amazon-misterija', 'REKE', ['Ja sam najvodnija reka sveta.', 'Protičem kroz najveću tropsku šumu Južne Amerike.', 'Ulivam se u Atlantski okean.'], ['Amazon', 'Amazonka']),
-        napraviKvizMisteriju('plus-sahara-misterija', 'PUSTINJE', ['Ja sam najveća topla pustinja na svetu.', 'Nalazim se u severnoj Africi.', 'Poznata sam po dinama i oazama.'], ['Sahara']),
-        napraviKvizMisteriju('plus-japan-misterija', 'DRŽAVE', ['Ja sam ostrvska država u istočnoj Aziji.', 'Moj najviši vrh je Fudži.', 'Moja prestonica je Tokio.'], ['Japan']),
+        napraviKvizMisteriju('priroda-vardar', 'REKE', [
+            'Izvirem kod sela Vrutok.',
+            'Ulivam se u Solunski zaliv u Grčkoj.',
+            'Protičem kroz Skoplje i južno od Đevđelije prelazim u Grčku.'
+        ], ['Vardar']),
+        napraviKvizMisteriju('priroda-boka', 'ZALIVI', [
+            'Sastojim se od više manjih zaliva na Jadranu.',
+            'Kroz moreuz Verige brodovi ulaze u moj unutrašnji deo.',
+            'Na mojim obalama su Herceg Novi, Tivat, Risan i Kotor.'
+        ], ['Boka kotorska', 'Boka', 'Bokokotorski zaliv']),
+        napraviKvizMisteriju('priroda-perucica', 'PRAŠUME', [
+            'U meni se nalazi vodopad Skakavac.',
+            'Zaštićena sam kao strogi prirodni rezervat u blizini Tjentišta.',
+            'Nalazim se u Nacionalnom parku Sutjeska u Bosni i Hercegovini. Moje ime počinje slovom P.'
+        ], ['Perućica', 'Prašuma Perućica']),
+        napraviKvizMisteriju('priroda-soca', 'REKE', [
+            'Prepoznatljiva sam po smaragdnozelenoj boji vode.',
+            'U mojoj dolini u Sloveniji nalaze se Bovec i Kobarid.',
+            'Iz Slovenije tečem u Italiju. Moje ime na srpskom ima četiri slova i počinje slovom S.'
+        ], ['Soča']),
+        napraviKvizMisteriju('priroda-cerknica', 'JEZERA', [
+            'Moja površina se toliko menja da povremeno gotovo potpuno nestanem.',
+            'Kada imam dovoljno vode, po meni možeš da veslaš, a kada se povučem, možeš da hodaš po mom dnu.',
+            'Kraško sam jezero u Sloveniji, u blizini Cerknice.'
+        ], ['Cerkničko jezero', 'Cerkničko', 'Cerkniško jezero', 'Cerkniško']),
+        napraviKvizMisteriju('region-bled', 'GRADOVI', [
+            'Iznad mog jezera na steni stoji zamak.',
+            'Do ostrva sa crkvom putnici plove tradicionalnim čamcem koji se zove pletna.',
+            'Nalazim se u slovenačkim Alpima i delim ime sa jezerom. Ime mi ima četiri slova.'
+        ], ['Bled']),
+        napraviKvizMisteriju('region-jajce', 'NASELJA', [
+            'U mojoj blizini su stare vodenice između dva jezera.',
+            'U samom gradu imam vodopad.',
+            'Kod mene se Pliva obrušava u Vrbas. Nalazim se u Bosni i Hercegovini.'
+        ], ['Jajce']),
+        napraviKvizMisteriju('region-postojna', 'PEĆINE', [
+            'U mojim podzemnim vodama živi čovečja ribica.',
+            'Posetioci deo puta kroz mene prelaze vozićem.',
+            'Nalazim se u Sloveniji, nedaleko od Predjamskog zamka. Moje ime počinje slovom P.'
+        ], ['Postojnska jama', 'Postojnska pećina', 'Postojna']),
+        napraviKvizMisteriju('region-split', 'GRADOVI', [
+            'Luka sam na dalmatinskoj obali.',
+            'Moje istorijsko jezgro je na Uneskovoj listi svetske baštine.',
+            'U mom srcu je palata rimskog cara Dioklecijana.'
+        ], ['Split']),
+        napraviKvizMisteriju('region-krusevo', 'GRADOVI', [
+            'Planinski sam grad u Severnoj Makedoniji.',
+            'U meni postoji muzej posvećen Ilindenskom ustanku iz 1903. godine.',
+            'U mojoj blizini je spomenik Ilinden, poznat i kao Makedonium. Moje ime počinje slovom K.'
+        ], ['Kruševo']),
+        napraviKvizMisteriju('srbija-zasavica', 'REZERVATI PRIRODE', [
+            'U mojim vodama žive evropski dabrovi.',
+            'U meni možeš videti podolska goveda i mangulice.',
+            'Specijalni sam rezervat prirode nedaleko od Sremske Mitrovice. Moje ime počinje slovom Z.'
+        ], ['Zasavica', 'Specijalni rezervat prirode Zasavica', 'Rezervat Zasavica']),
+        napraviKvizMisteriju('srbija-vrelo', 'REKE', [
+            'Vodopadom se ulivam u Drinu.',
+            'Izvirem u Perućcu i duga sam svega 365 metara.',
+            'Zovu me i Godina. Moje ime na slovo V označava i izvor vode.'
+        ], ['Vrelo', 'Reka Vrelo']),
+        napraviKvizMisteriju('srbija-manasija', 'MANASTIRI', [
+            'Opasuju me odbrambeni zidovi sa kulama.',
+            'Zadužbina sam despota Stefana Lazarevića.',
+            'Nalazim se kraj Despotovca, na desnoj obali Resave, po kojoj me takođe zovu.'
+        ], ['Manasija', 'Resava', 'Manastir Manasija', 'Manastir Resava']),
+        napraviKvizMisteriju('srbija-gamzigrad', 'ARHEOLOŠKA NALAZIŠTA', [
+            'Moje bedeme i kule možeš videti u istočnoj Srbiji.',
+            'Rimski car Galerije podigao je ovde palatu u blizini današnjeg Zaječara.',
+            'Palata je dobila ime po Romuli, carevoj majci. Pod zaštitom sam Uneska.'
+        ], ['Feliks Romulijana', 'Gamzigrad', 'Romulijana', 'Gamzigrad-Romulijana', 'Felix Romuliana']),
+        napraviKvizMisteriju('srbija-stopica', 'PEĆINE', [
+            'Nalazim se na Zlatiboru.',
+            'Kroz mene protiče Trnavski potok.',
+            'Poznata sam po velikim bigrenim kadama i vodopadu „Izvor života“.'
+        ], ['Stopića pećina', 'Stopića']),
+        napraviKvizMisteriju('kikinda', 'GRADOVI', [
+            'Nalazim se na severu Banata.',
+            'Na mom gradskom trgu zimuju brojne sove.',
+            'U mom Narodnom muzeju nalazi se čuveni mamut Kika.'
+        ], ['Kikinda']),
+        napraviKvizMisteriju('vlasinsko-jezero', 'JEZERA', [
+            'Nalazim se na jugoistoku Srbije.',
+            'Na mom mestu nekada je bila tresava.',
+            'Vetrom pokrenuta ostrva od treseta plutaju po mojoj površini.'
+        ], ['Vlasinsko jezero']),
+        napraviKvizMisteriju('golubacka-tvrdjava', 'TVRĐAVE', [
+            'Srednjovekovno sam utvrđenje na desnoj obali Dunava.',
+            'Iz jedne moje kule nekada je do stene Babakaj vodio lanac za kontrolu plovidbe.',
+            'Čuvam ulaz u Đerdapsku klisuru u blizini Golupca.'
+        ], ['Golubačka tvrđava', 'Golubački grad', 'Tvrđava Golubac', 'Tvrđava Golubački grad']),
+        napraviKvizMisteriju('deliblatska-pescara', 'PEŠČARE', [
+            'Nalazim se u jugoistočnom delu Vojvodine.',
+            'Vetar je oblikovao moje dine, a ljudi su sadili drveće da zaustave kretanje peska.',
+            'Prostirem se u južnom Banatu, kraj sela Deliblato.'
+        ], ['Deliblatska peščara', 'Deliblatski pesak']),
+        napraviKvizMisteriju('sremska-mitrovica', 'GRADOVI', [
+            'Ležim na obali Save u Vojvodini.',
+            'U meni možeš da posetiš ostatke rimske carske palate.',
+            'Na mom mestu nalazio se antički Sirmijum. Kako se danas zovem?'
+        ], ['Sremska Mitrovica']),
+        napraviKvizMisteriju('plus-uvac-misterija', 'REKE', ['Protičem kroz jugozapadnu Srbiju.', 'Moji meandri su deo specijalnog rezervata prirode.', 'Iznad mojih vijuga u blizini Nove Varoši često lete beloglavi supovi.'], ['Uvac']),
+        napraviKvizMisteriju('plus-djerdap-misterija', 'KLISURE', ['Nalazim se na granici Srbije i Rumunije.', 'Kroz mene protiče Dunav.', 'Poznat sam i kao Gvozdena vrata.'], ['Đerdap', 'Đerdapska klisura']),
+        napraviKvizMisteriju('plus-novi-sad-misterija', 'GRADOVI', ['Nalazim se na Dunavu.', 'Na desnoj obali reke je moja Petrovaradinska tvrđava.', 'Administrativno sam sedište Vojvodine.'], ['Novi Sad']),
         napraviKvizMisteriju('plus-brazil-misterija', 'DRŽAVE', ['Ja sam najveća država Južne Amerike.', 'U meni se nalazi najveći deo Amazonije.', 'Moj službeni jezik je portugalski.'], ['Brazil', 'Brasil']),
         napraviKvizMisteriju('plus-australija-misterija', 'DRŽAVE', ['Ja sam država i kontinent na južnoj hemisferi.', 'Kod mene žive kenguri i koale.', 'Moja prestonica je Kanbera.'], ['Australija']),
-        napraviKvizMisteriju('plus-nil-misterija', 'REKE', ['Ja sam velika afrička reka.', 'Protičem kroz Kairo.', 'Ulivam se u Sredozemno more.'], ['Nil']),
+        napraviKvizMisteriju('plus-drina-misterija', 'REKE', ['Ulivam se u Savu.', 'Delom toka činim granicu Srbije i Bosne i Hercegovine.', 'Nastajem spajanjem Tare i Pive.'], ['Drina']),
         napraviKvizMisteriju('plus-himalaji-misterija', 'PLANINE', ['Ja sam najviši planinski venac sveta.', 'U meni se nalazi Everest.', 'Pružam se kroz više država Azije.'], ['Himalaji']),
-        napraviKvizMisteriju('plus-novi-zeland-misterija', 'DRŽAVE I OSTRVA', ['Ja sam ostrvska država u jugozapadnom Pacifiku.', 'Moj glavni grad je Velington.', 'Poznat/a sam po maorijskoj kulturi i kiviju.'], ['Novi Zeland', 'New Zealand']),
+        napraviKvizMisteriju('plus-nis-misterija', 'GRADOVI', ['Nalazim se na jugu Srbije.', 'U meni se nalaze Medijana i Ćele-kula.', 'Kroz mene protiče Nišava, a u antičko doba zvao sam se Nais.'], ['Niš']),
         napraviKvizMisteriju('plus-grenland-misterija', 'OSTRVA', ['Ja sam najveće ostrvo na svetu.', 'Veći deo moje površine prekriva led.', 'Politički pripadam Kraljevini Danskoj.'], ['Grenland', 'Greenland']),
-        napraviKvizMisteriju('plus-kenija-misterija', 'DRŽAVE', ['Ja sam država u istočnoj Africi.', 'Moja prestonica je Nairobi.', 'Kod mene se nalazi veliki deo rezervata Masai Mara.'], ['Kenija']),
-        napraviKvizMisteriju('plus-norveska-misterija', 'DRŽAVE', ['Ja sam nordijska država Evrope.', 'Moja prestonica je Oslo.', 'Poznat/a sam po fjordovima.'], ['Norveška', 'Norway']),
-        napraviKvizMisteriju('plus-meksiko-misterija', 'DRŽAVE', ['Ja sam država Severne Amerike.', 'Na severu se graničim sa SAD.', 'Poznat/a sam po tekili i astečkom nasleđu.'], ['Meksiko', 'Mexico']),
+        napraviKvizMisteriju('plus-kenija-misterija', 'DRŽAVE', ['Ja sam država u istočnoj Africi.', 'U meni se nalazi rezervat Masai Mara.', 'Moja prestonica je Najrobi.'], ['Kenija']),
+        napraviKvizMisteriju('plus-norveska-misterija', 'DRŽAVE', ['Ja sam nordijska država Evrope.', 'Obala mi je poznata po fjordovima.', 'Moja prestonica je Oslo.'], ['Norveška', 'Norway']),
+        napraviKvizMisteriju('plus-meksiko-misterija', 'DRŽAVE', ['Ja sam država Severne Amerike.', 'Na severu se graničim sa SAD.', 'Moja prestonica je Meksiko Siti.'], ['Meksiko', 'Mexico']),
         napraviKvizMisteriju('plus-indonezija-misterija', 'DRŽAVE I OSTRVA', ['Ja sam država sastavljena od hiljada ostrva.', 'Nalazim se između Indijskog i Tihog okeana.', 'Java i Sumatra su deo moje teritorije.'], ['Indonezija']),
-        napraviKvizMisteriju('plus-kanada-misterija', 'DRŽAVE', ['Ja sam druga država sveta po površini.', 'Moj prepoznatljivi simbol je javorov list.', 'Moja prestonica je Otava.'], ['Kanada', 'Canada']),
+        napraviKvizMisteriju('plus-subotica-misterija', 'GRADOVI', ['Nalazim se na severu Bačke.', 'Moja Gradska kuća je primer secesije.', 'U mojoj blizini je Palićko jezero.'], ['Subotica']),
         napraviKvizMisteriju('plus-cile-misterija', 'DRŽAVE', ['Ja sam veoma izdužena država Južne Amerike.', 'Na istoku me prati planinski venac Andi.', 'Moja prestonica je Santjago.'], ['Čile', 'Chile']),
-        napraviKvizMisteriju('plus-island-misterija', 'DRŽAVE', ['Ja sam ostrvska država severnog Atlantika.', 'Poznat/a sam po gejzirima i vulkanima.', 'Moja prestonica je Rejkjavik.'], ['Island', 'Iceland']),
-        napraviKvizMisteriju('plus-zanzibar-misterija', 'OSTRVA', ['Ja sam ostrvo uz istočnu obalu Afrike.', 'Pripadam Tanzaniji.', 'Poznat/a sam po začinima i belim plažama.'], ['Zanzibar']),
+        napraviKvizMisteriju('plus-island-misterija', 'DRŽAVE', ['Ja sam ostrvska država severnog Atlantika.', 'Na meni se nalaze brojni gejziri i vulkani.', 'Moja prestonica je Rejkjavik.'], ['Island', 'Iceland']),
+        napraviKvizMisteriju('plus-zanzibar-misterija', 'OSTRVA', ['Ja sam arhipelag uz istočnu obalu Afrike.', 'Pripadam Tanzaniji.', 'Moja najveća ostrva su Ungudža i Pemba.'], ['Zanzibar']),
         napraviKvizMisteriju('plus-gobi-misterija', 'PUSTINJE', ['Ja sam velika hladna pustinja Azije.', 'Prostirem se preko Mongolije i Kine.', 'Moje ime ima četiri slova.'], ['Gobi']),
-        napraviKvizMisteriju('plus-viktorijini-slapovi-misterija', 'PRIRODNA GEOGRAFIJA', ['Ja sam ogromni vodopad na reci Zambezi.', 'Nalazim se na granici Zambije i Zimbabvea.', 'Ime sam dobio/la po britanskoj kraljici.'], ['Viktorijini slapovi', 'Viktorijini vodopadi', 'Victoria Falls']),
-        napraviKvizMisteriju('plus-veliki-koralni-greben-misterija', 'PRIRODNA GEOGRAFIJA', ['Ja sam najveći sistem koralnih grebena na svetu.', 'Nalazim se uz severoistočnu obalu Australije.', 'Vidljiv/a sam i iz svemira.'], ['Veliki koralni greben', 'Great Barrier Reef'])
+        napraviKvizMisteriju('plus-viktorijini-slapovi-misterija', 'PRIRODNA GEOGRAFIJA', ['Nalazim se na reci Zambezi.', 'Nalazim se na granici Zambije i Zimbabvea.', 'Moje ime na srpskom potiče od imena britanske kraljice Viktorije.'], ['Viktorijini slapovi', 'Viktorijini vodopadi', 'Victoria Falls']),
+        napraviKvizMisteriju('plus-fruska-gora-misterija', 'PLANINE', ['Nalazim se u Sremu.', 'Poznata sam po brojnim pravoslavnim manastirima.', 'Moj najviši vrh je Crveni čot.'], ['Fruška gora'])
     ],
     'emoji-geografija': [
-        napraviKvizEmoji('plus-sidnej-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🎭  🌉  🇦🇺', 'Sidnej', ['Sidnej', 'Sydney']),
-        napraviKvizEmoji('plus-venecija-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🎭  🚣  🇮🇹', 'Venecija', ['Venecija', 'Venice']),
-        napraviKvizEmoji('plus-istanbul-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🕌  🫖  🇹🇷', 'Istanbul'),
+        napraviKvizEmoji('priroda-trebevic', 'PLANINE', 'Na kojoj planini iznad Sarajeva su se 1984. održala olimpijska takmičenja u bobu i sankanju?', '🏔️  🛷  🥇', 'Trebević'),
+        napraviKvizEmoji('priroda-vintgar', 'KLISURE', 'Kako se zove klisura kod Bleda kroz koju drvene staze vode uz reku Radovnu?', '🌊  🪵  🥾', 'Vintgar', ['Vintgar', 'Bledski vintgar', 'Blejski vintgar', 'Klisura Vintgar']),
+        napraviKvizEmoji('priroda-peljesac', 'POLUOSTRVA', 'Sa kog poluostrva u Dalmaciji trajekt iz Orebića plovi do Korčule?', '⛴️  🌊  🍇', 'Pelješac'),
+        napraviKvizEmoji('priroda-pivka', 'REKE', 'Koja ponornica protiče kroz deo Postojnske jame u Sloveniji?', '💧  🕳️  🚂', 'Pivka'),
+        napraviKvizEmoji('priroda-skadarsko', 'JEZERA', 'Koje jezero na granici Crne Gore i Albanije je poznato po kudravim pelikanima?', '🪶  🐟  🛶', 'Skadarsko jezero', ['Skadarsko jezero', 'Skadarsko']),
+        napraviKvizEmoji('region-piran', 'GRADOVI', 'U kom primorskom gradu u Sloveniji je rođen violinista Đuzepe Tartini, po kome se zove glavni trg?', '🌊  🎻  🎼', 'Piran'),
+        napraviKvizEmoji('region-maribor', 'GRADOVI', 'U kom slovenačkom gradu na Dravi raste čuvena viševekovna vinova loza na Lentu?', '🍇  🏘️  🌊', 'Maribor'),
+        napraviKvizEmoji('region-idrija', 'GRADOVI', 'Koji slovenački grad je poznat po izradi čipke i nekadašnjem rudniku žive?', '🧵  ⛏️  🌡️', 'Idrija'),
+        napraviKvizEmoji('region-sveti-stefan', 'ZNAMENITOSTI', 'Kako se zove grad-hotel kod Budve do kojeg se stiže preko peščanog spruda između dve plaže?', '🏝️  🏨  🌊', 'Sveti Stefan', ['Sveti Stefan', 'Sv. Stefan', 'Sv Stefan']),
+        napraviKvizEmoji('region-tuzla', 'GRADOVI', 'U kom gradu u Bosni i Hercegovini možeš da se kupaš u slanim Panonskim jezerima?', '🧂  🏊  🏙️', 'Tuzla'),
+        napraviKvizEmoji('srbija-zlakusa', 'SELA', 'Koje selo kraj Užica je poznato po izradi zemljanih posuda na ručnom vitlu?', '🏺  👐  🔥', 'Zlakusa'),
+        napraviKvizEmoji('srbija-kovacica', 'NASELJA', 'U kom se banatskom mestu tridesetih godina 20. veka razvila tradicija naivnog slikarstva slovačke zajednice?', '🎨  🖌️  🖼️', 'Kovačica'),
+        napraviKvizEmoji('srbija-negotin', 'NASELJA', 'U kom mestu u istočnoj Srbiji se održava muzički festival „Mokranjčevi dani“?', '🎼  🎶  🎤', 'Negotin'),
+        napraviKvizEmoji('srbija-bajina-basta', 'NASELJA', 'Kraj kog mesta na Drini stoji poznata kućica na steni usred reke?', '🏠  🪨  🌊', 'Bajina Bašta'),
+        napraviKvizEmoji('srbija-banjska-stena', 'VIDIKOVCI', 'Koji vidikovac na Tari iznad jezera Perućac nosi ime po Banjskom vrelu?', '🌲  🔭  🏞️', 'Banjska stena', ['Banjska stena', 'Vidikovac Banjska stena']),
+        napraviKvizEmoji('pirot', 'GRADOVI', 'Koji grad na Nišavi je poznat po ćilimima i kačkavalju?', '🧶  🧀  🏞️', 'Pirot'),
+        napraviKvizEmoji('guca', 'NASELJA', 'U kom mestu u Dragačevu se održava čuveni Sabor trubača?', '🎺  🎶  🇷🇸', 'Guča'),
+        napraviKvizEmoji('vrnjacka-banja', 'BANJE', 'U kojoj banji u Srbiji se nalazi Most ljubavi sa katancima?', '♨️  🌉  🔒  ❤️', 'Vrnjačka Banja'),
+        napraviKvizEmoji('mokra-gora', 'NASELJA', 'U kom mestu u zapadnoj Srbiji možeš da posetiš Drvengrad i da se provozaš Šarganskom osmicom?', '🚂  8️⃣  🏘️', 'Mokra Gora'),
+        napraviKvizEmoji('zajecar', 'GRADOVI', 'Koji grad u istočnoj Srbiji je poznat po rok festivalu Gitarijada?', '🎸  🎤  🎶', 'Zaječar'),
+        napraviKvizEmoji('plus-sidnej-emoji', 'GRADOVI', 'U kom australijskom gradu je poznata opera kraj Lučkog mosta?', '🎭  🌉  🇦🇺', 'Sidnej', ['Sidnej', 'Sydney']),
+        napraviKvizEmoji('plus-venecija-emoji', 'GRADOVI', 'Koji italijanski grad je poznat po gondolama i karnevalu?', '🎭  🚣  🇮🇹', 'Venecija', ['Venecija', 'Venice']),
+        napraviKvizEmoji('plus-istanbul-emoji', 'GRADOVI', 'Koji turski grad se prostire na obe obale Bosfora?', '🕌  🫖  🇹🇷', 'Istanbul', ['Istanbul', 'Carigrad', 'Stambol']),
         napraviKvizEmoji('plus-kanada-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🍁  🏒  🇨🇦', 'Kanada', ['Kanada', 'Canada']),
-        napraviKvizEmoji('plus-svajcarska-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🧀  ⌚  🇨🇭', 'Švajcarska', ['Švajcarska', 'Svjcarska', 'Switzerland']),
+        napraviKvizEmoji('plus-svajcarska-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🧀  ⌚  🇨🇭', 'Švajcarska', ['Švajcarska', 'Switzerland']),
         napraviKvizEmoji('plus-irska-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '☘️  🪕  🇮🇪', 'Irska', ['Irska', 'Ireland']),
         napraviKvizEmoji('plus-holandija-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🌷  🚲  🇳🇱', 'Holandija', ['Holandija', 'Nizozemska', 'Netherlands']),
-        napraviKvizEmoji('plus-meksiko-siti-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🏙️  🌮  🇲🇽', 'Meksiko Siti', ['Meksiko Siti', 'Mexico City']),
-        napraviKvizEmoji('plus-rio-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🏖️  ⚽  🇧🇷', 'Rio de Žaneiro', ['Rio de Žaneiro', 'Rio de Janeiro', 'Rio']),
-        napraviKvizEmoji('plus-buenos-ajres-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '💃  🥩  🇦🇷', 'Buenos Ajres', ['Buenos Ajres', 'Buenos Aires']),
-        napraviKvizEmoji('plus-nairobi-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🦁  🌍  🇰🇪', 'Nairobi'),
-        napraviKvizEmoji('plus-kejptaun-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🐧  ⛰️  🇿🇦', 'Kejptaun', ['Kejptaun', 'Cape Town']),
-        napraviKvizEmoji('plus-marakes-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🕌  🏜️  🇲🇦', 'Marakeš', ['Marakeš', 'Marrakesh']),
-        napraviKvizEmoji('plus-bangkok-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🛕  🐘  🇹🇭', 'Bangkok'),
-        napraviKvizEmoji('plus-seul-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🎤  🍜  🇰🇷', 'Seul', ['Seul', 'Seoul']),
-        napraviKvizEmoji('plus-peking-emoji', 'GRADOVI', 'Koji grad predstavljaju emodžiji?', '🧱  🦆  🇨🇳', 'Peking', ['Peking', 'Beijing']),
+        napraviKvizEmoji('plus-meksiko-siti-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🏙️  🌮  🇲🇽', 'Meksiko Siti', ['Meksiko Siti', 'Mexico City']),
+        napraviKvizEmoji('plus-rio-emoji', 'GRADOVI', 'U kom gradu se nalaze Kopakabana i stadion Marakana?', '🏖️  ⚽  🇧🇷', 'Rio de Žaneiro', ['Rio de Žaneiro', 'Rio de Janeiro', 'Rio']),
+        napraviKvizEmoji('plus-buenos-ajres-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '💃  🥩  🇦🇷', 'Buenos Ajres', ['Buenos Ajres', 'Buenos Aires']),
+        napraviKvizEmoji('plus-nairobi-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🦁  🌍  🇰🇪', 'Najrobi', ['Najrobi', 'Nairobi']),
+        napraviKvizEmoji('plus-kejptaun-emoji', 'GRADOVI', 'Koji grad u Južnoj Africi leži u podnožju Stone planine?', '🐧  ⛰️  🇿🇦', 'Kejptaun', ['Kejptaun', 'Cape Town']),
+        napraviKvizEmoji('plus-marakes-emoji', 'GRADOVI', 'Koji marokanski grad u podnožju Atlasa zovu Crvenim gradom?', '🕌  🏜️  🇲🇦', 'Marakeš', ['Marakeš', 'Marrakesh']),
+        napraviKvizEmoji('plus-bangkok-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🛕  🐘  🇹🇭', 'Bangkok'),
+        napraviKvizEmoji('plus-seul-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🎤  🍜  🇰🇷', 'Seul', ['Seul', 'Seoul']),
+        napraviKvizEmoji('plus-peking-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🧱  🦆  🇨🇳', 'Peking', ['Peking', 'Beijing']),
         napraviKvizEmoji('plus-fudzi-emoji', 'PLANINE', 'Koju planinu predstavljaju emodžiji?', '🗻  🌸  🇯🇵', 'Fudži', ['Fudži', 'Fuji', 'Mount Fuji']),
         napraviKvizEmoji('plus-island-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🌋  🧊  🇮🇸', 'Island', ['Island', 'Iceland']),
         napraviKvizEmoji('plus-galapagos-emoji', 'OSTRVA', 'Koja ostrva predstavljaju emodžiji?', '🐢  🌋  🇪🇨', 'Galapagos', ['Galapagos', 'Galapagoska ostrva']),
-        napraviKvizEmoji('plus-koralni-greben-emoji', 'PRIRODNA GEOGRAFIJA', 'Koji prirodni fenomen predstavljaju emodžiji?', '🐠  🪸  🇦🇺', 'Veliki koralni greben', ['Veliki koralni greben', 'Great Barrier Reef'])
+        napraviKvizEmoji('plus-koralni-greben-emoji', 'PRIRODNA GEOGRAFIJA', 'Kako se zove najveći sistem koralnih grebena na svetu?', '🐠  🪸  🇦🇺', 'Veliki koralni greben', ['Veliki koralni greben', 'Great Barrier Reef'])
     ],
     'geografski-pikado': [
-        napraviKvizPikado('plus-ren', 'GRADOVI · FRANCUSKA', 'Ren', 'francuska', { x: 33.5, y: 43.5 }),
-        napraviKvizPikado('plus-dizon', 'GRADOVI · FRANCUSKA', 'Dižon', 'francuska', { x: 60.0, y: 43.0 }),
-        napraviKvizPikado('plus-monpelje', 'GRADOVI · FRANCUSKA', 'Monpelje', 'francuska', { x: 56.5, y: 68.5 }),
-        napraviKvizPikado('plus-brest', 'GRADOVI · FRANCUSKA', 'Brest', 'francuska', { x: 24.0, y: 42.0 }),
-        napraviKvizPikado('plus-klermon-feran', 'GRADOVI · FRANCUSKA', 'Klermon-Feran', 'francuska', { x: 51.0, y: 55.0 }),
-        napraviKvizPikado('plus-firenca', 'GRADOVI · ITALIJA', 'Firenca', 'italija', { x: 49.0, y: 33.5 }),
-        napraviKvizPikado('plus-djenova', 'GRADOVI · ITALIJA', 'Đenova', 'italija', { x: 39.0, y: 29.0 }),
-        napraviKvizPikado('plus-bari', 'GRADOVI · ITALIJA', 'Bari', 'italija', { x: 63.0, y: 47.0 }),
-        napraviKvizPikado('plus-kaljari', 'GRADOVI · ITALIJA', 'Kaljari', 'italija', { x: 30.0, y: 65.0 }),
-        napraviKvizPikado('plus-verona', 'GRADOVI · ITALIJA', 'Verona', 'italija', { x: 47.0, y: 20.5 }),
-        napraviKvizPikado('plus-subotica', 'GRADOVI · SRBIJA', 'Subotica', 'srbija', { x: 36.3, y: 17.5 }),
-        napraviKvizPikado('plus-zrenjanin', 'GRADOVI · SRBIJA', 'Zrenjanin', 'srbija', { x: 48.0, y: 30.0 }),
-        napraviKvizPikado('plus-cacak', 'GRADOVI · SRBIJA', 'Čačak', 'srbija', { x: 43.0, y: 50.0 }),
-        napraviKvizPikado('plus-uzice', 'GRADOVI · SRBIJA', 'Užice', 'srbija', { x: 37.5, y: 54.0 }),
-        napraviKvizPikado('plus-vranje', 'GRADOVI · SRBIJA', 'Vranje', 'srbija', { x: 62.0, y: 70.0 }),
+        napraviKvizPikado('priroda-kozjak', 'JEZERA · HRVATSKA', 'Jezero Kozjak na Plitvicama', 'hrvatska', { x: 42.61, y: 42.78 }),
+        napraviKvizPikado('priroda-sljeme', 'VRHOVI · HRVATSKA', 'Sljeme', 'hrvatska', { x: 45.52, y: 22.06 }),
+        napraviKvizPikado('priroda-ivacka', 'VRHOVI · HRVATSKA', 'Ivačka glava', 'hrvatska', { x: 60.43, y: 29.90 }),
+        napraviKvizPikado('priroda-matka', 'JEZERA · SEVERNA MAKEDONIJA', 'Jezero Matka', 'severna-makedonija', { x: 39.23, y: 31.60 }),
+        napraviKvizPikado('priroda-mavrovo', 'JEZERA · SEVERNA MAKEDONIJA', 'Mavrovsko jezero', 'severna-makedonija', { x: 25.44, y: 46.40 }),
+        napraviKvizPikado('region-osijek', 'GRADOVI · HRVATSKA', 'Osijek', 'hrvatska', { x: 69.78, y: 29.17 }),
+        napraviKvizPikado('region-karlovac', 'GRADOVI · HRVATSKA', 'Karlovac', 'hrvatska', { x: 42.01, y: 30.37 }),
+        napraviKvizPikado('region-varazdin', 'GRADOVI · HRVATSKA', 'Varaždin', 'hrvatska', { x: 48.96, y: 13.73 }),
+        napraviKvizPikado('region-kumanovo', 'GRADOVI · SEVERNA MAKEDONIJA', 'Kumanovo', 'severna-makedonija', { x: 49.71, y: 21.74 }),
+        napraviKvizPikado('region-bitolj', 'GRADOVI · SEVERNA MAKEDONIJA', 'Bitolj', 'severna-makedonija', { x: 40.16, y: 81.38 }),
+        napraviKvizPikado('srbija-kikinda', 'GRADOVI · SRBIJA', 'Kikinda', 'srbija', { x: 45.91, y: 17.37 }),
+        napraviKvizPikado('srbija-sabac', 'GRADOVI · SRBIJA', 'Šabac', 'srbija', { x: 39.2, y: 37.01 }),
+        napraviKvizPikado('srbija-pirot', 'GRADOVI · SRBIJA', 'Pirot', 'srbija', { x: 64.28, y: 65.91 }),
+        napraviKvizPikado('srbija-jagodina', 'GRADOVI · SRBIJA', 'Jagodina', 'srbija', { x: 52.81, y: 50.97 }),
+        napraviKvizPikado('srbija-bor', 'GRADOVI · SRBIJA', 'Bor', 'srbija', { x: 60.04, y: 49.19 }),
+        napraviKvizPikado('valjevo', 'GRADOVI · SRBIJA', 'Valjevo', 'srbija', { x: 41, y: 45.56 }),
+        napraviKvizPikado('kraljevo', 'GRADOVI · SRBIJA', 'Kraljevo', 'srbija', { x: 47.86, y: 55.52 }),
+        napraviKvizPikado('krusevac', 'GRADOVI · SRBIJA', 'Kruševac', 'srbija', { x: 53.44, y: 58.17 }),
+        napraviKvizPikado('leskovac', 'GRADOVI · SRBIJA', 'Leskovac', 'srbija', { x: 58.74, y: 68.72 }),
+        napraviKvizPikado('zajecar', 'GRADOVI · SRBIJA', 'Zaječar', 'srbija', { x: 61.5, y: 52.3 }),
+        napraviKvizPikado('plus-ren', 'GRADOVI · FRANCUSKA', 'Ren', 'francuska', { x: 37.08, y: 34.92 }),
+        napraviKvizPikado('plus-dizon', 'GRADOVI · FRANCUSKA', 'Dižon', 'francuska', { x: 59.63, y: 41.48 }),
+        napraviKvizPikado('plus-monpelje', 'GRADOVI · FRANCUSKA', 'Monpelje', 'francuska', { x: 55.72, y: 70.84 }),
+        napraviKvizPikado('plus-brest', 'GRADOVI · FRANCUSKA', 'Brest', 'francuska', { x: 27.66, y: 32.65 }),
+        napraviKvizPikado('plus-klermon-feran', 'GRADOVI · FRANCUSKA', 'Klermon-Feran', 'francuska', { x: 53.07, y: 53.94 }),
+        napraviKvizPikado('plus-firenca', 'GRADOVI · ITALIJA', 'Firenca', 'italija', { x: 45.97, y: 30.55 }),
+        napraviKvizPikado('plus-djenova', 'GRADOVI · ITALIJA', 'Đenova', 'italija', { x: 38.69, y: 25.14 }),
+        napraviKvizPikado('plus-bari', 'GRADOVI · ITALIJA', 'Bari', 'italija', { x: 63.66, y: 52.52 }),
+        napraviKvizPikado('plus-kaljari', 'GRADOVI · ITALIJA', 'Kaljari', 'italija', { x: 39.24, y: 63.94 }),
+        napraviKvizPikado('plus-verona', 'GRADOVI · ITALIJA', 'Verona', 'italija', { x: 45.13, y: 16.23 }),
+        napraviKvizPikado('plus-subotica', 'GRADOVI · SRBIJA', 'Subotica', 'srbija', { x: 39.06, y: 11.89 }),
+        napraviKvizPikado('plus-zrenjanin', 'GRADOVI · SRBIJA', 'Zrenjanin', 'srbija', { x: 45.25, y: 25.32 }),
+        napraviKvizPikado('plus-cacak', 'GRADOVI · SRBIJA', 'Čačak', 'srbija', { x: 44.97, y: 52.62 }),
+        napraviKvizPikado('plus-uzice', 'GRADOVI · SRBIJA', 'Užice', 'srbija', { x: 40.58, y: 53.26 }),
+        napraviKvizPikado('plus-vranje', 'GRADOVI · SRBIJA', 'Vranje', 'srbija', { x: 58.4, y: 76.59 }),
         napraviKvizPikado('plus-bec-evropa', 'GRADOVI · AUSTRIJA', 'Beč', 'austrija', { x: 80.92, y: 37.81 }),
         napraviKvizPikado('plus-zagreb-evropa', 'GRADOVI · HRVATSKA', 'Zagreb', 'hrvatska', { x: 45.82, y: 23.78 }),
         napraviKvizPikado('plus-skoplje-evropa', 'GRADOVI · SEVERNA MAKEDONIJA', 'Skoplje', 'severna-makedonija', { x: 42.41, y: 29.10 }),
         napraviKvizPikado('plus-varsava-evropa', 'GRADOVI · POLJSKA', 'Varšava', 'poljska', { x: 60.13, y: 46.91 }),
-        napraviKvizPikado('plus-kopenhagen-evropa', 'GRADOVI · DANSKA', 'Kopenhagen', 'danska', { x: 69.55, y: 63.32 })
+        napraviKvizPikado('plus-kopenhagen-evropa', 'GRADOVI · DANSKA', 'Kopenhagen', 'danska', { x: 69.48, y: 63.32 })
     ]
 };
 
@@ -2669,6 +3031,11 @@ function pripremiKvizRunde() {
         }
         kopija.pitanja.forEach(pitanje => {
             if (kopija.tip === 'spojnice') pitanje.opcije = promesajKvizStavke(pitanje.parovi.map(par => par.desno));
+            if (kopija.tip === 'uljez') {
+                const resenje = pitanje.opcije[pitanje.uljezIndeks];
+                pitanje.opcije = promesajKvizStavke(pitanje.opcije);
+                pitanje.uljezIndeks = pitanje.opcije.indexOf(resenje);
+            }
             if (kopija.tip === 'anagram') pitanje.slova = promesajKvizStavke(pitanje.slova);
             if (kopija.tip === 'pikado') pitanje.pragoviPoena = [
                 { udaljenost: 3, poeni: 8 }, { udaljenost: 6, poeni: 6 },
@@ -2927,7 +3294,8 @@ function kljucGradaZaKviz(naziv) {
 function kljucZaTrojku(pitanje, unos) {
     const tekst = normalizujKvizTekst(unos);
     if (!tekst) return '';
-    const kategorija = kategorijeKvizBaze[pitanje.kategorija];
+    if (pitanje.bezIspravke?.some(naziv => normalizujKvizTekst(naziv) === tekst)) return '';
+    const kategorija = pitanje.ogranicenaKategorija || kategorijeKvizBaze[pitanje.kategorija];
     const primeri = pitanje.prihvaceni || [];
     const zadato = pitanje.pitanje?.match(/na slovo ([A-ZČĆŽŠĐ]+)/i)?.[1]?.toUpperCase()
         || (kategorija ? BazaPodataka.pocetnoSlovoPojma(primeri[0]) : '');
@@ -2938,6 +3306,10 @@ function kljucZaTrojku(pitanje, unos) {
         if (/^[ČĆŠŽĐ]/.test(pocetak) && pocetak[0] !== zadato) return '';
         const oblik = BazaPodataka.pronadjiPojamUBazi(kategorija, rec, zadato);
         const kljuc = BazaPodataka.dozvoljeniKanonskiOblici[kategorija]?.[oblik] || oblik;
+        if (pitanje.ogranicenaKategorija) {
+            if (!oblik || !primeri.some(pojam => pojam.toUpperCase() === kljuc)) return '';
+            return kategorija === 'grad' ? kljucGradaZaKviz(kljuc) : normalizujKvizTekst(kljuc);
+        }
         if (kategorija === 'drzava') return normalizujKvizTekst(kljuc);
         if (kategorija === 'grad' && !oblik && BazaPodataka.izuzetIzIspravkeGrada(rec)) return '';
         // Pojedina pitanja sadrže dodatne primere kojih još nema u glavnoj bazi.
@@ -2949,6 +3321,9 @@ function kljucZaTrojku(pitanje, unos) {
     }
 
     // Za dodatne oblasti (npr. jezera) merodavan je skup odgovora samog pitanja.
+    for (const [varijanta, naziv] of Object.entries(pitanje.varijante || {})) {
+        if (normalizujKvizTekst(varijanta) === tekst) return normalizujKvizTekst(naziv);
+    }
     const slova = BazaPodataka.slovaZaPoredjenje(tekst);
     const pogoci = new Set();
     for (const primer of primeri) {
@@ -2995,6 +3370,12 @@ function tacanKvizTekst(tip, pitanje, unos) {
     });
 }
 
+function indeksIzabranogUljeza(odgovor) {
+    const unos = odgovor.indeks ?? odgovor.indeksi?.[0];
+    if (Number.isInteger(unos)) return unos;
+    return typeof unos === 'string' && /^\d+$/.test(unos) ? Number(unos) : -1;
+}
+
 function proceniKvizOdgovor(tip, pitanje, odgovor) {
     const unos = odgovor && typeof odgovor === 'object' ? odgovor : {};
 
@@ -3018,8 +3399,7 @@ function proceniKvizOdgovor(tip, pitanje, odgovor) {
     }
 
     if (tip === 'uljez') {
-        const indeks = Number.isInteger(Number(unos.indeks)) ? Number(unos.indeks) : Number(unos.indeksi?.[0]);
-        const tacno = indeks === pitanje.uljezIndeks;
+        const tacno = indeksIzabranogUljeza(unos) === pitanje.uljezIndeks;
         return { tacno, tacnih: tacno ? 1 : 0, poeni: tacno ? pitanje.poeni : 0 };
     }
 
@@ -3052,6 +3432,7 @@ function proceniKvizOdgovor(tip, pitanje, odgovor) {
 function upisiKvizOdgovor(soba, igrac, odgovor) {
     const runda = soba?.runde?.[soba.indeksRunde];
     const pitanje = trenutnoKvizPitanje(soba);
+    const odgovorioAt = Date.now();
     if (
         !soba
         || soba.status !== 'u_igri'
@@ -3060,7 +3441,7 @@ function upisiKvizOdgovor(soba, igrac, odgovor) {
         || !runda
         || !pitanje
         || soba.odgovori?.[igrac.id]
-        || Date.now() > soba.krajRundeAt
+        || odgovorioAt >= soba.krajRundeAt
     ) {
         return false;
     }
@@ -3069,7 +3450,7 @@ function upisiKvizOdgovor(soba, igrac, odgovor) {
         poslat: true,
         bonus: 0,
         bonusBrzina: 0,
-        odgovorioAt: Date.now(),
+        odgovorioAt,
         odgovor: odgovor && typeof odgovor === 'object' ? odgovor : {},
         ...proceniKvizOdgovor(runda.tip, pitanje, odgovor)
     };
@@ -3146,7 +3527,7 @@ function napraviKvizPovratneInformacije(soba, runda, pitanje) {
                 };
             });
         } else if (runda.tip === 'uljez') {
-            const indeks = Number.isInteger(Number(odgovor.indeks)) ? Number(odgovor.indeks) : Number(odgovor.indeksi?.[0]);
+            const indeks = indeksIzabranogUljeza(odgovor);
             stavke = [{
                 oznaka: 'ULJEZ',
                 odgovor: pitanje.opcije[indeks] || '—',
@@ -3161,6 +3542,7 @@ function napraviKvizPovratneInformacije(soba, runda, pitanje) {
             stavke = [{
                 oznaka: 'TVOJ PIN',
                 odgovor: imaPin ? `(${Math.round(x)}%, ${Math.round(y)}%)` : '—',
+                pin: imaPin ? { x, y } : null,
                 resenje: pitanje.grad || '',
                 tacno: Boolean(procena.tacno)
             }];
@@ -3180,6 +3562,9 @@ function napraviKvizPovratneInformacije(soba, runda, pitanje) {
             ime: igrac.ime,
             poeni: Number(procena.poeni) || 0,
             tacnih: Number(procena.tacnih) || 0,
+            vremeOdgovoraMs: Number.isFinite(procena.odgovorioAt) && Number.isFinite(soba.pocetakPitanjaAt)
+                ? Math.max(0, procena.odgovorioAt - soba.pocetakPitanjaAt) : null,
+            bonusBrzina: procena.bonusBrzina || 0,
             stavke
         };
     });
@@ -3259,8 +3644,8 @@ function zakljuciKvizRundu(soba, razlog = 'svi_odgovorili') {
     const rezultati = napraviKvizRezultate(soba);
     const poslednje = soba.indeksRunde >= soba.runde.length - 1;
     const trajanjePauzePoslednjegPitanjaMs = runda.tip === 'spojnice'
-        ? 6000
-        : KVIZ_PAUZA_POSLEDNJE_PITANJE_MS;
+        ? KVIZ_PAUZA_IZMEDJU_SPOJNICA_MS
+        : KVIZ_PAUZA_IZMEDJU_PITANJA_MS;
     const nastavakPitanjaAt = Date.now() + trajanjePauzePoslednjegPitanjaMs;
 
     // Poslednje pitanje se prvo prikazuje kao i svako drugo: oba odgovora i poeni.
@@ -3380,7 +3765,8 @@ function pokreniKvizPitanje(soba) {
     if (!soba || !runda || !pitanje || kvizSobe[soba.id] !== soba || soba.status !== 'u_igri') return;
     soba.odgovori = {};
     soba.rundaZakljucena = false;
-    soba.krajRundeAt = Date.now() + pitanje.trajanjeMs;
+    soba.pocetakPitanjaAt = Date.now();
+    soba.krajRundeAt = soba.pocetakPitanjaAt + pitanje.trajanjeMs;
     zakaziTragoveMisterije(soba, runda, pitanje);
     io.to(soba.id).emit('kviz:runda', {
         sobaId: soba.id,
@@ -4510,6 +4896,7 @@ function podaciProfilaZaKlijenta(igrac) {
 
 function prijaviOnlineIgraca(socket, igrac) {
     osigurajIdentitetIgraca(igrac);
+    if (onlineIgraci[socket.id]) kvizPozivi.prekini(socket);
     onlineIgraci[socket.id] = {
         id: socket.id,
         playerId: igrac.playerId,
@@ -5876,7 +6263,39 @@ function vratiSocketPodatke(...args) {
     return args.find(arg => arg && typeof arg === "object" && typeof arg !== "function") || {};
 }
 
+function pokreniKvizPar(par, prijateljski = false) {
+    const igraci = par.map(({ id, playerId, bazaId, ime, avatar }) => ({ id, playerId, bazaId, ime, avatar: avatar || 'atlas' }));
+    const soba = napraviKvizSobu(igraci);
+    kvizSobe[soba.id] = soba;
+    for (const p of igraci) io.sockets.sockets.get(p.id).join(soba.id);
+    const pocetakMecaAt = zakaziPocetakKvizMeca(soba);
+    const javni = igraci.map(({ playerId, ime, avatar }) => ({ playerId, ime, avatar }));
+    igraci.forEach((p, i) => io.to(p.id).emit('kviz:pronadjenMec', {
+        sobaId: soba.id, ja: javni[i], protivnik: javni[1-i], pocetakMecaAt, prijateljski
+    }));
+    return { uspeh: true, sobaId: soba.id, pronadjenProtivnik: true, pocetakMecaAt };
+}
+
+const kvizPozivi = require('./kviz-pozivi')({
+    io, online: onlineIgraci,
+    prijatelji: async ja => {
+        const profil = await Igrac.findById(ja.bazaId).select('playerId prijatelji').lean();
+        if (!profil?.prijatelji?.length || profil.playerId !== ja.playerId) return [];
+        const lista = await Igrac.find({
+            playerId: { $in: profil.prijatelji, $ne: ja.playerId },
+            prijatelji: ja.playerId, spojenUPlayerId: null
+        }).select('playerId nadimak avatar').sort({ nadimak: 1 }).lean();
+        return lista.map(p => ({ playerId: p.playerId, ime: p.nadimak, avatar: p.avatar }));
+    },
+    zauzet: p => kvizRedCekanja.some(id => onlineIgraci[id]?.playerId === p.playerId) ||
+        [kvizSobe, sobe].some(grupa => Object.values(grupa).some(s =>
+            s.status !== 'zavrsena' && s.igraci.some(i => i.playerId === p.playerId))),
+    naplati: potrosiServerskiToken, vrati: vratiServerskiToken,
+    osveziTokene: posaljiStanjeTokena, pokreni: par => pokreniKvizPar(par, true)
+});
+
 io.on('connection', (socket) => {
+    kvizPozivi.povezi(socket);
     console.log(`🟢 Novi igrač se povezao: ${socket.id}`);
 
     // ID token se potvrđuje i potpisom i jednokratnim nonce-om vezanim za ovu sesiju.
@@ -5907,96 +6326,78 @@ io.on('connection', (socket) => {
             return callback({ uspeh: false, poruka: 'Prvo kreiraj i potvrdi svoj profil.' });
         }
 
-        const vecIgra = Object.values(kvizSobe).some(soba => (
-            soba.status !== 'zavrsena' && soba.igraci.some(igrac => igrac.id === socket.id)
-        ));
-        if (vecIgra) {
-            return callback({ uspeh: false, poruka: 'Već si u aktivnom kviz meču.' });
+        const id = igracNaMrezi.playerId;
+        if (kvizPozivi.ima(id) || kvizPozivi.obicanDuel.has(id)) {
+            return callback({ uspeh: false, poruka: 'Već imaš poziv ili duel u toku.' });
         }
-
-        ukloniIzKvizReda(socket.id);
-        if (KVIZ_TEST_BOT_OMOGUCEN) {
-            const naplaceniToken = await potrosiServerskiToken(igracNaMrezi.bazaId);
-            if (!naplaceniToken) {
-                return callback({ uspeh: false, kod: 'NEMA_TOKENA', poruka: 'Nemaš token za Zemljopis kviz.' });
+        let drugi;
+        kvizPozivi.obicanDuel.add(id);
+        try {
+            const vecIgra = Object.values(kvizSobe).some(soba => (
+                soba.status !== 'zavrsena' && soba.igraci.some(igrac => igrac.playerId === igracNaMrezi.playerId)
+            ));
+            if (vecIgra) {
+                return callback({ uspeh: false, poruka: 'Već si u aktivnom kviz meču.' });
             }
-            posaljiStanjeTokena(socket.id, naplaceniToken);
-            const soba = napraviTestKvizMec(socket, igracNaMrezi);
-            return callback({ uspeh: true, sobaId: soba.id, pronadjenProtivnik: true, testBot: true });
-        }
 
-        let protivnikSocketId = null;
-        while (kvizRedCekanja.length > 0 && !protivnikSocketId) {
-            const kandidat = kvizRedCekanja.shift();
-            if (
-                kandidat !== socket.id
-                && onlineIgraci[kandidat]
-                && io.sockets.sockets.get(kandidat)
-            ) {
-                protivnikSocketId = kandidat;
+            ukloniIzKvizReda(socket.id);
+            if (KVIZ_TEST_BOT_OMOGUCEN) {
+                const naplaceniToken = await potrosiServerskiToken(igracNaMrezi.bazaId);
+                if (!naplaceniToken) {
+                    return callback({ uspeh: false, kod: 'NEMA_TOKENA', poruka: 'Nemaš token za Zemljopis kviz.' });
+                }
+                posaljiStanjeTokena(socket.id, naplaceniToken);
+                const soba = napraviTestKvizMec(socket, igracNaMrezi);
+                return callback({ uspeh: true, sobaId: soba.id, pronadjenProtivnik: true, testBot: true });
             }
-        }
 
-        if (!protivnikSocketId) {
-            kvizRedCekanja.push(socket.id);
-            return callback({ uspeh: true, ceka: true });
-        }
-
-        const protivnikSocket = io.sockets.sockets.get(protivnikSocketId);
-        const protivnikNaMrezi = onlineIgraci[protivnikSocketId];
-        if (!protivnikSocket || !protivnikNaMrezi) {
-            kvizRedCekanja.push(socket.id);
-            return callback({ uspeh: true, ceka: true });
-        }
-
-        const igraci = [
-            {
-                id: protivnikSocketId,
-                playerId: protivnikNaMrezi.playerId,
-                bazaId: protivnikNaMrezi.bazaId,
-                ime: protivnikNaMrezi.ime,
-                avatar: protivnikNaMrezi.avatar || "atlas"
-            },
-            {
-                id: socket.id,
-                playerId: igracNaMrezi.playerId,
-                bazaId: igracNaMrezi.bazaId,
-                ime: igracNaMrezi.ime,
-                avatar: igracNaMrezi.avatar || "atlas"
+            let protivnikSocketId = null;
+            while (kvizRedCekanja.length > 0 && !protivnikSocketId) {
+                const kandidat = kvizRedCekanja.shift();
+                if (
+                    kandidat !== socket.id
+                    && onlineIgraci[kandidat] && onlineIgraci[kandidat].playerId !== igracNaMrezi.playerId
+                    && io.sockets.sockets.get(kandidat)
+                ) {
+                    protivnikSocketId = kandidat;
+                }
             }
-        ];
-        const naplaceni = [];
-        for (const igrac of igraci) {
-            const stanje = await potrosiServerskiToken(igrac.bazaId);
-            if (!stanje) {
-                await Promise.all(naplaceni.map(naplacen => vratiServerskiToken(naplacen.igrac.bazaId)));
-                if (igrac.id === protivnikSocketId) kvizRedCekanja.push(socket.id);
-                else kvizRedCekanja.push(protivnikSocketId);
-                return callback({ uspeh: false, kod: 'NEMA_TOKENA', poruka: 'Jedan od igrača nema token za Zemljopis kviz.' });
-            }
-            naplaceni.push({ igrac, stanje });
-        }
-        naplaceni.forEach(({ igrac, stanje }) => posaljiStanjeTokena(igrac.id, stanje));
-        const soba = napraviKvizSobu(igraci);
-        const sobaId = soba.id;
-        kvizSobe[sobaId] = soba;
-        protivnikSocket.join(sobaId);
-        socket.join(sobaId);
-        const pocetakMecaAt = zakaziPocetakKvizMeca(soba);
 
-        io.to(protivnikSocketId).emit('kviz:pronadjenMec', {
-            sobaId,
-            ja: { playerId: igraci[0].playerId, ime: igraci[0].ime, avatar: igraci[0].avatar },
-            protivnik: { playerId: igraci[1].playerId, ime: igraci[1].ime, avatar: igraci[1].avatar },
-            pocetakMecaAt
-        });
-        io.to(socket.id).emit('kviz:pronadjenMec', {
-            sobaId,
-            ja: { playerId: igraci[1].playerId, ime: igraci[1].ime, avatar: igraci[1].avatar },
-            protivnik: { playerId: igraci[0].playerId, ime: igraci[0].ime, avatar: igraci[0].avatar },
-            pocetakMecaAt
-        });
-        callback({ uspeh: true, sobaId, pronadjenProtivnik: true, pocetakMecaAt });
+            if (!protivnikSocketId) {
+                kvizRedCekanja.push(socket.id);
+                return callback({ uspeh: true, ceka: true });
+            }
+
+            const protivnikSocket = io.sockets.sockets.get(protivnikSocketId);
+            const protivnikNaMrezi = onlineIgraci[protivnikSocketId];
+            if (!protivnikSocket || !protivnikNaMrezi) {
+                kvizRedCekanja.push(socket.id);
+                return callback({ uspeh: true, ceka: true });
+            }
+
+            const igraci = [protivnikNaMrezi, igracNaMrezi];
+            drugi = protivnikNaMrezi.playerId;
+            kvizPozivi.obicanDuel.add(drugi);
+            const naplaceni = [];
+            for (const igrac of igraci) {
+                const stanje = await potrosiServerskiToken(igrac.bazaId);
+                if (!stanje) {
+                    await Promise.all(naplaceni.map(naplacen => vratiServerskiToken(naplacen.igrac.bazaId)));
+                    if (igrac.id === protivnikSocketId) kvizRedCekanja.push(socket.id);
+                    else kvizRedCekanja.push(protivnikSocketId);
+                    return callback({ uspeh: false, kod: 'NEMA_TOKENA', poruka: 'Jedan od igrača nema token za Zemljopis kviz.' });
+                }
+                naplaceni.push({ igrac, stanje });
+            }
+            naplaceni.forEach(({ igrac, stanje }) => posaljiStanjeTokena(igrac.id, stanje));
+            callback(pokreniKvizPar(igraci));
+        } catch (error) {
+            console.error('Greška pri uparivanju za kviz', error);
+            callback({ uspeh: false, poruka: 'Duel trenutno nije dostupan.' });
+        } finally {
+            kvizPozivi.obicanDuel.delete(id);
+            if (drugi) kvizPozivi.obicanDuel.delete(drugi);
+        }
     });
 
     socket.on('kviz:otkaziCekanje', () => {
@@ -7777,6 +8178,8 @@ module.exports.topListaTestApi = {
 };
 
 if (process.env.ZEMLJOPIS_TEST_MODE === 'true') {
+    module.exports.prikazKviza = { pokreniKvizPitanje, zakljuciKvizRundu, upisiKvizOdgovor, napraviJavniPrikazKvizRunde, javnoResenjeKvizRunde, napraviKvizPovratneInformacije };
+    module.exports.duelTestApi = { server, io, onlineIgraci, kvizSobe, ocistiKvizTajmere };
     module.exports.putTestApi = { prijateljiNaPutu, osigurajAktivniKvartal, stanjePuta };
 }
 

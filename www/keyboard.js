@@ -22,6 +22,10 @@ const KeyboardManager = {
         this.sinhronizujPismo();
         this.renderKeyboard();
         this.bindInputs();
+        document.getElementById('custom-keyboard')?.addEventListener('click', e => {
+            if (!e.isTrusted || !e.target.closest('button.kb-key:enabled') || !this.activeInput || this.activeInput.disabled) return;
+            this.vibracijaTastera();
+        }, true);
 
         // Sakrij tastaturu klikom van nje i polja
         document.addEventListener('click', (e) => {
@@ -29,6 +33,16 @@ const KeyboardManager = {
                 this.hideKeyboard();
             }
         });
+    },
+
+    vibracijaTastera: function() {
+        if (PodesavanjaManager.postavke.haptika === false) return;
+        const native = window.Capacitor?.Plugins?.DisplayLayout;
+        if (native?.keyboardTap) {
+            native.keyboardTap().catch(() => {});
+        } else {
+            navigator.vibrate?.(9);
+        }
     },
 
     bindInputs: function() {
@@ -75,7 +89,7 @@ const KeyboardManager = {
             const kvizContainer = input.closest('#kviz-igra');
             if (kvizContainer) return kvizContainer;
 
-            const dnevniContainer = input.closest('.dnevni-izazov-inputs');
+            const dnevniContainer = input.closest('#dnevni-izazov-polja');
             if (dnevniContainer) return dnevniContainer;
 
             const gameContainer = input.closest('.inputs-container');
@@ -83,7 +97,7 @@ const KeyboardManager = {
         }
 
         const activeScreen = document.querySelector('.screen.active');
-        return activeScreen ? activeScreen.querySelector('#kviz-igra, .inputs-container, .dnevni-izazov-inputs') : null;
+        return activeScreen ? activeScreen.querySelector('#kviz-igra, .inputs-container, #dnevni-izazov-polja') : null;
     },
 
     scrollInputIntoView: function(input) {
@@ -107,6 +121,13 @@ const KeyboardManager = {
                 const target = groupRect.height <= bottom - top ? groupRect : inputRect;
                 if (target.bottom > bottom) container.scrollTop += target.bottom - bottom;
                 else if (target.top < top) container.scrollTop -= top - target.top;
+                return;
+            }
+            if (container.id === 'dnevni-izazov-polja') {
+                if (this.activeInput !== input || !input.isConnected || !keyboardRect) return;
+                const red = groupRect.height <= container.clientHeight ? groupRect : inputRect;
+                if (red.bottom > containerRect.bottom) container.scrollTop += red.bottom - containerRect.bottom;
+                else if (red.top < containerRect.top) container.scrollTop -= containerRect.top - red.top;
                 return;
             }
             const visibleBottom = keyboardRect ? Math.min(containerRect.bottom, keyboardRect.top) : containerRect.bottom;
@@ -139,6 +160,7 @@ const KeyboardManager = {
             }
         }
         
+        this.osveziTasterUnosa();
         this.scrollInputIntoView(input);
         this.activeInput.dispatchEvent(new CustomEvent('zemljopis:active-input', { bubbles: true }));
     },
@@ -184,6 +206,29 @@ const KeyboardManager = {
             });
             container.appendChild(rowEl);
         });
+        this.osveziTasterUnosa();
+    },
+
+    osveziTasterUnosa: function() {
+        const dugme = document.querySelector('#custom-keyboard .kb-enter');
+        if (!dugme) return;
+        const tabla = this.activeInput?.closest('#game-board');
+        const poslednje = tabla && this.activeInput === Array.from(tabla.querySelectorAll('.game-input:not(:disabled)')).pop();
+        const stanje = !tabla ? 'ok' : poslednje ? 'potvrda' : 'dalje';
+        if (dugme.dataset.unos === stanje) return;
+        dugme.dataset.unos = stanje;
+        if (!tabla) {
+            dugme.textContent = 'OK';
+            dugme.removeAttribute('aria-label');
+            return;
+        }
+        const naziv = poslednje ? 'Potvrdi unos i zatvori tastaturu' : 'Sledeća kategorija';
+        dugme.setAttribute('aria-label', this.pismo === 'cirilica'
+            ? (poslednje ? 'Потврди унос и затвори тастатуру' : 'Следећа категорија') : naziv);
+        const ikona = new Image();
+        ikona.src = poslednje ? 'assets/potvrdi-clay-3d.png' : 'assets/nazad-clay-3d.png';
+        ikona.alt = '';
+        dugme.replaceChildren(ikona);
     },
 
     handleKeyPress: function(char) {
@@ -237,7 +282,7 @@ const KeyboardManager = {
                 container.dataset.kbDefaultPaddingBottom = container.style.paddingBottom || '';
             }
             const prostorZaKomande = container.id === 'kviz-igra' ? 64 : 24;
-            container.style.paddingBottom = `${keyboardHeight + prostorZaKomande}px`;
+            if (container.id !== 'dnevni-izazov-polja') container.style.paddingBottom = `${keyboardHeight + prostorZaKomande}px`;
         }
         if (this.activeInput) {
             setTimeout(() => this.scrollInputIntoView(this.activeInput), 80);
@@ -258,6 +303,7 @@ const KeyboardManager = {
             this.activeInput.classList.remove('active-keyboard-input');
             this.activeInput.blur(); // Agresivno ukidamo fokus sa polja
             this.activeInput = null;
+            this.osveziTasterUnosa();
         }
         
         // Vraćamo padding u zavisnosti od ekrana

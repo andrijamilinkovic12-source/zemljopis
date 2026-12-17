@@ -1,0 +1,161 @@
+/* Pitanja i kontrole */
+#kviz-igra #kviz-kategorija, #kviz-igra #kviz-pitanje {
+    background: none; box-shadow: none; border: 0; padding: 0;
+    margin: 0 0 6px; min-height: 0; text-align: center; text-wrap: balance;
+}
+#kviz-igra #kviz-kategorija { font-size: clamp(12px,3.4vw,15px); }
+#kviz-igra #kviz-pitanje { font-size: clamp(15px,4.2vw,19px); line-height: 1.25; }
+#kviz-igra :is(#kviz-kategorija,#kviz-pitanje)::before { display:none; }
+#kviz-igra .kviz-match-board :is(.kviz-match-source,.kviz-match-choice) {
+    font-size: clamp(12px,3.35vw,15px); align-content:center; line-height:1.14; min-height:clamp(37px,6.8vh,56px);
+}
+#kviz-igra .kviz-match-board .kviz-match-answer {
+    font-size:clamp(11px,3vw,13px); white-space:normal; overflow-wrap:anywhere;
+}
+#kviz-igra .kviz-match-source:not(.filled) .kviz-match-answer { display:none; }
+#kviz-igra button.kviz-anagram-reset { font-size:12px; }
+#kviz-igra .kviz-clues .kviz-clue, #kviz-igra button.kviz-option { font-size:clamp(13px,3.6vw,16px); line-height:1.25; }
+@media (max-height:680px) {
+    #kviz-igra .kviz-progress { margin:3px 0 5px; }
+    #kviz-igra .kviz-match-board :is(.kviz-match-rows,.kviz-match-options,.kviz-match-column),
+    #kviz-igra .kviz-clues { gap:3px; }
+    #kviz-igra .kviz-match-board :is(.kviz-match-source,.kviz-match-choice) { padding:2px 4px; }
+    #kviz-igra .kviz-clues .kviz-clue { padding-block:4px; min-height:0; }
+}
+
+/* Zajednički pregled pitanja i runde */
+#zemljopis-kviz-screen #kviz-igra.kviz-round-paused { padding:0; overflow-y:auto; }
+#kviz-igra.kviz-round-paused > :not(#kviz-pauza-runde) { display:none!important; }
+#kviz-pauza-runde:not([hidden]) {
+    --razmak:clamp(9px,2.2vh,22px);
+    display:flex; flex-direction:column; margin:auto; width:min(100%,410px);
+    flex:none; color:#fff3dd; text-align:center; font-size:clamp(14px,3.9vw,17px); line-height:1.3;
+}
+.kv-zaglavlje, .kv-imena > div, .kv-upisi > div, .kv-par > div {
+    display:flex; align-items:center; justify-content:center; gap:6px; min-width:0;
+}
+.kv-zaglavlje { font-size:.95em; color:#c6e4fa; }
+.kv-zaglavlje img { width:clamp(36px,7vh,62px); }
+#kviz-pregled .kv-zadatak { font-size:1.16em; margin:var(--razmak) 0; line-height:1.25; text-wrap:balance; }
+#kviz-pregled[data-tip=emoji] .kv-zadatak { font-size:2em; }
+.kv-natpis { font-weight:700; color:#c6e4fa; }
+.kv-resenje { font-size:1.5em; font-weight:800; color:var(--kv-mint); overflow-wrap:anywhere; }
+[data-tip=brzopotezne] .kv-resenje { font-size:1.15em; text-wrap:balance; }
+.kv-razlog { margin:6px 0; text-wrap:balance; }
+.kv-imena, .kv-upisi, .kv-par {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; column-gap:8px;
+    font-weight:700; overflow-wrap:anywhere;
+}
+.kv-imena { margin:var(--razmak) 0 6px; }
+.kv-imena img { width:clamp(28px,5vh,44px); aspect-ratio:1; object-fit:contain; }
+.kv-imena bdi { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.kv-ja, .kv-tacno span { color:var(--kv-mint); }
+.kv-rival { color:var(--kv-gold); }
+.kv-greska span { color:#ff9991; }
+.kv-upisi, .kv-par, .kv-bodovi, .kv-zbir { border-top:1px solid #bee5ff38; }
+.kv-upisi, .kv-par { padding-block:clamp(5px,1.2vh,12px); }
+.kv-par strong { grid-column:1/-1; color:var(--kv-mint); }
+.kv-par > div { font-size:.95em; }
+.kv-nastavak { margin:var(--razmak) 0 0; color:#c6e4fa; font-size:.93em; font-weight:600; }
+.kv-nastavak b { color:var(--kv-gold); }
+.kv-bodovi .kviz-final-round-row { font-size:1.14em; min-height:clamp(32px,6vh,52px); }
+.kv-bodovi .kviz-final-round-name { font-size:.82em; }
+.kv-zbir { display:flex; align-items:center; justify-content:space-between; padding:8px; font-weight:700; }
+.kv-zbir b { font-size:1.65em; }
+.kv-pogoci { position:relative; width:min(100%,48vh); margin:10px auto; }
+.kv-pogoci img { display:block; width:100%; aspect-ratio:1000/620; object-fit:cover; border-radius:12px; }
+.kv-pogoci i {
+    position:absolute; transform:translate(-50%,-50%); width:10px; height:10px;
+    background:currentColor; border-radius:50%; box-shadow:0 0 0 2px #112740;
+}
+.kv-pogoci .kv-ja { width:17px; height:17px; }
+.kv-pogoci .kv-cilj { width:22px; height:22px; border:3px solid #ff5454; background:none; z-index:1; }
+@media(max-height:680px) {
+    #kviz-pauza-runde:not([hidden]) { --razmak:8px; }
+    .kv-par { padding-block:3px; line-height:1.18; }
+}
+
+#kviz-igra[data-kviz-runda=spojnice] .kviz-challenge-card,
+#kviz-igra .kviz-match-board .kviz-match-bank,
+#zemljopis-kviz-screen .kviz-final-round-row {
+    border:0; box-shadow:none; background:none; border-radius:0;
+}
+#kviz-igra[data-kviz-runda=spojnice] .kviz-challenge-card { padding:0; }
+#kviz-igra #kviz-kategorija { display:block; color:var(--kv-mint); }
+#kviz-igra #kviz-answer-status { margin:6px 0 0; padding:0; min-height:0; }
+@media(max-height:620px) {
+    #kviz-igra[data-kviz-runda=spojnice] #kviz-kategorija { display:none; }
+}
+
+#kviz-kraj .kviz-final-round-name { font-size:clamp(12px,3.5vw,15px); }
+@media(max-height:710px) {
+    #kviz-kraj #kviz-final-rounds { gap:2px; margin-block:2px; }
+    #kviz-kraj .kviz-final-round-row { min-height:clamp(27px,4.6dvh,32px); }
+}
+
+/* Preostali prostor se deli iznad zadatka i ispod uputstva. */
+#kviz-igra:not(.kviz-round-paused) #kviz-kategorija { margin-top:auto; }
+#kviz-igra:not(.kviz-round-paused) #kviz-answer-status { margin-bottom:auto; }
+#kviz-igra .kviz-map-picker {
+    width:100%; display:flex; justify-content:center; touch-action:none; user-select:none;
+    -webkit-touch-callout:none;
+}
+.kviz-map-platno {
+    display:block; position:relative; flex:none; width:clamp(100%,calc(125dvh - 410px),var(--sirina-karte));
+    pointer-events:none;
+}
+.kviz-map-platno img { display:block; width:100%; aspect-ratio:1000/620; }
+#kviz-igra .kviz-pikado-form .kviz-challenge-card { padding:0; background:none; border:none; box-shadow:none; }
+#kviz-igra .kviz-pikado-form .kviz-map-picker:active { transform:none; cursor:grabbing; }
+#kviz-igra .kviz-choice-list { grid-template-columns:1fr; }
+#kviz-igra .kviz-option b { font-size:clamp(15px,4.6vw,20px); }
+#kviz-igra .kviz-choice-list button.kviz-option { min-height:clamp(44px,calc(12dvh - 25px),82px); }
+#kviz-igra .kviz-round-submit { font-size:clamp(13px,3.7vw,16px); }
+@media(min-height:681px) {
+    #kviz-igra #kviz-pitanje { font-size:clamp(18px,5vw,23px); margin-bottom:clamp(10px,1.8vh,20px); }
+    #kviz-igra #kviz-kategorija { font-size:clamp(14px,3.7vw,17px); }
+    #kviz-igra #kviz-answer-status { margin-top:14px; font-size:clamp(13px,3.6vw,16px); }
+    #kviz-igra .kviz-step { font-size:14px; }
+    #kviz-igra .kviz-anagram-form :is(.kviz-anagram-tile,.kviz-anagram-answer) {
+        min-height:clamp(48px,7.6dvh,72px); font-size:clamp(19px,6vw,26px);
+    }
+    #kviz-igra button.kviz-anagram-reset { font-size:14px; min-height:42px; }
+    #kviz-igra .kviz-match-board :is(.kviz-match-source,.kviz-match-choice) {
+        min-height:clamp(44px,calc(11dvh - 30px),74px); font-size:clamp(14px,3.9vw,17px);
+    }
+    #kviz-igra .kviz-match-board .kviz-match-answer { font-size:clamp(12px,3.55vw,16px); }
+    #kviz-igra .kviz-clues .kviz-clue { font-size:clamp(15px,4vw,18px); }
+    #kviz-igra .kviz-clue b { font-size:12px; }
+    #kviz-igra .kviz-emoji-clue { font-size:clamp(35px,11vw,54px); }
+    #kviz-igra .kviz-text-input { font-size:17px; min-height:clamp(44px,6.8dvh,62px); }
+    #kviz-igra .kviz-choice-list, #kviz-igra .kviz-anagram-tiles { gap:10px; }
+    #kviz-igra .kviz-round-submit { min-height:52px; }
+    #kviz-igra:not(.kviz-round-paused) { padding-bottom:max(68px,calc(env(safe-area-inset-bottom) + 64px)); }
+}
+body.kviz-keyboard-open #kviz-igra #kviz-runda-sadrzaj { margin-bottom:auto; }
+@media(max-height:740px) {
+    body.kviz-keyboard-open #kviz-igra :is(.kviz-step,.kviz-progress,#kviz-kategorija) { display:none; }
+    body.kviz-keyboard-open #kviz-igra #kviz-pitanje { margin:auto 0 6px; font-size:16px; }
+}
+
+@media(min-height:741px) {
+    body.kviz-keyboard-open #kviz-igra .kviz-text-input.game-input { min-height:clamp(46px,6.5dvh,60px); }
+    body.kviz-keyboard-open #kviz-igra[data-kviz-runda=misterija] :is(.kviz-step,.kviz-progress) { display:none; }
+}
+@media(max-height:790px) {
+    body.kviz-keyboard-open #kviz-igra[data-kviz-runda=misterija] #kviz-kategorija { display:none; }
+    body.kviz-keyboard-open #kviz-igra[data-kviz-runda=misterija] #kviz-pitanje { margin:auto 0 6px; }
+    body.kviz-keyboard-open #kviz-igra .kviz-clues .kviz-clue { display:block; padding:4px 6px; font-size:13px; }
+    body.kviz-keyboard-open #kviz-igra .kviz-clue b { margin-right:6px; }
+}
+
+.kv-vremena {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:8px;
+    margin:0 0 8px; color:#e1f2ff; font-size:clamp(13px,3.6vw,16px);
+    font-weight:700; font-variant-numeric:tabular-nums;
+}
+.kv-vremena strong { margin-left:6px; color:var(--kv-gold); white-space:nowrap; }
+@media(max-height:620px) {
+    .kv-vremena { margin-bottom:4px; }
+    #kviz-pregled[data-tip=spojnice] .kv-par { padding-block:2px; }
+}

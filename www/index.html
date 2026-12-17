@@ -7,7 +7,9 @@
     <title>ZEMLJOPIS</title>
     <link rel="preload" href="assets/splash-soft-matte-bg-reka-master-clean-v7.png" media="(orientation: portrait)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
-    <link rel="stylesheet" href="style.css?v=135">
+    <link rel="stylesheet" href="style.css?v=139">
+    <link rel="stylesheet" href="kviz-pozivi.css?v=1">
+    <link rel="stylesheet" href="kviz-prikaz.css?v=4">
     <link rel="stylesheet" href="kolekcije.css?v=3">
     <script defer src="menu-cutout.js?v=1"></script>
     <script defer src="clay-props.js?v=4"></script>
@@ -562,6 +564,9 @@
             <div class="settings-panel settings-system-panel" style="display: flex; flex-direction: column; gap: min(0.5rem, 1vh);">
                 <label class="settings-label" style="margin-bottom: 2px;"><img loading="lazy" class="klizaci-ikona" src="assets/klizaci-clay-3d.png" alt="" decoding="async" fetchpriority="low"> Sistem</label>
                 
+                <button type="button" class="menu-btn" id="btn-haptika" aria-pressed="true" onclick="PodesavanjaManager.toggleHaptika()">
+                    <span><img src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" width="22" height="22" style="vertical-align:middle;object-fit:contain"> Vibracija tastature</span><span>UKLJ</span>
+                </button>
                 <button class="menu-btn" id="btn-zvuk" style="margin-bottom: 0; border: 1px solid transparent; display: flex; justify-content: space-between; align-items: center; width: 100%; padding: min(0.6rem, 1.2vh);" onclick="PodesavanjaManager.toggleZvuk()">
                     <span style="font-size: min(0.9rem, 2vh);"><span id="ikona-zvuk" aria-hidden="true"></span> Zvuk</span>
                     <span id="zvuk-status" style="font-weight: 800; font-size: min(0.9rem, 2vh);">UKLJ</span>
@@ -619,11 +624,11 @@
         <div id="dnevni-aktivni-zadatak" class="dnevni-aktivni-zadatak" aria-live="polite"></div>
         
         <div class="dnevni-izazov-inputs">
-            
-            <div id="dnevni-izazov-polja">
-            </div>
-            
-            </div>
+            <div id="dnevni-izazov-polja"></div>
+            <button type="button" id="dnevni-potvrdi-unos" class="btn-finish dnevni-potvrdi-unos" disabled aria-disabled="true">
+                POTVRDI UNOS
+            </button>
+        </div>
     </div>
 
     <div id="game-board" class="screen">
@@ -689,11 +694,20 @@
         <div class="summary-carousel" id="summary-carousel">
         </div>
 
-        <div style="padding: min(0.8rem, 1.6vh) 1.2rem; padding-bottom: calc(min(0.8rem, 1.6vh) + env(safe-area-inset-bottom, 10px)); background: linear-gradient(to top, #091317 85%, transparent);">
+        <div class="summary-actions">
             <button id="btn-next-round" class="btn-finish" disabled>Sačekaj (10s)</button>
         </div>
     </div>
 
+    <dialog id="kviz-poziv" aria-labelledby="kviz-poziv-naslov">
+        <img id="kviz-poziv-slika" alt="">
+        <h2 id="kviz-poziv-naslov"></h2>
+        <strong id="kviz-poziv-ime" data-zadrzi-izvorno-pismo="true"></strong>
+        <p id="kviz-poziv-opis" role="status"></p>
+        <div id="kviz-poziv-lista"></div>
+        <button id="kviz-poziv-da" type="button" hidden>Prihvati</button>
+        <button id="kviz-poziv-ne" type="button">Nazad</button>
+    </dialog>
     <div id="zemljopis-kviz-screen" class="screen kviz-screen">
         <div class="kviz-screen-header">
             <button class="kviz-back-btn nazad-ikona" type="button" onclick="KvizManager.zatraziIzlazak()" aria-label="Izađi iz kviza"></button>
@@ -717,6 +731,10 @@
                 <button id="kviz-match-btn" class="kviz-primary-btn" type="button" onclick="KvizManager.traziMec()">
                     <span class="kviz-duel-start"><i class="munja-ikona" aria-hidden="true"></i> ZAPOČNI DUEL <span class="kviz-cost">1 <img src="assets/status-tokeni-clay-3d-v2.png" alt="token" loading="lazy" decoding="async"></span></span>
                     <span class="kviz-duel-search"><img loading="lazy" class="lupa-ikona" src="assets/splash-predmet-detail.png" width="192" height="192" alt="" decoding="async" fetchpriority="low"> TRAŽIMO...</span>
+                </button>
+                <button id="kviz-prijatelj-btn" class="kviz-secondary-btn" type="button" onclick="KvizPoziv.lista()">
+                    <img src="assets/mode-pozovi-prijatelje-clay-3d-navy-v3.png" alt="" loading="lazy">
+                    POZOVI PRIJATELJA <span class="kviz-cost">1 <img src="assets/status-tokeni-clay-3d-v2.png" alt="token" loading="lazy"></span>
                 </button>
                 <button id="kviz-cancel-btn" class="kviz-secondary-btn otkazi-dugme" type="button" onclick="KvizManager.otkaziCekanje()" hidden>
                     Odustani od čekanja
@@ -753,41 +771,9 @@
             <div id="kviz-runda-sadrzaj" class="kviz-round-content"></div>
             <p id="kviz-answer-status" class="kviz-answer-status">Reši izazov i pošalji odgovor.</p>
 
-            <section id="kviz-pauza-runde" class="kviz-round-break" hidden aria-live="polite">
-                <span id="kviz-pauza-obrva" class="kviz-break-eyebrow">REZULTAT RUNDE</span>
-                <div id="kviz-pauza-igra-logo" class="kviz-break-game-logo" hidden aria-hidden="true">
-                    <img loading="lazy" src="assets/mode-kviz-clay-3d-navy-v2.png" alt="">
-                </div>
-                <div class="kviz-break-round-watermark" aria-hidden="true">
-                    <img loading="lazy" id="kviz-pauza-watermark-ikona" src="assets/munja-clay-3d.png" alt="">
-                </div>
-                <h4 id="kviz-pauza-naslov">RUNDA JE ZAVRŠENA</h4>
-                <p id="kviz-pauza-podnaslov" class="kviz-break-subtitle">Zemljopis kviz</p>
-                <p id="kviz-pauza-pitanje" class="kviz-break-question" hidden></p>
-                <div id="kviz-pauza-napredak" class="kviz-break-progress" hidden aria-hidden="true"><span id="kviz-pauza-napredak-fill"></span></div>
-                <section id="kviz-pauza-tabela" class="kviz-round-scoreboard" hidden aria-label="Tabela rezultata po rundama"></section>
-                <section id="kviz-pauza-povratna" class="kviz-question-feedback" hidden aria-label="Potezi oba igrača"></section>
-                <div class="kviz-break-game-table" aria-hidden="true">
-                    <span id="kviz-pauza-igra-ikona" class="kviz-round-icon kviz-round-icon--default"><img loading="lazy" class="kviz-round-icon-image" src="assets/munja-clay-3d.png" alt="" aria-hidden="true"></span>
-                    <span id="kviz-pauza-igra-naziv">ZEMLJOPIS KVIZ</span>
-                </div>
-                <div class="kviz-break-scores">
-                    <div class="kviz-break-player">
-                        <span id="kviz-pauza-moji-oznaka"></span>
-                        <div id="kviz-pauza-moja-ikona" class="kviz-break-score-icon kviz-round-icon--default"><img loading="lazy" class="kviz-round-icon-image" src="assets/munja-clay-3d.png" alt="" aria-hidden="true"><b id="kviz-pauza-moji-runda">+0</b></div>
-                    </div>
-                    <div class="kviz-break-player kviz-break-rival">
-                        <span id="kviz-pauza-protivnik-oznaka"></span>
-                        <div id="kviz-pauza-protivnik-ikona" class="kviz-break-score-icon kviz-round-icon--default"><img loading="lazy" class="kviz-round-icon-image" src="assets/munja-clay-3d.png" alt="" aria-hidden="true"><b id="kviz-pauza-protivnik-runda">+0</b></div>
-                    </div>
-                </div>
-                <div id="kviz-pauza-sazetak-rundi" class="kviz-break-round-history" hidden>
-                    <p><span>RUNDA 1 · BRZOPOTEZNE</span><strong id="kviz-pauza-runda-1">0 : 0</strong></p>
-                    <p><span>RUNDA 2 · SPOJNICE</span><strong id="kviz-pauza-runda-2">0 : 0</strong></p>
-                </div>
-                <p class="kviz-break-total"><span id="kviz-pauza-ukupno-oznaka">UKUPNO</span> <strong id="kviz-pauza-ukupno">0 : 0</strong></p>
-                <p id="kviz-pauza-poruka" class="kviz-break-copy"></p>
-                <p class="kviz-break-next"><span id="kviz-pauza-nastavak">SLEDEĆA RUNDA ZA</span> <b id="kviz-pauza-tajmer">10</b> s</p>
+            <section id="kviz-pauza-runde" hidden>
+                <div id="kviz-pregled"></div>
+                <p class="kv-nastavak"><span id="kviz-pauza-nastavak"></span> <b id="kviz-pauza-tajmer"></b> s</p>
             </section>
         </section>
 
@@ -990,6 +976,14 @@
     </div>
 
     <div id="final-ranking-overlay" class="final-ranking-overlay" aria-hidden="true">
+        <section class="solo-finale-rezultat">
+            <span class="final-ranking-kicker">KRAJ TRENINGA</span>
+            <span class="pehar-ikona" aria-hidden="true"></span>
+            <strong data-zadrzi-izvorno-pismo="true"></strong>
+            <b></b>
+            <span>Tačni odgovori u 6 rundi</span>
+            <button type="button" class="btn-finish">NAZAD U MENI</button>
+        </section>
         <div class="final-ranking-stage">
             <header class="final-ranking-header">
                 <span class="final-ranking-kicker">KRAJ MEČA</span>
@@ -1316,7 +1310,7 @@
     <script src="toplista.js?v=4"></script>
     <script src="auth.js?v=2"></script>
     <script src="putnici.js?v=4"></script>
-    <script src="podesavanja.js?v=18"></script>
+    <script src="podesavanja.js?v=19"></script>
     <script src="riznica.js?v=14"></script>
     <script src="trofeji.js?v=6"></script>
     <script src="tokeni.js?v=3"></script>
@@ -1325,14 +1319,15 @@
     <script src="category-icons.js?v=3"></script>
     <script src="clay-theme-3d.js"></script>
     <script src="ekspedicije.js?v=2"></script>
-    <script src="dnevniizazov.js?v=10"></script>
+    <script src="dnevniizazov.js?v=11"></script>
     <script src="kvartalninivo.js?v=23"></script>
     <script src="kolekcije.js?v=5"></script>
-    <script src="zemljopis-kviz.js?v=12"></script>
+    <script src="kviz-pozivi.js?v=1"></script>
+    <script src="zemljopis-kviz.js?v=17"></script>
     <script src="vendor/socket.io.min.js?v=4.8.3"></script>
-    <script src="keyboard.js?v=4"></script>
+    <script src="keyboard.js?v=7"></script>
     <script src="efekti-pobede.js?v=6"></script>
-    <script src="managers.js?v=21"></script>
+    <script src="managers.js?v=22"></script>
     <script src="globalchat.js?v=2"></script>
     <script src="sinhronizacija.js?v=2"></script>
     <script src="asset-preloader.js?v=20"></script>
@@ -1401,7 +1396,7 @@
     <script src="predmet-live-canvas.js?v=3"></script>
     <script src="theme-live-png.js?v=28"></script>
     <script type="module" src="splash-logo-3d.js?v=5"></script>
-    <script src="game.js?v=13"></script>
+    <script src="game.js?v=14"></script>
 
     <script>
         let izabraniPrijateljiZaSobu = [];

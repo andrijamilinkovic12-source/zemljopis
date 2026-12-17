@@ -2,6 +2,7 @@ package com.zemljopis.app;
 
 import android.graphics.Rect;
 import android.webkit.WebView;
+import android.view.HapticFeedbackConstants;
 import androidx.core.view.DisplayCutoutCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -13,6 +14,17 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "DisplayLayout")
 public class DisplayLayoutPlugin extends Plugin {
+    @PluginMethod
+    public void keyboardTap(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            WebView web = getBridge().getWebView();
+            if (web != null && web.hasWindowFocus()) {
+                web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            }
+            call.resolve();
+        });
+    }
+
     @PluginMethod
     public void topCutout(PluginCall call) {
         getActivity().runOnUiThread(() -> {

@@ -249,6 +249,22 @@ const UIManager = {
         }, trajanjePrikaza);
     },
 
+    prikaziKrajTreninga: function(ime, tacni, efekat, zavrsi) {
+        this.zaustaviProslavu();
+        const overlay = document.getElementById('final-ranking-overlay');
+        overlay.classList.add('solo-finale');
+        const rezultat = overlay.querySelector('.solo-finale-rezultat');
+        rezultat.querySelector('strong').textContent = ime;
+        rezultat.querySelector('b').textContent = tacni + ' / 42';
+        rezultat.querySelector('button').onclick = () => {
+            this.sakrijKonacniPlasman();
+            zavrsi();
+        };
+        overlay.setAttribute('aria-hidden', 'false');
+        overlay.classList.add('active');
+        this.zaustaviCestice = window.EfektiPobede?.pokreni(overlay, [{ ime, efekat }]);
+    },
+
     prikaziKonacniPlasman: function(igraci, brojRundi, mojiTacniPojmovi, akcije = {}) {
         const overlay = document.getElementById('final-ranking-overlay');
         const lista = document.getElementById('final-ranking-list');
@@ -266,8 +282,10 @@ const UIManager = {
         }
 
         this.zaustaviProslavu();
+        overlay.classList.remove('solo-finale');
         const pobednici = [];
         lista.replaceChildren();
+        lista.scrollTop = 0;
         lista.dataset.brojIgraca = String(Math.min(igraci.length, 5));
 
         let prethodniPoeni = null;

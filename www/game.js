@@ -1700,6 +1700,8 @@ const Game = {
         const leaderboardContainer = document.getElementById('round-leaderboard-container');
         const swipeHint = document.getElementById('summary-swipe-hint');
         carousel.innerHTML = '';
+        carousel.scrollLeft = 0;
+        carousel.scrollTop = 0;
         carousel.classList.toggle('solo-summary-carousel', this.trenutniMod === 'solo');
         if (swipeHint) {
             swipeHint.style.display = this.trenutniMod === 'solo' ? 'none' : 'block';
@@ -1814,7 +1816,7 @@ const Game = {
                     <p style="text-align: center; color: #38ef7d; font-weight: 800; font-size: min(0.9rem, 1.8vh); margin-bottom: min(0.3rem, 0.6vh); padding-bottom: min(0.3rem, 0.6vh); border-bottom: 1px solid rgba(56,239,125,0.2);">
                         ${this.trenutniMod === 'solo' ? `Tačno u rundi: ${tacnihOveRunde}/7` : `Osvojeno: +${igrac.ukupnoPoena} poena`}
                     </p>
-                    <div style="flex: 1; overflow-y: auto; scrollbar-width: none;">
+                    <div class="round-answer-review">
                         ${listHtml}
                     </div>
                 </div>
@@ -1971,12 +1973,8 @@ const Game = {
                 }
             );
         } else {
-            UIManager.prikaziObavestenje(
-                "Kraj treninga!", 
-                `Svaka čast, <b data-zadrzi-izvorno-pismo="true">${mojNadimak}</b>! Završio/la si svih 6 rundi.<br><br>Tačni odgovori: <b style="color:#38ef7d; font-size:1.2rem;">${this.ukupnoTacnihOdgovora} / 42</b>`,
-                () => this.povratakUMeni(),
-                "Završi" 
-            );
+            UIManager.prikaziKrajTreninga(mojNadimak, this.ukupnoTacnihOdgovora,
+                RiznicaManager.vratiOpremljeniEfekatId(), () => this.povratakUMeni());
         }
     },
 

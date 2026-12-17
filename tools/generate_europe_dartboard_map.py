@@ -154,26 +154,23 @@ def main() -> None:
     land = build_land_path(topology)
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VIEW_W} {VIEW_H}" role="img" aria-label="Karta Evrope">
   <defs>
-    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#315c71"/><stop offset="1" stop-color="#172d4b"/></linearGradient>
-    <linearGradient id="land" gradientUnits="userSpaceOnUse" x1="250" y1="82" x2="760" y2="590"><stop offset="0" stop-color="#e3cf9d"/><stop offset=".46" stop-color="#b8b47e"/><stop offset="1" stop-color="#718d71"/></linearGradient>
-    <pattern id="grid" width="100" height="62" patternUnits="userSpaceOnUse"><path d="M100 0H0V62" fill="none" stroke="#f0e5c5" stroke-opacity=".055" stroke-width="1"/></pattern>
     <filter id="land-effect" x="-10%" y="-10%" width="120%" height="120%">
       <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="expanded"/>
-      <feFlood flood-color="#fff0c7" flood-opacity=".73" result="outline-color"/>
+      <feFlood flood-color="#c2e6fa" flood-opacity=".78" result="outline-color"/>
       <feComposite in="outline-color" in2="expanded" operator="in" result="outline"/>
-      <feDropShadow in="SourceAlpha" dx="0" dy="9" stdDeviation="10" flood-color="#11162e" flood-opacity=".58" result="shadow"/>
+      <feDropShadow in="SourceAlpha" dx="0" dy="9" stdDeviation="10" flood-color="#021949" flood-opacity=".32" result="shadow"/>
       <feMerge><feMergeNode in="shadow"/><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <clipPath id="card"><rect width="1000" height="620" rx="34"/></clipPath>
+    <clipPath id="card"><rect width="1000" height="620"/></clipPath>
   </defs>
   <g clip-path="url(#card)">
-    <rect width="1000" height="620" fill="url(#sea)"/>
-    <rect width="1000" height="620" fill="url(#grid)"/>
-    <g fill="url(#land)" fill-rule="evenodd" filter="url(#land-effect)" shape-rendering="geometricPrecision">
+    <rect width="1000" height="620" fill="#042465"/>
+
+    <g fill="#4f9ed1" fill-opacity=".96" fill-rule="evenodd" filter="url(#land-effect)" shape-rendering="geometricPrecision">
       <path d="{land}"/>
     </g>
   </g>
-  <path d="M68 73h56M96 45v56" stroke="#f6e5bc" stroke-opacity=".62" stroke-width="3" stroke-linecap="round"/><path d="M96 45 85 68h22Z" fill="#e9bc76"/>
+  <path d="M68 73h56M96 45v56" stroke="#cee7fd" stroke-opacity=".62" stroke-width="3" stroke-linecap="round"/><path d="M96 45 85 68h22Z" fill="#ffbe41"/>
 </svg>
 '''
     TARGET.write_text(svg, encoding="utf-8", newline="\n")

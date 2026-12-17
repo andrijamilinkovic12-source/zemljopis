@@ -338,65 +338,31 @@ const DnevniIzazovManager = {
             </div>
             `;
         });
-        html += `
-            <button type="button" id="dnevni-potvrdi-unos" class="btn-finish dnevni-potvrdi-unos" disabled aria-disabled="true">
-                POTVRDI UNOS
-            </button>
-        `;
         kontejner.innerHTML = html;
+        kontejner.scrollTop = 0;
         this.primeniPismoNaElement(kontejner);
-        const skrolKontejner = kontejner.closest('.dnevni-izazov-inputs');
-        if (skrolKontejner) {
-            skrolKontejner.scrollTop = 0;
-            skrolKontejner.style.paddingBottom = '';
-        }
         this.azurirajAktivniZadatak(0);
 
         if (typeof KeyboardManager !== 'undefined') {
             KeyboardManager.bindInputs();
         }
 
-        setTimeout(() => {
-            const inputs = document.querySelectorAll('#dnevni-izazov-polja .game-input');
-
-            inputs.forEach((input, index) => {
-                const osveziAktivniPrikaz = function() {
-                    DnevniIzazovManager.azurirajAktivniZadatak(index);
-                    if (typeof KeyboardManager !== 'undefined') {
-                        setTimeout(() => KeyboardManager.scrollInputIntoView(input), 220);
-                    }
-                };
-
-                input.addEventListener('focus', function() {
-                    if (typeof KeyboardManager !== 'undefined') {
-                        KeyboardManager.setActiveInput(input);
-                    }
-                    osveziAktivniPrikaz();
-                });
-                input.addEventListener('zemljopis:active-input', osveziAktivniPrikaz);
-                input.addEventListener('input', () => this.azurirajDugmePotvrde());
-
-                input.addEventListener('keypress', function(e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        if (index < inputs.length - 1) {
-                            inputs[index + 1].focus();
-                        } else {
-                            input.blur();
-                            if (typeof KeyboardManager !== 'undefined') {
-                                KeyboardManager.hideKeyboard();
-                            }
-                        }
-                    }
-                });
+        const inputs = kontejner.querySelectorAll('.game-input');
+        inputs.forEach((input, index) => {
+            input.addEventListener('zemljopis:active-input', () => this.azurirajAktivniZadatak(index));
+            input.addEventListener('input', () => this.azurirajDugmePotvrde());
+            input.addEventListener('keydown', e => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                if (index < inputs.length - 1) inputs[index + 1].focus();
+                else if (typeof KeyboardManager !== 'undefined') KeyboardManager.hideKeyboard();
+                else input.blur();
             });
-
-            const dugmePotvrde = document.getElementById('dnevni-potvrdi-unos');
-            if (dugmePotvrde) {
-                dugmePotvrde.addEventListener('click', () => this.potvrdiUnos());
-            }
-            this.azurirajDugmePotvrde();
-        }, 100);
+        });
+        const potvrda = document.getElementById('dnevni-potvrdi-unos');
+        potvrda.onclick = () => this.potvrdiUnos();
+        this.primeniPismoNaElement(potvrda);
+        this.azurirajDugmePotvrde();
     },
 
     azurirajAktivniZadatak: function(index) {
@@ -505,7 +471,7 @@ const DnevniIzazovManager = {
     },
 
     potvrdiUnos: function() {
-        if (!this.sviOdgovoriSuPopunjeni() || this.zavrsavanjeUToku) return;
+        if (!this.izazovUToku || !this.sviOdgovoriSuPopunjeni() || this.zavrsavanjeUToku) return;
         this.zavrsiIzazov();
     },
 

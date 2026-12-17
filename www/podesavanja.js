@@ -12,6 +12,7 @@ const PodesavanjaManager = {
         playerId: null,
         profilZavrsen: false,
         zvuk: true,
+        haptika: true,
         tema: "drzava",
         pismo: "latinica" // Podrazumevano pismo
     },
@@ -28,6 +29,7 @@ const PodesavanjaManager = {
             playerId: null,
             profilZavrsen: false,
             zvuk: true,
+            haptika: true,
             tema: "drzava",
             pismo: "latinica"
         };
@@ -1402,7 +1404,23 @@ const PodesavanjaManager = {
         }
     },
 
+    toggleHaptika: function() {
+        this.postavke.haptika = this.postavke.haptika === false;
+        this.snimiULokalnuMemoriju();
+        this.azurirajDugmeHaptika();
+        if (this.postavke.haptika) KeyboardManager.vibracijaTastera();
+    },
+
+    azurirajDugmeHaptika: function() {
+        const dugme = document.getElementById('btn-haptika');
+        if (!dugme) return;
+        const aktivno = this.postavke.haptika !== false;
+        dugme.setAttribute('aria-pressed', String(aktivno));
+        dugme.lastElementChild.textContent = this.formatirajTekst(aktivno ? 'UKLJ' : 'ISKLJ');
+    },
+
     azurirajDugmeZvuk: function() {
+        this.azurirajDugmeHaptika();
         const btn = document.getElementById('btn-zvuk');
         const statusTekst = document.getElementById('zvuk-status');
 

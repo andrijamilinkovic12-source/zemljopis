@@ -9,7 +9,7 @@
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=152">
+    <link rel="stylesheet" href="style.css?v=159">
     <link rel="stylesheet" href="kviz-pozivi.css?v=1">
     <link rel="stylesheet" href="kviz-prikaz.css?v=5">
     <link rel="stylesheet" href="kolekcije.css?v=6">
@@ -630,15 +630,16 @@
             <span id="dnevni-tajmer">01:00</span>
         </div>
 
-        <p class="dnevni-opis">Unesi pojmove na zadato slovo. Svaki tačan odgovor donosi <b>100 dukata</b> u tvoju Riznicu!</p>
+        <p class="dnevni-opis">Do <b>100 dukata</b> po rundi i još <b>200</b> za svih sedam bez greške!</p>
         
         <div id="dnevni-aktivni-zadatak" class="dnevni-aktivni-zadatak" aria-live="polite"></div>
         
         <div class="dnevni-izazov-inputs">
             <div id="dnevni-izazov-polja"></div>
-            <button type="button" id="dnevni-potvrdi-unos" class="btn-finish dnevni-potvrdi-unos" disabled aria-disabled="true">
-                POTVRDI UNOS
-            </button>
+            <div class="dnevni-akcije">
+                <button type="button" id="dnevni-preskoci">PRESKOČI</button>
+                <button type="button" id="dnevni-potvrdi-unos" class="btn-finish dnevni-potvrdi-unos" disabled aria-disabled="true">POTVRDI</button>
+            </div>
         </div>
     </div>
 
@@ -1037,7 +1038,7 @@
             </div>
             <div class="room-items" aria-hidden="true">
                 <span class="room-item"><img loading="lazy" src="assets/stoperica-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>60 SEKUNDI</small></span>
-                <span class="room-item"><img loading="lazy" src="assets/lista-pojmova-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small id="dnevni-intro-broj-pojmova">4 POJMA</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/lista-pojmova-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small id="dnevni-intro-broj-pojmova">7 RUNDI</small></span>
                 <span class="room-item"><img loading="lazy" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low"><small>100 DUKATA</small></span>
             </div>
             <p class="room-copy">BRZO <span>•</span> TAČNO <span>•</span> JEDNOM DNEVNO</p>
@@ -1339,17 +1340,17 @@
     <script src="category-icons.js?v=3"></script>
     <script src="clay-theme-3d.js"></script>
     <script src="ekspedicije.js?v=2"></script>
-    <script src="dnevniizazov.js?v=11"></script>
+    <script src="dnevniizazov.js?v=17"></script>
     <script src="kvartalninivo.js?v=25"></script>
     <script src="kolekcije.js?v=6"></script>
     <script src="kviz-pozivi.js?v=3"></script>
     <script src="zemljopis-kviz.js?v=20"></script>
     <script src="vendor/socket.io.min.js?v=4.8.3"></script>
-    <script src="keyboard.js?v=9"></script>
+    <script src="keyboard.js?v=11"></script>
     <script src="efekti-pobede.js?v=6"></script>
     <script src="managers.js?v=26"></script>
     <script src="globalchat.js?v=2"></script>
-    <script src="sinhronizacija.js?v=2"></script>
+    <script src="sinhronizacija.js?v=3"></script>
     <script src="asset-preloader.js?v=21"></script>
     <script>
         window.ZemljopisIntroQuotes = [

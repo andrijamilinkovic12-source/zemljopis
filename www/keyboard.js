@@ -279,6 +279,8 @@ const KeyboardManager = {
         if (currentIndex > -1 && currentIndex < inputs.length - 1) {
             this.setActiveInput(inputs[currentIndex + 1]);
             this.showKeyboard();
+        } else if (this.activeInput.closest('#dnevni-izazov-polja')) {
+            document.getElementById('dnevni-potvrdi-unos')?.click();
         } else {
             this.hideKeyboard();
         }

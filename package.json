@@ -5,8 +5,8 @@
   "scripts": {
     "start": "node server.js",
     "build:world-boundaries": "node scripts/build-world-boundaries.mjs",
-    "test": "node scripts/test-dnevni-local.mjs",
-    "test:dnevni": "node scripts/test-dnevni-local.mjs",
+    "test": "npm run test:dnevni",
+    "test:dnevni": "node scripts/test-dnevni-local.mjs && node scripts/test-dnevni-socket.mjs && node scripts/test-dnevni-socket.mjs --produkcija",
     "test:cloud": "node scripts/test-cloud-sync.mjs",
     "test:chat": "node scripts/test-global-chat.mjs",
     "test:chat-filter": "node scripts/test-chat-filter.mjs",

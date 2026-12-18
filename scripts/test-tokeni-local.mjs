@@ -93,19 +93,30 @@ function ucitajScript(relativnaPutanja, globalnoIme) {
 }
 
 const TokeniManager = ucitajScript("www/tokeni.js", "TokeniManager");
-const danas = new Date().toLocaleDateString();
+const datumServera = "2026-12-18";
 
 TokeniManager.init();
 assert.equal(TokeniManager.tokeni, 3, "Novi igrac treba da ima 3 tokena.");
-assert.equal(context.localStorage.getItem("zemljopis_datum_tokena"), danas);
+assert.equal(context.localStorage.getItem("zemljopis_datum_tokena"), null, "Telefon ne resetuje datum pre odgovora servera.");
 assert.equal(context.document.getElementById("meni-tokeni").innerText, "3/3");
 
-assert.equal(TokeniManager.potrosiToken(), true);
-assert.equal(TokeniManager.potrosiToken(), true);
-assert.equal(TokeniManager.potrosiToken(), true);
-assert.equal(TokeniManager.tokeni, 0, "Tri partije treba da potrose sva 3 tokena.");
-assert.equal(TokeniManager.potrosiToken(), false, "Tokeni ne smeju da odu ispod nule.");
+for (const stanje of [2, 1, 0]) {
+    TokeniManager.postaviServerskoStanje(stanje, datumServera);
+    assert.equal(TokeniManager.imaTokena(), stanje > 0);
+    assert.equal(context.document.getElementById("meni-tokeni").innerText, stanje + "/3");
+}
+TokeniManager.postaviServerskoStanje(-1, datumServera);
 assert.equal(TokeniManager.tokeni, 0);
+let upisi = 0;
+context.Game = { socket: {
+    connected: true,
+    timeout() { return this; },
+    emit(dogadjaj, callback) {
+        assert.equal(dogadjaj, "preuzmiTokenNagradu");
+        upisi++;
+        callback(null, { uspeh: true, tokeni: 3, datum: datumServera });
+    }
+} };
 
 TokeniManager.postaviStanje(2);
 let rewardPozvan = false;
@@ -129,6 +140,7 @@ TokeniManager.pogledajReklamu();
 await Promise.resolve();
 await Promise.resolve();
 assert.equal(TokeniManager.tokeni, 2, "Nedovrsena reward reklama ne sme da doda token.");
+assert.equal(upisi, 1);
 
 const SinhronizacijaManager = ucitajScript("www/sinhronizacija.js", "SinhronizacijaManager");
 context.__zakazanoSlanje = null;
@@ -148,9 +160,19 @@ SinhronizacijaManager.obradiProfil({
     }
 });
 
-assert.equal(TokeniManager.tokeni, 3, "Cloud tokeni od starog dana moraju da prodju kroz dnevni reset.");
-assert.equal(context.localStorage.getItem("zemljopis_tokeni_stanje"), "3");
-assert.equal(context.localStorage.getItem("zemljopis_datum_tokena"), danas);
-assert.equal(context.__zakazanoSlanje, 700, "Ispravljeno stanje tokena treba ponovo sinhronizovati.");
+assert.equal(TokeniManager.tokeni, 0, "Stari lokalni datum ne sme sam da dodeli tokene.");
+assert.equal(context.localStorage.getItem("zemljopis_tokeni_stanje"), "0");
+assert.equal(context.__zakazanoSlanje, null);
+context.DnevniIzazovManager = { izazovUToku: true, dnevniPodaci: { rokAt: 123 } };
+SinhronizacijaManager.primeniNapredak({
+    tokeni: { stanje: 3, datum: datumServera },
+    dnevniIzazov: { odigrano: false }
+});
+assert.equal(TokeniManager.tokeni, 3);
+assert.equal(context.localStorage.getItem("zemljopis_datum_tokena"), datumServera);
+assert.equal(context.DnevniIzazovManager.dnevniPodaci.rokAt, 123);
+context.DnevniIzazovManager.izazovUToku = false;
+SinhronizacijaManager.primeniNapredak({ dnevniIzazov: { odigrano: true } });
+assert.equal(context.DnevniIzazovManager.dnevniPodaci.odigrano, true);
 
 console.log("OK: lokalna logika tokena, reward adapter i cloud dnevni reset rade.");

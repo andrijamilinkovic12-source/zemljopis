@@ -4572,11 +4572,211 @@ body.keyboard-open .dnevni-aktivni-zadatak {
 }
 
 body.keyboard-open .dnevni-izazov-inputs {
-    margin-bottom: var(--prostor-tastature);
-    padding-bottom: 6px;
+    margin-bottom: var(--keyboard-visible-height, 260px);
+    padding-bottom: 10px;
 }
 
 #dnevni-izazov-screen .dnevni-aktivni-slovo { color: #102843 !important; }
+#dnevni-aktivni-zadatak {
+    flex-shrink: 0;
+    gap: clamp(5px, 1.2dvh, 12px) 4px;
+    padding: clamp(10px, 2dvh, 20px) 12px;
+    margin-top: auto;
+    margin-bottom: clamp(8px, 1.6dvh, 16px);
+    max-width: 390px;
+    border-radius: 18px;
+}
+.dnevni-pitanje, .dnevni-trag {
+    flex: 0 0 100%;
+    text-align: center;
+    color: var(--theme-text, white);
+    font-size: clamp(16px, 2.35dvh, 21px);
+    line-height: 1.3;
+    font-weight: 600;
+}
+.dnevni-trag {
+    font-size: clamp(30px, 5dvh, 46px);
+    font-weight: 800;
+}
+.dnevni-nagovestaj { font-size: clamp(14px, 2dvh, 18px); }
+.dnevni-nagovestaj.ceka-trag { position: relative; }
+.dnevni-nagovestaj.ceka-trag > span { visibility: hidden; }
+.dnevni-nagovestaj.ceka-trag::after {
+    content: "• • •";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: .65;
+}
+#dnevni-izazov-screen .dnevni-izazov-inputs {
+    max-width: calc(390px + 2rem);
+    margin-top: auto;
+}
+/* Slobodan prostor podeli iznad pitanja, iznad odgovora i ispod komandi. */
+#dnevni-izazov-screen::after {
+    content: "";
+    margin-top: auto;
+}
+#dnevni-izazov-polja .game-input { text-align: center; }
+.dnevni-akcije {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 10px;
+    margin-top: 10px;
+}
+#dnevni-potvrdi-unos { margin: 0; width: 100%; }
+#dnevni-preskoci, .dnevni-slaganje button, .dnevni-slaganje output {
+    border: 1px solid var(--theme-border);
+    border-radius: 12px;
+    color: var(--theme-text);
+    background: var(--theme-panel-strong);
+    min-height: 44px;
+    font: inherit;
+    font-weight: 800;
+    text-align: center;
+    touch-action: manipulation;
+}
+#dnevni-preskoci, .dnevni-slaganje .dnevni-reset { font-size: clamp(11px, 1.5dvh, 14px); }
+.dnevni-slaganje { display: grid; gap: clamp(7px, 1.5dvh, 16px); }
+.dnevni-slaganje output {
+    padding: 8px 4px;
+    font-size: clamp(17px, 2.7dvh, 24px);
+    overflow-wrap: anywhere;
+}
+.dnevni-plocice { display: grid; gap: clamp(6px, 1dvh, 12px); }
+.dnevni-plocice button {
+    min-height: clamp(44px, 7dvh, 62px);
+    font-size: clamp(18px, 3dvh, 26px);
+    color: #102843;
+    background: #ffda85;
+    box-shadow: inset 0 -4px 0 #ed9e54;
+}
+.dnevni-plocice button:disabled { opacity: .38; box-shadow: none; }
+.dnevni-par {
+    flex-basis: 100%;
+    text-align: center;
+    font-size: clamp(18px, 2.8dvh, 24px);
+    color: var(--theme-text);
+}
+.dnevni-opcije {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.dnevni-opcije button {
+    min-height: clamp(56px, 9dvh, 84px);
+    padding: 7px;
+    color: var(--theme-text);
+    background: var(--theme-panel-strong);
+    border: 2px solid var(--theme-border);
+    border-radius: 14px;
+    font: inherit;
+    font-size: clamp(14px, 2dvh, 18px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.dnevni-opcije button[aria-pressed="true"] {
+    color: #102843;
+    background: #ffda85;
+    border-color: #ed9e54;
+}
+.dnevni-trojke, .dnevni-spojnice {
+    display: grid;
+    gap: clamp(5px, .9dvh, 10px);
+    flex: none;
+}
+#dnevni-izazov-polja .dnevni-trojke input {
+    margin: 0;
+    width: 100%;
+    height: clamp(40px, 6dvh, 54px);
+    font-size: clamp(15px, 2.1dvh, 18px);
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--theme-panel-strong);
+    color: var(--theme-text);
+}
+#dnevni-izazov-polja .dnevni-trojke input::placeholder { color: inherit; opacity: .74; }
+#dnevni-izazov-polja .dnevni-trojke .active-keyboard-input { outline: 2px solid #ffda85; }
+.dnevni-spojnice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dnevni-spojnice button {
+    border-radius: 12px;
+    min-height: clamp(40px, 6.3dvh, 64px);
+    padding: 4px;
+    border: 1px solid var(--theme-border);
+    color: var(--theme-text);
+    background: var(--theme-panel-strong);
+    font: inherit;
+    font-size: clamp(12px, 1.8dvh, 16px);
+    font-weight: 700;
+    line-height: 1.14;
+    overflow-wrap: anywhere;
+}
+.dnevni-spojnice button[aria-pressed="true"] { background: #ffda85; color: #102843; }
+.dnevni-spojnice button.spojeno { opacity: .65; border-color: #ffda85; }
+.dnevni-spojnice small { display: block; font-size: .88em; font-weight: 500; }
+#dnevni-izazov-screen:has(.dnevni-spojnice) .dnevni-opis { display: none; }
+#dnevni-aktivni-zadatak[data-tip="spojnice"] { margin-bottom: 5px; padding-block: 6px; }
+#dnevni-izazov-screen:has(.dnevni-spojnice) .dnevni-akcije { margin-top: 5px; }
+@media (max-height: 740px) {
+    #dnevni-izazov-screen:has(.dnevni-spojnice) .dnevni-title { display: none; }
+    #dnevni-aktivni-zadatak:is([data-tip="spojnice"], [data-tip="brzopotezne"]) .dnevni-pitanje {
+        font-size: 14px;
+        line-height: 1.15;
+    }
+    .dnevni-spojnice { gap: 4px; }
+    .dnevni-spojnice button { padding: 2px; min-height: 40px; }
+}
+@media (max-height: 620px) {
+    body.keyboard-open #dnevni-izazov-polja .dnevni-trojke input {
+        min-height: 0;
+        height: 34px;
+    }
+    body.keyboard-open .dnevni-trojke { gap: 4px; }
+    body.keyboard-open #dnevni-aktivni-zadatak[data-tip="brzopotezne"] .dnevni-pitanje {
+        font-size: 13px;
+        line-height: 1.12;
+    }
+    #dnevni-izazov-screen:has(.dnevni-trojke) .dnevni-akcije { margin-top: 5px; }
+}
+.dnevni-karta {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1000 / 620;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: #96d7f6;
+    touch-action: none;
+}
+.dnevni-karta img { display: block; width: 100%; border-radius: inherit; pointer-events: none; }
+.dnevni-karta .kviz-map-pin[hidden] { display: none; }
+.dnevni-rezime-kartica .dnevni-karta { max-width: min(100px, 10dvh); }
+@media (max-height: 700px) {
+    #dnevni-izazov-screen:has(.dnevni-karta, .dnevni-opcije) .dnevni-opis { display: none; }
+    .dnevni-karta { max-width: 55dvh; }
+    body.keyboard-open #dnevni-aktivni-zadatak[data-tip="misterija"] { row-gap: 2px; }
+}
+@media (max-height: 690px) {
+    #dnevni-aktivni-zadatak { padding: 8px; }
+    #dnevni-izazov-screen:has(.dnevni-slaganje) .dnevni-opis { display: none; }
+    body.keyboard-open .dnevni-nagovestaj { font-size: 13px; }
+    body.keyboard-open #dnevni-aktivni-zadatak {
+        row-gap: 4px;
+        padding-block: 6px;
+        margin-bottom: 5px;
+    }
+    body.keyboard-open .dnevni-pitanje:not(.dnevni-nagovestaj) { font-size: 15px; }
+    body.keyboard-open .dnevni-trag { font-size: 26px; }
+}
+.dnevni-resenje {
+    display: block;
+    font-size: .9em;
+    color: var(--theme-success, #82efbb);
+}
+body.keyboard-open #dnevni-izazov-screen .dnevni-opis { display: none; }
 @media (max-height: 680px) {
     body.keyboard-open #dnevni-izazov-screen :is(.dnevni-title, .dnevni-opis) { display: none; }
     body.keyboard-open #dnevni-izazov-polja { gap: 3px; }
@@ -8139,6 +8339,21 @@ body.keyboard-open .dnevni-input-group input {
     font-size: 0.84rem;
     line-height: 1.3;
 }
+.dnevni-result-status:empty { display: none; }
+#dnevni-ponovi { margin-top: 10px; font-size: clamp(12px, 1.8dvh, 14px); }
+#custom-modal:has(#dnevni-x2-status) .modal-content {
+    padding: clamp(14px, 3dvh, 26px) 16px;
+    max-height: calc(100dvh - var(--vrh-ekrana) - var(--dno-ekrana) - 24px);
+}
+#custom-modal:has(#dnevni-x2-status) #modal-title {
+    font-size: clamp(18px, 3dvh, 24px);
+    margin-bottom: 10px;
+}
+#custom-modal:has(#dnevni-x2-status) #modal-message {
+    font-size: clamp(14px, 2.15dvh, 17px);
+    margin-bottom: 14px;
+    line-height: 1.4;
+}
 
 /* --- SPLASH / LOADING EKRAN (Slovo po slovo sa ikonicama) --- */
 #splash-screen { 
@@ -10071,12 +10286,21 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 .dnevni-rezime-kartica .solo-answer-review {
     min-height: 0;
     justify-content: safe center;
-    gap: clamp(6px, 1.6dvh, 16px);
+    gap: clamp(3px, .7dvh, 8px);
 }
 .dnevni-rezime-kartica .solo-answer-row {
     flex: none;
-    min-height: clamp(50px, 9dvh, 85px);
+    min-height: clamp(38px, 7dvh, 66px);
+    padding: 4px 6px;
 }
+.dnevni-detalji {
+    grid-column: 1 / -1;
+    font-size: clamp(12px, 1.7dvh, 15px);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.dnevni-detalji summary { cursor: pointer; font-weight: 700; }
+.dnevni-detalji div { padding-block: 3px; }
 .dnevni-rezime-kartica .solo-answer-value {
     font-size: clamp(13px, 1.9dvh, 18px);
     white-space: normal;
@@ -10094,6 +10318,25 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     padding: min(0.8rem, 1.6vh) 1.2rem;
     flex: none;
     background: none;
+}
+#dnevni-rezime-kartica .solo-summary-count span:last-child { white-space: nowrap; }
+#dnevni-rezime-kartica .solo-answer-row.is-partial {
+    border-color: rgba(245,175,25,.6);
+    background: rgba(245,175,25,.12);
+}
+#dnevni-rezime-kartica .is-partial .solo-answer-status { font-size: clamp(10px, 1.5dvh, 13px); }
+@media (max-height: 700px) {
+    #dnevni-rezime-kartica h3 { display: none; }
+    #dnevni-rezime-kartica { padding: 6px; gap: 4px; }
+    #dnevni-rezime-kartica .solo-summary-count { padding: 5px; }
+    #dnevni-rezime-kartica .solo-answer-row {
+        padding: 3px 5px;
+        min-height: 36px;
+        gap: 3px;
+    }
+    #dnevni-rezime-screen .dnevni-rezime-sadrzaj { padding: 5px 10px; }
+    #dnevni-rezime-screen .dnevni-rezime-footer { padding: 4px 10px 8px; }
+    #dnevni-rezime-dalje { min-height: 44px; padding: 8px; }
 }
 
 @keyframes dailySummaryCardIn {

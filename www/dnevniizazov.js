@@ -99,7 +99,7 @@ const DnevniIzazovManager = {
     },
 
     snimiStanje: function() {
-        if (!this.dnevniPodaci) return;
+        if (!this.dnevniPodaci || this.dnevniPodaci.treningId) return;
         localStorage.setItem('zemljopis_dnevni_izazov', JSON.stringify(this.dnevniPodaci));
         if (typeof SinhronizacijaManager !== "undefined") {
             SinhronizacijaManager.zakaziSlanje();
@@ -164,7 +164,9 @@ const DnevniIzazovManager = {
         this.pocetakIgreAt = Number(odgovor.pocetakIgreAt) || null;
         this.rokAt = Number(odgovor.rokAt) || null;
         this.introTrajanjeMs = Math.max(4200, Math.min(6000, Number(odgovor.introMs) || 5200));
+        this.ponavljanjeDozvoljeno = Boolean(odgovor.ponavljanjeDozvoljeno);
         this.dnevniPodaci = {
+            treningId: odgovor.treningId || null,
             datum: odgovor.datum,
             datumId: odgovor.datumId,
             vremenskaZona: odgovor.vremenskaZona || 'Europe/Belgrade',
@@ -225,7 +227,7 @@ const DnevniIzazovManager = {
                 ? Math.max(0, this.pocetakIgreAt - this.sadaServer())
                 : 0;
 
-            if (!odgovor.nastavak && preostaloDoStarta > 700) {
+            if (preostaloDoStarta > 700) {
                 this.prikaziIntro(
                     preostaloDoStarta,
                     () => this.prikaziSobuIspodUvoda(),
@@ -247,12 +249,12 @@ const DnevniIzazovManager = {
     },
 
     brojZadataka: function() {
-        return this.dnevniPodaci?.zadaci?.length || 4;
+        return this.dnevniPodaci?.zadaci?.length || 7;
     },
 
     prikaziIntro: function(preostaloDoStarta, callback, callbackPoZatvaranju = null) {
         const overlay = document.getElementById('dnevni-intro-overlay');
-        const trajanje = Math.max(4200, Math.min(6000, Math.ceil(preostaloDoStarta) || this.introTrajanjeMs));
+        const trajanje = Math.min(6000, Math.ceil(preostaloDoStarta) || this.introTrajanjeMs);
         const trajanjeZatvaranja = Math.min(420, trajanje);
 
         if (!overlay) {
@@ -264,9 +266,14 @@ const DnevniIzazovManager = {
         }
 
         const oznaka = document.getElementById('dnevni-intro-broj-pojmova');
+        const trening = !!this.dnevniPodaci.treningId;
+        const nagrada = overlay.querySelector('.room-item:last-child small');
+        if (nagrada) nagrada.textContent = this.formatirajTekst(trening ? 'TRENING' : '100 DUKATA');
+        const opis = overlay.querySelector('.room-copy');
+        if (opis) opis.textContent = this.formatirajTekst(trening ? 'VEŽBAJ • BEZ OGRANIČENJA' : 'BRZO • TAČNO • JEDNOM DNEVNO');
         if (oznaka) {
             const broj = this.brojZadataka();
-            const oblik = broj === 1 ? 'POJAM' : broj <= 4 ? 'POJMA' : 'POJMOVA';
+            const oblik = broj === 1 ? 'RUNDA' : broj < 5 ? 'RUNDE' : 'RUNDI';
             oznaka.textContent = this.formatirajTekst(`${broj} ${oblik}`);
         }
 
@@ -320,67 +327,276 @@ const DnevniIzazovManager = {
     },
 
     prikaziZadatke: function() {
-        const kontejner = document.getElementById('dnevni-izazov-polja');
-        if (!kontejner || !this.dnevniPodaci) return;
-
-        let html = '';
-        this.dnevniPodaci.zadaci.forEach((zadatak, index) => {
-            const nazivZadatka = this.nazivKategorije(zadatak);
-            const kategorijaHtml = this.renderujKategoriju(zadatak, 'category-label category-label--daily');
-            const slovo = this.escapeHtml(zadatak.slovo);
-            html += `
-            <div class="input-group dnevni-input-group">
-                <label>
-                    <span class="dnevni-zadatak-naziv">${kategorijaHtml}</span>
-                    <span class="dnevni-zadatak-slovo">Slovo: ${slovo}</span>
-                </label>
-                <input type="text" id="dnevni-input-${index}" class="game-input" data-kategorija="${this.escapeHtml(zadatak.kategorija)}" placeholder="${this.escapeHtml(nazivZadatka)} na ${slovo}..." autocomplete="off" autocorrect="off" spellcheck="false">
-            </div>
-            `;
-        });
-        kontejner.innerHTML = html;
-        kontejner.scrollTop = 0;
-        this.primeniPismoNaElement(kontejner);
-        this.azurirajAktivniZadatak(0);
-
-        if (typeof KeyboardManager !== 'undefined') {
-            KeyboardManager.bindInputs();
+        const trening = !!this.dnevniPodaci.treningId;
+        const opis = document.querySelector('#dnevni-izazov-screen .dnevni-opis');
+        if (opis) {
+            opis.innerHTML = trening ? 'Trening • Bez dodatnih nagrada' :
+                'Do <b>100 dukata</b> po rundi i još <b>200</b> za svih sedam bez greške!';
+            this.primeniPismoNaElement(opis);
         }
+        this.odgovori = {};
+        this.indeks = 0;
+        let pocetakPitanja;
+        this.kljucPokusaja = this.dnevniPodaci.treningId || this.dnevniPodaci.datumId + ':' + this.rokAt;
+        try {
+            const sacuvano = JSON.parse(sessionStorage.getItem('dnevni-odgovori'));
+            if (sacuvano?.kljuc === this.kljucPokusaja && this.dnevniPodaci.zadaci[sacuvano.indeks]
+                && sacuvano.odgovori && typeof sacuvano.odgovori === 'object') {
+                this.indeks = sacuvano.indeks;
+                this.odgovori = sacuvano.odgovori;
+                pocetakPitanja = sacuvano.pocetakPitanja;
+            }
+        } catch { /* Igra radi i bez lokalnog čuvanja. */ }
+        this.prikaziPitanje(pocetakPitanja);
+        this.preostaloVreme = Math.min(60, Math.max(0, Math.ceil((this.rokAt - this.sadaServer()) / 1000)));
+        this.azurirajTajmerUI();
+    },
 
-        const inputs = kontejner.querySelectorAll('.game-input');
-        inputs.forEach((input, index) => {
-            input.addEventListener('zemljopis:active-input', () => this.azurirajAktivniZadatak(index));
-            input.addEventListener('input', () => this.azurirajDugmePotvrde());
-            input.addEventListener('keydown', e => {
-                if (e.key !== 'Enter') return;
-                e.preventDefault();
-                if (index < inputs.length - 1) inputs[index + 1].focus();
-                else if (typeof KeyboardManager !== 'undefined') KeyboardManager.hideKeyboard();
-                else input.blur();
-            });
-        });
-        const potvrda = document.getElementById('dnevni-potvrdi-unos');
-        potvrda.onclick = () => this.potvrdiUnos();
-        this.primeniPismoNaElement(potvrda);
+    sacuvajUnos: function(tekst) {
+        if (this.izazovUToku && this.rokAt && this.sadaServer() >= this.rokAt) {
+            this.proveriIstekVremena();
+            return;
+        }
+        const z = this.dnevniPodaci.zadaci[this.indeks];
+        this.odgovori[z.kljuc || z.kategorija] = Array.isArray(tekst) ? [...tekst] : tekst;
+        try {
+            sessionStorage.setItem('dnevni-odgovori', JSON.stringify({
+                kljuc: this.kljucPokusaja, indeks: this.indeks, odgovori: this.odgovori,
+                pocetakPitanja: this.pocetakPitanja
+            }));
+        } catch { /* Server i dalje dobija odgovore na kraju. */ }
         this.azurirajDugmePotvrde();
     },
 
-    azurirajAktivniZadatak: function(index) {
-        const el = document.getElementById('dnevni-aktivni-zadatak');
-        const zadaci = this.dnevniPodaci ? this.dnevniPodaci.zadaci : [];
-        const zadatak = zadaci[index];
-        if (!el || !zadatak) return;
-
-        el.innerHTML = `
-            <span class="dnevni-aktivni-redni">ZADATAK ${index + 1}/${zadaci.length}</span>
-            <span class="dnevni-aktivni-pojam">${this.renderujKategoriju(zadatak, 'category-label category-label--daily-active')}</span>
-            <span class="dnevni-aktivni-slovo">Slovo: ${this.escapeHtml(zadatak.slovo)}</span>
+    prikaziPitanje: function(prethodniPocetak) {
+        const i = this.indeks;
+        const z = this.dnevniPodaci.zadaci[i];
+        const panel = document.getElementById('dnevni-aktivni-zadatak');
+        const polja = document.getElementById('dnevni-izazov-polja');
+        const potvrda = document.getElementById('dnevni-potvrdi-unos');
+        const preskoci = document.getElementById('dnevni-preskoci');
+        const poslednji = i === this.brojZadataka() - 1;
+        const anagram = z.tip === 'anagram';
+        const naslov = z.runda || 'Na slovo ' + z.slovo;
+        const pitanje = z.tekst || 'Upiši pojam na slovo ' + z.slovo + '.';
+        panel.dataset.tip = z.tip || 'slovo';
+        const sada = this.sadaServer();
+        this.pocetakPitanja = Math.max(this.pocetakIgreAt || 0,
+            Number.isFinite(prethodniPocetak) ? Math.min(sada, prethodniPocetak) : sada);
+        panel.innerHTML = `
+            <span class="dnevni-aktivni-redni">PITANJE ${i + 1}/${this.brojZadataka()}</span>
+            <span class="dnevni-aktivni-pojam">${this.renderujKategoriju(z, 'category-label category-label--daily-active')}</span>
+            <span class="dnevni-aktivni-slovo">${this.escapeHtml(naslov)}</span>
+            ${z.tragovi ? z.tragovi.map(t => `<span class="dnevni-pitanje dnevni-nagovestaj"><span>${this.escapeHtml(t)}</span></span>`).join('')
+                : `<span class="dnevni-pitanje">${this.escapeHtml(pitanje)}</span>`}
+            ${z.tip === 'emoji' ? `<strong class="dnevni-trag">${this.escapeHtml(z.trag)}</strong>` : ''}
+            ${typeof z.levo === 'string' ? `<strong class="dnevni-par">${this.escapeHtml(z.levo)}</strong>` : ''}
         `;
-        this.primeniPismoNaElement(el);
+        this.primeniPismoNaElement(panel);
+        this.osveziTragove();
+        preskoci.disabled = false;
+        preskoci.textContent = this.formatirajTekst(poslednji ? 'PRESKOČI I ZAVRŠI' : 'PRESKOČI');
+        potvrda.textContent = this.formatirajTekst(poslednji ? 'ZAVRŠI' : 'POTVRDI');
+        potvrda.onclick = () => this.potvrdiUnos(false);
+        preskoci.onclick = () => this.potvrdiUnos(true);
+        const unos = this.odgovori[z.kljuc || z.kategorija] || '';
+        if (Array.isArray(z.levo)) {
+            this.prikaziSpojnice(polja, z, unos);
+        } else if (z.trazeno) {
+            this.prikaziTrojke(polja, z, unos);
+        } else if (z.opcije) {
+            polja.innerHTML = '<div class="dnevni-opcije"></div>';
+            const opcije = polja.firstElementChild;
+            const izaberi = vrednost => {
+                Array.from(opcije.children).forEach((el, j) => el.setAttribute('aria-pressed', String(z.opcije[j] === vrednost)));
+                this.sacuvajUnos(vrednost);
+            };
+            for (const opcija of z.opcije) {
+                const dugme = document.createElement('button');
+                dugme.type = 'button';
+                dugme.textContent = this.formatirajTekst(opcija);
+                dugme.onclick = () => izaberi(opcija);
+                opcije.append(dugme);
+            }
+            izaberi(unos);
+        } else if (z.tip === 'pikado') {
+            this.prikaziPikado(polja, z, unos);
+        } else if (anagram) {
+            this.prikaziAnagram(polja, z, unos);
+        } else {
+            polja.innerHTML = `<div class="input-group dnevni-input-group active-dnevni-zadatak">
+                <input type="text" id="dnevni-input-${i}" class="game-input" data-kategorija="${this.escapeHtml(z.kategorija)}"
+                aria-label="Odgovor" aria-describedby="dnevni-aktivni-zadatak" placeholder="Upiši odgovor" autocomplete="off" spellcheck="false">
+            </div>`;
+            this.primeniPismoNaElement(polja);
+            const input = polja.querySelector('input');
+            input.value = unos;
+            input.addEventListener('input', () => this.sacuvajUnos(input.value));
+            input.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !e.repeat) {
+                    e.preventDefault();
+                    potvrda.click();
+                }
+            });
+            KeyboardManager.bindInputs();
+            this.sacuvajUnos(unos);
+        }
+    },
 
-        document.querySelectorAll('#dnevni-izazov-polja .dnevni-input-group').forEach((grupa, i) => {
-            grupa.classList.toggle('active-dnevni-zadatak', i === index);
+    prikaziTrojke: function(polja, z, unos) {
+        polja.innerHTML = '<div class="dnevni-trojke"></div>';
+        const unosi = Array.from({ length: z.trazeno }, (_, i) => Array.isArray(unos) ? unos[i] || '' : '');
+        unosi.forEach((tekst, i) => {
+            const polje = document.createElement('input');
+            polje.type = 'text';
+            polje.className = 'game-input';
+            polje.maxLength = 40;
+            polje.autocomplete = 'off';
+            polje.placeholder = this.formatirajTekst('Pojam ' + (i + 1));
+            polje.setAttribute('aria-label', polje.placeholder);
+            polje.value = tekst;
+            polje.oninput = () => {
+                unosi[i] = polje.value;
+                this.sacuvajUnos(unosi);
+            };
+            polje.onkeydown = e => {
+                if (e.key !== 'Enter' || e.repeat) return;
+                e.preventDefault();
+                KeyboardManager.handleEnter();
+            };
+            polja.firstElementChild.append(polje);
         });
+        KeyboardManager.bindInputs();
+        this.sacuvajUnos(unosi);
+    },
+
+    prikaziSpojnice: function(polja, z, unos) {
+        polja.innerHTML = '<div class="dnevni-spojnice"></div>';
+        const tabla = polja.firstElementChild;
+        const parovi = z.levo.map((_, i) => Array.isArray(unos) ? unos[i] || '' : '');
+        let aktivan = parovi.indexOf('');
+        const osvezi = () => {
+            z.levo.forEach((pojam, i) => {
+                const levo = tabla.children[2 * i];
+                const desno = tabla.children[2 * i + 1];
+                levo.setAttribute('aria-pressed', String(i === aktivan));
+                levo.querySelector('small').textContent = this.formatirajTekst(parovi[i]);
+                desno.classList.toggle('spojeno', parovi.includes(z.opcije[i]));
+            });
+            this.sacuvajUnos(parovi);
+        };
+        z.levo.forEach((pojam, i) => {
+            const levo = document.createElement('button');
+            const desno = document.createElement('button');
+            levo.type = desno.type = 'button';
+            levo.textContent = this.formatirajTekst(pojam);
+            levo.append(document.createElement('small'));
+            desno.textContent = this.formatirajTekst(z.opcije[i]);
+            levo.onclick = () => { aktivan = i; osvezi(); };
+            desno.onclick = () => {
+                if (aktivan < 0) return;
+                const prethodni = parovi.indexOf(z.opcije[i]);
+                if (prethodni !== -1) parovi[prethodni] = '';
+                parovi[aktivan] = z.opcije[i];
+                aktivan = parovi.indexOf('');
+                osvezi();
+            };
+            tabla.append(levo, desno);
+        });
+        osvezi();
+    },
+
+    kartaHtml: function(z, pin, cilj) {
+        const mapa = z.mapa === 'evropa' ? 'europa' : z.mapa;
+        const oznaka = (klasa, tacka) => tacka
+            ? `<span class="${klasa}" style="left:${Number(tacka.x)}%;top:${Number(tacka.y)}%"></span>` : '';
+        return `<img draggable="false" alt="${this.escapeHtml(this.formatirajTekst(z.grad))}"
+            src="assets/kviz-pikado-${encodeURIComponent(mapa)}.svg?v=plava1">
+            ${oznaka('kviz-map-pin', pin)}${oznaka('kviz-map-target', cilj)}`;
+    },
+
+    prikaziPikado: function(polja, z, unos) {
+        polja.innerHTML = '<button type="button" class="dnevni-karta"></button>';
+        const karta = polja.firstElementChild;
+        karta.setAttribute('aria-label', this.formatirajTekst('Postavi ili prevuci pin za grad ' + z.grad));
+        karta.innerHTML = this.kartaHtml(z, { x: 50, y: 50 });
+        const pin = karta.querySelector('.kviz-map-pin');
+        const postavi = (x, y) => {
+            const procenat = v => Math.min(100, Math.max(0, v)).toFixed(2);
+            pin.hidden = false;
+            pin.style.left = procenat(x) + '%';
+            pin.style.top = procenat(y) + '%';
+            this.sacuvajUnos(procenat(x) + ',' + procenat(y));
+        };
+        pin.hidden = true;
+        if (unos) postavi(...unos.split(',').map(Number));
+        else this.sacuvajUnos('');
+        const pomeri = e => {
+            const okvir = karta.getBoundingClientRect();
+            postavi((e.clientX - okvir.left) * 100 / okvir.width, (e.clientY - okvir.top) * 100 / okvir.height);
+        };
+        karta.onpointerdown = e => {
+            if (!e.isPrimary || e.button !== 0 || karta.disabled) return;
+            karta.setPointerCapture(e.pointerId);
+            pomeri(e);
+        };
+        karta.onpointermove = e => {
+            if (!karta.disabled && karta.hasPointerCapture(e.pointerId)) pomeri(e);
+        };
+    },
+
+    osveziTragove: function() {
+        const z = this.dnevniPodaci.zadaci[this.indeks];
+        if (!z?.tragovi) return;
+        const proteklo = Math.max(0, this.sadaServer() - this.pocetakPitanja);
+        const razmak = Math.min(4000, Math.max(0, this.rokAt - this.pocetakPitanja - 3000) / Math.max(1, z.tragovi.length - 1));
+        document.querySelectorAll('#dnevni-aktivni-zadatak .dnevni-nagovestaj').forEach((el, i) => {
+            const sakriven = proteklo < i * razmak;
+            el.classList.toggle('ceka-trag', sakriven);
+            el.setAttribute('aria-hidden', String(sakriven));
+        });
+    },
+
+    prikaziAnagram: function(polja, z, unos) {
+        const slova = z.trag.split(' ');
+        const redosled = [];
+        polja.innerHTML = `<div class="dnevni-slaganje">
+            <output aria-live="polite"></output>
+            <div class="dnevni-plocice"></div>
+            <button type="button" class="dnevni-reset">ISPOČETKA</button>
+        </div>`;
+        const mreza = polja.querySelector('.dnevni-plocice');
+        mreza.style.gridTemplateColumns = 'repeat(' + Math.ceil(slova.length / Math.ceil(slova.length / 5)) + ', 1fr)';
+        const prikazi = () => {
+            const tekst = redosled.map(i => slova[i]).join('');
+            polja.querySelector('output').textContent = this.formatirajTekst(tekst || '—');
+            this.sacuvajUnos(tekst);
+        };
+        slova.forEach((slovo, i) => {
+            const dugme = document.createElement('button');
+            dugme.type = 'button';
+            dugme.textContent = slovo;
+            dugme.onclick = () => {
+                dugme.disabled = true;
+                redosled.push(i);
+                prikazi();
+            };
+            mreza.appendChild(dugme);
+        });
+        polja.querySelector('.dnevni-reset').onclick = () => {
+            redosled.length = 0;
+            for (const dugme of mreza.children) dugme.disabled = false;
+            prikazi();
+        };
+        this.primeniPismoNaElement(polja);
+        while (unos) {
+            const i = slova.findIndex((s, j) => !mreza.children[j].disabled && unos.startsWith(s));
+            if (i < 0) break;
+            mreza.children[i].disabled = true;
+            redosled.push(i);
+            unos = unos.slice(slova[i].length);
+        }
+        prikazi();
     },
 
     pokreniTajmerDoRoka: function(rokAt) {
@@ -389,8 +605,9 @@ const DnevniIzazovManager = {
 
         const azuriraj = () => {
             const preostaloMs = this.rokAt - this.sadaServer();
-            this.preostaloVreme = Math.max(0, Math.ceil(preostaloMs / 1000));
+            this.preostaloVreme = Math.min(60, Math.max(0, Math.ceil(preostaloMs / 1000)));
             this.azurirajTajmerUI();
+            this.osveziTragove();
 
             if (preostaloMs <= 0) {
                 clearInterval(this.tajmerInterval);
@@ -403,8 +620,8 @@ const DnevniIzazovManager = {
             }
         };
 
-        azuriraj();
         this.tajmerInterval = setInterval(azuriraj, 500);
+        azuriraj();
     },
 
     proveriIstekVremena: function() {
@@ -440,46 +657,33 @@ const DnevniIzazovManager = {
         }
     },
 
-    prikupiOdgovore: function() {
-        const odgovori = {};
-        const zadaci = this.dnevniPodaci ? this.dnevniPodaci.zadaci : [];
-
-        zadaci.forEach((zadatak, index) => {
-            const inputEl = document.getElementById(`dnevni-input-${index}`);
-            odgovori[zadatak.kategorija] = inputEl ? inputEl.value.trim() : "";
-        });
-        return odgovori;
-    },
-
-    sviOdgovoriSuPopunjeni: function() {
-        const zadaci = this.dnevniPodaci ? this.dnevniPodaci.zadaci : [];
-        return zadaci.length > 0 && zadaci.every((zadatak, index) => {
-            const inputEl = document.getElementById(`dnevni-input-${index}`);
-            return Boolean(inputEl && inputEl.value.trim());
-        });
-    },
-
     azurirajDugmePotvrde: function() {
+        const z = this.dnevniPodaci.zadaci[this.indeks];
+        const unos = this.odgovori[z.kljuc || z.kategorija];
         const dugme = document.getElementById('dnevni-potvrdi-unos');
-        if (!dugme) return;
-
-        const omoguceno = this.izazovUToku
-            && !this.zavrsavanjeUToku
-            && this.sviOdgovoriSuPopunjeni();
-        dugme.disabled = !omoguceno;
-        dugme.setAttribute('aria-disabled', String(!omoguceno));
+        const kompletno = z.tip === 'anagram'
+            ? !document.querySelector('.dnevni-plocice button:enabled')
+            : Array.isArray(unos) ? unos.some(v => v.trim()) : Boolean(unos?.trim());
+        dugme.disabled = !this.izazovUToku || !kompletno;
+        dugme.setAttribute('aria-disabled', String(dugme.disabled));
     },
 
-    potvrdiUnos: function() {
-        if (!this.izazovUToku || !this.sviOdgovoriSuPopunjeni() || this.zavrsavanjeUToku) return;
-        this.zavrsiIzazov();
+    potvrdiUnos: function(preskoci) {
+        if (!this.izazovUToku || this.zavrsavanjeUToku) return;
+        if (this.sadaServer() < this.pocetakIgreAt) return;
+        if (this.sadaServer() >= this.rokAt) return this.zavrsiIzazov();
+        if (!preskoci && document.getElementById('dnevni-potvrdi-unos').disabled) return;
+        if (preskoci) this.sacuvajUnos('');
+        if (this.indeks + 1 === this.brojZadataka()) return this.zavrsiIzazov();
+        const tastaturaOtvorena = document.body.classList.contains('keyboard-open');
+        KeyboardManager.hideKeyboard();
+        this.indeks++;
+        this.prikaziPitanje();
+        if (tastaturaOtvorena) document.querySelector('#dnevni-izazov-polja input')?.click();
     },
 
     zakljucajPolja: function() {
-        document.querySelectorAll('#dnevni-izazov-polja .game-input').forEach(input => {
-            input.disabled = true;
-        });
-        this.azurirajDugmePotvrde();
+        document.querySelectorAll('#dnevni-izazov-screen :is(input, button)').forEach(el => el.disabled = true);
     },
 
     obojiPoljaPoServeru: function(provera) {
@@ -516,6 +720,10 @@ const DnevniIzazovManager = {
 
         this.zavrsavanjeUToku = true;
         this.izazovUToku = false;
+        if (this.rokAt && this.sadaServer() >= this.rokAt) {
+            this.preostaloVreme = 0;
+            this.azurirajTajmerUI();
+        }
         clearInterval(this.tajmerInterval);
         this.zakljucajPolja();
 
@@ -526,14 +734,22 @@ const DnevniIzazovManager = {
         try {
             const odgovor = await this.pozoviServer('dnevniIzazovZavrsi', {
                 datumId: this.dnevniPodaci.datumId,
-                odgovori: this.prikupiOdgovore()
+                treningId: this.dnevniPodaci.treningId,
+                odgovori: { ...this.odgovori }
             });
 
+            if (odgovor.kod === 'DNEVNI_TRENING_NEVAZECI' || odgovor.kod === 'DNEVNI_DATUM_NEVAZECI') {
+                this.zavrsavanjeUToku = false;
+                UIManager.prikaziObavestenje('Dnevni izazov', 'Ovaj pokušaj više nije aktivan.',
+                    () => UIManager.prikaziEkran('main-menu'), 'Nazad u meni');
+                return;
+            }
             if (!odgovor.uspeh) {
                 throw new Error(odgovor.kod || 'DNEVNI_ZAVRSETAK_NEUSPEO');
             }
 
             this.primeniServerStanje(odgovor);
+            try { sessionStorage.removeItem('dnevni-odgovori'); } catch { /* Nema lokalne sesije. */ }
             const rezultat = odgovor.rezultat || {};
             this.poslednjiRezultat = rezultat;
             this.obojiPoljaPoServeru(rezultat.provera);
@@ -574,9 +790,11 @@ const DnevniIzazovManager = {
         );
 
         const broj = this.brojZadataka();
-        let poruka = `Pronašao/la si <b>${ukupnoTacnih}/${broj}</b> tačnih pojmova.<br><br>`;
+        let poruka = `Rešene runde <b>${ukupnoTacnih}/${broj}</b><br>`;
 
-        if (osvojenoDukata > 0) {
+        if (rezultat.trening) {
+            poruka += 'Trening je završen. Tvoj dnevni rezultat ostaje sačuvan.';
+        } else if (osvojenoDukata > 0) {
             if (bonusPerfektno > 0) {
                 poruka += `Bonus za ${broj}/${broj}: <b style="color:#38ef7d;">+${bonusPerfektno}</b><br>`;
             }
@@ -586,7 +804,7 @@ const DnevniIzazovManager = {
             poruka += `Osvojena nagrada: <br><b style="color:#f5af19; font-size:1.5rem; text-shadow: 0 0 10px rgba(245,175,25,0.4);">+${osvojenoDukata} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></b>`;
 
             if (x2Preuzet) {
-                poruka += `<span class="dnevni-result-total">2× bonus: <b>+${x2BonusDukata}</b><br>Ukupno preuzeto: <b>${ukupnoDukata} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></b></span>`;
+                poruka += `<span class="dnevni-result-total">2× bonus: <b>+${x2BonusDukata}</b><br>Ukupno: <b style="white-space:nowrap">${ukupnoDukata} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></b></span>`;
             } else {
                 poruka += `
                     <span class="dnevni-result-actions">
@@ -599,15 +817,24 @@ const DnevniIzazovManager = {
             }
         } else {
             poruka += rezultat.razlog === "isteklo_vreme"
-                ? `Vreme je isteklo pre predaje odgovora. Vrati se sutra za novi izazov.`
+                ? `Vreme je isteklo. Vrati se sutra za novi izazov.`
                 : `Nažalost, nisi uspeo/la da osvojiš dukate. Više sreće sutra!`;
         }
 
-        poruka += `<span id="dnevni-x2-status" class="dnevni-result-status">${statusTekst || ""}</span>`;
+        poruka += `<span id="dnevni-x2-status" class="dnevni-result-status">${this.escapeHtml(statusTekst || "")}</span>`;
+        if (this.ponavljanjeDozvoljeno) {
+            poruka += '<button type="button" id="dnevni-ponovi" class="dnevni-result-x2-btn">Igraj ponovo · Trening</button>';
+        }
         return poruka;
     },
 
     poveziDnevniX2Dugme: function() {
+        const ponovi = document.getElementById('dnevni-ponovi');
+        if (ponovi) ponovi.onclick = () => {
+            if (this.x2PreuzimanjeUToku || this.ucitavanje) return;
+            UIManager.zatvoriObavestenje();
+            this.otvoriEkran();
+        };
         const dugme = document.getElementById('dnevni-x2-btn');
         if (!dugme) return;
 
@@ -616,6 +843,8 @@ const DnevniIzazovManager = {
     },
 
     postaviDnevniX2Status: function(tekst, zauzeto = false) {
+        const ponovi = document.getElementById('dnevni-ponovi');
+        if (ponovi) ponovi.disabled = zauzeto;
         const status = document.getElementById('dnevni-x2-status');
         const dugme = document.getElementById('dnevni-x2-btn');
         if (status) status.textContent = this.formatirajTekst(tekst || "");
@@ -629,7 +858,7 @@ const DnevniIzazovManager = {
         };
 
         const porukaEl = document.getElementById('modal-message');
-        if (!porukaEl) return;
+        if (!porukaEl?.querySelector('#dnevni-x2-status')) return;
 
         porukaEl.innerHTML = this.napraviRezultatPoruku(this.poslednjiRezultat, statusTekst);
         this.primeniPismoNaElement(porukaEl);
@@ -652,39 +881,41 @@ const DnevniIzazovManager = {
         }
 
         this.x2PreuzimanjeUToku = true;
-        this.postaviDnevniX2Status("Pripremam nagrađenu reklamu...", true);
+        const datumId = this.dnevniPodaci.datumId;
+        const upisiBonus = async () => {
+            this.cekaUpisBonusa = datumId;
+            try {
+                this.postaviDnevniX2Status("Upisujem 2× nagradu na server...", true);
+                const odgovor = await this.pozoviServer('dnevniIzazovDuplirajNagradu', {
+                    datumId
+                });
 
+                if (!odgovor.uspeh) {
+                    throw new Error(odgovor.kod || 'DNEVNI_X2_NEUSPEO');
+                }
+
+                this.cekaUpisBonusa = null;
+                this.primeniServerStanje(odgovor);
+                this.azurirajLokalneNagrade(odgovor);
+                const noviRezultat = odgovor.rezultat || {
+                    ...rezultat,
+                    x2Preuzet: true,
+                    x2BonusDukata: odgovor.x2BonusDukata || osvojenoDukata,
+                    ukupnoDukata: osvojenoDukata + (odgovor.x2BonusDukata || osvojenoDukata)
+                };
+                this.x2PreuzimanjeUToku = false;
+                this.osveziDnevniRezultatModal(noviRezultat, 'Nagrada je udvostručena.');
+            } catch (error) {
+                this.x2PreuzimanjeUToku = false;
+                this.postaviDnevniX2Status("Upis nije potvrđen. Dodirni 2× ponovo, bez nove reklame.", false);
+            }
+        };
+        if (this.cekaUpisBonusa === datumId) return upisiBonus();
+        this.postaviDnevniX2Status("Pripremam nagrađenu reklamu...", true);
         const pokrenuto = TokeniManager.prikaziReklamu('rewarded', {
             naslov: this.formatirajTekst('2× DNEVNA NAGRADA'),
             opis: this.formatirajTekst('Odgledaj reklamu do kraja da dupliraš dnevnu nagradu.'),
-            onUspeh: async () => {
-                try {
-                    this.postaviDnevniX2Status("Upisujem 2× nagradu na server...", true);
-                    const odgovor = await this.pozoviServer('dnevniIzazovDuplirajNagradu', {
-                        datumId: this.dnevniPodaci.datumId
-                    });
-
-                    if (!odgovor.uspeh) {
-                        throw new Error(odgovor.kod || 'DNEVNI_X2_NEUSPEO');
-                    }
-
-                    this.primeniServerStanje(odgovor);
-                    this.azurirajLokalneNagrade(odgovor);
-                    const noviRezultat = odgovor.rezultat || {
-                        ...rezultat,
-                        x2Preuzet: true,
-                        x2BonusDukata: odgovor.x2BonusDukata || osvojenoDukata,
-                        ukupnoDukata: osvojenoDukata + (odgovor.x2BonusDukata || osvojenoDukata)
-                    };
-                    const bonus = Math.max(0, Number(noviRezultat.x2BonusDukata) || 0);
-
-                    this.x2PreuzimanjeUToku = false;
-                    this.osveziDnevniRezultatModal(noviRezultat, `2× nagrada preuzeta: +${bonus} dukata.`);
-                } catch (error) {
-                    this.x2PreuzimanjeUToku = false;
-                    this.postaviDnevniX2Status("Server nije upisao 2× nagradu. Pokušaj ponovo dok je rezultat otvoren.", false);
-                }
-            },
+            onUspeh: upisiBonus,
             onNeuspeh: (poruka) => {
                 this.x2PreuzimanjeUToku = false;
                 this.postaviDnevniX2Status(poruka || "Reklama nije završena, 2× nije preuzet.", false);
@@ -698,6 +929,7 @@ const DnevniIzazovManager = {
     },
 
     prikaziRezimeDnevnogIzazova: function(rezultat) {
+        this.zavrsavanjeUToku = false;
         this.poslednjiRezultat = rezultat || {};
         const kartica = document.getElementById('dnevni-rezime-kartica');
         const dugmeDalje = document.getElementById('dnevni-rezime-dalje');
@@ -714,22 +946,32 @@ const DnevniIzazovManager = {
             const redovi = zadaci.map((zadatak, index) => {
                 const stavka = proveraPoIndeksu.get(index) || {};
                 const tacno = Boolean(stavka.tacno);
-                const odgovor = this.formatirajTekst(UIManager.odgovorZaPrikaz(
+                const odgovor = zadatak.tip ? (stavka.odgovor || '—') : this.formatirajTekst(UIManager.odgovorZaPrikaz(
                     zadatak.kategorija || zadatak.id, tacno, stavka.odgovor || '—', zadatak.slovo
                 ));
-                const kategorijaHtml = this.renderujKategoriju(
+                const kategorijaHtml = zadatak.tip ? this.escapeHtml(zadatak.runda) : this.renderujKategoriju(
                     zadatak,
                     'category-label category-label--daily-summary'
                 );
+                const delimicno = !tacno && stavka.tacnih > 0;
+                const detalji = stavka.stavke ? `<details class="dnevni-detalji">
+                    <summary>Pregled odgovora</summary>
+                    ${stavka.stavke.map(s => `<div>${s.tacno ? '✓' : '✗'} ${s.levo ? this.escapeHtml(s.levo) + ' → ' : ''}${this.escapeHtml(s.odgovor || '—')}
+                        ${!s.tacno && s.resenje ? ' · Tačno: ' + this.escapeHtml(s.resenje) : ''}</div>`).join('')}
+                    ${stavka.primeri ? '<div>Primeri: ' + this.escapeHtml(stavka.primeri.join(', ')) + '</div>' : ''}
+                </details>` : '';
 
                 return `
-                    <div class="solo-answer-row ${tacno ? 'is-correct' : 'is-wrong'}">
+                    <div class="solo-answer-row ${tacno ? 'is-correct' : delimicno ? 'is-partial' : 'is-wrong'}">
                         <span class="solo-answer-category">${kategorijaHtml}</span>
-                        <span class="solo-answer-value">${this.escapeHtml(odgovor)}${UIManager.oznakaGradaHtml(zadatak.kategorija || zadatak.id, tacno, stavka.odgovor, zadatak.slovo)}</span>
-                        <span class="solo-answer-status" aria-label="${tacno ? 'Tačno' : 'Netačno'}">
+                        <span class="solo-answer-value">${stavka.cilj ? `<span class="dnevni-karta">${this.kartaHtml(zadatak, stavka.pin, stavka.cilj)}</span>` : this.escapeHtml(odgovor)}${zadatak.tip ? '' : UIManager.oznakaGradaHtml(zadatak.kategorija || zadatak.id, tacno, stavka.odgovor, zadatak.slovo)}
+                            ${!tacno && stavka.resenje ? `<small class="dnevni-resenje">Tačno: ${this.escapeHtml(stavka.resenje)}</small>` : ''}
+                        </span>
+                        ${delimicno ? '<span class="solo-answer-status">Delimično</span>' : `<span class="solo-answer-status" aria-label="${tacno ? 'Tačno' : 'Netačno'}">
                             <i class="${tacno ? 'potvrdi-ikona' : 'otkazi-ikona'}" aria-hidden="true"></i>
                             <span class="solo-answer-status-text">${tacno ? 'TAČNO' : 'NETAČNO'}</span>
-                        </span>
+                        </span>`}
+                        ${detalji}
                     </div>
                 `;
             }).join('');
@@ -741,7 +983,7 @@ const DnevniIzazovManager = {
                 <h3>DNEVNI IZAZOV</h3>
                 <p class="solo-summary-count">
                     <span>${opis}</span>
-                    <span>Tačno: <b>${ukupnoTacnih}/${this.brojZadataka()}</b></span>
+                    <span>Rešeno <b>${ukupnoTacnih}/${this.brojZadataka()}</b></span>
                 </p>
                 <div class="solo-answer-review">${redovi}</div>
             `;
@@ -760,17 +1002,18 @@ const DnevniIzazovManager = {
     prikaziRezultat: function(rezultat) {
         this.poslednjiRezultat = rezultat || {};
         this.x2PreuzimanjeUToku = false;
+        this.cekaUpisBonusa = null;
         if (typeof KeyboardManager !== 'undefined') {
             KeyboardManager.hideKeyboard();
         }
 
         UIManager.prikaziObavestenje(
-            "Dnevni Izazov Završen!",
+            "Dnevni izazov",
             this.napraviRezultatPoruku(this.poslednjiRezultat),
             () => {
                 UIManager.prikaziEkran('main-menu');
             },
-            "Preuzmi nagradu i izađi"
+            "Nazad u meni"
         );
         this.poveziDnevniX2Dugme();
     }

@@ -268,9 +268,11 @@ const SinhronizacijaManager = {
             TrofejiManager.init();
         }
 
-        upisiJSON("zemljopis_dnevni_izazov", napredak.dnevniIzazov);
-        if (napredak.dnevniIzazov && typeof DnevniIzazovManager !== "undefined") {
-            DnevniIzazovManager.dnevniPodaci = napredak.dnevniIzazov;
+        // Sažetak iz oblaka ne sadrži rok ni sve podatke aktivne partije.
+        const dnevni = typeof DnevniIzazovManager !== "undefined" ? DnevniIzazovManager : null;
+        if (!dnevni?.izazovUToku && !dnevni?.zavrsavanjeUToku) {
+            upisiJSON("zemljopis_dnevni_izazov", napredak.dnevniIzazov);
+            if (napredak.dnevniIzazov && dnevni) dnevni.dnevniPodaci = napredak.dnevniIzazov;
         }
 
         if (napredak.tokeni) {

@@ -65,6 +65,8 @@ const VREMENSKA_ZONA_IGRE = "Europe/Belgrade";
 const DNEVNI_TRAJANJE_MS = 60 * 1000;
 const DNEVNI_INTRO_MS = 5200;
 const DNEVNI_GRACE_MS = 10 * 1000;
+// Za javno izdanje na serveru postaviti DNEVNI_TEST_PONAVLJANJE=false.
+const DNEVNI_TEST_PONAVLJANJE = (process.env.DNEVNI_TEST_PONAVLJANJE ?? 'true') === 'true';
 const DNEVNI_KATEGORIJE = [
     { id: 'drzava', ikona: '🌍', naziv: 'Država' },
     { id: 'grad', ikona: '🏙️', naziv: 'Grad' },
@@ -191,6 +193,7 @@ const IgracSchema = new mongoose.Schema({
     kvizTopLista: { ...poljaTopListe },
     cloudNapredak: { type: mongoose.Schema.Types.Mixed, default: {} },
     dnevniIzazov: { type: mongoose.Schema.Types.Mixed, default: {} },
+    dnevniTrening: mongoose.Schema.Types.Mixed,
     dnevniNiz: { type: mongoose.Schema.Types.Mixed, default: {} },
     cloudRevizija: { type: Number, default: 0 },
     lokalnaMigracijaZavrsena: { type: Boolean, default: false },
@@ -4443,7 +4446,7 @@ function promesajDeterministicki(niz, random) {
     return kopija;
 }
 
-function napraviDnevneZadatke(datumId) {
+function napraviDnevnePojmove(datumId) {
     const random = napraviGenerator(`zemljopis:dnevni:${datumId}`);
     const kategorije = promesajDeterministicki(DNEVNI_KATEGORIJE, random).slice(0, 4);
     const zauzetaSlova = new Set();
@@ -4467,6 +4470,122 @@ function napraviDnevneZadatke(datumId) {
             naziv: kategorija.naziv,
             slovo
         };
+    });
+}
+
+// ID u bazi kviza često sadrži rešenje. U sačuvanom izazovu koristimo
+// stabilnu oznaku koja ostaje ista i kad se promeni redosled pitanja.
+const dnevneRunde = {
+    anagram: 'Anagram', emoji: 'Emodži', misterija: 'Ko sam ja?', pikado: 'Pikado',
+    uljez: 'Uljez', spojnice: 'Spojnice', brzopotezne: 'Trojke'
+};
+const dnevnaPitanja = new Map();
+const dnevniFond = new Map();
+for (const { tip, pitanja } of KVIZ_RUNDE) {
+    if (!dnevneRunde[tip]) continue;
+    const fond = [];
+    for (const p of pitanja) {
+        const sifra = crypto.createHash('sha256').update(tip + ':' + p.id).digest('hex').slice(0, 24);
+        dnevnaPitanja.set(sifra, p);
+        fond.push(sifra);
+    }
+    dnevniFond.set(tip, fond);
+}
+
+function dnevnoKvizPitanje(tip, ciklus, random) {
+    const fond = dnevniFond.get(tip);
+    const krug = Math.floor(ciklus / fond.length);
+    const red = promesajDeterministicki(fond, napraviGenerator('dnevni:' + tip + ':' + krug));
+    const sifra = red[ciklus - krug * fond.length];
+    const p = dnevnaPitanja.get(sifra);
+    const kategorija = tip === 'pikado' ? 'grad' : kategorijeKvizBaze[p.kategorija];
+    const z = {
+        tip, sifra, kljuc: 'kviz_' + tip, runda: dnevneRunde[tip],
+        kategorija: kategorija || tip, naziv: kategorija ? DNEVNI_KATEGORIJE.find(k => k.id === kategorija).naziv : 'Kviz',
+        tekst: p.pitanje
+    };
+    if (tip === 'misterija') z.tragovi = p.tragovi;
+    if (tip === 'emoji') z.trag = p.emoji;
+    if (tip === 'anagram') {
+        const slova = promesajDeterministicki(p.slova, random);
+        if (normalizujKvizTekst(slova.join('')) === normalizujKvizTekst(p.resenje)) slova.push(slova.shift());
+        z.trag = slova.join(' ');
+    }
+    if (tip === 'brzopotezne') z.trazeno = p.trazeno;
+    if (tip === 'uljez') z.opcije = promesajDeterministicki(p.opcije, random);
+    if (tip === 'spojnice') {
+        z.levo = p.parovi.map(par => par.levo);
+        z.opcije = promesajDeterministicki(p.parovi.map(par => par.desno), random);
+    }
+    if (tip === 'pikado') {
+        z.mapa = p.mapa;
+        z.grad = p.grad;
+        z.naziv = 'Grad';
+    }
+    return z;
+}
+
+function napraviDnevneZadatke(datumId, ponavljanje = 0) {
+    // Svaka runda prolazi kroz svoj ceo fond pre novog mešanja.
+    const dan = Date.parse(datumId + 'T00:00:00Z') / 86400000;
+    const random = napraviGenerator('dnevni:kviz:' + datumId + (ponavljanje ? ':test:' + ponavljanje : ''));
+    return promesajDeterministicki([...dnevniFond.keys()], random)
+        .map(tip => dnevnoKvizPitanje(tip, dan + ponavljanje, random));
+}
+
+function proveriDnevnuGrupu(z, pitanje, odgovor, isteklo) {
+    const trojke = z.tip === 'brzopotezne';
+    const broj = trojke ? pitanje.trazeno : pitanje.parovi.length;
+    const vidjeni = new Set();
+    const stavke = Array.from({ length: broj }, (_, i) => {
+        const unos = Array.isArray(odgovor) ? odgovor[i] || '' : '';
+        const par = pitanje.parovi?.[i];
+        const kljuc = trojke && unos ? kljucZaTrojku(pitanje, unos) : unos;
+        const tacno = !isteklo && !!kljuc && !vidjeni.has(kljuc) && (trojke || unos === par.desno);
+        if (tacno) vidjeni.add(kljuc);
+        return { odgovor: unos, tacno, ...(par ? { levo: par.levo, resenje: par.desno } : {}) };
+    });
+    const tacnih = vidjeni.size;
+    return { stavke, tacnih, tacno: tacnih === broj, odgovor: tacnih + '/' + broj,
+        primeri: trojke ? pitanje.prihvaceni.slice(0, broj) : undefined };
+}
+
+function proveriDnevneZadatke(zadaci, odgovori, isteklo = false) {
+    return zadaci.map((z, index) => {
+        const vrednost = odgovori[z.kljuc || z.kategorija];
+        const odgovor = typeof vrednost === 'string' ? vrednost : '';
+        const p = dnevnaPitanja.get(z.sifra);
+        const red = { index, kategorija: z.kategorija, odgovor, tacno: false };
+        if (!z.tip) {
+            red.tacno = !isteklo && !!odgovor && BazaPodataka.proveriPojam(z.kategorija, odgovor, z.slovo);
+            return red;
+        }
+        if (!p) return red;
+        if (z.trazeno || Array.isArray(z.levo)) {
+            return { ...red, ...proveriDnevnuGrupu(z, p, vrednost, isteklo) };
+        }
+        if (z.tip === 'pikado') {
+            red.cilj = p.cilj;
+            red.resenje = p.grad;
+            red.odgovor = '';
+            if (/^\d+(\.\d+)?,\d+(\.\d+)?$/.test(odgovor)) {
+                const [x, y] = odgovor.split(',').map(Number);
+                if (x <= 100 && y <= 100) {
+                    red.pin = { x, y };
+                    red.tacno = !isteklo && Math.hypot(x - p.cilj.x, y - p.cilj.y) <= 15;
+                }
+            }
+            return red;
+        }
+        if (z.tip === 'spojnice') red.resenje = p.parovi.find(par => par.levo === z.levo)?.desno;
+        else if (z.tip === 'uljez') red.resenje = p.opcije[p.uljezIndeks];
+        else red.resenje = p.prihvaceni[0];
+        if (!isteklo && odgovor) {
+            if (z.opcije) red.tacno = odgovor === red.resenje;
+            else if (z.tip === 'brzopotezne') red.tacno = Boolean(kljucZaTrojku(p, odgovor));
+            else red.tacno = tacanKvizTekst(z.tip, p, odgovor);
+        }
+        return red;
     });
 }
 
@@ -4495,10 +4614,14 @@ function izracunajDnevniNiz(igrac, datumId) {
 
 function napraviDnevniOdgovor(stanje, dodatno = {}) {
     return {
+        ponavljanjeDozvoljeno: DNEVNI_TEST_PONAVLJANJE,
+        treningId: stanje.treningId || null,
         datumId: stanje.datumId,
         datum: stanje.datum || datumLabelaIzId(stanje.datumId),
         vremenskaZona: VREMENSKA_ZONA_IGRE,
-        zadaci: stanje.zadaci || napraviDnevneZadatke(stanje.datumId),
+        zadaci: stanje.zapoceto || stanje.odigrano
+            ? stanje.zadaci || napraviDnevneZadatke(stanje.datumId)
+            : [],
         status: stanje.status || "dostupan",
         zapoceto: Boolean(stanje.zapoceto),
         odigrano: Boolean(stanje.odigrano),
@@ -4555,7 +4678,7 @@ function prenesiCloudDnevniAkoTreba(igrac, datumId, datumLabela, zadaci) {
 
 function normalizujSnimljenoDnevnoStanje(stanje) {
     if (!stanje || typeof stanje !== "object" || !stanje.datumId) return null;
-    const zadaci = Array.isArray(stanje.zadaci) && stanje.zadaci.length === 4
+    const zadaci = Array.isArray(stanje.zadaci) && [4, dnevniFond.size].includes(stanje.zadaci.length)
         ? stanje.zadaci
         : napraviDnevneZadatke(stanje.datumId);
     return {
@@ -4631,7 +4754,7 @@ function osigurajDnevnoStanje(igrac, sada = new Date()) {
         datumId,
         datum: stanje.datum || datum,
         vremenskaZona: VREMENSKA_ZONA_IGRE,
-        zadaci: Array.isArray(stanje.zadaci) && stanje.zadaci.length === 4 ? stanje.zadaci : zadaci,
+        zadaci: Array.isArray(stanje.zadaci) && [4, dnevniFond.size].includes(stanje.zadaci.length) ? stanje.zadaci : zadaci,
         status: stanje.status || (stanje.odigrano ? "odigrano" : "dostupan"),
         zapoceto: Boolean(stanje.zapoceto),
         odigrano: Boolean(stanje.odigrano),
@@ -4655,7 +4778,10 @@ function normalizujDnevneOdgovore(odgovori) {
 
     Object.keys(odgovori).forEach(kljuc => {
         if (/^[a-zA-Z0-9_-]+$/.test(kljuc)) {
-            rezultat[kljuc] = ocistiDnevniOdgovor(odgovori[kljuc]);
+            const vrednost = odgovori[kljuc];
+            rezultat[kljuc] = Array.isArray(vrednost)
+                ? vrednost.slice(0, 12).map(ocistiDnevniOdgovor)
+                : ocistiDnevniOdgovor(vrednost);
         }
     });
     return rezultat;
@@ -4719,12 +4845,7 @@ function napraviIstekliDnevniRezultat(stanje) {
         ukupnoDukata: 0,
         dnevniNiz: 0,
         odgovori: {},
-        provera: (stanje.zadaci || []).map((zadatak, index) => ({
-            index,
-            kategorija: zadatak.kategorija,
-            odgovor: "",
-            tacno: false
-        })),
+        provera: proveriDnevneZadatke(stanje.zadaci || [], {}, true),
         razlog: "isteklo_vreme"
     };
 }
@@ -6626,6 +6747,30 @@ io.on('connection', (socket) => {
 
             let stanje = osigurajDnevnoStanje(igrac, new Date(sada));
 
+            const istekao = stanje.status === "u_toku" && stanje.rokAt && stanje.rokAt <= sada;
+            const trening = DNEVNI_TEST_PONAVLJANJE && (stanje.odigrano || stanje.status === "odigrano" || istekao);
+            if (trening) {
+                const prethodni = igrac.dnevniTrening;
+                const istiDan = prethodni?.datumId === stanje.datumId;
+                if (istiDan && prethodni.status === 'u_toku' && prethodni.rokAt > sada) {
+                    return callback({ uspeh: true, ...napraviDnevniOdgovor(prethodni, { nastavak: true }) });
+                }
+                const redniBroj = istiDan ? prethodni.redniBroj + 1 : 1;
+                const pocetakIgreAt = sada + DNEVNI_INTRO_MS;
+                const pokusaj = {
+                    datumId: stanje.datumId, datum: stanje.datum, treningId: crypto.randomUUID(), redniBroj,
+                    zadaci: napraviDnevneZadatke(stanje.datumId, redniBroj),
+                    status: 'u_toku', zapoceto: true, odigrano: false,
+                    pocetakIgreAt, rokAt: pocetakIgreAt + DNEVNI_TRAJANJE_MS
+                };
+                // Odvojeno od regularnog rezultata, uključujući pravo na 2×.
+                const upis = await Igrac.findOneAndUpdate({
+                    _id: igrac._id, 'dnevniTrening.treningId': prethodni?.treningId ?? null
+                }, { $set: { dnevniTrening: pokusaj } }, { returnDocument: 'after' });
+                const aktuelni = (upis || await Igrac.findById(igrac._id)).dnevniTrening;
+                return callback({ uspeh: true, ...napraviDnevniOdgovor(aktuelni) });
+            }
+
             if (stanje.odigrano || stanje.status === "odigrano") {
                 return callback({
                     uspeh: false,
@@ -6700,9 +6845,18 @@ io.on('connection', (socket) => {
                 return callback({ uspeh: false, kod: "PROFIL_NIJE_PRIJAVLJEN" });
             }
 
-            let stanje = vratiDnevnoStanjeZaZavrsetak(igrac, podaci && podaci.datumId);
+            const trening = Boolean(podaci.treningId);
+            if (trening && (!DNEVNI_TEST_PONAVLJANJE || igrac.dnevniTrening?.treningId !== podaci.treningId)) {
+                return callback({ uspeh: false, kod: 'DNEVNI_TRENING_NEVAZECI' });
+            }
+            let stanje = trening ? igrac.dnevniTrening : vratiDnevnoStanjeZaZavrsetak(igrac, podaci.datumId);
+            if (!podaci.datumId || stanje.datumId !== podaci.datumId) {
+                return callback({ uspeh: false, kod: "DNEVNI_DATUM_NEVAZECI" });
+            }
             if (stanje.odigrano || stanje.status === "odigrano") {
-                return callback({ uspeh: true, duplikat: true, ...napraviDnevniOdgovor(stanje) });
+                return callback({ uspeh: true, duplikat: true, ...napraviDnevniOdgovor(stanje, {
+                    dukati: normalizujDukate(igrac.dukati), kvartal: stanjePuta(igrac)
+                }) });
             }
             if (!stanje.zapoceto || stanje.status !== "u_toku") {
                 return callback({ uspeh: false, kod: "DNEVNI_NIJE_POKRENUT" });
@@ -6710,25 +6864,35 @@ io.on('connection', (socket) => {
 
             const sada = Date.now();
             const rokAt = Number(stanje.rokAt) || 0;
+            if (sada < stanje.pocetakIgreAt) return callback({ uspeh: false, kod: "DNEVNI_UVOD" });
             const prekasno = rokAt > 0 && sada > rokAt + DNEVNI_GRACE_MS;
             const odgovori = prekasno ? {} : normalizujDnevneOdgovore(podaci && podaci.odgovori);
 
-            let ukupnoTacnih = 0;
-            const provera = (stanje.zadaci || []).map((zadatak, index) => {
-                const odgovor = odgovori[zadatak.kategorija] || "";
-                const tacno = !prekasno && BazaPodataka.proveriPojam(zadatak.kategorija, odgovor, zadatak.slovo);
-                if (tacno) ukupnoTacnih++;
-                return {
-                    index,
-                    kategorija: zadatak.kategorija,
-                    odgovor,
-                    tacno
+            const provera = proveriDnevneZadatke(stanje.zadaci || [], odgovori, prekasno);
+            const ukupnoTacnih = provera.filter(stavka => stavka.tacno).length;
+            if (trening) {
+                stanje.status = 'odigrano';
+                stanje.odigrano = true;
+                stanje.zavrsenoAt = sada;
+                stanje.rezultat = {
+                    trening: true, tacniPojmovi: ukupnoTacnih, provera, osvojenoDukata: 0,
+                    razlog: sada >= rokAt ? 'isteklo_vreme' : 'predato'
                 };
-            });
+                const upis = await Igrac.findOneAndUpdate({
+                    _id: igrac._id, 'dnevniTrening.treningId': stanje.treningId,
+                    'dnevniTrening.status': 'u_toku'
+                }, { $set: { dnevniTrening: stanje } }, { returnDocument: 'after' });
+                const zavrsen = (upis || await Igrac.findById(igrac._id)).dnevniTrening;
+                if (zavrsen?.treningId !== stanje.treningId) {
+                    return callback({ uspeh: false, kod: 'DNEVNI_TRENING_NEVAZECI' });
+                }
+                return callback({ uspeh: true, duplikat: !upis, ...napraviDnevniOdgovor(zavrsen) });
+            }
 
-            const osnovnaNagrada = ukupnoTacnih * 100;
+            const osnovnaNagrada = provera.reduce((suma, red) => suma + (red.stavke
+                ? Math.round(100 * red.tacnih / red.stavke.length) : red.tacno ? 100 : 0), 0);
             const bonusPerfektno = ukupnoTacnih === (stanje.zadaci || []).length && ukupnoTacnih > 0 ? 200 : 0;
-            const dnevniNiz = ukupnoTacnih > 0
+            const dnevniNiz = osnovnaNagrada > 0
                 ? izracunajDnevniNiz(igrac, stanje.datumId)
                 : { poslednjiDatum: igrac.dnevniNiz?.poslednjiDatum || null, brojDana: Number(igrac.dnevniNiz?.brojDana) || 0, bonusDukata: 0 };
             const osvojenoDukata = osnovnaNagrada + bonusPerfektno + dnevniNiz.bonusDukata;
@@ -6749,7 +6913,7 @@ io.on('connection', (socket) => {
                 dnevniNiz: dnevniNiz.brojDana,
                 odgovori,
                 provera,
-                razlog: prekasno ? "isteklo_vreme" : "predato"
+                razlog: rokAt && sada >= rokAt ? "isteklo_vreme" : "predato"
             };
 
             const noviDukati = normalizujDukate((igrac.dukati || 0) + osvojenoDukata, osvojenoDukata);
@@ -6757,7 +6921,7 @@ io.on('connection', (socket) => {
                 dnevniIzazov: stanje,
                 cloudNapredak: napraviCloudNapredakSaDnevnim(igrac, stanje, noviDukati)
             };
-            if (ukupnoTacnih > 0) {
+            if (osnovnaNagrada > 0) {
                 dnevniSet.dnevniNiz = {
                     poslednjiDatum: dnevniNiz.poslednjiDatum,
                     brojDana: dnevniNiz.brojDana
@@ -8302,6 +8466,8 @@ module.exports.dnevniTestApi = {
     datumLabelaBeograd,
     pomeriDatumId,
     napraviDnevneZadatke,
+    napraviDnevnePojmove,
+    proveriDnevneZadatke,
     bonusZaDnevniNiz,
     izracunajDnevniNiz,
     normalizujDnevneOdgovore,

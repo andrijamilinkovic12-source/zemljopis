@@ -5,7 +5,7 @@ process.env.ZEMLJOPIS_TEST_MODE = 'true';
 process.env.MONGO_URI ||= 'mongodb://127.0.0.1/zemljopis-test';
 
 const require = createRequire(import.meta.url);
-const { dnevniTestApi: dnevni } = require('../server.js');
+const { dnevniTestApi: dnevni, kvizTestApi } = require('../server.js');
 const BazaPodataka = require('../www/bazapodataka.js');
 
 assert.equal(dnevni.VREMENSKA_ZONA_IGRE, 'Europe/Belgrade');
@@ -34,10 +34,9 @@ const datumId = '2026-07-02';
 const prviZadaci = dnevni.napraviDnevneZadatke(datumId);
 const drugiZadaci = dnevni.napraviDnevneZadatke(datumId);
 assert.deepEqual(prviZadaci, drugiZadaci);
-assert.equal(prviZadaci.length, 4);
-assert.equal(new Set(prviZadaci.map(zadatak => zadatak.kategorija)).size, 4);
-assert.equal(new Set(prviZadaci.map(zadatak => zadatak.slovo)).size, 4);
-assert.ok(prviZadaci.every(zadatak => dnevni.DNEVNI_KATEGORIJE.some(kategorija => kategorija.id === zadatak.kategorija)));
+assert.equal(prviZadaci.length, 7);
+const fond = new Set();
+const tipovi = new Set();
 assert.notDeepEqual(prviZadaci, dnevni.napraviDnevneZadatke('2026-07-03'));
 
 for (
@@ -46,7 +45,38 @@ for (
     datum.setUTCDate(datum.getUTCDate() + 1)
 ) {
     const testDatum = datum.toISOString().slice(0, 10);
-    const zadaci = dnevni.napraviDnevneZadatke(testDatum);
+    const mesoviti = dnevni.napraviDnevneZadatke(testDatum);
+    assert.equal(mesoviti.length, 7);
+    assert.equal(new Set(mesoviti.map(z => z.kljuc)).size, 7);
+    assert.equal(new Set(mesoviti.map(z => z.tip)).size, 7);
+    const istekli = dnevni.napraviIstekliDnevniRezultat({ zadaci: mesoviti }).provera;
+    const odgovori = {};
+    mesoviti.forEach((z, i) => {
+        if (!z.tip) return;
+        tipovi.add(z.tip);
+        fond.add(z.sifra);
+        assert.ok(z.tekst && z.runda && !z.resenje && !z.prihvaceni && !z.id);
+        if (z.tip === 'brzopotezne' || z.tip === 'spojnice') {
+            const trojke = z.tip === 'brzopotezne';
+            const niz = trojke ? istekli[i].primeri : istekli[i].stavke.map(s => s.resenje);
+            assert.equal(niz.length, trojke ? 3 : 6);
+            const duplikati = { [z.kljuc]: niz.map(() => niz[0]) };
+            assert.equal(dnevni.proveriDnevneZadatke([z], duplikati)[0].tacnih, 1);
+            odgovori[z.kljuc] = niz;
+            return;
+        }
+        assert.ok(istekli[i].resenje && !istekli[i].tacno);
+        if (z.opcije) assert.ok(z.opcije.includes(istekli[i].resenje));
+        if (z.tip === 'pikado') {
+            assert.ok(!z.cilj);
+            const {x, y} = istekli[i].cilj;
+            odgovori[z.kljuc] = x + ',' + y;
+        } else odgovori[z.kljuc] = istekli[i].resenje;
+    });
+    const provera = dnevni.proveriDnevneZadatke(mesoviti, dnevni.normalizujDnevneOdgovore(odgovori));
+    provera.forEach((p, i) => assert.equal(p.tacno, !!mesoviti[i].tip, testDatum + ' ' + p.odgovor));
+    assert.ok(dnevni.proveriDnevneZadatke(mesoviti, odgovori, true).every(p => !p.tacno));
+    const zadaci = dnevni.napraviDnevnePojmove(testDatum);
     assert.equal(new Set(zadaci.map(zadatak => zadatak.slovo)).size, 4);
     zadaci.forEach(zadatak => {
         const reci = [
@@ -60,6 +90,8 @@ for (
     });
 }
 
+assert.deepEqual(tipovi, new Set(kvizTestApi.KVIZ_RUNDE.map(r => r.tip)));
+assert.equal(fond.size, kvizTestApi.KVIZ_RUNDE.reduce((n, r) => n + r.pitanja.length, 0));
 assert.equal(dnevni.bonusZaDnevniNiz(2), 0);
 assert.equal(dnevni.bonusZaDnevniNiz(3), 50);
 assert.equal(dnevni.bonusZaDnevniNiz(7), 150);
@@ -83,6 +115,6 @@ const isteklo = dnevni.napraviIstekliDnevniRezultat({ zadaci: prviZadaci });
 assert.equal(isteklo.razlog, 'isteklo_vreme');
 assert.equal(isteklo.osvojenoDukata, 0);
 assert.equal(isteklo.x2Preuzet, false);
-assert.equal(isteklo.provera.length, 4);
+assert.equal(isteklo.provera.length, 7);
 
 console.log('Dnevni izazov: svi lokalni testovi su prošli.');

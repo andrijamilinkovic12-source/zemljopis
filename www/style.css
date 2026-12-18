@@ -72,11 +72,95 @@
     font-weight: 800;
 }
 
+:root { --font-igre: 'Poppins', 'Montserrat', sans-serif; }
+
+/* Statički rez nema unutrašnje linije na spojevima poteza pri iscrtavanju obruba. */
+@font-face {
+    font-family: 'Montserrat Obrub';
+    font-weight: 800;
+    font-display: swap;
+    src: url('fonts/montserrat-cyrillic-900-normal.woff2') format('woff2');
+    unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+:is(.page-title, .dnevni-title, .dnevni-opis, .splash-quote, .login-legal-copy,
+    .login-legal-links, .profile-setup-hint, .kvartal-heading, .kvartal-info-copy) {
+    --font-igre: 'Poppins', 'Montserrat Obrub', 'Montserrat', sans-serif;
+}
+
+/* Fontsource 5.3.1, SIL OFL u fonts/. Oba pisma koriste iste CSS težine.
+   Osa wght za Montserrat je podešena prema gustini poteza u Poppins-u. */
+@font-face {
+    font-family: 'Poppins';
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/poppins-latin-400-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+@font-face {
+    font-family: 'Poppins';
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/poppins-latin-ext-400-normal.woff2') format('woff2');
+    unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+@font-face {
+    font-family: 'Montserrat';
+    font-weight: 400;
+    font-variation-settings: 'wght' 505;
+    font-display: swap;
+    src: url('fonts/montserrat-cyrillic-wght-normal.woff2') format('woff2');
+    unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+    font-family: 'Poppins';
+    font-weight: 600;
+    font-display: swap;
+    src: url('fonts/poppins-latin-600-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+@font-face {
+    font-family: 'Poppins';
+    font-weight: 600;
+    font-display: swap;
+    src: url('fonts/poppins-latin-ext-600-normal.woff2') format('woff2');
+    unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+@font-face {
+    font-family: 'Montserrat';
+    font-weight: 600;
+    font-variation-settings: 'wght' 690;
+    font-display: swap;
+    src: url('fonts/montserrat-cyrillic-wght-normal.woff2') format('woff2');
+    unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+    font-family: 'Poppins';
+    font-weight: 800;
+    font-display: swap;
+    src: url('fonts/poppins-latin-800-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+@font-face {
+    font-family: 'Poppins';
+    font-weight: 800;
+    font-display: swap;
+    src: url('fonts/poppins-latin-ext-800-normal.woff2') format('woff2');
+    unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+@font-face {
+    font-family: 'Montserrat';
+    font-weight: 800;
+    font-variation-settings: 'wght' 870;
+    font-display: swap;
+    src: url('fonts/montserrat-cyrillic-wght-normal.woff2') format('woff2');
+    unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
     -webkit-user-select: none;
@@ -4300,7 +4384,7 @@ body[data-tema="planina"] #main-menu .menu-pattern::after {
     z-index: 5;
     text-align: center;
     color: #a0aec0;
-    font-size: min(0.82rem, 1.75vh);
+    font-size: clamp(12px, 1.75dvh, 15px);
     line-height: 1.35;
     margin: 0 auto clamp(0.3rem, 0.8vh, 0.5rem);
     padding: 0 1rem;
@@ -4364,7 +4448,7 @@ body[data-tema="planina"] #main-menu .menu-pattern::after {
     flex-direction: column;
     flex: 0 1 auto;
     min-height: 0;
-    padding: 0 1rem max(8px, env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px));
+    padding: 0 1rem 8px;
     overflow: visible;
 }
 
@@ -4455,7 +4539,7 @@ body[data-tema="planina"] #main-menu .menu-pattern::after {
 }
 
 body.keyboard-open #dnevni-izazov-screen {
-    padding-top: max(0.35rem, env(safe-area-inset-top, 0px)) !important;
+    padding-top: 0.35rem !important;
     overflow: hidden;
 }
 
@@ -4488,7 +4572,7 @@ body.keyboard-open .dnevni-aktivni-zadatak {
 }
 
 body.keyboard-open .dnevni-izazov-inputs {
-    margin-bottom: var(--keyboard-visible-height, 260px);
+    margin-bottom: var(--prostor-tastature);
     padding-bottom: 6px;
 }
 
@@ -6094,7 +6178,7 @@ body.keyboard-open .dnevni-input-group input {
 
 .tokeni-intro-word {
     color: #fff2dc;
-    font-family: 'Baloo 2', 'Poppins', sans-serif;
+    font-family: 'Baloo 2', var(--font-igre);
     font-size: clamp(1.5rem, 5.6vw, 2.05rem);
     font-weight: 800;
     line-height: 1;
@@ -6189,7 +6273,7 @@ body.keyboard-open .dnevni-input-group input {
 
 .tokeni-intro-action small {
     color: #f4fff8;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.47rem;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -6199,7 +6283,7 @@ body.keyboard-open .dnevni-input-group input {
 .tokeni-intro-copy {
     margin: clamp(17px, 3vh, 24px) 0 8px;
     color: #dfffee;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: clamp(0.52rem, 1.6vw, 0.62rem);
     font-weight: 800;
     letter-spacing: 0.12em;
@@ -6410,7 +6494,7 @@ body.keyboard-open .dnevni-input-group input {
 
 .online-igraci-intro-word {
     color: #f4fbff;
-    font-family: 'Baloo 2', 'Poppins', sans-serif;
+    font-family: 'Baloo 2', var(--font-igre);
     font-size: clamp(1.5rem, 5.6vw, 2.05rem);
     font-weight: 800;
     line-height: 1;
@@ -6490,7 +6574,7 @@ body.keyboard-open .dnevni-input-group input {
 
 .online-igraci-intro-action small {
     color: #f3fcff;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.47rem;
     font-weight: 800;
     letter-spacing: 0.055em;
@@ -6500,7 +6584,7 @@ body.keyboard-open .dnevni-input-group input {
 .online-igraci-intro-copy {
     margin: clamp(17px, 3vh, 24px) 0 8px;
     color: #dffff3;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: clamp(0.52rem, 1.6vw, 0.62rem);
     font-weight: 800;
     letter-spacing: 0.11em;
@@ -8119,7 +8203,7 @@ body.keyboard-open .dnevni-input-group input {
     left: var(--s-left);
     right: var(--s-right);
     bottom: calc(0.65rem + var(--s-bottom));
-    width: min(100% - 1.6rem - var(--s-left) - var(--s-right), 30rem);
+    width: min(100% - 1rem - var(--s-left) - var(--s-right), 30rem);
     margin-inline: auto;
     z-index: 5;
 }
@@ -8889,6 +8973,7 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 .door-stage {
     position: absolute;
     inset: 0;
+    padding-block: var(--vrh-ekrana) var(--dno-ekrana);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -9295,7 +9380,7 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
         radial-gradient(ellipse at 50% 115%, #125265, transparent 50%),
         linear-gradient(165deg, #132e58, #0d1d40 60%, #091933);
     text-shadow: 0 2px 6px #071737b3;
-    --pobeda-vrh: max(14px, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    --pobeda-vrh: max(14px, var(--vrh-ekrana) + 4px);
     --pobeda-dno: max(14px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
 }
 
@@ -9600,7 +9685,7 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 
 .final-bonus-label {
     color: var(--theme-secondary, #38bdf8);
-    font-size: min(0.62rem, 1.25vh);
+    font-size: clamp(10px, 1.35dvh, 12px);
     font-weight: 800;
     letter-spacing: 0.08rem;
 }
@@ -9608,14 +9693,14 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 .final-bonus-copy h3 {
     margin: 4px 0;
     color: var(--theme-text, #ffffff);
-    font-size: min(0.92rem, 1.8vh);
+    font-size: clamp(12px, 1.8dvh, 15px);
     line-height: 1.3;
 }
 
 #final-bonus-status {
     margin: 0;
     color: var(--theme-muted, #a8b8af);
-    font-size: min(0.68rem, 1.32vh);
+    font-size: clamp(11px, 1.5dvh, 13px);
     line-height: 1.35;
 }
 
@@ -9659,7 +9744,7 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 }
 
 .final-bonus-btn span {
-    font-size: min(0.7rem, 1.4vh);
+    font-size: clamp(10px, 1.5dvh, 13px);
     font-weight: 800;
     white-space: nowrap;
 }
@@ -9671,7 +9756,7 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 .final-bonus-btn small {
     max-width: 100%;
     overflow: hidden;
-    font-size: min(0.58rem, 1.15vh);
+    font-size: clamp(10px, 1.35dvh, 12px);
     font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -9689,10 +9774,10 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 
 .final-ranking-finish {
     width: 100%;
-    min-height: min(52px, 5.7vh);
+    min-height: clamp(44px, 5.7dvh, 52px);
     margin: 0;
     padding: 0 14px;
-    font-size: min(0.88rem, 1.75vh);
+    font-size: clamp(13px, 1.75dvh, 16px);
 }
 
 .ad-preview-overlay {
@@ -9979,7 +10064,24 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 /* Dnevni rezime ima svoj slot: 3D medaljon nije odsečen kao u sažetku runde. */
 .dnevni-rezime-kartica .solo-answer-category {
     overflow: visible;
-    font-size: min(0.78rem, 1.55vh);
+    font-size: clamp(10px, 1.55dvh, 13px);
+}
+
+.dnevni-rezime-kartica .solo-summary-count { font-size: clamp(12px, 1.7dvh, 15px); }
+.dnevni-rezime-kartica .solo-answer-review {
+    min-height: 0;
+    justify-content: safe center;
+    gap: clamp(6px, 1.6dvh, 16px);
+}
+.dnevni-rezime-kartica .solo-answer-row {
+    flex: none;
+    min-height: clamp(50px, 9dvh, 85px);
+}
+.dnevni-rezime-kartica .solo-answer-value {
+    font-size: clamp(13px, 1.9dvh, 18px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.22;
 }
 
 .category-label--daily-summary .category-icon {
@@ -9990,8 +10092,8 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
 
 .dnevni-rezime-footer {
     padding: min(0.8rem, 1.6vh) 1.2rem;
-    padding-bottom: calc(min(0.8rem, 1.6vh) + env(safe-area-inset-bottom, 10px));
-    background: linear-gradient(to top, #091317 85%, transparent);
+    flex: none;
+    background: none;
 }
 
 @keyframes dailySummaryCardIn {
@@ -10196,7 +10298,7 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border-top: 1px solid rgba(56, 239, 125, 0.3);
-    padding: clamp(6px, 1vh, 10px) 6px calc(clamp(8px, 1vh, 12px) + env(safe-area-inset-bottom, 10px)) 6px; 
+    padding: clamp(6px, 1vh, 10px) 6px calc(clamp(8px, 1vh, 12px) + var(--dno-ekrana)) 6px;
     
     /* OVE 4 LINIJE SU KLJUČNE ZA REŠAVANJE BAGA: */
     z-index: 10000; 
@@ -13351,8 +13453,12 @@ body[data-tema] #splash-screen .login-legal-copy {
     line-height: 1.25;
 }
 
+#splash-screen .login-legal-link-row {
+    column-gap: clamp(8px, 2.5vw, 14px);
+}
+
 body[data-tema] #splash-screen .login-legal-links a {
-    font-size: clamp(0.76rem, 1.9vh, 0.88rem);
+    font-size: clamp(0.75rem, min(1.9vh, 3.75vw), 0.88rem);
 }
 
 /* Dnevni izazov: samo naslov i opis stoje neposredno na temi. */
@@ -13500,12 +13606,12 @@ body[data-tema] :is(
     #podesavanja-screen,
     #global-chat-screen
 ) {
-    padding-top: clamp(0.7rem, 1.8vh, 1rem) !important;
+    padding-top: var(--razmak-vrh) !important;
 }
 
 body[data-tema] .page-title {
     color: var(--tekst-na-pozadini) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: clamp(1.5rem, 6.7vw, 1.7rem) !important;
     font-weight: 900;
     line-height: 1.1;
@@ -13657,8 +13763,8 @@ body[data-tema] #soba-prijatelja-screen .online-igrac-red {
 body[data-tema] #soba-prijatelja-screen .soba-prijatelja-add-card {
     display: flex;
     gap: 0.5rem;
-    margin-bottom: 1rem;
-    padding: 0.8rem;
+    margin-bottom: .55rem;
+    padding: .48rem .8rem;
     border-radius: 12px;
 }
 
@@ -13780,7 +13886,7 @@ body[data-tema] #soba-prijatelja-screen .soba-prijatelja-empty {
     background: linear-gradient(145deg, rgba(7, 29, 67, 0.97), rgba(10, 48, 91, 0.95));
     box-shadow: 0 10px 22px rgba(0, 15, 44, 0.28);
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 1rem;
     font-weight: 500;
     line-height: 1.35;
@@ -14383,7 +14489,7 @@ body[data-tema] #podesavanja-screen .settings-page-tab {
     background: var(--settings-room-card-bg);
     box-shadow: var(--settings-room-card-shadow);
     color: #fff;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.82rem;
     font-weight: 800;
     line-height: 1;
@@ -14419,7 +14525,7 @@ body[data-tema] #podesavanja-screen .settings-panel {
 
 body[data-tema] #podesavanja-screen :is(.settings-label, .settings-theme-label) {
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-weight: 800;
     text-shadow: none !important;
 }
@@ -14452,11 +14558,6 @@ body[data-tema] #podesavanja-screen #btn-zvuk.is-on {
 body[data-tema] #podesavanja-screen #btn-zvuk.is-off {
     border-color: rgba(255, 145, 169, 0.72) !important;
     box-shadow: 0 0 16px rgba(255, 145, 169, 0.16) !important;
-}
-
-body[data-tema] #podesavanja-screen #btn-pismo.is-cyrillic {
-    border-color: rgba(123, 205, 255, 0.76) !important;
-    box-shadow: 0 0 16px rgba(87, 187, 255, 0.18) !important;
 }
 
 body[data-tema] #podesavanja-screen .profile-choice-icon {
@@ -14532,10 +14633,6 @@ body[data-tema] #podesavanja-screen #btn-zvuk.is-off #zvuk-status {
     color: #ff91a9 !important;
 }
 
-body[data-tema] #podesavanja-screen #btn-pismo.is-cyrillic #pismo-status {
-    color: #7bcfff !important;
-}
-
 body[data-tema] #podesavanja-screen .settings-theme-grid {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -14548,7 +14645,7 @@ body[data-tema] #podesavanja-screen .settings-theme-tile {
     min-width: 0;
     min-height: 4.4rem;
     margin: 0;
-    padding: 0.28rem 0.16rem 0.3rem;
+    padding: 0.28rem clamp(0px, 10vw - 32px, 0.16rem) 0.3rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -14557,7 +14654,7 @@ body[data-tema] #podesavanja-screen .settings-theme-tile {
     border: 1px solid var(--settings-room-card-border);
     border-radius: 9px;
     cursor: pointer;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
@@ -14695,7 +14792,7 @@ body[data-tema] #global-chat-screen .global-chat-messages::-webkit-scrollbar {
 body[data-tema] #global-chat-screen .global-chat-empty {
     margin: auto 0;
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.95rem;
     font-weight: 500;
     line-height: 1.35;
@@ -14763,7 +14860,7 @@ body[data-tema] #global-chat-screen .chat-msg-action {
     background: rgba(2, 15, 42, 0.42);
     color: rgba(255, 255, 255, 0.86);
     cursor: pointer;
-    font: 750 0.56rem/1 'Poppins', sans-serif;
+    font: 750 0.56rem/1 var(--font-igre);
 }
 
 body[data-tema] #global-chat-screen .chat-msg-action:focus-visible {
@@ -14792,7 +14889,7 @@ body[data-tema] #global-chat-screen .chat-ban-btn {
 body[data-tema] #global-chat-screen .global-chat-composer {
     flex-shrink: 0;
     margin-bottom: 0.2rem;
-    padding: 0.62rem;
+    padding: .35rem .62rem;
     display: flex;
     gap: 0.5rem;
     border-radius: 12px;
@@ -14817,7 +14914,7 @@ body[data-tema] #global-chat-screen .global-chat-input {
     color: #fff !important;
     box-shadow: none !important;
     outline: none;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.9rem;
     line-height: 1.35;
     resize: none;
@@ -14926,8 +15023,8 @@ body[data-tema] #trofeji-main-screen .trofej-kartica {
     color: #fff !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    margin: 0 0 0.62rem;
-    padding: 0.82rem;
+    margin: 0 0 .44rem;
+    padding: .58rem .82rem;
     border-radius: 12px;
 }
 
@@ -14971,7 +15068,7 @@ body[data-tema] #trofeji-main-screen .trofej-kartica-info {
 body[data-tema] #trofeji-main-screen .trofej-naziv {
     margin: 0 0 0.16rem;
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.95rem;
     font-weight: 800;
     line-height: 1.2;
@@ -14981,7 +15078,7 @@ body[data-tema] #trofeji-main-screen .trofej-naziv {
 body[data-tema] #trofeji-main-screen .trofej-opis {
     margin: 0;
     color: #d7e5f5 !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.75rem;
     line-height: 1.32;
     text-shadow: none !important;
@@ -15003,7 +15100,7 @@ body[data-tema] #trofeji-main-screen .trofej-preuzmi {
     box-shadow: none !important;
     color: #fff4ca !important;
     padding: 0.38rem 0.55rem;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.72rem;
     font-weight: 800;
     line-height: 1;
@@ -15017,7 +15114,7 @@ body[data-tema] #trofeji-main-screen .trofej-preuzmi:active {
 
 body[data-tema] #trofeji-main-screen .trofej-nagrada {
     color: #f5d061 !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.78rem;
     font-weight: 800;
     white-space: nowrap;
@@ -15025,7 +15122,7 @@ body[data-tema] #trofeji-main-screen .trofej-nagrada {
 
 body[data-tema] #trofeji-main-screen .trofej-status-zavrsen {
     color: #74e8ac !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.78rem;
     font-weight: 800;
     white-space: nowrap;
@@ -15062,7 +15159,7 @@ body[data-tema] #trofeji-main-screen .trofej-napredak-popuna.zavrsen {
 body[data-tema] #trofeji-main-screen .trofej-napredak-vrednost {
     min-width: 3rem;
     color: rgba(255, 255, 255, 0.72) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.68rem;
     font-weight: 700;
     text-align: right;
@@ -15151,7 +15248,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartalni-nivo-lista.kvartalni-nivo-istr
 }
 
 body[data-tema] #kvartalni-nivo-screen .kvartalni-nivo-sezona > .kvartal-main-tabs,
-body[data-tema] #kvartalni-nivo-screen .kvartalni-nivo-sezona > .kvartal-summary-card,
+body[data-tema] #kvartalni-nivo-screen .kvartalni-nivo-sezona > .put-pregled,
 body[data-tema] #kvartalni-nivo-screen .kvartalni-nivo-istrazivaci > .kvartal-main-tabs {
     flex: 0 0 auto;
 }
@@ -15230,7 +15327,7 @@ body[data-tema] #kvartalni-nivo-screen :is(.kvartal-summary-card, .kvartal-ranki
 body[data-tema] #kvartalni-nivo-screen :is(.kvartal-main-tabs, .kvartal-legend-tabs) {
     display: flex;
     gap: 0.5rem;
-    margin: 0 0 0.75rem;
+    margin: 0 0 .35rem;
 }
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-tab {
@@ -15243,7 +15340,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-tab {
     background: linear-gradient(145deg, rgba(4, 18, 44, 0.78), rgba(8, 35, 70, 0.64)) !important;
     box-shadow: 0 5px 12px rgba(1, 12, 31, 0.22), inset 0 1px 0 rgba(127, 198, 255, 0.1) !important;
     color: rgba(255, 255, 255, 0.86) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.72rem;
     font-weight: 700;
     line-height: 1.1;
@@ -15307,8 +15404,8 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-summary-card {
     align-items: center;
     justify-content: space-between;
     gap: 0.7rem;
-    margin-bottom: 0.7rem;
-    padding: 0.82rem;
+    margin-bottom: .35rem;
+    padding: .42rem .82rem;
     border-radius: 12px;
 }
 
@@ -15320,7 +15417,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-summary-copy {
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-eyebrow {
     color: rgba(255, 255, 255, 0.7) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.64rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -15331,7 +15428,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-eyebrow {
 body[data-tema] #kvartalni-nivo-screen .kvartal-current-level {
     overflow: hidden;
     color: var(--kvartal-nivo-boja) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 1rem;
     font-weight: 800;
     line-height: 1.2;
@@ -15349,7 +15446,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-summary-score {
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-summary-score strong {
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 1.08rem;
     font-weight: 800;
     line-height: 1;
@@ -15358,7 +15455,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-summary-score strong {
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-summary-score span {
     color: rgba(255, 255, 255, 0.68) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.63rem;
     font-weight: 700;
     text-shadow: none !important;
@@ -15406,7 +15503,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-level-tab.active .kvartal-level-
 body[data-tema] #kvartalni-nivo-screen .kvartal-level-name,
 body[data-tema] #kvartalni-nivo-screen .kvartal-route-copy {
     color: rgba(255, 255, 255, 0.76) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.48rem;
     font-weight: 800;
     line-height: 1.05;
@@ -15438,13 +15535,13 @@ body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-footer {
     align-items: center;
     justify-content: space-between;
     gap: 0.6rem;
-    padding: 0.62rem 0.75rem;
+    padding: .32rem .75rem;
 }
 
 body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-heading span,
 body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-footer span {
     color: rgba(223, 244, 255, 0.65) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.52rem;
     font-weight: 800;
     letter-spacing: 0.07em;
@@ -15453,7 +15550,7 @@ body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-footer span {
 body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-heading h3 {
     margin: 0.05rem 0 0;
     color: var(--put-boja) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 1.02rem;
     font-weight: 800;
     line-height: 1.1;
@@ -15461,7 +15558,7 @@ body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-heading h3 {
 
 body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-heading > b {
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 1.15rem;
 }
 
@@ -15526,7 +15623,7 @@ body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-oznaka-grada {
     border-radius: 999px;
     color: rgba(235, 248, 255, 0.92);
     background: rgba(5, 33, 76, 0.56);
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-weight: 600;
     line-height: 1.08;
     letter-spacing: 0.01em;
@@ -15550,7 +15647,7 @@ body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-oznaka-grada {
     border: 1px solid #84cfff;
     border-radius: 12px;
     box-shadow: 0 2px 5px #03152d55;
-    font: 700 12px/1.2 Poppins, sans-serif;
+    font: 700 12px/1.2 var(--font-igre);
     color: white;
     cursor: pointer;
 }
@@ -15569,7 +15666,7 @@ body[data-tema] #kvartalni-nivo-screen .put-ceo-ekran {
     border: none;
     background: #042465;
     overflow: hidden;
-    --put-vrh: max(12px, env(safe-area-inset-top), var(--safe-area-inset-top, 0px));
+    --put-vrh: max(12px, var(--vrh-ekrana) + 4px);
     --put-dno: max(12px, env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px));
 }
 body[data-tema] #kvartalni-nivo-screen .put-ceo-ekran .put-oko-sveta-route-card {
@@ -15644,7 +15741,7 @@ body[data-tema] #kvartalni-nivo-screen .put-ceo-ekran .put-oko-sveta-route-foote
     color: #fff;
     border: 1px solid #5488af;
     border-radius: 13px;
-    font: 700 12px/1.2 Poppins, sans-serif;
+    font: 700 12px/1.2 var(--font-igre);
     padding: 4px 9px;
     cursor: pointer;
 }
@@ -15695,7 +15792,7 @@ body[data-tema] #kvartalni-nivo-screen .put-ceo-ekran .put-oko-sveta-route-foote
     background: #092847;
     color: #ffda7c;
     padding: 3px 7px;
-    font: 700 12px/1.2 Poppins, sans-serif;
+    font: 700 12px/1.2 var(--font-igre);
     border-radius: 8px;
     white-space: nowrap;
     pointer-events: none;
@@ -15738,7 +15835,7 @@ body[data-tema] #kvartalni-nivo-screen .put-ceo-ekran .put-oko-sveta-route-foote
     margin-left: auto;
     min-height: 2rem;
     color: #fff;
-    font: 700 .72rem 'Poppins', sans-serif;
+    font: 700 .72rem var(--font-igre);
     border-radius: 1rem;
     border: 1px solid #8ed4ec88;
     background: #103f69;
@@ -15887,7 +15984,7 @@ body[data-tema] #kvartalni-nivo-screen .put-linija-prethodna {
     max-width: 20rem;
     justify-items: center;
     color: #fff;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     text-align: center;
     text-shadow: 0 0.18rem 0.65rem rgba(2, 22, 58, 0.85);
 }
@@ -15929,7 +16026,7 @@ body[data-tema] #kvartalni-nivo-screen .put-linija-prethodna {
 
 body[data-tema] #kvartalni-nivo-screen .put-stajaliste text {
     fill: rgba(241, 250, 255, 0.92);
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 16px;
     font-weight: 700;
     paint-order: stroke;
@@ -15945,7 +16042,7 @@ body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-footer {
 
 body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-footer b {
     color: var(--put-boja) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.56rem;
     text-align: right;
 }
@@ -15960,7 +16057,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-empty-card {
 body[data-tema] #kvartalni-nivo-screen .kvartal-ranking-title {
     margin: 0.28rem 0 0.48rem;
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.03em;
@@ -15996,7 +16093,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-ranking-position,
 body[data-tema] #kvartalni-nivo-screen .kvartal-medal-position {
     flex: 0 0 1.45rem;
     color: rgba(255, 255, 255, 0.66) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.77rem;
     font-weight: 800;
     text-align: right;
@@ -16070,7 +16167,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-crown {
 body[data-tema] #kvartalni-nivo-screen .kvartal-player-name {
     overflow: hidden;
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.84rem;
     font-weight: 700;
     text-overflow: ellipsis;
@@ -16081,7 +16178,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-player-name {
 body[data-tema] #kvartalni-nivo-screen .kvartal-row-score {
     flex: 0 0 auto;
     color: #74e8ac !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.88rem;
     font-weight: 800;
     text-shadow: none !important;
@@ -16130,7 +16227,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-explorers-button-copy > span {
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-explorers-button b {
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.84rem;
     font-weight: 800;
     white-space: normal;
@@ -16144,7 +16241,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-explorers-button b > span {
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-explorers-button small {
     color: rgba(225, 245, 255, 0.72) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.66rem;
     font-weight: 600;
 }
@@ -16173,7 +16270,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-list-heading > div {
 body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-list-heading > div > span {
     display: block;
     color: var(--kvartal-nivo-boja, #86d7ff) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.62rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -16182,7 +16279,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-list-heading > div > sp
 body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-list-heading h3 {
     margin: 0.08rem 0 0;
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 1rem;
     font-weight: 800;
 }
@@ -16190,7 +16287,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-list-heading h3 {
 body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-list-heading p {
     margin: 0.14rem 0 0;
     color: rgba(225, 245, 255, 0.72) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.68rem;
     line-height: 1.28;
 }
@@ -16213,7 +16310,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-list-labels {
     padding: 0.38rem 0.32rem;
     border-top: 1px solid rgba(220, 244, 255, 0.16);
     color: rgba(205, 235, 250, 0.56) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.57rem;
     font-weight: 800;
     letter-spacing: 0.055em;
@@ -16241,7 +16338,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-distance {
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-distance strong {
     color: #74e8ac !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.78rem;
     font-weight: 800;
 }
@@ -16249,7 +16346,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-distance strong {
 body[data-tema] #kvartalni-nivo-screen .kvartal-explorer-distance span {
     overflow: hidden;
     color: rgba(225, 245, 255, 0.66) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.61rem;
     font-weight: 600;
     text-overflow: ellipsis;
@@ -16278,7 +16375,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-heading h3 {
     color: var(--tekst-na-pozadini) !important;
     -webkit-text-fill-color: var(--tekst-na-pozadini) !important;
     -webkit-text-stroke: var(--obrub-teksta-na-pozadini);
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 1rem;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -16291,7 +16388,7 @@ body[data-tema] #kvartalni-nivo-screen :is(.kvartal-heading p, .kvartal-info-cop
     color: var(--tekst-na-pozadini) !important;
     -webkit-text-fill-color: var(--tekst-na-pozadini) !important;
     -webkit-text-stroke: var(--obrub-teksta-na-pozadini);
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.7rem;
     font-weight: 700;
     line-height: 1.32;
@@ -16306,7 +16403,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-info-copy {
 body[data-tema] #kvartalni-nivo-screen .kvartal-empty-state {
     padding: 0.85rem 0.45rem;
     color: rgba(255, 255, 255, 0.72) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.74rem;
     font-weight: 600;
     line-height: 1.35;
@@ -16355,7 +16452,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-medal-count-icon {
 
 body[data-tema] #kvartalni-nivo-screen .kvartal-medal-count b {
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.86rem;
     text-shadow: none !important;
 }
@@ -16388,7 +16485,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-champion-copy {
 body[data-tema] #kvartalni-nivo-screen .kvartal-champion-cycle {
     margin-bottom: 0.22rem;
     color: #86d7ff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.64rem;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -16405,7 +16502,7 @@ body[data-tema] #kvartalni-nivo-screen .kvartal-avatar-champion {
 body[data-tema] #kvartalni-nivo-screen .kvartal-champion-score {
     margin-top: 0.28rem;
     color: #74e8ac !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.7rem;
     font-weight: 600;
     text-shadow: none !important;
@@ -16482,7 +16579,7 @@ body[data-tema] #tokeni-screen .tokeni-info-card {
     padding: 0.85rem 1rem;
     border-radius: 12px;
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.79rem;
     font-weight: 500;
     line-height: 1.38;
@@ -16512,7 +16609,7 @@ body[data-tema] #online-igraci-screen .online-igrac-red {
     justify-content: space-between;
     gap: 0.8rem;
     margin: 0;
-    padding: 0.72rem 0.78rem;
+    padding: .45rem .78rem;
     border-radius: 12px;
     color: #fff !important;
 }
@@ -16523,7 +16620,7 @@ body[data-tema] #online-igraci-screen .online-igrac-info {
     min-width: 0;
     gap: 0.7rem;
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.92rem;
     font-weight: 700;
     text-shadow: none !important;
@@ -16624,7 +16721,7 @@ body[data-tema] #tokeni-screen .tokeni-main-icon {
 
 body[data-tema] #tokeni-screen .tokeni-stanje {
     color: #fff !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 2.8rem;
     font-weight: 900;
     line-height: 1;
@@ -16641,8 +16738,8 @@ body[data-tema] #tokeni-screen .tokeni-maksimum {
 body[data-tema] #tokeni-screen .tokeni-card-copy {
     margin: 0.75rem 0 0;
     color: rgba(255, 255, 255, 0.82) !important;
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.8rem;
+    font-family: var(--font-igre);
+    font-size: clamp(13px, 3.7vw, 16px);
     font-weight: 500;
     line-height: 1.42;
     text-shadow: none !important;
@@ -16657,7 +16754,7 @@ body[data-tema] #tokeni-screen .tokeni-ad-button {
     background: var(--theme-primary-gradient) !important;
     color: #fff !important;
     box-shadow: var(--theme-primary-shadow) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-igre);
     font-size: 0.92rem;
     font-weight: 800;
     text-shadow: none !important;
@@ -18400,7 +18497,7 @@ body[data-pismo="cirilica"] .kviz-round-status strong::after {
 .kviz-player b { font-size: 0.96rem; }
 
 body.keyboard-open #zemljopis-kviz-screen {
-    padding-top: max(6px, env(safe-area-inset-top), var(--safe-area-inset-top, 0px));
+    padding-top: calc(var(--vrh-ekrana) + 4px);
     padding-bottom: 0;
 }
 
@@ -19636,7 +19733,7 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
     position: absolute;
     inset: 0;
     padding-inline: max(12px, 4.5vw, env(safe-area-inset-left), env(safe-area-inset-right), var(--safe-area-inset-left, 0px), var(--safe-area-inset-right, 0px));
-    padding-top: max(10px, env(safe-area-inset-top), var(--safe-area-inset-top, 0px));
+    padding-top: calc(var(--vrh-ekrana) + var(--razmak-vrh));
     padding-bottom: max(12px, env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px));
 }
 #zemljopis-kviz-screen .kviz-screen-header { width: min(100%, 470px); margin-inline: auto; }
@@ -20220,7 +20317,7 @@ clay-compass { display: inline-block; pointer-events: none; }
 #round-summary-screen .round-answer-review, #round-summary-screen .solo-answer-review { scroll-padding-block:4px; }
 
 #round-summary-screen .summary-actions {
-    flex:none; padding:8px 1.2rem max(10px,env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px));
+    flex:none; padding:8px 1.2rem 10px;
     background:none; box-shadow:none; backdrop-filter:none;
 }
 #round-summary-screen #btn-next-round:disabled {
@@ -20264,3 +20361,122 @@ clay-compass { display: inline-block; pointer-events: none; }
 .solo-finale-rezultat strong { font-size:clamp(20px,6vw,30px); overflow-wrap:anywhere; }
 .solo-finale-rezultat b { font-size:clamp(36px,12vw,62px); line-height:1; color:#ffdb88; }
 .solo-finale-rezultat button { margin-top:4vh; }
+
+/* Rezerviši gornji izrez jednom. Meni i kviz sami postavljaju svoje kontrole. */
+body {
+    --vrh-ekrana: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), var(--kamera-vrh, 0px));
+    --dno-ekrana: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    --prostor-tastature: max(0px, var(--keyboard-visible-height, 260px) - var(--dno-ekrana));
+    --razmak-vrh: clamp(5px, 0.8dvh, 9px);
+}
+body:has(> .screen.active:not(#main-menu, #splash-screen, #zemljopis-kviz-screen, #profil-setup-screen)) {
+    padding-top: var(--vrh-ekrana);
+}
+body[data-tema] .screen:not(#riznica-screen) > .page-heading {
+    flex-direction: row;
+    justify-content: center;
+    gap: clamp(6px, 2vw, 10px);
+    margin-bottom: clamp(6px, 1dvh, 10px);
+    padding-inline: 8px;
+}
+body[data-tema] .screen:not(#riznica-screen) > .page-heading .page-title-icon {
+    flex: none;
+    width: clamp(32px, min(11vw, 5.4dvh), 48px);
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0;
+}
+body[data-tema] .screen:not(#riznica-screen) > .page-heading .page-title {
+    width: auto;
+    margin: 0 !important;
+    font-size: clamp(18px, 6vw, 27px) !important;
+    text-wrap: balance;
+}
+#dnevni-izazov-screen { padding-top: var(--razmak-vrh); }
+:is(#round-summary-screen, #dnevni-rezime-screen) > .game-header {
+    min-height: clamp(42px, 6.2dvh, 54px);
+    padding-block: 5px;
+}
+
+/* Samo kod izmerenog centralnog otvora. Bočni ili široki izrez
+   zadržava celu traku ispod kamere, kao i uređaj bez podataka o izrezu. */
+html.kamera-centar body:has(> #game-board.active.control-panel-compact) {
+    padding-top: 0;
+}
+.kamera-centar #game-board.control-panel-compact .game-header {
+    padding-block: 0 5px;
+}
+.kamera-centar #game-board.control-panel-compact .current-letter {
+    margin-top: calc(var(--vrh-ekrana) + 4px);
+    min-height: 0;
+    min-width: 80px;
+    gap: 1px;
+}
+.kamera-centar body:not(.keyboard-open) #zemljopis-kviz-screen {
+    padding-top: var(--razmak-vrh);
+}
+.kamera-centar #zemljopis-kviz-screen .kviz-active-brand {
+    margin-top: var(--vrh-ekrana);
+}
+@media (max-width: 350px) {
+    #game-board.control-panel-compact .game-info-left {
+        padding-inline: 0;
+        margin-inline-start: -9px;
+    }
+    #game-board.control-panel-compact .mode-badge { letter-spacing: 0; }
+}
+
+/* Sadržaj sobe se lista između naslova i stalno dostupnih komandi. */
+body[data-tema] .screen > .settings-footer .settings-back-button {
+    min-height: 44px;
+    padding-block: 5px;
+}
+body[data-tema] .screen > .settings-footer { padding-block: 3px 4px; }
+body[data-tema] #soba-prijatelja-screen .prijatelj-kartica { padding-block: .45rem; }
+body[data-tema] #soba-prijatelja-screen .soba-prijatelja-add-card button { min-height: 44px; }
+#riznica-screen .riznica-grid-teme .riznica-kartica { padding-block: 5px; }
+#riznica-sadrzaj:has(.riznica-grid-teme) { container-type: size; }
+#riznica-screen .riznica-grid-teme .riznica-artikal-slika {
+    width: clamp(50px, calc(25cqh - 87px), 88px);
+}
+#riznica-screen .riznica-teme-uvod img { width: clamp(44px, calc(25cqh - 82px), 76px); }
+#riznica-screen .riznica-grid-teme .riznica-artikal-naziv { margin-bottom: 4px; }
+
+/* Visina dugmeta i tastature je izvan liste, uključujući rezultate uživo. */
+#game-board .action-footer {
+    position: relative;
+    left: auto;
+    transform: none;
+    flex: none;
+    padding-block: 5px 6px;
+}
+#game-board .inputs-container {
+    padding-block: 4px;
+    row-gap: clamp(3px, .6dvh, 7px);
+}
+#game-board .inputs-container > #live-stats-panel { flex-shrink: 0; }
+body.keyboard-open #game-board .action-footer {
+    margin-bottom: var(--prostor-tastature);
+}
+body.keyboard-open #game-board .btn-finish,
+body.keyboard-open #kviz-igra .kviz-round-submit {
+    min-height: 44px;
+    padding-block: 7px;
+}
+#dnevni-izazov-polja .dnevni-input-group .game-input {
+    min-height: clamp(36px, 5.8dvh, 48px);
+    font-size: clamp(15px, 2dvh, 18px);
+    padding-block: 4px;
+}
+#dnevni-izazov-polja .dnevni-zadatak-naziv { font-size: clamp(12px, 1.8dvh, 15px); }
+#dnevni-izazov-polja .game-input::placeholder { color: #d6e4f3; opacity: .9; }
+body.keyboard-open #dnevni-izazov-screen .dnevni-opis { font-size: 12px; }
+@media (max-height: 680px) {
+    #dnevni-izazov-polja .dnevni-input-group { padding-block: 3px; }
+    #game-board .btn-finish { padding-block: 8px; min-height: 44px; }
+    #podesavanja-screen .settings-page-system .settings-panel {
+        padding-block: 5px;
+        gap: 3px !important;
+    }
+    #podesavanja-screen .settings-page-system { padding-bottom: 0; }
+}

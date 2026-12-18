@@ -35,9 +35,38 @@
     border-radius: 9px;
     font-weight: 700;
 }
-.put-izbor { margin-bottom: 5px; }
+.put-pregled {
+    display: grid;
+    flex: none;
+    gap: 5px;
+}
 @media (max-height: 680px) and (orientation: portrait) {
-    body[data-tema] #kvartalni-nivo-screen .kvartal-summary-card { padding: 5px 10px; margin-bottom: 5px; }
+    .put-pregled {
+        grid-template-columns: 1.4fr 1fr;
+        margin-bottom: 5px;
+    }
+    .put-pregled .put-izbor {
+        padding: 5px;
+        flex-direction: column;
+        gap: 3px;
+        justify-content: center;
+    }
+    .put-pregled .put-izbor img { display: none; }
+    .put-pregled .put-izbor b { margin: 0; }
+    body[data-tema] #kvartalni-nivo-screen .kvartal-summary-card {
+        padding: 4px;
+        margin: 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        text-align: center;
+    }
+    body[data-tema] #kvartalni-nivo-screen .kvartal-eyebrow { letter-spacing: 0; }
+    body[data-tema] #kvartalni-nivo-screen .kvartal-summary-score {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+    }
     body[data-tema] #kvartalni-nivo-screen .kvartal-route-copy,
     body[data-tema] #kvartalni-nivo-screen .kvartal-current-level,
     body[data-tema] #kvartalni-nivo-screen .put-oko-sveta-route-heading > div > span { display: none; }

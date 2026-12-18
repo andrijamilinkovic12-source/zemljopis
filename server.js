@@ -2334,9 +2334,9 @@ const napraviKvizEmoji = (id, kategorija, pitanje, emoji, resenje, prihvaceni = 
     id, kategorija, pitanje, uputstvo: 'Upiši naziv pojma.', trajanjeMs: 28000,
     emoji, prihvaceni, resenje, poeni: 3
 });
-const napraviKvizPikado = (id, kategorija, grad, mapa, cilj) => ({
+const napraviKvizPikado = (id, kategorija, grad, mapa, cilj, trag = '') => ({
     id, kategorija, grad, mapa, cilj,
-    pitanje: `Gde se na karti nalazi ${grad}?`,
+    pitanje: `Gde se na karti nalazi ${grad}?${trag ? ' ' + trag : ''}`,
     uputstvo: 'Izaberi mesto na karti i potvrdi položaj pina.', trajanjeMs: 40000
 });
 
@@ -2351,6 +2351,27 @@ function regionalnaTrojka(id, drzava, slovo, gradovi) {
 
 const KVIZ_DODATNA_PITANJA = {
     'brzopotezne-trojke': [
+        {
+            ...napraviKvizTrojku('balkan-prestonice-b', 'EVROPSKE PRESTONICE', 'Navedi tri glavna grada na slovo B. To su prestonice Srbije, Rumunije i Mađarske.', ['Beograd', 'Bukurešt', 'Budimpešta']),
+            ogranicenaKategorija: 'grad',
+            varijante: { Belgrade: 'Beograd', București: 'Bukurešt', Budapest: 'Budimpešta' }
+        },
+        {
+            ...napraviKvizTrojku('balkan-gradovi-s', 'GRADOVI BALKANA', 'Navedi tri grada na slovo S. Dva su prestonice Bugarske i Severne Makedonije, a treći je najveći grad severne Grčke.', ['Sofija', 'Skoplje', 'Solun']),
+            ogranicenaKategorija: 'grad',
+            varijante: { Sofia: 'Sofija', Skopje: 'Skoplje', Thessaloniki: 'Solun', Tesaloniki: 'Solun' }
+        },
+        {
+            ...napraviKvizTrojku('balkan-gradovi-a', 'GRČKA I TURSKA', 'Navedi tri grada na slovo A. Traže se prestonice Grčke i Turske i tursko letovalište čije ime počinje sa „Ant“ i ima osam slova.', ['Atina', 'Ankara', 'Antalija']),
+            ogranicenaKategorija: 'grad',
+            varijante: { Athina: 'Atina', Antalya: 'Antalija' }
+        },
+        {
+            ...napraviKvizTrojku('balkan-gradovi-t', 'GRADOVI EVROPE', 'Navedi tri grada na slovo T. Jedan je prestonica Albanije, drugi je u rumunskom Banatu na Begeju, a treći je italijanska luka blizu Slovenije.', ['Tirana', 'Temišvar', 'Trst']),
+            ogranicenaKategorija: 'grad',
+            varijante: { Tiranë: 'Tirana', Timișoara: 'Temišvar', Trieste: 'Trst' }
+        },
+        napraviKvizTrojku('balkan-ostrva-k', 'SREDOZEMNA OSTRVA', 'Navedi tri ostrva na slovo K. Jedno je najveće u Grčkoj, drugo je 1916. primilo srpsku vojsku, a na trećem je Nikozija.', ['Krit', 'Krf', 'Kipar']),
         {
             ...napraviKvizTrojku('priroda-jezera-b', 'ALPSKA I DINARSKA JEZERA', 'Navedi tri jezera na slovo B. Jedno je kod Bleda, drugo prima Savicu, a treće je u prašumi na Bjelasici.', ['Bledsko jezero', 'Bohinjsko jezero', 'Biogradsko jezero']),
             varijante: { Bledsko: 'Bledsko jezero', Bled: 'Bledsko jezero', Blejsko: 'Bledsko jezero', 'Blejsko jezero': 'Bledsko jezero', Bohinjsko: 'Bohinjsko jezero', Bohinj: 'Bohinjsko jezero', Biogradsko: 'Biogradsko jezero' }
@@ -2417,6 +2438,46 @@ const KVIZ_DODATNA_PITANJA = {
         }
     ],
     'geografske-spojnice': [
+        napraviKvizSpojnice('balkan-gradovi', 'GRADOVI I DRŽAVE', 'Spoji svaki grad sa državom u kojoj se nalazi.', [
+            { levo: 'Plovdiv', desno: 'Bugarska' },
+            { levo: 'Brašov', desno: 'Rumunija' },
+            { levo: 'Drač', desno: 'Albanija' },
+            { levo: 'Rodos', desno: 'Grčka' },
+            { levo: 'Izmir', desno: 'Turska' },
+            { levo: 'Niš', desno: 'Srbija' }
+        ]),
+        napraviKvizSpojnice('balkan-znamenitosti', 'ZNAMENITOSTI', 'Spoji svaku znamenitost sa gradom u kojem se nalazi.', [
+            { levo: 'Hram Aleksandra Nevskog', desno: 'Sofija' },
+            { levo: 'Palata parlamenta', desno: 'Bukurešt' },
+            { levo: 'Skenderbegov trg', desno: 'Tirana' },
+            { levo: 'Bela kula', desno: 'Solun' },
+            { levo: 'Ataturkov mauzolej', desno: 'Ankara' },
+            { levo: 'Aja Sofija', desno: 'Istanbul' }
+        ]),
+        napraviKvizSpojnice('balkan-zastave', 'ZASTAVE', 'Spoji svaku državu sa opisom njene zastave. Boje pruga su navedene odozgo nadole ili sleva nadesno.', [
+            { levo: 'Bugarska', desno: 'Bela, zelena, crvena' },
+            { levo: 'Rumunija', desno: 'Plava, žuta, crvena' },
+            { levo: 'Albanija', desno: 'Crni dvoglavi orao na crvenoj podlozi' },
+            { levo: 'Grčka', desno: 'Beli krst i plavo-bele pruge' },
+            { levo: 'Turska', desno: 'Beli polumesec i zvezda na crvenoj podlozi' },
+            { levo: 'Srbija', desno: 'Crvena, plava, bela' }
+        ]),
+        napraviKvizSpojnice('balkan-domeni', 'INTERNET DOMENI', 'Spoji svaku državu sa njenim dvoslovnim internet domenom.', [
+            { levo: 'Bugarska', desno: '.bg' },
+            { levo: 'Rumunija', desno: '.ro' },
+            { levo: 'Albanija', desno: '.al' },
+            { levo: 'Grčka', desno: '.gr' },
+            { levo: 'Turska', desno: '.tr' },
+            { levo: 'Srbija', desno: '.rs' }
+        ]),
+        napraviKvizSpojnice('balkan-mora', 'MORA EVROPE', 'Spoji svako more sa tragom koji ga opisuje.', [
+            { levo: 'Crno more', desno: 'U njega se uliva Dunav' },
+            { levo: 'Jadransko more', desno: 'Na njemu su Drač i Dubrovnik' },
+            { levo: 'Egejsko more', desno: 'Na njemu su Solun i Izmir' },
+            { levo: 'Mramorno more', desno: 'Između Bosfora i Dardanela' },
+            { levo: 'Jonsko more', desno: 'U njemu je Krf' },
+            { levo: 'Baltičko more', desno: 'Na njemu su Poljska i Švedska' }
+        ]),
         napraviKvizSpojnice('priroda-pritoke', 'REKE I PRITOKE', 'Spoji svaku pritoku sa rekom u koju se neposredno uliva.', [
             { levo: 'Dobra', desno: 'Kupa' },
             { levo: 'Lašva', desno: 'Bosna' },
@@ -2629,6 +2690,11 @@ const KVIZ_DODATNA_PITANJA = {
         ])
     ],
     'mutna-voda': [
+        napraviKvizAnagram('balkan-musala', 'VRHOVI', 'Složi naziv najvišeg vrha Balkana. Nalazi se na planini Rili u Bugarskoj.', 'Musala'),
+        napraviKvizAnagram('balkan-karpati', 'PLANINSKI VENCI', 'Složi naziv planinskog venca koji se u velikom luku pruža kroz Rumuniju oko Transilvanije.', 'Karpati'),
+        napraviKvizAnagram('balkan-drim', 'REKE', 'Složi ime reke u Albaniji čija dva glavna kraka nose oznake „Beli“ i „Crni“. Jedan ističe iz Ohridskog jezera.', 'Drim'),
+        napraviKvizAnagram('balkan-peloponez', 'POLUOSTRVA', 'Složi ime velikog grčkog poluostrva na kojem se nalazi Sparta. Od ostatka kopna odvaja ga Korintski kanal.', 'Peloponez'),
+        napraviKvizAnagram('balkan-bosfor', 'MOREUZI', 'Složi ime moreuza koji razdvaja evropski i azijski deo Istanbula.', 'Bosfor'),
         napraviKvizAnagram('priroda-korana', 'REKE', 'Složi ime reke koja izlazi iz sistema Plitvičkih jezera i uliva se u Kupu.', 'Korana'),
         napraviKvizAnagram('priroda-dinara', 'PLANINE', 'Složi naziv planine na kojoj se nalazi najviši vrh Hrvatske, poznat i kao Sinjal.', 'Dinara'),
         napraviKvizAnagram('priroda-istra', 'POLUOSTRVA', 'Složi naziv jadranskog poluostrva na kojem se nalaze Pula i Pazin.', 'Istra'),
@@ -2671,6 +2737,11 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizAnagram('plus-jemen', 'DRŽAVE', 'Koja država na Arabijskom poluostrvu je skrivena u slovima?', 'Jemen')
     ],
     'pronadji-uljeza': [
+        napraviKvizUljeza('balkan-crno-more', 'CRNO MORE', 'Koja od ovih država nema izlaz na Crno more?', ['Bugarska', 'Rumunija', 'Grčka', 'Turska'], 2, 'Grčka nema crnomorsku obalu. Na Crno more izlaze Bugarska, Rumunija i Turska.'),
+        napraviKvizUljeza('balkan-dunav', 'DUNAV', 'Kroz koji od ovih glavnih gradova ne protiče Dunav?', ['Beč', 'Bukurešt', 'Budimpešta', 'Beograd'], 1, 'Dunav protiče kroz Beč, Budimpeštu i Beograd. Bukurešt leži severno od Dunava.'),
+        napraviKvizUljeza('balkan-ostrva', 'OSTRVA', 'Koje od ovih ostrva ne pripada Grčkoj?', ['Rodos', 'Zakintos', 'Santorini', 'Sicilija'], 3, 'Sicilija pripada Italiji. Rodos, Zakintos i Santorini su grčka ostrva.'),
+        napraviKvizUljeza('balkan-susedi', 'KOPNENE GRANICE', 'Koja od ovih država nema kopnenu granicu sa Albanijom?', ['Bugarska', 'Crna Gora', 'Grčka', 'Severna Makedonija'], 0, 'Albanija se graniči sa Crnom Gorom, Grčkom i Severnom Makedonijom. Bugarska je istočno od Severne Makedonije.'),
+        napraviKvizUljeza('balkan-turska', 'GRADOVI TURSKE', 'Koji od ovih turskih gradova nema morsku obalu?', ['Istanbul', 'Izmir', 'Ankara', 'Antalija'], 2, 'Ankara je u unutrašnjosti Anadolije. Ostala tri grada su na moru.'),
         napraviKvizUljeza('priroda-krka', 'VODOPADI', 'Koji od ovih vodopada nije na Krki u Hrvatskoj?', ['Roški slap', 'Bilušića buk', 'Rinka', 'Skradinski buk'], 2, 'Rinka je u Sloveniji, u Logarskoj dolini. Ostala tri vodopada su na Krki.'),
         napraviKvizUljeza('priroda-kornati', 'OSTRVA', 'Koje ostrvo ne pripada Kornatskom arhipelagu?', ['Žut', 'Hvar', 'Piškera', 'Levrnaka'], 1, 'Hvar pripada srednjodalmatinskim ostrvima. Ostala tri ostrva pripadaju Kornatima.'),
         napraviKvizUljeza('priroda-sava', 'PRITOKE', 'Koja se reka ne uliva direktno u Savu?', ['Una', 'Bosna', 'Drina', 'Glina'], 3, 'Glina se uliva u Kupu, a Kupa u Savu.'),
@@ -2713,6 +2784,31 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizUljeza('plus-reke-atlas', 'REKE I PLANINE', 'Tri pojma su reke, a jedan je planinski venac.', ['Rajna', 'Loara', 'Tajo', 'Atlas'], 3, 'Atlas je planinski venac, dok su ostali pojmovi reke.')
     ],
     'ko-sam-ja': [
+        napraviKvizMisteriju('balkan-transilvanija', 'OBLASTI', [
+            'Istorijska sam oblast u kojoj se nalaze Brašov i Kluž-Napoka.',
+            'Sa istoka i juga okružuju me Karpati.',
+            'Nalazim se u Rumuniji. U meni se, prema romanu Brama Stokera, nalazi zamak grofa Drakule.'
+        ], ['Transilvanija', 'Erdelj']),
+        napraviKvizMisteriju('balkan-halkidiki', 'POLUOSTRVA', [
+            'Nalazim se u severnoj Grčkoj, jugoistočno od Soluna.',
+            'Na karti ličim na šaku sa tri ispružena prsta.',
+            'Moja tri manja poluostrva zovu se Kasandra, Sitonija i Atos.'
+        ], ['Halkidiki', 'Poluostrvo Halkidiki', 'Halkidika']),
+        napraviKvizMisteriju('balkan-kapadokija', 'OBLASTI', [
+            'U mojim vulkanskim stenama ljudi su izdubili domove i crkve.',
+            'U središnjem delu Turske poznata sam po stenama nalik na visoke dimnjake.',
+            'U zoru se iznad mojih dolina dižu raznobojni baloni. Moje ime počinje slovom K.'
+        ], ['Kapadokija', 'Cappadocia', 'Kapadokya']),
+        napraviKvizMisteriju('balkan-rila', 'PLANINE', [
+            'Na meni se nalazi grupa od sedam poznatih ledničkih jezera.',
+            'Nalazim se na jugozapadu Bugarske. Po meni je nazvan jedan od najpoznatijih bugarskih manastira.',
+            'Moj najviši vrh je Musala. Ime mi ima četiri slova i počinje slovom R.'
+        ], ['Rila', 'Planina Rila']),
+        napraviKvizMisteriju('balkan-albanija', 'DRŽAVE', [
+            'Moje obale zapljuskuju Jadransko i Jonsko more.',
+            'Od juga Italije deli me Otrantski moreuz. Na severozapadu se graničim sa Crnom Gorom.',
+            'Moj glavni grad je Tirana, a na zastavi imam crnog dvoglavog orla.'
+        ], ['Albanija']),
         napraviKvizMisteriju('priroda-vardar', 'REKE', [
             'Izvirem kod sela Vrutok.',
             'Ulivam se u Solunski zaliv u Grčkoj.',
@@ -2835,6 +2931,11 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizMisteriju('plus-fruska-gora-misterija', 'PLANINE', ['Nalazim se u Sremu.', 'Poznata sam po brojnim pravoslavnim manastirima.', 'Moj najviši vrh je Crveni čot.'], ['Fruška gora'])
     ],
     'emoji-geografija': [
+        napraviKvizEmoji('balkan-bansko', 'SKIJALIŠTA', 'Koje poznato bugarsko skijalište u podnožju Pirina ima šest slova i počinje slovom B?', '🎿  🏔️  🚠', 'Bansko'),
+        napraviKvizEmoji('balkan-rumunija', 'DRŽAVE', 'U kojoj se državi nalaze zamak Bran, poznat kao Drakulin zamak, i najveći deo delte Dunava?', '🏰  🧛  🌊', 'Rumunija'),
+        napraviKvizEmoji('balkan-meteori', 'MANASTIRI', 'Kako se zove čuveni kompleks grčkih manastira na vrhovima visokih kamenih stubova u Tesaliji?', '⛰️  ⛪  ☁️', 'Meteori', ['Meteori', 'Meteora', 'Manastiri Meteori', 'Manastiri Meteora']),
+        napraviKvizEmoji('balkan-pamukale', 'PRIRODNE ZNAMENITOSTI', 'Koje mesto u Turskoj je poznato po belim terasama sa termalnom vodom? Ime mu znači „pamučni zamak“.', '☁️  ♨️  💧', 'Pamukale', ['Pamukale', 'Pamukkale']),
+        napraviKvizEmoji('balkan-olimp', 'PLANINE', 'Na kojoj su planini, prema grčkoj mitologiji, živeli Zevs i ostali bogovi?', '⚡  🏔️  🏛️', 'Olimp', ['Olimp', 'Planina Olimp', 'Olimpos']),
         napraviKvizEmoji('priroda-trebevic', 'PLANINE', 'Na kojoj planini iznad Sarajeva su se 1984. održala olimpijska takmičenja u bobu i sankanju?', '🏔️  🛷  🥇', 'Trebević'),
         napraviKvizEmoji('priroda-vintgar', 'KLISURE', 'Kako se zove klisura kod Bleda kroz koju drvene staze vode uz reku Radovnu?', '🌊  🪵  🥾', 'Vintgar', ['Vintgar', 'Bledski vintgar', 'Blejski vintgar', 'Klisura Vintgar']),
         napraviKvizEmoji('priroda-peljesac', 'POLUOSTRVA', 'Sa kog poluostrva u Dalmaciji trajekt iz Orebića plovi do Korčule?', '⛴️  🌊  🍇', 'Pelješac'),
@@ -2877,6 +2978,11 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizEmoji('plus-koralni-greben-emoji', 'PRIRODNA GEOGRAFIJA', 'Kako se zove najveći sistem koralnih grebena na svetu?', '🐠  🪸  🇦🇺', 'Veliki koralni greben', ['Veliki koralni greben', 'Great Barrier Reef'])
     ],
     'geografski-pikado': [
+        napraviKvizPikado('balkan-temisvar', 'GRADOVI · RUMUNIJA', 'Temišvar', 'rumunija', { x: 21.2, y: 54.57 }, 'Na zapadu zemlje, blizu granice sa Srbijom.'),
+        napraviKvizPikado('balkan-brasov', 'GRADOVI · RUMUNIJA', 'Brašov', 'rumunija', { x: 54.88, y: 56.44 }, 'U središnjem delu zemlje, severno od Bukurešta.'),
+        napraviKvizPikado('balkan-kluz', 'GRADOVI · RUMUNIJA', 'Kluž-Napoka', 'rumunija', { x: 39.46, y: 36.4 }, 'Na severozapadu zemlje, u Transilvaniji.'),
+        napraviKvizPikado('balkan-solun', 'GRADOVI · GRČKA', 'Solun', 'grcka', { x: 44.22, y: 22.47 }, 'Na severu zemlje, na obali Egejskog mora.'),
+        napraviKvizPikado('balkan-larisa', 'GRADOVI · GRČKA', 'Larisa', 'grcka', { x: 41.25, y: 34.84 }, 'U Tesaliji, jugozapadno od Soluna i zapadno od obale Egejskog mora.'),
         napraviKvizPikado('priroda-kozjak', 'JEZERA · HRVATSKA', 'Jezero Kozjak na Plitvicama', 'hrvatska', { x: 42.61, y: 42.78 }),
         napraviKvizPikado('priroda-sljeme', 'VRHOVI · HRVATSKA', 'Sljeme', 'hrvatska', { x: 45.52, y: 22.06 }),
         napraviKvizPikado('priroda-ivacka', 'VRHOVI · HRVATSKA', 'Ivačka glava', 'hrvatska', { x: 60.43, y: 29.90 }),
@@ -3303,6 +3409,11 @@ function kljucZaTrojku(pitanje, unos) {
     const tekst = normalizujKvizTekst(unos);
     if (!tekst) return '';
     if (pitanje.bezIspravke?.some(naziv => normalizujKvizTekst(naziv) === tekst)) return '';
+    for (const [varijanta, naziv] of Object.entries(pitanje.varijante || {})) {
+        if (normalizujKvizTekst(varijanta) === tekst) {
+            return pitanje.ogranicenaKategorija === 'grad' ? kljucGradaZaKviz(naziv) : normalizujKvizTekst(naziv);
+        }
+    }
     const kategorija = pitanje.ogranicenaKategorija || kategorijeKvizBaze[pitanje.kategorija];
     const primeri = pitanje.prihvaceni || [];
     const zadato = pitanje.pitanje?.match(/na slovo ([A-ZČĆŽŠĐ]+)/i)?.[1]?.toUpperCase()
@@ -3329,9 +3440,6 @@ function kljucZaTrojku(pitanje, unos) {
     }
 
     // Za dodatne oblasti (npr. jezera) merodavan je skup odgovora samog pitanja.
-    for (const [varijanta, naziv] of Object.entries(pitanje.varijante || {})) {
-        if (normalizujKvizTekst(varijanta) === tekst) return normalizujKvizTekst(naziv);
-    }
     const slova = BazaPodataka.slovaZaPoredjenje(tekst);
     const pogoci = new Set();
     for (const primer of primeri) {

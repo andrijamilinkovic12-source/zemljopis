@@ -23,6 +23,11 @@ const KeyboardManager = {
         this.renderKeyboard();
         this.bindInputs();
         const tastatura = document.getElementById('custom-keyboard');
+        new ResizeObserver(() => {
+            if (!tastatura.classList.contains('active') || !this.activeInput) return;
+            this.rezervisiVisinu(tastatura);
+            this.scrollInputIntoView(this.activeInput);
+        }).observe(tastatura);
         tastatura.addEventListener('pointerdown', e => {
             if (e.button !== 0) return;
             const dugme = e.target.closest('button.kb-key:enabled');
@@ -122,7 +127,7 @@ const KeyboardManager = {
     scrollInputIntoView: function(input) {
         setTimeout(() => {
             const container = this.getInputScrollContainer(input);
-            if (!container || !input) return;
+            if (!container || !input || this.activeInput !== input || !input.isConnected) return;
 
             const inputRect = input.getBoundingClientRect();
             const group = input.closest('.input-group, .kviz-challenge-card');
@@ -150,13 +155,14 @@ const KeyboardManager = {
                 return;
             }
             const visibleBottom = keyboardRect ? Math.min(containerRect.bottom, keyboardRect.top) : containerRect.bottom;
+            if (groupRect.top >= containerRect.top && groupRect.bottom <= visibleBottom) return;
             const visibleHeight = Math.max(visibleBottom - containerRect.top, 80);
             const offsetInVisibleArea = Math.max((visibleHeight - groupRect.height) / 2, 8);
             const targetScroll = container.scrollTop + (groupRect.top - containerRect.top) - offsetInVisibleArea;
 
             container.scrollTo({
                 top: Math.max(targetScroll, 0),
-                behavior: 'smooth'
+                behavior: inputRect.bottom > visibleBottom || inputRect.top < containerRect.top ? 'instant' : 'smooth'
             });
         }, 50);
     },
@@ -284,23 +290,23 @@ const KeyboardManager = {
         }
     },
 
+    rezervisiVisinu: function(kb) {
+        const visina = Math.ceil(kb?.offsetHeight || 260);
+        document.body.style.setProperty('--keyboard-visible-height', visina + 'px');
+        // Samo kviz ima fiksno dugme preko skrolujućeg sadržaja.
+        const container = this.getInputScrollContainer();
+        if (container?.id !== 'kviz-igra') return;
+        container.dataset.kbDefaultPaddingBottom ??= container.style.paddingBottom;
+        container.style.paddingBottom = (visina + 64) + 'px';
+    },
+
     showKeyboard: function() {
         const kb = document.getElementById('custom-keyboard');
         if (kb) kb.classList.add('active');
         document.body.classList.add('keyboard-open');
         document.body.classList.toggle('kviz-keyboard-open', Boolean(this.activeInput?.closest('#zemljopis-kviz-screen')));
         
-        // Povećaj padding na dnu containera da tastatura ne prekrije polja
-        const container = this.getInputScrollContainer();
-        if (container) {
-            const keyboardHeight = kb ? Math.ceil(kb.getBoundingClientRect().height || 260) : 260;
-            document.body.style.setProperty('--keyboard-visible-height', `${keyboardHeight}px`);
-            if (container.dataset.kbDefaultPaddingBottom === undefined) {
-                container.dataset.kbDefaultPaddingBottom = container.style.paddingBottom || '';
-            }
-            const prostorZaKomande = container.id === 'kviz-igra' ? 64 : 24;
-            if (container.id !== 'dnevni-izazov-polja') container.style.paddingBottom = `${keyboardHeight + prostorZaKomande}px`;
-        }
+        this.rezervisiVisinu(kb);
         if (this.activeInput) {
             setTimeout(() => this.scrollInputIntoView(this.activeInput), 80);
             setTimeout(() => this.scrollInputIntoView(this.activeInput), 320);
@@ -324,8 +330,9 @@ const KeyboardManager = {
         }
         
         // Vraćamo padding u zavisnosti od ekrana
-        if (container) {
-            container.style.paddingBottom = container.dataset.kbDefaultPaddingBottom || '';
+        if (container?.dataset.kbDefaultPaddingBottom !== undefined) {
+            container.style.paddingBottom = container.dataset.kbDefaultPaddingBottom;
+            delete container.dataset.kbDefaultPaddingBottom;
         }
     }
 };

@@ -56,6 +56,11 @@ const UIManager = {
             KeyboardManager.hideKeyboard();
         }
 
+        // Polja ostaju u DOM-u između rundi i pamte skrol poslednjeg unosa.
+        if (ekranId === 'game-board') {
+            ekran.querySelector('.inputs-container').scrollTop = 0;
+        }
+
         // --- OSIGURAČ: Resetuje zaglavljeni glavni skrol ekrana ---
         window.scrollTo(0, 0);
         document.body.scrollTop = 0;

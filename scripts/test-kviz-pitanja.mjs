@@ -7,7 +7,7 @@ const baza = (await import('../www/bazapodataka.js')).default;
 const pisma = Object.fromEntries([...'АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ'].map(c => [baza.presloviULatinicu(c), c]));
 const cirilica = x => x.toUpperCase().replace(/DŽ|LJ|NJ|./gu, c => pisma[c] || c);
 const { KVIZ_RUNDE: runde, proceniKvizOdgovor: oceni, normalizujKvizTekst: norma } = kviz;
-const broj = { brzopotezne: 77, spojnice: 73, anagram: 77, uljez: 76, misterija: 77, emoji: 77, pikado: 73 };
+const broj = { brzopotezne: 82, spojnice: 78, anagram: 82, uljez: 81, misterija: 82, emoji: 82, pikado: 78 };
 assert.deepEqual(runde.map(r => r.tip), Object.keys(broj));
 
 function jedinstveni(niz, n, id) {
@@ -114,16 +114,16 @@ assert.equal(gradoviNaC('Čačak', 'Чаковец', 'Čikago'), 3);
 assert.equal(gradoviNaC('Ćuprija', 'Cetinje', 'Цетиње'), 0);
 
 // U ovim trojkama je pored slova važan i geografski uslov iz pitanja.
-const trojkeSrbije = runde.find(r => r.tip === 'brzopotezne').pitanja;
+const sveTrojke = runde.find(r => r.tip === 'brzopotezne').pitanja;
 for (const [id, pogresan] of [
     ['srbija-sedista-k', 'Kikinda'], ['srbija-sedista-p', 'Pirot'],
     ['srbija-dunav-t', 'Tara'], ['srbija-planine-r', 'Romanija'], ['srbija-pecine-r', 'Ravništarka']
 ]) {
-    const p = trojkeSrbije.find(x => x.id === id);
+    const p = sveTrojke.find(x => x.id === id);
     assert.equal(oceni('brzopotezne', p, { stavke: [pogresan] }).poeni, 0, id);
     assert.equal(oceni('brzopotezne', p, { stavke: [...p.prihvaceni].reverse().map(cirilica) }).poeni, 3, id);
 }
-const pecine = trojkeSrbije.find(x => x.id === 'srbija-pecine-r');
+const pecine = sveTrojke.find(x => x.id === 'srbija-pecine-r');
 assert.equal(oceni('brzopotezne', pecine, { stavke: ['Risovača', 'Рисовачка пећина', 'Rajkova'] }).poeni, 2);
 
 // GeoNames preko https://www.geolocatify.com/place/serbia.html
@@ -153,8 +153,16 @@ for (const [grad, sirina, duzina] of [
     assert.ok(Math.hypot(pin.x - x(duzina), pin.y - y(sirina)) < 0.5, grad);
 }
 
+const bodoviBalkana = (id, ...stavke) => oceni('brzopotezne',
+    sveTrojke.find(p => p.id === 'balkan-' + id), { stavke }).poeni;
+assert.equal(bodoviBalkana('prestonice-b', 'Берлин', 'Beograd', 'Bucuresti'), 2);
+assert.equal(bodoviBalkana('gradovi-s', 'Thessaloniki', 'Солун', 'Skopje'), 2);
+assert.equal(bodoviBalkana('gradovi-a', 'Ankara', 'Antalya', 'Атина'), 3);
+assert.equal(bodoviBalkana('gradovi-t', 'Timisoara', 'Темишвар', 'Trieste'), 2);
+assert.equal(bodoviBalkana('ostrva-k', 'Крф', 'Krit', 'Korčula'), 2);
+
 const bodoviPrirode = (id, ...stavke) => oceni('brzopotezne',
-    trojkeSrbije.find(p => p.id === 'priroda-' + id), { stavke }).poeni;
+    sveTrojke.find(p => p.id === 'priroda-' + id), { stavke }).poeni;
 assert.equal(bodoviPrirode('jezera-b', 'Bohinj', 'Бохињско језеро', 'Blejsko'), 2);
 assert.equal(bodoviPrirode('jezera-p', 'Prespa', 'Prespansko', 'Плавско'), 2);
 assert.equal(bodoviPrirode('ostrva-k', 'Корнати', 'Krk', 'Korčula'), 2);
@@ -162,7 +170,7 @@ assert.equal(bodoviPrirode('reke-m', 'Morava', 'Морача', 'Mura'), 2);
 assert.equal(bodoviPrirode('reke-s', 'Sena', 'Sava', 'Savinjaa'), 2);
 
 const bodoviRegiona = (id, ...stavke) => oceni('brzopotezne',
-    trojkeSrbije.find(p => p.id === 'region-' + id), { stavke }).poeni;
+    sveTrojke.find(p => p.id === 'region-' + id), { stavke }).poeni;
 assert.equal(bodoviRegiona('si-k', 'Koper', 'Копар', 'Kranj'), 2);
 assert.equal(bodoviRegiona('si-k', 'Kotor', 'Kumanovo', 'Kikinda'), 0);
 assert.equal(bodoviRegiona('bih-b', 'Banjaluka', 'Banja Luka', 'Brčko'), 2);
@@ -173,8 +181,20 @@ assert.equal(bodoviRegiona('hr-v', 'Vukovarr', 'Vis', 'Valjevo'), 2);
 
 // Merkatorova projekcija kao u tools/generate_country_dartboard_maps.py.
 const merkator = lat => Math.asinh(Math.tan(lat * Math.PI / 180)) * 180 / Math.PI;
-const pikado = runde.find(r => r.tip === 'pikado').pitanja;
+const rundaPikada = runde.find(r => r.tip === 'pikado');
+const pikado = rundaPikada.pitanja;
+for (const p of pikado.filter(p => p.id.startsWith('balkan-'))) {
+    const javno = prikazKviza.napraviJavniPrikazKvizRunde(rundaPikada, p);
+    assert.match(javno.pitanje, /\? .+\.$/, p.id);
+    assert.ok(javno.pitanje.includes(p.grad), p.id);
+}
 for (const [mapa, glavni, lat, lon, pxPoStepenu, gradovi] of [
+    ['rumunija', 'Bukurešt', 44.4268, 26.1025, 76.890742, [
+        ['Temišvar', 45.754, 21.226], ['Brašov', 45.649, 25.606], ['Kluž-Napoka', 46.767, 23.600]
+    ]],
+    ['grcka', 'Atina', 37.9838, 23.7275, 57.869114, [
+        ['Solun', 40.641, 22.935], ['Larisa', 39.628, 22.421]
+    ]],
     ['hrvatska', 'Zagreb', 45.815, 15.9819, 522 / 5.91, [
         ['Jezero Kozjak na Plitvicama', 44.877778, 15.618611], ['Sljeme', 45.89929, 15.94753],
         ['Ivačka glava', 45.514944, 17.635778],

@@ -88,6 +88,26 @@
 }
 
 #kviz-kraj .kviz-final-round-name { font-size:clamp(12px,3.5vw,15px); }
+#kviz-kraj .kviz-result-actions button {
+    min-height:44px;
+    font-size:clamp(11px,3.3vw,14px);
+    padding-inline:5px;
+    line-height:1.2;
+}
+@media (orientation:portrait) and (max-height:820px) {
+    #kviz-kraj .kviz-result-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #kviz-kraj .kviz-result-actions button { letter-spacing:0; gap:4px; }
+    #kviz-kraj .kviz-cost { margin-left:0; padding-left:3px; }
+    #kviz-kraj .igraj-ponovo-ikona::before { display:none; }
+    #kviz-kraj .kviz-result-scroll { padding-block:3px; }
+    #kviz-kraj .kviz-oznaka { gap:2px; }
+    #kviz-kraj .kviz-ishod { padding-block:2px; }
+}
+@media (orientation:portrait) and (max-height:610px) {
+    #kviz-kraj #kviz-result-icon { width:34px; margin:0; }
+    #kviz-kraj .kviz-final-names { margin-top:3px; }
+    #kviz-kraj .kviz-oznaka img { width:32px; }
+}
 @media(max-height:710px) {
     #kviz-kraj #kviz-final-rounds { gap:2px; margin-block:2px; }
     #kviz-kraj .kviz-final-round-row { min-height:clamp(27px,4.6dvh,32px); }

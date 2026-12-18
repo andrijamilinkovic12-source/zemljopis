@@ -186,6 +186,7 @@ const KvizManager = {
 
     primiRundu: function(podaci) {
         if (!this.mecUToku || podaci.sobaId !== this.sobaId || !podaci.runda) return;
+        this.skloniTastaturuKviza();
         this.zaustaviOdbrojavanjePocetka();
         this.sakrijUvodMeca();
         this.sakrijObavestenjeVeze();
@@ -1083,6 +1084,8 @@ const KvizManager = {
 
     primiKrajMeca: function(podaci) {
         if (!this.sobaId || podaci.sobaId !== this.sobaId) return;
+        // Predaja može preskočiti uobičajeni pregled poslednjeg odgovora.
+        this.onemoguciUnosRunde();
         this.zaustaviTajmer();
         this.sakrijPauzuRunde();
         this.mecUToku = false;
@@ -1096,6 +1099,7 @@ const KvizManager = {
         const naslov = jeNereseno ? 'Nerešeno!' : (pobedio ? 'Pobeda!' : 'Poraz');
 
         this.prikaziSekciju('kraj');
+        document.querySelector('#kviz-kraj .kviz-result-scroll').scrollTop = 0;
         clearTimeout(this.tajmerPuta);
         this.postaviTekst('kviz-put', '');
         if (podaci.potvrdaPuta && ja.ukupnoPoena > 0) {
@@ -1187,6 +1191,7 @@ const KvizManager = {
     },
 
     resetujStanje: function() {
+        this.skloniTastaturuKviza();
         this.zaustaviTajmer();
         this.zaustaviOdbrojavanjePocetka();
         this.sakrijUvodMeca(true);
@@ -1408,7 +1413,11 @@ const KvizManager = {
     },
 
     onemoguciUnosRunde: function() {
+        this.skloniTastaturuKviza();
         this.sadrzajRunde()?.querySelectorAll('button, input, select, textarea').forEach(element => { element.disabled = true; });
+    },
+
+    skloniTastaturuKviza: function() {
         const aktivnoPolje = typeof KeyboardManager !== 'undefined' ? KeyboardManager.activeInput : null;
         if (aktivnoPolje?.closest('#zemljopis-kviz-screen')) KeyboardManager.hideKeyboard();
     },

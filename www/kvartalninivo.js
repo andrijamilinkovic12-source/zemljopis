@@ -952,6 +952,7 @@ const KvartalniNivoManager = {
         const id = this.pregledArhive || this.ciklus;
         const ukupno = this.pregledArhive ? this.statistika.arhiva?.[id] || 0 : this.koraciMape;
         let html = `
+            <div class="put-pregled">
             <button type="button" class="put-izbor" onclick="KvartalniNivoManager.otvoriArhivu()">
                 <img src="assets/kolekcije/album.png" alt="">
                 <span>${id} · ${Ekspedicije.ruta(id).naziv}</span><b>Arhiva ›</b>
@@ -967,6 +968,7 @@ const KvartalniNivoManager = {
                     <span><i class="potvrdi-ikona" aria-hidden="true"></i> koraka</span>
                 </div>
             </section>
+            </div>
         `;
 
         html += this.renderMapaPutaHTML(info);

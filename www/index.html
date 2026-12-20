@@ -9,7 +9,7 @@
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=159">
+    <link rel="stylesheet" href="style.css?v=161">
     <link rel="stylesheet" href="kviz-pozivi.css?v=1">
     <link rel="stylesheet" href="kviz-prikaz.css?v=5">
     <link rel="stylesheet" href="kolekcije.css?v=6">
@@ -624,10 +624,12 @@
             <img loading="lazy" class="pattern-icon pattern-img pattern-accent-gold dnevni-pattern-icon" src="assets/sobe-mat/izazov.png" alt="" aria-hidden="true" decoding="async" style="top: 13%; left: 50%; font-size: 6.4rem; transform: translateX(-50%); --pattern-opacity: 0.18;">
         </div>
         
-        <h2 class="dnevni-title"><img src="assets/sobe-mat/izazov.png" alt="" decoding="async">Dnevni Izazov</h2>
-        
-        <div class="dnevni-timer-wrap">
-            <span id="dnevni-tajmer">01:00</span>
+        <div class="dnevni-zaglavlje">
+            <h2 class="dnevni-title"><img src="assets/sobe-mat/izazov.png" alt="" decoding="async"><span>Dnevni izazov</span></h2>
+            <div class="dnevni-timer-wrap">
+                <span id="dnevni-tajmer">01:00</span>
+                <span id="dnevni-bonus-vreme" role="status"></span>
+            </div>
         </div>
 
         <p class="dnevni-opis">Do <b>100 dukata</b> po rundi i još <b>200</b> za svih sedam bez greške!</p>
@@ -693,7 +695,7 @@
     </div>
 
     <div id="round-summary-screen" class="screen">
-        <div class="game-header" style="justify-content: center; padding: min(0.4rem, 0.8vh) 1rem;">
+        <div class="game-header">
             <span style="font-size: min(1.1rem, 2.2vh); font-weight: 800; color: #fff;">PREGLED RUNDE</span>
         </div>
         
@@ -1340,7 +1342,7 @@
     <script src="category-icons.js?v=3"></script>
     <script src="clay-theme-3d.js"></script>
     <script src="ekspedicije.js?v=2"></script>
-    <script src="dnevniizazov.js?v=17"></script>
+    <script src="dnevniizazov.js?v=18"></script>
     <script src="kvartalninivo.js?v=25"></script>
     <script src="kolekcije.js?v=6"></script>
     <script src="kviz-pozivi.js?v=3"></script>

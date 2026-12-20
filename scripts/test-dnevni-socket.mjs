@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { EventEmitter } from 'node:events';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 process.env.ZEMLJOPIS_TEST_MODE = 'true';
 const trening = !process.argv.includes('--produkcija');
@@ -73,7 +75,25 @@ const pokreniSat = () => {
     profil.dnevniIzazov.rokAt = profil.dnevniIzazov.pocetakIgreAt + 60000;
 };
 pokreniSat();
+const potvrdi = (brojPotvrda, unos = odgovori, stanje = profil.dnevniIzazov) => pozovi('Potvrdi', {
+    datumId, pocetakIgreAt: stanje.pocetakIgreAt, treningId: stanje.treningId, brojPotvrda, odgovori: unos
+});
+const prvobitniRok = profil.dnevniIzazov.rokAt;
+for (let i = 1; i <= 6; i++) {
+    const [a, b] = await Promise.all([potvrdi(i), potvrdi(i)]);
+    assert.equal(a.rokAt, prvobitniRok + i * 3000);
+    assert.equal(b.rokAt, a.rokAt);
+    assert.equal((await potvrdi(i, {})).rokAt, a.rokAt);
+}
+assert.equal((await potvrdi(7)).uspeh, false);
+const nastavljeno = await pozovi('Pokreni');
+assert.equal(nastavljeno.brojPotvrda, 6);
+assert.equal(nastavljeno.trajanjeMs, 78000);
+assert.equal(nastavljeno.rokAt, prvobitniRok + 18000);
+assert.equal(Object.keys(nastavljeno.potvrdjeniOdgovori).length, 6);
 const kraj = await pozovi('Zavrsi', {datumId, odgovori});
+assert.equal(kraj.bonusMs, 18000);
+assert.equal((await potvrdi(1)).uspeh, false);
 assert.equal(kraj.rezultat.tacniPojmovi, 7);
 assert.equal(kraj.rezultat.osvojenoDukata, 900);
 assert.equal(profil.sezonskiPojmovi, 7);
@@ -113,6 +133,7 @@ if (trening) {
                 (r.cilj ? [r.cilj.x, r.cilj.y].join(',') : r.resenje);
         });
         const podaci = {datumId, treningId, odgovori};
+        assert.equal((await potvrdi(1, odgovori, profil.dnevniTrening)).bonusMs, 3000);
         const rezultat = (await pozovi('Zavrsi', podaci)).rezultat;
         assert.equal(rezultat.trening, true);
         assert.equal(rezultat.tacniPojmovi, 7);
@@ -122,6 +143,24 @@ if (trening) {
         assert.deepEqual(stanje, prethodno);
     }
 }
+reset();
+await pozovi('Pokreni');
+pokreniSat();
+const grupe = zadaci.filter(z => z.trazeno || Array.isArray(z.levo));
+profil.dnevniIzazov.zadaci = [...grupe, ...zadaci.filter(z => !grupe.includes(z))];
+assert.equal((await potvrdi(2, {
+    kviz_brzopotezne: odgovori.kviz_brzopotezne.slice(0, 2),
+    kviz_spojnice: odgovori.kviz_spojnice.slice(0, 5)
+})).bonusMs, 0);
+assert.equal((await potvrdi(3, {})).bonusMs, 0);
+assert.equal((await potvrdi(4)).bonusMs, 3000);
+const zakljucano = await pozovi('Zavrsi', {datumId, odgovori});
+assert.equal(zakljucano.rezultat.tacniPojmovi, 4);
+reset();
+await pozovi('Pokreni');
+pokreniSat();
+profil.dnevniIzazov.rokAt = Date.now() - 1;
+assert.equal((await potvrdi(1)).kod, 'DNEVNI_ISTEKAO');
 reset();
 await pozovi('Pokreni');
 pokreniSat();
@@ -144,5 +183,53 @@ reset();
 await pozovi('Pokreni');
 profil.dnevniIzazov.rokAt = Date.now() - 1000;
 assert.equal(Boolean((await pozovi('Pokreni')).treningId), trening);
+// Pravi klijentski tajmer i potvrde, bez mreže i bez čekanja 60 sekundi.
+reset();
+await pozovi('Pokreni');
+pokreniSat();
+const elementi = { 'dnevni-tajmer': { style: {} }, 'dnevni-bonus-vreme': {}, 'dnevni-potvrdi-unos': {} };
+let sesija;
+const igra = runInNewContext(readFileSync(new URL('../www/dnevniizazov.js', import.meta.url), 'utf8')
+    + '\nDnevniIzazovManager', {
+    document: {
+        addEventListener() {}, getElementById: id => elementi[id], querySelector: () => null,
+        body: { classList: { contains: () => false } }
+    },
+    KeyboardManager: { hideKeyboard() {} },
+    sessionStorage: { setItem(k, v) { sesija = v; }, getItem: () => sesija },
+    clearTimeout() {}, setTimeout() {}
+});
+let cas = profil.dnevniIzazov.pocetakIgreAt;
+let krajIgre = 0;
+Object.assign(igra, {
+    dnevniPodaci: await pozovi('Pokreni'), pocetakIgreAt: cas, rokAt: cas + 60000,
+    izazovUToku: true, sadaServer: () => cas, prikaziPitanje() {},
+    zavrsiIzazov: () => { krajIgre++; },
+    pozoviServer: (naziv, podaci) => pozovi(naziv.slice('dnevniIzazov'.length), podaci)
+});
+igra.prikaziZadatke();
+assert.equal(elementi['dnevni-tajmer'].innerText, '01:00');
+for (let i = 0; i < 6; i++) {
+    const kljuc = zadaci[i].kljuc;
+    igra.odgovori[kljuc] = odgovori[kljuc];
+    igra.potvrdiUnos(false);
+    assert.equal(igra.indeks, i + 1);
+    await igra.potvrdaUToku;
+    assert.equal(elementi['dnevni-bonus-vreme'].textContent, '+3 s');
+    if (i === 0) {
+        assert.equal(elementi['dnevni-tajmer'].innerText, '01:03');
+        igra.dnevniPodaci = await pozovi('Pokreni');
+        igra.prikaziZadatke();
+        assert.equal(igra.indeks, 1);
+    }
+}
+assert.equal(elementi['dnevni-tajmer'].innerText, '01:18');
+cas += 60000;
+igra.proveriIstekVremena();
+assert.equal(krajIgre, 0);
+assert.equal(igra.preostaloSekundi(), 18);
+igra.potvrdiUnos(false);
+assert.equal(krajIgre, 1);
+assert.equal(igra.potvrdaUToku, null);
 console.log(trening ? 'Neograničen trening radi.' : 'Produkcija dozvoljava samo jedan dnevni pokušaj.');
 console.log('Dnevni izazov: početak, nastavak, put, nagrade, ponovljena predaja, 2× i istek rade.');

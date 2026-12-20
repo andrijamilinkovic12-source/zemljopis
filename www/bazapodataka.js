@@ -8784,6 +8784,22 @@ const OpstineSrbije = [
     "ŠTRPCE"
 ];
 
+// Proverene srpske varijante vezane za isti predmet i isti ključ za bodovanje.
+const VarijantePredmeta = {
+    "ĐEM": "ŽVALE",
+    "LAPTOP RAČUNAR": "LAPTOP",
+    "PRENOSIVI RAČUNAR": "LAPTOP",
+    "LEMILO": "LEMILICA",
+    "FOTELJA NA LJULJANJE": "LJULJAJUĆA FOTELJA",
+    "KOLEVKA": "LJULJKA",
+    "ZIPKA": "LJULJKA",
+    "NANULA": "NANULE",
+    "PEŠČANIK": "PEŠČANI SAT",
+    "PAK": "HOKEJAŠKI PAK",
+    "DŽUBA": "DŽUBE",
+    "ŠNALA": "ŠNALA ZA KOSU"
+};
+
 const BazaPodataka = {
     reci: {
         drzava: [
@@ -9142,6 +9158,38 @@ const BazaPodataka = {
             ...ZivotinjeSveta
         ],
         predmet: [
+            // Dopuna za svih 30 slova. Izvori i značenja su u PREDMETI-2026-12-18.md.
+            "ADRESAR", "AMPERMETAR", "ANEMOMETAR",
+            "BENDŽO", "BROŠURA", "BULDOŽER",
+            "VENČANICA", "VIBRAFON", "VIOLONČELO",
+            "GAJDE", "GARNIŠNA", "GRAFOSKOP",
+            "DEFIBRILATOR", "DIKTAFON", "DIRIŽABL", "DOPISNICA",
+            "ĐAČKA KLUPA", "ĐUGUM",
+            "ELEKTROENCEFALOGRAF", "ENDOSKOP", "ENGLESKI ROG",
+            "ŽRVANJ", "ŽVALE",
+            "ZASUN", "ZIHERNADLA",
+            "IZMENJIVAČ TOPLOTE", "ISPRAVLJAČ", "IBRIK",
+            "JAPANKE", "JASTUČIĆ ZA PEČAT", "JORGAN",
+            "KOMPRESOR", "KONTRABAS", "KSILOFON",
+            "LAMINATOR", "LAPTOP", "LEMILICA",
+            "LJULJAJUĆA FOTELJA", "LJULJKA",
+            "MANDOLINA", "MANOMETAR", "METRONOM",
+            "NANULE", "NOĆNI ORMARIĆ",
+            "NJUTNOV DISK", "NJUTNOVO KLATNO",
+            "OKARINA", "ORGULJE", "OSCILOSKOP",
+            "PERUŠKA", "PEŠČANI SAT", "PERISKOP", "PIPETA",
+            "REŠETKA", "ROLETNA",
+            "SKENER", "SONAR",
+            "TAKSIMETAR", "TEODOLIT", "TEPSIJA",
+            "ĆEMER", "ĆEPENAK",
+            "ULAZNICA", "USNA HARMONIKA",
+            "FAGOT", "FAR",
+            "HIGROMETAR", "HOKEJAŠKI PAK",
+            "CEVNA OBUJMICA", "CEVNA SPOJNICA", "CERADA",
+            "ČESTITKA", "ČEŠAGIJA", "ČITAČ OTISAKA PRSTIJU",
+            "DŽEP", "DŽUBE",
+            "ŠABLON", "ŠEŠIR", "ŠNALA ZA KOSU", "ŠTOPERICA",
+
             "ADAPTER", "AGREGAT", "AJNCER", "AKU-BUŠILICA", "AKUMULATOR", "AKVAREL", "AKVARIJUM", "ALARM", "ALBUM", "ALKA", "ALKOMETAR", "ALTERNATOR", "ALUMINIJUMSKA FOLIJA", "AMAJLIJA", "AMFORA", "AMORTIZER", "AMPULA",
             "AMREL", "ANLASER", "ANORAK", "ANTENA", "APARAT", "APARAT ZA BRIJANJE", "APARAT ZA GAŠENJE POŽARA", "APARAT ZA KAFU", "APLIKATOR", "ASPIRATOR", "ASPIRIN", "ASURA", "AŠOV", "ATLAS", "AUTO", "AUTO-SEDIŠTE", "AUTOBUS", "AUTOMAT", "AVAN", "AVION",
             "BADEMANTIL", "BAGER", "BAKLJA", "BAKRAČ", "BALDAHIN", "BALETANKE", "BALON", "BANDAŽA", "BANDERA", "BANKOMAT",
@@ -10248,6 +10296,7 @@ const BazaPodataka = {
             ...AlijasiZivotinjaSveta
         },
         predmet: {
+            ...VarijantePredmeta,
             "MOBILNI": "TELEFON",
             "KOMPJUTER": "RAČUNAR",
             "TV": "TELEVIZOR",
@@ -10482,6 +10531,7 @@ const BazaPodataka = {
     },
 
     dozvoljeniKanonskiOblici: {
+        predmet: VarijantePredmeta,
         grad: {
             "NJUKASL": "NJUKASL NA TAJNU",
             "FRANKFURT": "FRANKFURT NA MAJNI",

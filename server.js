@@ -63,6 +63,7 @@ const DOZVOLJENI_EFEKTI_RUNDE = new Set([
 ]);
 const VREMENSKA_ZONA_IGRE = "Europe/Belgrade";
 const DNEVNI_TRAJANJE_MS = 60 * 1000;
+const DNEVNI_BONUS_MS = 3000;
 const DNEVNI_INTRO_MS = 5200;
 const DNEVNI_GRACE_MS = 10 * 1000;
 // Za javno izdanje na serveru postaviti DNEVNI_TEST_PONAVLJANJE=false.
@@ -4529,8 +4530,18 @@ function napraviDnevneZadatke(datumId, ponavljanje = 0) {
     // Svaka runda prolazi kroz svoj ceo fond pre novog mešanja.
     const dan = Date.parse(datumId + 'T00:00:00Z') / 86400000;
     const random = napraviGenerator('dnevni:kviz:' + datumId + (ponavljanje ? ':test:' + ponavljanje : ''));
-    return promesajDeterministicki([...dnevniFond.keys()], random)
-        .map(tip => dnevnoKvizPitanje(tip, dan + ponavljanje, random));
+    const tipovi = [...dnevniFond.keys()];
+    const red = promesajDeterministicki(tipovi.slice(), random);
+    // Svaki tip otvara po jedan dan u bloku. Pri prelasku u novi blok
+    // menjamo samo prva dva mesta, pa poslednje uvek ostaje predvidivo.
+    const n = tipovi.length;
+    const blok = Math.floor(dan / n);
+    const raspored = b => promesajDeterministicki(tipovi.slice(), napraviGenerator('dnevni:prva:' + b + ':' + ponavljanje));
+    const prve = raspored(blok);
+    if (prve[0] === raspored(blok - 1)[n - 1]) [prve[0], prve[1]] = [prve[1], prve[0]];
+    const i = red.indexOf(prve[dan - blok * n]);
+    [red[0], red[i]] = [red[i], red[0]];
+    return red.map(tip => dnevnoKvizPitanje(tip, dan + ponavljanje, random));
 }
 
 function proveriDnevnuGrupu(z, pitanje, odgovor, isteklo) {
@@ -4628,7 +4639,10 @@ function napraviDnevniOdgovor(stanje, dodatno = {}) {
         pocetakIgreAt: stanje.pocetakIgreAt || null,
         rokAt: stanje.rokAt || null,
         introMs: DNEVNI_INTRO_MS,
-        trajanjeMs: DNEVNI_TRAJANJE_MS,
+        trajanjeMs: DNEVNI_TRAJANJE_MS + (stanje.bonusMs || 0),
+        bonusMs: stanje.bonusMs || 0,
+        brojPotvrda: stanje.brojPotvrda || 0,
+        potvrdjeniOdgovori: stanje.potvrdjeniOdgovori || {},
         rezultat: stanje.rezultat || null,
         serverVreme: Date.now(),
         ...dodatno
@@ -4753,6 +4767,9 @@ function osigurajDnevnoStanje(igrac, sada = new Date()) {
     return {
         datumId,
         datum: stanje.datum || datum,
+        bonusMs: stanje.bonusMs || 0,
+        brojPotvrda: stanje.brojPotvrda || 0,
+        potvrdjeniOdgovori: stanje.potvrdjeniOdgovori || {},
         vremenskaZona: VREMENSKA_ZONA_IGRE,
         zadaci: Array.isArray(stanje.zadaci) && [4, dnevniFond.size].includes(stanje.zadaci.length) ? stanje.zadaci : zadaci,
         status: stanje.status || (stanje.odigrano ? "odigrano" : "dostupan"),
@@ -6836,6 +6853,55 @@ io.on('connection', (socket) => {
         }
     });
 
+    socket.on('dnevniIzazovPotvrdi', async (...args) => {
+        const podaci = vratiSocketPodatke(...args);
+        const callback = vratiSocketCallback(...args);
+        const primljeno = Date.now();
+        try {
+            let igrac = await ucitajPrijavljenogIgraca(socket);
+            const polje = podaci.treningId ? 'dnevniTrening' : 'dnevniIzazov';
+            const broj = podaci.brojPotvrda;
+            // Klijent šalje sve dosadašnje odgovore. Posle prekida veze ili dve
+            // brze potvrde dopunjava se samo deo koji još nije zaključan.
+            for (let pokusaj = 0; pokusaj < dnevniFond.size; pokusaj++) {
+                const stanje = igrac?.[polje];
+                if (!stanje || stanje.status !== 'u_toku' || stanje.datumId !== podaci.datumId
+                    || stanje.pocetakIgreAt !== podaci.pocetakIgreAt
+                    || (podaci.treningId && (!DNEVNI_TEST_PONAVLJANJE || stanje.treningId !== podaci.treningId))
+                    || stanje.zadaci.length !== dnevniFond.size || !Number.isInteger(broj)
+                    || broj < 1 || broj >= stanje.zadaci.length || primljeno < stanje.pocetakIgreAt) {
+                    return callback({ uspeh: false, kod: 'DNEVNI_POTVRDA_NEVAZECA' });
+                }
+                const od = stanje.brojPotvrda || 0;
+                const odgovor = s => ({ uspeh: true, rokAt: s.rokAt, bonusMs: s.bonusMs || 0, brojPotvrda: s.brojPotvrda });
+                if (broj <= od) return callback(odgovor(stanje));
+                if (primljeno >= stanje.rokAt) return callback({ uspeh: false, kod: 'DNEVNI_ISTEKAO' });
+
+                const novi = stanje.zadaci.slice(od, broj);
+                const potvrdjeniOdgovori = { ...stanje.potvrdjeniOdgovori };
+                for (const { kljuc } of novi) {
+                    potvrdjeniOdgovori[kljuc] = normalizujDnevneOdgovore({ [kljuc]: podaci.odgovori?.[kljuc] })[kljuc];
+                }
+                const tacnih = proveriDnevneZadatke(novi, potvrdjeniOdgovori).filter(red => red.tacno).length;
+                const bonusMs = (stanje.bonusMs || 0) + tacnih * DNEVNI_BONUS_MS;
+                const rokAt = stanje.pocetakIgreAt + DNEVNI_TRAJANJE_MS + bonusMs;
+                const sledece = { ...stanje, potvrdjeniOdgovori, brojPotvrda: broj, bonusMs, rokAt };
+                const upis = await Igrac.findOneAndUpdate({
+                    _id: igrac._id, [polje + '.status']: 'u_toku',
+                    [polje + '.pocetakIgreAt']: stanje.pocetakIgreAt,
+                    [polje + '.brojPotvrda']: stanje.brojPotvrda ?? null,
+                    ...(podaci.treningId ? { 'dnevniTrening.treningId': podaci.treningId } : {})
+                }, { $set: { [polje]: sledece } }, { returnDocument: 'after' });
+                if (upis) return callback(odgovor(sledece));
+                igrac = await Igrac.findById(igrac._id);
+            }
+            callback({ uspeh: false, kod: 'DNEVNI_POTVRDA_NEVAZECA' });
+        } catch (error) {
+            console.error('Greška pri potvrdi dnevne runde:', error);
+            callback({ uspeh: false, kod: 'GRESKA_SERVERA' });
+        }
+    });
+
     socket.on('dnevniIzazovZavrsi', async (...args) => {
         const podaci = vratiSocketPodatke(...args);
         const callback = vratiSocketCallback(...args);
@@ -6866,7 +6932,9 @@ io.on('connection', (socket) => {
             const rokAt = Number(stanje.rokAt) || 0;
             if (sada < stanje.pocetakIgreAt) return callback({ uspeh: false, kod: "DNEVNI_UVOD" });
             const prekasno = rokAt > 0 && sada > rokAt + DNEVNI_GRACE_MS;
-            const odgovori = prekasno ? {} : normalizujDnevneOdgovore(podaci && podaci.odgovori);
+            const odgovori = prekasno ? {} : {
+                ...normalizujDnevneOdgovore(podaci.odgovori), ...stanje.potvrdjeniOdgovori
+            };
 
             const provera = proveriDnevneZadatke(stanje.zadaci || [], odgovori, prekasno);
             const ukupnoTacnih = provera.filter(stavka => stavka.tacno).length;

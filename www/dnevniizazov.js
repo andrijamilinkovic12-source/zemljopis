@@ -124,7 +124,7 @@ const DnevniIzazovManager = {
         return Date.now() + this.serverOffsetMs;
     },
 
-    pozoviServer: function(dogadjaj, podaci = {}) {
+    pozoviServer: function(dogadjaj, podaci = {}, timeoutMs = 12000) {
         return new Promise((resolve, reject) => {
             if (!this.serverDostupan()) {
                 reject(new Error('SERVER_NEDOSTUPAN'));
@@ -132,7 +132,7 @@ const DnevniIzazovManager = {
             }
 
             const poslatoAt = Date.now();
-            Game.socket.timeout(12000).emit(dogadjaj, podaci, (greska, odgovor) => {
+            Game.socket.timeout(timeoutMs).emit(dogadjaj, podaci, (greska, odgovor) => {
                 if (greska) {
                     reject(greska);
                     return;
@@ -167,6 +167,8 @@ const DnevniIzazovManager = {
         this.ponavljanjeDozvoljeno = Boolean(odgovor.ponavljanjeDozvoljeno);
         this.dnevniPodaci = {
             treningId: odgovor.treningId || null,
+            brojPotvrda: odgovor.brojPotvrda || 0,
+            potvrdjeniOdgovori: odgovor.potvrdjeniOdgovori || {},
             datum: odgovor.datum,
             datumId: odgovor.datumId,
             vremenskaZona: odgovor.vremenskaZona || 'Europe/Belgrade',
@@ -270,7 +272,9 @@ const DnevniIzazovManager = {
         const nagrada = overlay.querySelector('.room-item:last-child small');
         if (nagrada) nagrada.textContent = this.formatirajTekst(trening ? 'TRENING' : '100 DUKATA');
         const opis = overlay.querySelector('.room-copy');
-        if (opis) opis.textContent = this.formatirajTekst(trening ? 'VEŽBAJ • BEZ OGRANIČENJA' : 'BRZO • TAČNO • JEDNOM DNEVNO');
+        if (opis) opis.textContent = this.formatirajTekst(this.brojZadataka() === 7
+            ? '+3 s ZA TAČNU RUNDU • OSIM POSLEDNJE'
+            : trening ? 'VEŽBAJ • BEZ OGRANIČENJA' : 'BRZO • TAČNO • JEDNOM DNEVNO');
         if (oznaka) {
             const broj = this.brojZadataka();
             const oblik = broj === 1 ? 'RUNDA' : broj < 5 ? 'RUNDE' : 'RUNDI';
@@ -330,26 +334,35 @@ const DnevniIzazovManager = {
         const trening = !!this.dnevniPodaci.treningId;
         const opis = document.querySelector('#dnevni-izazov-screen .dnevni-opis');
         if (opis) {
-            opis.innerHTML = trening ? 'Trening • Bez dodatnih nagrada' :
-                'Do <b>100 dukata</b> po rundi i još <b>200</b> za svih sedam bez greške!';
+            opis.innerHTML = (trening ? 'Trening • Bez dodatnih nagrada' :
+                'Do <b>100 dukata</b> po rundi i <b>200</b> za 7/7.') +
+                (this.brojZadataka() === 7 ? ' <b>+3 s</b> za rundu bez greške (1–6).' : '');
             this.primeniPismoNaElement(opis);
         }
-        this.odgovori = {};
-        this.indeks = 0;
+        this.potvrdaUToku = null;
+        this.odgovori = { ...this.dnevniPodaci.potvrdjeniOdgovori };
+        this.indeks = this.dnevniPodaci.brojPotvrda || 0;
+        const bonus = document.getElementById('dnevni-bonus-vreme');
+        if (bonus) bonus.textContent = '';
         let pocetakPitanja;
-        this.kljucPokusaja = this.dnevniPodaci.treningId || this.dnevniPodaci.datumId + ':' + this.rokAt;
+        this.kljucPokusaja = this.dnevniPodaci.treningId || this.dnevniPodaci.datumId + ':' + this.pocetakIgreAt;
         try {
             const sacuvano = JSON.parse(sessionStorage.getItem('dnevni-odgovori'));
             if (sacuvano?.kljuc === this.kljucPokusaja && this.dnevniPodaci.zadaci[sacuvano.indeks]
-                && sacuvano.odgovori && typeof sacuvano.odgovori === 'object') {
+                && sacuvano.indeks >= this.indeks && sacuvano.odgovori && typeof sacuvano.odgovori === 'object') {
                 this.indeks = sacuvano.indeks;
-                this.odgovori = sacuvano.odgovori;
+                this.odgovori = { ...sacuvano.odgovori, ...this.odgovori };
                 pocetakPitanja = sacuvano.pocetakPitanja;
             }
         } catch { /* Igra radi i bez lokalnog čuvanja. */ }
         this.prikaziPitanje(pocetakPitanja);
-        this.preostaloVreme = Math.min(60, Math.max(0, Math.ceil((this.rokAt - this.sadaServer()) / 1000)));
+        this.preostaloVreme = this.preostaloSekundi();
         this.azurirajTajmerUI();
+    },
+
+    preostaloSekundi: function() {
+        const sada = Math.max(this.pocetakIgreAt || 0, this.sadaServer());
+        return Math.max(0, Math.ceil((this.rokAt - sada) / 1000));
     },
 
     sacuvajUnos: function(tekst) {
@@ -359,13 +372,17 @@ const DnevniIzazovManager = {
         }
         const z = this.dnevniPodaci.zadaci[this.indeks];
         this.odgovori[z.kljuc || z.kategorija] = Array.isArray(tekst) ? [...tekst] : tekst;
+        this.sacuvajPokusaj();
+        this.azurirajDugmePotvrde();
+    },
+
+    sacuvajPokusaj: function() {
         try {
             sessionStorage.setItem('dnevni-odgovori', JSON.stringify({
                 kljuc: this.kljucPokusaja, indeks: this.indeks, odgovori: this.odgovori,
                 pocetakPitanja: this.pocetakPitanja
             }));
         } catch { /* Server i dalje dobija odgovore na kraju. */ }
-        this.azurirajDugmePotvrde();
     },
 
     prikaziPitanje: function(prethodniPocetak) {
@@ -604,20 +621,11 @@ const DnevniIzazovManager = {
         clearInterval(this.tajmerInterval);
 
         const azuriraj = () => {
-            const preostaloMs = this.rokAt - this.sadaServer();
-            this.preostaloVreme = Math.min(60, Math.max(0, Math.ceil(preostaloMs / 1000)));
+            this.preostaloVreme = this.preostaloSekundi();
             this.azurirajTajmerUI();
             this.osveziTragove();
 
-            if (preostaloMs <= 0) {
-                clearInterval(this.tajmerInterval);
-                if (this.izazovUToku && !this.zavrsavanjeUToku) {
-                    if (typeof KeyboardManager !== 'undefined') {
-                        KeyboardManager.hideKeyboard();
-                    }
-                    this.zavrsiIzazov();
-                }
-            }
+            if (!this.preostaloVreme) this.proveriIstekVremena();
         };
 
         this.tajmerInterval = setInterval(azuriraj, 500);
@@ -628,6 +636,7 @@ const DnevniIzazovManager = {
         if (
             this.izazovUToku
             && !this.zavrsavanjeUToku
+            && !this.potvrdaUToku
             && this.rokAt
             && this.sadaServer() >= this.rokAt
         ) {
@@ -671,15 +680,45 @@ const DnevniIzazovManager = {
     potvrdiUnos: function(preskoci) {
         if (!this.izazovUToku || this.zavrsavanjeUToku) return;
         if (this.sadaServer() < this.pocetakIgreAt) return;
-        if (this.sadaServer() >= this.rokAt) return this.zavrsiIzazov();
+        if (this.sadaServer() >= this.rokAt) return this.proveriIstekVremena();
         if (!preskoci && document.getElementById('dnevni-potvrdi-unos').disabled) return;
         if (preskoci) this.sacuvajUnos('');
         if (this.indeks + 1 === this.brojZadataka()) return this.zavrsiIzazov();
         const tastaturaOtvorena = document.body.classList.contains('keyboard-open');
         KeyboardManager.hideKeyboard();
         this.indeks++;
+        if (this.brojZadataka() === 7) this.potvrdiDnevnuRundu();
         this.prikaziPitanje();
+        this.sacuvajPokusaj();
         if (tastaturaOtvorena) document.querySelector('#dnevni-izazov-polja input')?.click();
+    },
+
+    potvrdiDnevnuRundu: function() {
+        const pokusaj = this.dnevniPodaci;
+        const zahtev = this.pozoviServer('dnevniIzazovPotvrdi', {
+            datumId: pokusaj.datumId, treningId: pokusaj.treningId,
+            pocetakIgreAt: this.pocetakIgreAt, brojPotvrda: this.indeks,
+            odgovori: { ...this.odgovori }
+        }, 2500).then(odgovor => {
+            if (pokusaj !== this.dnevniPodaci || !odgovor.uspeh || odgovor.rokAt <= this.rokAt) return;
+            const dodatak = (odgovor.rokAt - this.rokAt) / 1000;
+            pokusaj.rokAt = this.rokAt = odgovor.rokAt;
+            this.preostaloVreme = this.preostaloSekundi();
+            this.azurirajTajmerUI();
+            const bonus = document.getElementById('dnevni-bonus-vreme');
+            if (bonus) {
+                bonus.textContent = this.formatirajTekst('+' + dodatak + ' s');
+                clearTimeout(this.bonusTajmer);
+                this.bonusTajmer = setTimeout(() => { bonus.textContent = ''; }, 1700);
+            }
+        }).catch(() => {
+            // Sledeća potvrda šalje i prethodne odgovore. Rok određuje samo server.
+        }).finally(() => {
+            if (this.potvrdaUToku !== zahtev) return;
+            this.potvrdaUToku = null;
+            this.proveriIstekVremena();
+        });
+        this.potvrdaUToku = zahtev;
     },
 
     zakljucajPolja: function() {
@@ -732,6 +771,7 @@ const DnevniIzazovManager = {
         }
 
         try {
+            if (this.potvrdaUToku) await this.potvrdaUToku;
             const odgovor = await this.pozoviServer('dnevniIzazovZavrsi', {
                 datumId: this.dnevniPodaci.datumId,
                 treningId: this.dnevniPodaci.treningId,

@@ -196,7 +196,10 @@ try {
     const presek = await listaPoslePreseka;
 
     proveri(
-        presek.sezona.every(nivo => nivo.length === 0),
+        presek.sezona[0].length === profili.length &&
+        profili.every(profil => presek.sezona[0].some(igrac =>
+            igrac.ime === profil.nadimak && igrac.pojmovi === 0)) &&
+        presek.sezona.slice(1).every(nivo => nivo.length === 0),
         `Sezonski poeni nisu resetovani: ${JSON.stringify(presek.sezona)}`
     );
     proveri(presek.svaVremena[0].ime === profili[0].nadimak, "Lista svih vremena nije sačuvala rezultate.");

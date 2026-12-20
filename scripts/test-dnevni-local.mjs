@@ -37,6 +37,8 @@ assert.deepEqual(prviZadaci, drugiZadaci);
 assert.equal(prviZadaci.length, 7);
 const fond = new Set();
 const tipovi = new Set();
+let poslednjaPrva;
+let otvaranja = new Set();
 assert.notDeepEqual(prviZadaci, dnevni.napraviDnevneZadatke('2026-07-03'));
 
 for (
@@ -46,6 +48,11 @@ for (
 ) {
     const testDatum = datum.toISOString().slice(0, 10);
     const mesoviti = dnevni.napraviDnevneZadatke(testDatum);
+    assert.notEqual(mesoviti[0].tip, poslednjaPrva, testDatum);
+    poslednjaPrva = mesoviti[0].tip;
+    if (datum.getTime() / 86400000 % 7 === 0) otvaranja = new Set();
+    assert.ok(!otvaranja.has(poslednjaPrva), testDatum);
+    otvaranja.add(poslednjaPrva);
     assert.equal(mesoviti.length, 7);
     assert.equal(new Set(mesoviti.map(z => z.kljuc)).size, 7);
     assert.equal(new Set(mesoviti.map(z => z.tip)).size, 7);

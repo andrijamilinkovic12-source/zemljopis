@@ -13,3 +13,16 @@ package-lock.json
 
 # Ignoriši fajl sa tajnim lozinkama (OBAVEZNO!)
 .env
+
+
+# Android signing material and local test output
+/Zemljopis
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.aab
+keystore.properties
+signing.properties
+/tmp/
+android/local.properties

@@ -1,0 +1,10 @@
+{
+  "appId": "com.zemljopis.app",
+  "appName": "Zemljopis",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": {
+      "hidden": true
+    }
+  }
+}

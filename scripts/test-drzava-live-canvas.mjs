@@ -42,7 +42,7 @@ runInNewContext(readFileSync(new URL('../www/drzava-live-canvas.js', import.meta
 });
 
 assert.equal(await window.DrzavaLiveCanvas.prefetch(), true);
-assert.equal(imageCount, 13, 'the hull, rotor and eleven smaller PNGs should load');
+assert.equal(imageCount, 12, 'load the hull, rotor and ten active PNGs without the unused compass needle');
 assert.equal(window.DrzavaLiveCanvas.show(screen), true);
 await Promise.resolve();
 assert.equal(canvas.hidden, false);

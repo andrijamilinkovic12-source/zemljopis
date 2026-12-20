@@ -252,7 +252,7 @@ const SobaPrijateljaManager = {
                 Game.socket.emit('traziOsvezenjePrijatelja');
 
                 if (prihvaceno) {
-                    UIManager.prikaziObavestenje("Uspešno", `Prihvatio si zahtev od <b data-zadrzi-izvorno-pismo="true">${zahtev.ime}</b>! On je sada na tvojoj listi.`, null, "U redu");
+                    UIManager.prikaziObavestenje("Uspešno", `Prihvatio si zahtev od <b data-zadrzi-izvorno-pismo="true">${zahtev.ime}</b>! On je sada na tvojoj listi.`, null, "U redu", "potvrda");
                 }
             }
         );

@@ -26,6 +26,9 @@
     let canvasFailed = false;
     let previousTheme;
     let previousState;
+    let suspended = false;
+    let runningScene = null;
+    let lastFit;
 
     // The new strips each include 32 source pixels of overlap. Keep the
     // animated scene centred and project its edges with the very same scale.
@@ -37,6 +40,9 @@
         const theme = frame.dataset.tema;
         const w = frame.clientWidth, h = frame.clientHeight;
         if (!w || !h || !frame.classList.contains('theme-live-png-enabled')) return;
+        const key = theme + '/' + w + '/' + h;
+        if (lastFit === key) return;
+        lastFit = key;
         const compact = theme === 'predmet' || theme === 'zivotinja';
         const ratio = compact ? 1051 / 1497 : 941 / 1672;
         const [depth, sourceWidth] = extensions[theme];
@@ -61,29 +67,15 @@
         frame.classList.toggle('theme-live-png-ready', themes.has(theme));
         frame.classList.toggle('theme-live-png-enabled', active);
         if (active) fitScene();
-        if (theme === 'drzava' && !canvasFailed && !reducedMotion.matches && !document.hidden) {
+        if (!active && theme === 'drzava' && !canvasFailed && !reducedMotion.matches && !document.hidden && !suspended) {
             window.DrzavaLiveCanvas?.prefetch?.();
         }
-        const animate = active && !document.hidden && !reducedMotion.matches;
-        for (const [id, scene] of Object.entries(clayScenes)) {
-            if (!animate || id !== theme) scene?.hide();
-        }
-        if (animate && Object.hasOwn(clayScenes, theme)) {
-            window.DrzavaLiveCanvas?.hide();
-            image.hidden = true;
-            image.removeAttribute('src');
-            image.remove();
-            clayScenes[theme]?.show(frame);
-            return;
-        }
-        if (animate) {
-            if (theme === 'drzava' && !canvasFailed && window.DrzavaLiveCanvas?.show(frame)) {
-                image.hidden = true;
-                image.removeAttribute('src');
-                image.remove();
-                return;
-            }
-            window.DrzavaLiveCanvas?.hide();
+        const animate = active && !document.hidden && !suspended && !reducedMotion.matches;
+        const next = animate && (theme === 'drzava' ? !canvasFailed && window.DrzavaLiveCanvas : clayScenes[theme]);
+        if (runningScene && runningScene !== next) runningScene.hide();
+        runningScene = next || null;
+        const fallback = animate && theme === 'drzava' && (!next || !next.show(frame));
+        if (animate && (theme === 'biljka' || fallback)) {
             if (image.parentElement !== frame) frame.appendChild(image);
             const source = theme === 'drzava'
                 ? 'assets/theme-live-v3/drzava-live.png?v=13'
@@ -92,12 +84,12 @@
                 image.hidden = true;
                 image.src = source;
             }
-        } else {
-            window.DrzavaLiveCanvas?.hide();
+        } else if (image.isConnected) {
             image.hidden = true;
             image.removeAttribute('src');
             image.remove();
         }
+        if (next && theme !== 'drzava') next.show(frame);
     };
 
     // A small independent surface also covers the static and APNG fallbacks.
@@ -107,7 +99,7 @@
         const theme=frame.dataset.tema;
         // Promene klase tokom ulaska u sobu ne menjaju pozadinu.
         const active = themes.has(theme) && screens.some(s => s.classList.contains('active'));
-        const state = [theme, active, document.hidden, reducedMotion.matches, canvasFailed].join(':');
+        const state = [theme, active, document.hidden, suspended, reducedMotion.matches, canvasFailed].join(':');
         if (state === previousState) return;
         previousState = state;
         syncScene(theme, active);
@@ -137,6 +129,8 @@
     screens.forEach((screen) => observer.observe(screen, { attributes: true, attributeFilter: ['class'] }));
     observer.observe(frame, { attributes: true, attributeFilter: ['data-tema'] });
     document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', () => { suspended = true; sync(); });
+    window.addEventListener('pageshow', () => { suspended = false; sync(); });
     if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', sync);
     else reducedMotion.addListener(sync);
     sync();

@@ -197,10 +197,19 @@ const TopListaManager = {
         const podaci = this.podaci[this.aktivnaIgra];
         if (!podaci || podaci.ucitavanje || podaci.greska) {
             document.getElementById('toplista-moj-plasman').hidden = true;
-            kontejner.innerHTML = '<div class="toplista-empty"></div>';
-            kontejner.firstChild.textContent = podaci?.greska
-                ? 'Lista nije dostupna. Dodirni naziv igre da pokušaš ponovo.'
+            kontejner.innerHTML = '<div class="toplista-empty"><p role="status"></p></div>';
+            const panel = kontejner.firstElementChild;
+            panel.firstElementChild.textContent = podaci?.greska
+                ? 'Lista trenutno nije dostupna.'
                 : 'Učitavanje liste…';
+            if (podaci?.greska) {
+                const ponovi = document.createElement('button');
+                ponovi.type = 'button';
+                ponovi.className = 'menu-btn toplista-ponovi';
+                ponovi.textContent = 'Pokušaj ponovo';
+                ponovi.addEventListener('click', () => this.promeniIgru(this.aktivnaIgra));
+                panel.append(ponovi);
+            }
             return;
         }
         const polje = { nedeljni: 'nedeljniPoeni', mesecni: 'mesecniPoeni', svaVremena: 'svaVremenaPoeni' }[this.aktivnaKategorija];

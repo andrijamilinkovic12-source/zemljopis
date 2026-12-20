@@ -63,7 +63,10 @@ const KeyboardManager = {
         else if (key === '{enter}') this.handleEnter();
         else if (key === '{backspace}') this.handleBackspace();
         else this.handleKeyPress(key === '{space}' ? ' ' : key);
-        if (vibriraj) this.vibracijaTastera();
+        if (vibriraj) {
+            this.vibracijaTastera();
+            window.Zvuci?.pusti('taster');
+        }
     },
 
     vibracijaTastera: function() {
@@ -133,9 +136,11 @@ const KeyboardManager = {
     },
 
     scrollInputIntoView: function(input) {
-        setTimeout(() => {
+        clearTimeout(this.pomeranjePolja);
+        this.pomeranjePolja = setTimeout(() => {
+            if (document.hidden || !input || this.activeInput !== input || !input.isConnected) return;
             const container = this.getInputScrollContainer(input);
-            if (!container || !input || this.activeInput !== input || !input.isConnected) return;
+            if (!container) return;
 
             const inputRect = input.getBoundingClientRect();
             const group = input.closest('.input-group, .kviz-challenge-card');
@@ -340,13 +345,16 @@ const KeyboardManager = {
         document.body.classList.toggle('kviz-keyboard-open', Boolean(this.activeInput?.closest('#zemljopis-kviz-screen')));
         
         this.rezervisiVisinu(kb);
+        clearTimeout(this.posleOtvaranja);
         if (this.activeInput) {
-            setTimeout(() => this.scrollInputIntoView(this.activeInput), 80);
-            setTimeout(() => this.scrollInputIntoView(this.activeInput), 320);
+            this.scrollInputIntoView(this.activeInput);
+            this.posleOtvaranja = setTimeout(() => this.scrollInputIntoView(this.activeInput), 320);
         }
     },
 
     hideKeyboard: function() {
+        clearTimeout(this.pomeranjePolja);
+        clearTimeout(this.posleOtvaranja);
         const kb = document.getElementById('custom-keyboard');
         if (kb) kb.classList.remove('active');
         document.body.classList.remove('keyboard-open');

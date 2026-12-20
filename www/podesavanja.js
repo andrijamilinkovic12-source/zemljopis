@@ -12,6 +12,8 @@ const PodesavanjaManager = {
         playerId: null,
         profilZavrsen: false,
         zvuk: true,
+        nivoMuzike: 2,
+        nivoEfekata: 2,
         haptika: true,
         jacinaHaptike: 'srednja',
         tema: "drzava",
@@ -30,6 +32,8 @@ const PodesavanjaManager = {
             playerId: null,
             profilZavrsen: false,
             zvuk: true,
+            nivoMuzike: 2,
+            nivoEfekata: 2,
             haptika: true,
             jacinaHaptike: 'srednja',
             tema: "drzava",
@@ -121,7 +125,9 @@ const PodesavanjaManager = {
         const sacuvano = localStorage.getItem('zemljopis_postavke');
         if (sacuvano) {
             try {
-                this.postavke = { ...this.postavke, ...JSON.parse(sacuvano) };
+                const podaci = JSON.parse(sacuvano);
+                this.postavke = { ...this.postavke, ...podaci };
+                this.ucitajNivoeZvuka(podaci);
             } catch (error) {
                 console.warn("Sačuvane postavke profila nisu ispravne.", error);
             }
@@ -161,16 +167,12 @@ const PodesavanjaManager = {
         this.azurirajAvatarPreview();
 
         // Pokušaj puštanja muzike ako je uključena; browser/WebView može da traži interakciju.
-        if (this.postavke.zvuk) this.osluskujPokretanjeMuzike();
+        if (this.postavke.nivoMuzike) this.osluskujPokretanjeMuzike();
         this.upravljajMuzikom().then((pokrenuta) => {
             if (pokrenuta) this.ukloniOsluskivanjeMuzike();
         });
 
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && this.postavke.zvuk) {
-                this.upravljajMuzikom();
-            }
-        });
+        document.addEventListener('visibilitychange', () => this.upravljajMuzikom());
 
         if (typeof Game !== "undefined" && Game.socket && Game.socket.connected) {
             Game.prijaviSacuvanProfil();
@@ -182,7 +184,7 @@ const PodesavanjaManager = {
         if (this.muzikaInterakcijaHandler) return;
 
         this.muzikaInterakcijaHandler = () => {
-            if (!this.postavke.zvuk) {
+            if (!this.postavke.nivoMuzike) {
                 this.ukloniOsluskivanjeMuzike();
                 return;
             }
@@ -206,83 +208,107 @@ const PodesavanjaManager = {
         this.muzikaInterakcijaHandler = null;
     },
 
-    upravljajMuzikom: function() {
-        if (!this.postavke.zvuk && !this.audio1) return Promise.resolve(false);
-        // Rezervni plejer pripremamo tek kada muzika zaista krene.
-        if (!this.audio1) {
-            this.audio1 = document.getElementById('bg-music');
-            if (!this.audio1) return Promise.resolve(false);
-
-            // Pronalazimo putanju do pesme i pravimo drugog plejera (klona)
-            let izvor = this.audio1.querySelector('source') ? this.audio1.querySelector('source').src : this.audio1.src;
-            this.audio2 = new Audio();
-            this.audio2.preload = 'none';
-            this.audio2.src = izvor;
-            this.audio1.addEventListener('playing', () => {
-                this.audio2.preload = 'auto';
-            }, { once: true });
-
-            const vremePreklapanja = 2; // 2 sekunde pred kraj počinje prelaz
-            const maxJacina = 0.3;      // Maksimalna jačina tvoje zen muzike
-
-            // Magija preklapanja (Crossfade)
-            const proveriKraj = (trenutni, sledeci) => {
-                // Ako je pesma pri kraju i sledeća je pauzirana
-                if (trenutni.duration && trenutni.currentTime >= trenutni.duration - vremePreklapanja && sledeci.paused) {
-                    if (this.postavke.zvuk) {
-                        sledeci.currentTime = 0; 
-                        sledeci.volume = 0; // Kreće utišano
-                        sledeci.play().catch(e => console.log(e));
-
-                        // Postepeno preklapanje (traje 1 sekundu)
-                        let koraci = 20;
-                        let intervalVreme = 1000 / koraci; // 50ms po koraku
-                        let step = maxJacina / koraci;
-
-                        let fadeInterval = setInterval(() => {
-                            if (trenutni.volume - step >= 0) trenutni.volume -= step; // Stišaj staru
-                            if (sledeci.volume + step <= maxJacina) sledeci.volume += step; // Pojačaj novu
-
-                            koraci--;
-                            if (koraci <= 0) {
-                                clearInterval(fadeInterval);
-                                trenutni.pause(); // Gasi staru potpuno
-                                trenutni.volume = maxJacina; // Resetuj za sledeći krug
-                                sledeci.volume = maxJacina;
-                                this.aktivniAudio = this.aktivniAudio === 1 ? 2 : 1; // Promeni glavnog plejera
-                            }
-                        }, intervalVreme);
-                    }
-                }
-            };
-
-            // Osluškujemo napredak pesme stalno dok svira
-            this.audio1.addEventListener('timeupdate', () => { if (this.aktivniAudio === 1) proveriKraj(this.audio1, this.audio2); });
-            this.audio2.addEventListener('timeupdate', () => { if (this.aktivniAudio === 2) proveriKraj(this.audio2, this.audio1); });
+    ucitajNivoeZvuka(podaci) {
+        // Stari profili imaju samo zajednički prekidač.
+        const p = this.postavke;
+        for (const kljuc of ['nivoMuzike', 'nivoEfekata']) {
+            const n = podaci[kljuc];
+            p[kljuc] = podaci.zvuk === false ? 0 : [0, 1, 2, 3].includes(n) ? n : 2;
         }
+        p.zvuk = Boolean(p.nivoMuzike || p.nivoEfekata);
+    },
 
-        // Standardna kontrola on/off na dugme
-        let aktuelniPlej = this.aktivniAudio === 1 ? this.audio1 : this.audio2;
-        let pauzirani = this.aktivniAudio === 1 ? this.audio2 : this.audio1;
+    jacinaMuzike() {
+        return [0, .14, .30, .48][this.postavke.nivoMuzike] * (this.faktorMuzike ?? 1);
+    },
 
-        if (this.postavke.zvuk) {
-            if (aktuelniPlej.paused) {
-                aktuelniPlej.volume = 0.3;
-                return aktuelniPlej.play()
-                    .then(() => true)
-                    .catch(e => {
-                        console.log("Čekam interakciju za muziku...", e);
-                        this.osluskujPokretanjeMuzike();
-                        return false;
-                    });
+    osveziJacinuMuzike() {
+        if (!this.audio1 || !this.audio2) return;
+        const jacina = this.jacinaMuzike();
+        const udeo = this.udeoSledece ?? 0;
+        const prvi = this.aktivniAudio === 1 ? 1 - udeo : udeo;
+        this.audio1.volume = jacina * prvi;
+        this.audio2.volume = jacina * (1 - prvi);
+    },
+
+    stisajZaPobedu(odlaganje = 0) {
+        if (!this.postavke.nivoMuzike || document.hidden) return;
+        clearInterval(this.stisavanje);
+        let korak = -Math.round(odlaganje * 20);
+        const pocetak = this.faktorMuzike ?? 1;
+        this.stisavanje = setInterval(() => {
+            korak++;
+            if (korak <= 0) return;
+            if (korak <= 4) this.faktorMuzike = pocetak + (.35 - pocetak) * korak / 4;
+            else if (korak > 20) this.faktorMuzike = .35 + .65 * (korak - 20) / 12;
+            if (korak >= 32) {
+                clearInterval(this.stisavanje);
+                this.faktorMuzike = 1;
             }
-            return Promise.resolve(true);
-        } else {
-            aktuelniPlej.pause();
-            pauzirani.pause();
+            this.osveziJacinuMuzike();
+        }, 50);
+    },
+
+    upravljajMuzikom() {
+        this.primenjenZvuk = [this.postavke.nivoMuzike, this.postavke.nivoEfekata].join('/');
+        if (!this.postavke.nivoEfekata || document.hidden) window.Zvuci?.utisaj();
+        if (!this.postavke.nivoMuzike || document.hidden) {
+            clearInterval(this.prelazMuzike);
+            clearInterval(this.stisavanje);
+            this.prelazMuzike = null;
+            this.udeoSledece = 0;
+            this.faktorMuzike = 1;
+            this.audio1?.pause();
+            this.audio2?.pause();
             this.ukloniOsluskivanjeMuzike();
             return Promise.resolve(false);
         }
+        if (!this.audio1) {
+            this.audio1 = document.getElementById('bg-music');
+            if (!this.audio1) return Promise.resolve(false);
+            this.audio2 = new Audio();
+            this.audio2.preload = 'none';
+            this.audio2.src = this.audio1.querySelector('source')?.src || this.audio1.src;
+            this.audio1.addEventListener('playing', () => { this.audio2.preload = 'auto'; }, { once: true });
+
+            const pripremiPrelaz = (broj, trenutni, sledeci) => {
+                trenutni.addEventListener('timeupdate', () => {
+                    if (this.aktivniAudio !== broj || this.prelazMuzike || trenutni.paused ||
+                        !trenutni.duration || trenutni.currentTime < trenutni.duration - 2 ||
+                        !sledeci.paused || !this.postavke.nivoMuzike || document.hidden) return;
+                    sledeci.currentTime = 0;
+                    sledeci.volume = 0;
+                    let korak = 0;
+                    const prelaz = this.prelazMuzike = setInterval(() => {
+                        this.udeoSledece = ++korak / 20;
+                        if (korak === 20) {
+                            clearInterval(prelaz);
+                            this.prelazMuzike = null;
+                            trenutni.pause();
+                            this.aktivniAudio = broj === 1 ? 2 : 1;
+                            this.udeoSledece = 0;
+                        }
+                        this.osveziJacinuMuzike();
+                    }, 50);
+                    sledeci.play().catch(() => {
+                        if (this.prelazMuzike !== prelaz) return;
+                        clearInterval(prelaz);
+                        this.prelazMuzike = null;
+                        this.udeoSledece = 0;
+                        this.osveziJacinuMuzike();
+                    });
+                });
+            };
+            pripremiPrelaz(1, this.audio1, this.audio2);
+            pripremiPrelaz(2, this.audio2, this.audio1);
+        }
+        this.osveziJacinuMuzike();
+        const plejer = this.aktivniAudio === 1 ? this.audio1 : this.audio2;
+        if (!plejer.paused) return Promise.resolve(true);
+        return plejer.play().then(() => true).catch(() => {
+            if (this.postavke.nivoMuzike && !document.hidden) this.osluskujPokretanjeMuzike();
+            return false;
+        });
     },
 
     generisiProfilKljuc: function() {
@@ -721,12 +747,13 @@ const PodesavanjaManager = {
         sadrzaj.scrollTo({
             left: ciljnaStranica * sadrzaj.clientWidth,
             top: 0,
-            behavior: animiraj ? 'smooth' : 'auto'
+            behavior: animiraj && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant'
         });
         this.azurirajIndikatorStranicePodesavanja(ciljnaStranica);
     },
 
     azurirajIndikatorStranicePodesavanja: function(stranica) {
+        if (stranica === 1 && document.querySelector('#postavke-avatar-picker.active')) this.zatvoriAvatarPicker();
         document.querySelectorAll('[data-settings-page-dot]').forEach((dugme, indeks) => {
             const aktivno = indeks === stranica;
             dugme.classList.toggle('active', aktivno);
@@ -777,7 +804,7 @@ const PodesavanjaManager = {
             inputPolje.style.borderColor = "#38ef7d";
             setTimeout(() => inputPolje.style.borderColor = "rgba(255, 255, 255, 0.1)", 1500);
 
-            UIManager.prikaziObavestenje("Uspešno", "Tvoj nadimak je promenjen i rezervisan.", null, "U redu");
+            UIManager.prikaziObavestenje("Uspešno", "Tvoj nadimak je promenjen i rezervisan.", null, "U redu", "potvrda");
         });
     },
 
@@ -941,12 +968,14 @@ const PodesavanjaManager = {
         const picker = document.getElementById('postavke-avatar-picker');
         if (picker) {
             const otvoren = picker.classList.toggle('active');
+            document.getElementById('postavke-avatar-preview')?.setAttribute('aria-expanded', String(otvoren));
             if (otvoren) this.renderujAvatare('postavke-avatar-lista');
             picker.setAttribute('aria-hidden', otvoren ? 'false' : 'true');
         }
     },
 
     zatvoriAvatarPicker: function() {
+        document.getElementById('postavke-avatar-preview')?.setAttribute('aria-expanded', 'false');
         const picker = document.getElementById('postavke-avatar-picker');
         if (picker) {
             picker.classList.remove('active');
@@ -1039,14 +1068,7 @@ const PodesavanjaManager = {
             if (googlePovezan) {
                 profilInfoOpis.innerText = "Google profil čuva napredak preko naloga.";
             } else if (profilSpreman) {
-                profilInfoOpis.replaceChildren();
-                const nadimak = document.createElement('span');
-                nadimak.setAttribute('data-zadrzi-izvorno-pismo', 'true');
-                nadimak.textContent = this.postavke.nadimak;
-                profilInfoOpis.append(
-                    nadimak,
-                    document.createTextNode(' igra kao gost. Ime, avatar i napredak ostaju vezani za ovaj gost profil; odjava ih ne briše.')
-                );
+                profilInfoOpis.textContent = 'Odjava čuva ime, avatar i napredak.';
             } else {
                 profilInfoOpis.innerText = "Za ulazak kao gost izaberi ime i avatar na uvodnom ekranu.";
             }
@@ -1054,7 +1076,7 @@ const PodesavanjaManager = {
         if (profilGoogleInfo) {
             profilGoogleInfo.innerText = googlePovezan
                 ? "Google nalog je povezan."
-                : "Poveži Google nalog da sačuvaš napredak i vratiš ga na drugom uređaju.";
+                : "Za prenos poveži Google nalog.";
         }
         if (odjavaDugme) {
             odjavaDugme.disabled = !profilSpreman;
@@ -1394,16 +1416,14 @@ const PodesavanjaManager = {
         };
     },
 
-    toggleZvuk: function() {
-        this.postavke.zvuk = !this.postavke.zvuk;
+    promeniZvuk(kljuc) {
+        const p = this.postavke;
+        p[kljuc] = (p[kljuc] + 1) % 4;
+        p.zvuk = Boolean(p.nivoMuzike || p.nivoEfekata);
         this.snimiULokalnuMemoriju();
         this.azurirajDugmeZvuk();
-        this.upravljajMuzikom(); // Pozivamo funkciju za muziku
-        if (this.postavke.zvuk) {
-            this.osluskujPokretanjeMuzike();
-        } else {
-            this.ukloniOsluskivanjeMuzike();
-        }
+        this.upravljajMuzikom();
+        if (kljuc === 'nivoEfekata' && p.nivoEfekata) window.Zvuci?.probaj();
     },
 
     toggleHaptika: function() {
@@ -1432,15 +1452,13 @@ const PodesavanjaManager = {
 
     azurirajDugmeZvuk: function() {
         this.azurirajDugmeHaptika();
-        const btn = document.getElementById('btn-zvuk');
-        const statusTekst = document.getElementById('zvuk-status');
-
-        if (btn && statusTekst) {
-            const ukljucen = Boolean(this.postavke.zvuk);
-            btn.classList.toggle('is-on', ukljucen);
-            btn.classList.toggle('is-off', !ukljucen);
-            btn.setAttribute('aria-pressed', String(ukljucen));
-            statusTekst.innerText = this.formatirajTekst(ukljucen ? "UKLJ" : "ISKLJ");
+        for (const [id, nivo] of [['btn-muzika', this.postavke.nivoMuzike], ['btn-efekti', this.postavke.nivoEfekata]]) {
+            const dugme = document.getElementById(id);
+            if (!dugme) continue;
+            dugme.classList.toggle('is-off', !nivo);
+            dugme.classList.toggle('is-on', !!nivo);
+            const oznake = id === 'btn-muzika' ? ['ISKLJ', 'BLAGA', 'SREDNJA', 'JAKA'] : ['ISKLJ', 'BLAGI', 'SREDNJI', 'JAKI'];
+            dugme.lastElementChild.textContent = this.formatirajTekst(oznake[nivo]);
         }
     },
 
@@ -1452,7 +1470,7 @@ const PodesavanjaManager = {
             `Aplikacija će se ponovo učitati kako bi se primenila ${this.postavke.pismo === "cirilica" ? "ćirilica" : "latinica"}.`
         );
             
-        UIManager.prikaziObavestenje("Pismo promenjeno", poruka, () => location.reload(), "U redu");
+        UIManager.prikaziObavestenje("Pismo promenjeno", poruka, () => location.reload(), "U redu", "potvrda");
     },
 
     azurirajDugmePismo: function() {
@@ -1648,6 +1666,10 @@ const PodesavanjaManager = {
     },
 
     primeniPostavkeGlobalno: function() {
+        if (this.primenjenZvuk !== undefined && this.primenjenZvuk !== [this.postavke.nivoMuzike, this.postavke.nivoEfekata].join('/')) {
+            this.azurirajDugmeZvuk();
+            this.upravljajMuzikom();
+        }
         document.body.setAttribute('data-pismo', this.postavke.pismo === "cirilica" ? "cirilica" : "latinica");
         this.osveziTekstovePisma();
 

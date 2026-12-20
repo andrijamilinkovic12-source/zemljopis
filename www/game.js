@@ -1399,6 +1399,7 @@ const Game = {
             }
 
             setTimeout(() => {
+                window.Zvuci?.pusti(tacnihOveRunde > 0 ? 'poen' : 'kraj');
                 this.prikaziRezimeRunde(pregledIgraca, tacnihOveRunde);
             }, prikaziKosovoPoruku && typeof KosovoPorukaManager !== 'undefined'
                 ? KosovoPorukaManager.vremePreRezimea

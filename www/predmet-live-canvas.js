@@ -4,8 +4,7 @@
     const root = 'assets/predmet-clay/';
     const tau = 2*Math.PI;
     const canvas = document.createElement('canvas');
-    canvas.width = 1051;
-    canvas.height = 1497;
+    canvas.width = canvas.height = 1;
     canvas.className = 'theme-live-png';
     canvas.setAttribute('aria-hidden','true');
     const ctx = canvas.getContext('2d',{alpha:false});
@@ -72,28 +71,32 @@
             }
         }
         const offsets=Uint32Array.from(active), rowBytes=tw*4, shadeStride=w*h*4;
-        function paint(turn,calibrate=false) {
+        const lighting=shade.data;
+        function paint(turn,reference=null) {
             const shift=turn*tw;
             // Subpixel registration of the photographed front eases through the
             // home orientation. Lighting is indexed by screen normal, not longitude.
             const register=Math.max(0,1-Math.min(turn,1-turn)*90);
             for(let i=0;i<offsets.length;i++) {
                 const p=offsets[i], k=p*4;
-                const u=(us[p]-shift+2*tw)%tw, v=vs[p];
+                // One revolution, with half-texel padding at the seam.
+                const wrapped=us[p]-shift+2*tw;
+                const u=wrapped>=2*tw ? wrapped-2*tw : wrapped>=tw ? wrapped-tw : wrapped;
+                const v=vs[p];
                 const col=Math.floor(u), row=Math.floor(v), du=u-col, dv=v-row;
                 const a=row*rowBytes+4*col, b=col+1===tw ? row*rowBytes : a+4;
                 const wa=(1-du)*(1-dv), wb=du*(1-dv), wc=(1-du)*dv, wd=du*dv;
                 const land=(wa*surface[a+3]+wb*surface[b+3]+wc*surface[a+rowBytes+3]+wd*surface[b+rowBytes+3])/255;
                 for(let ch=0;ch<3;ch++) {
                     const value=wa*surface[a+ch]+wb*surface[b+ch]+wc*surface[a+rowBytes+ch]+wd*surface[b+rowBytes+ch]
-                        +(1-land)*shade.data[k+ch]+land*shade.data[k+shadeStride+ch]-128;
-                    if(calibrate) corrections[p*3+ch]=home.data[k+ch]-value;
-                    dst[k+ch]=value+register*corrections[p*3+ch];
+                        +(1-land)*lighting[k+ch]+land*lighting[k+shadeStride+ch]-128;
+                    if(reference) corrections[p*3+ch]=reference[k+ch]-value;
+                    dst[k+ch]=register ? value+register*corrections[p*3+ch] : value;
                 }
             }
             g.putImageData(frame,0,0);
         }
-        paint(0,true);
+        paint(0,home.data);
         return turn => {
             if (turn===0) return;
             paint(turn);
@@ -125,8 +128,21 @@
         }
     }
 
+    let fullFrame = true;
+    canvas.addEventListener('contextrestored', () => { fullFrame = true; });
     function render() {
-        ctx.drawImage(assets.room,0,0);
+        if (fullFrame) {
+            ctx.drawImage(assets.room,0,0);
+            fullFrame = false;
+        } else {
+            // Shelf, window, lamp and globe. Restore the original pixels even
+            // on the neutral poses where no sprite is drawn over them.
+            ctx.drawImage(assets.room,61,557,125,86,61,557,125,86);
+            ctx.drawImage(assets.room,38,189,191,106,38,189,191,106);
+            ctx.drawImage(assets.room,794,0,251,144,794,0,251,144);
+            ctx.drawImage(assets.room,0,872,748,625,0,872,748,625);
+            ctx.drawImage(assets.room,772,919,279,578,772,919,279,578);
+        }
         if (seconds > 0) {
             drawShelf(assets.smoke, 61,557,125,86,10,60, (seconds%10)*6);
             const snowPose = (seconds%75)*64/75;
@@ -173,7 +189,12 @@
         if(!ctx || screen===target) return;
         hide();
         screen=target;
+        fullFrame=true;
         const current=generation;
+        if (canvas.width === 1) {
+            canvas.width = 1051;
+            canvas.height = 1497;
+        }
         target.appendChild(canvas);
         load().then(ready=>{
             if(!ready || current!==generation) return;
@@ -191,7 +212,7 @@
         if (screen || !stillUnused() || (loading && pending !== loading)) return;
         loading = null;
         assets = null;
-        canvas.width = canvas.width;
+        canvas.width = canvas.height = 1;
     }
 
     window.PredmetLiveCanvas={ show, hide, release, seek};

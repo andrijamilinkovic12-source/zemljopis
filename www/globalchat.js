@@ -5,6 +5,9 @@ const GlobalChatManager = {
     introTajmer: null,
     ulazakTajmer: null,
     otvaranjeUToku: false,
+    proveraUToku: false,
+    prihvatanjeUToku: false,
+    cekaProfil: false,
     slanjeUToku: false,
     status: null,
     poruke: [],
@@ -26,7 +29,10 @@ const GlobalChatManager = {
         this.azurirajBrojacZnakova();
         this.azurirajStanjePisanja();
         document.addEventListener('visibilitychange', () => {
-            if (this.chatJeVidljiv()) this.oznaciProcitano();
+            if (this.chatJeVidljiv()) {
+                if (this.potrebanPrikaz) this.prikaziSvePoruke();
+                this.oznaciProcitano();
+            }
         });
     },
 
@@ -47,7 +53,27 @@ const GlobalChatManager = {
     },
 
     poveziSokete: function(socket) {
-        if (!socket) return;
+        if (!socket || this.socket === socket) return;
+        this.socket = socket;
+        socket.on('disconnect', () => {
+            this.cekaProfil = true;
+            this.azurirajStanjePisanja();
+        });
+        socket.on('connect', () => {
+            if (this.cekaProfil) this.azurirajStanjePisanja();
+        });
+        socket.on('podaciProfila', () => {
+            if (!this.cekaProfil) return;
+            this.cekaProfil = false;
+            this.azurirajStanjePisanja();
+            if (this.jeChatOtvoren()) {
+                socket.timeout(8000).emit('traziIstorijuChata', (greska, odgovor) => {
+                    if (greska || !odgovor?.uspeh || !this.jeChatOtvoren()) return;
+                    this.status = odgovor.status || this.status;
+                    this.azurirajStanjePisanja();
+                });
+            }
+        });
 
         socket.off('istorijaChata');
         socket.off('novaGlobalnaPoruka');
@@ -55,20 +81,29 @@ const GlobalChatManager = {
 
         socket.on('istorijaChata', (poruke) => {
             this.poruke = Array.isArray(poruke) ? poruke : [];
-            this.prikaziSvePoruke();
+            this.potrebanPrikaz = true;
+            if (this.chatJeVidljiv()) this.prikaziSvePoruke();
         });
 
         socket.on('novaGlobalnaPoruka', (poruka) => {
             if (!poruka || !poruka.id || !poruka.playerId) return;
             if (this.poruke.some(postojeca => postojeca.id === poruka.id)) return;
             this.poruke.push(poruka);
-            if (this.poruke.length > 75) this.neprocitane.delete(this.poruke.shift().id);
+            if (this.poruke.length > 75) {
+                const stara = this.poruke.shift();
+                this.neprocitane.delete(stara.id);
+                if (this.chatJeVidljiv()) {
+                    const prva = document.querySelector('#chat-messages .chat-msg');
+                    if (prva?.dataset.messageId === String(stara.id)) prva.remove();
+                } else this.potrebanPrikaz = true;
+            }
             const utisan = this.jeIgracUtisan(poruka.playerId);
             if (!utisan && poruka.playerId !== this.mojPlayerId() && !this.chatJeVidljiv()) {
                 this.neprocitane.add(poruka.id);
             }
             this.osveziBrojPoruka();
-            if (!utisan) this.prikaziPorukuUUI(poruka);
+            if (!utisan && this.chatJeVidljiv()) this.prikaziPorukuUUI(poruka);
+            else if (!utisan) this.potrebanPrikaz = true;
         });
 
         socket.on('chatStatusAzuriran', (status) => {
@@ -81,18 +116,23 @@ const GlobalChatManager = {
     },
 
     proveriIPrikazi: function() {
+        if (this.proveraUToku || this.otvaranjeUToku || this.prihvatanjeUToku) return;
         if (!Game.socket || !Game.socket.connected) {
             UIManager.prikaziObavestenje('Nema konekcije', 'Povezivanje na server je u toku, molim te sačekaj par sekundi...', null, 'Zatvori');
             return;
         }
 
+        this.proveraUToku = true;
         Game.socket.timeout(8000).emit('traziChatStatus', (greska, odgovor) => {
+            this.proveraUToku = false;
+            if (!this.mozeOtvaranje()) return;
             if (greska || !odgovor || !odgovor.uspeh) {
                 UIManager.prikaziObavestenje('Globalni čet', odgovor?.poruka || 'Sačekaj da se tvoj profil prijavi, pa pokušaj ponovo.', null, 'U redu');
                 return;
             }
 
             this.status = odgovor.status || null;
+            this.cekaProfil = false;
             this.azurirajStanjePisanja();
             if (this.status?.banovan || this.status?.umutan) {
                 UIManager.prikaziObavestenje('Globalni čet', this.status.poruka || 'Slanje poruka je trenutno onemogućeno.', null, 'U redu');
@@ -107,9 +147,22 @@ const GlobalChatManager = {
         });
     },
 
+    mozeOtvaranje: function() {
+        return document.querySelector('#main-menu.active') && !document.querySelector(
+            '.door-overlay.active, .modal-overlay.active, #player-select-overlay.active, dialog[open]'
+        );
+    },
+
     prihvatiPravila: function() {
-        if (!Game.socket || !Game.socket.connected) return;
+        if (this.prihvatanjeUToku) return;
+        if (!Game.socket?.connected) {
+            UIManager.prikaziObavestenje('Nema konekcije', 'Pokušaj ponovo kada se veza uspostavi.');
+            return;
+        }
+        this.prihvatanjeUToku = true;
         Game.socket.timeout(8000).emit('prihvatiChatPravila', (greska, odgovor) => {
+            this.prihvatanjeUToku = false;
+            if (!document.querySelector('#chat-rules-modal.active')) return;
             if (greska || !odgovor || !odgovor.uspeh) {
                 UIManager.prikaziObavestenje('Pravila četa', odgovor?.poruka || 'Pravila trenutno nije moguće sačuvati.', null, 'U redu');
                 return;
@@ -118,7 +171,7 @@ const GlobalChatManager = {
             this.azurirajStanjePisanja();
             const modal = document.getElementById('chat-rules-modal');
             if (modal) modal.classList.remove('active');
-            this.otvoriChat();
+            if (this.mozeOtvaranje()) this.otvoriChat();
         });
     },
 
@@ -129,6 +182,10 @@ const GlobalChatManager = {
         if (typeof KeyboardManager !== 'undefined') KeyboardManager.hideKeyboard();
 
         Game.socket.timeout(8000).emit('traziIstorijuChata', (greska, odgovor) => {
+            if (!this.mozeOtvaranje()) {
+                this.otvaranjeUToku = false;
+                return;
+            }
             if (!greska && odgovor?.status) {
                 this.status = odgovor.status;
                 this.azurirajStanjePisanja();
@@ -140,6 +197,7 @@ const GlobalChatManager = {
             }
             this.prikaziIntro(() => {
                 UIManager.prikaziEkran('global-chat-screen');
+                this.prikaziSvePoruke();
                 if (this.chatJeVidljiv()) this.oznaciProcitano();
                 this.pokreniBlagiUlazakUSobu();
                 this.azurirajStanjePisanja();
@@ -192,7 +250,7 @@ const GlobalChatManager = {
         if (!input || this.slanjeUToku || this.status?.banovan || this.status?.umutan) return;
 
         const tekst = input.value.trim();
-        if (!tekst || !Game.socket || !Game.socket.connected) return;
+        if (!tekst || !Game.socket?.connected || this.cekaProfil) return;
 
         this.slanjeUToku = true;
         this.azurirajStanjePisanja();
@@ -200,12 +258,12 @@ const GlobalChatManager = {
             this.slanjeUToku = false;
             this.azurirajStanjePisanja();
             if (greska || !odgovor || !odgovor.uspeh) {
-                UIManager.prikaziObavestenje('Poruka nije poslata', odgovor?.poruka || 'Pokušaj ponovo malo kasnije.', null, 'U redu');
+                if (this.chatJeVidljiv()) UIManager.prikaziObavestenje('Slanje nije potvrđeno', odgovor?.poruka || 'Proveri razgovor pre ponovnog slanja.', null, 'U redu');
                 return;
             }
-            input.value = '';
+            if (input.value.trim() === tekst) input.value = '';
             this.azurirajBrojacZnakova();
-            input.focus();
+            if (this.chatJeVidljiv() && !document.querySelector('.modal-overlay.active, dialog[open]')) input.focus();
         });
     },
 
@@ -214,7 +272,8 @@ const GlobalChatManager = {
         if (!container) return;
 
         container.setAttribute('aria-live', 'off');
-        container.replaceChildren();
+        this.potrebanPrikaz = false;
+        const fragment = document.createDocumentFragment();
         const vidljivePoruke = this.poruke.filter(poruka => !this.jeIgracUtisan(poruka.playerId));
         if (vidljivePoruke.length === 0) {
             const prazno = document.createElement('p');
@@ -222,10 +281,11 @@ const GlobalChatManager = {
             prazno.textContent = this.poruke.length
                 ? 'Sve dostupne poruke su utišane.'
                 : 'Još uvek nema poruka. Započni razgovor!';
-            container.appendChild(prazno);
+            fragment.appendChild(prazno);
         } else {
-            vidljivePoruke.forEach(poruka => this.prikaziPorukuUUI(poruka, { bezSkrola: true }));
+            vidljivePoruke.forEach(poruka => this.prikaziPorukuUUI(poruka, { fragment }));
         }
+        container.replaceChildren(fragment);
         container.setAttribute('aria-live', 'polite');
         this.skrolujDole();
     },
@@ -234,10 +294,8 @@ const GlobalChatManager = {
         const container = document.getElementById('chat-messages');
         if (!container || !poruka || this.jeIgracUtisan(poruka.playerId)) return;
 
-        const praznoStanje = container.querySelector('.global-chat-empty');
-        if (praznoStanje) praznoStanje.remove();
-
-        const pratiDno = container.scrollHeight - container.scrollTop - container.clientHeight < 44;
+        if (!opcije.fragment) container.querySelector('.global-chat-empty')?.remove();
+        const pratiDno = !opcije.fragment && container.scrollHeight - container.scrollTop - container.clientHeight < 44;
         const jeMoja = poruka.playerId === this.mojPlayerId();
         const porukaEl = document.createElement('article');
         porukaEl.className = `chat-msg ${jeMoja ? 'mojna' : 'tudja'}`;
@@ -277,8 +335,8 @@ const GlobalChatManager = {
             porukaEl.appendChild(akcije);
         }
 
-        container.appendChild(porukaEl);
-        if (!opcije.bezSkrola && (jeMoja || pratiDno)) this.skrolujDole();
+        (opcije.fragment || container).appendChild(porukaEl);
+        if (!opcije.fragment && (jeMoja || pratiDno)) this.skrolujDole();
     },
 
     napraviAkcijuPoruke: function(tekst, klasa, akcija) {
@@ -382,7 +440,14 @@ const GlobalChatManager = {
                 ? (this.status.poruka || 'Slanje poruka je trenutno onemogućeno.')
                 : 'Unesi poruku...';
         }
-        if (dugme) dugme.disabled = zakljucano;
+        if (dugme) dugme.disabled = zakljucano || this.cekaProfil;
+        const veza = document.getElementById('chat-veza');
+        if (veza) {
+            veza.hidden = !this.cekaProfil;
+            veza.textContent = !this.cekaProfil ? '' : this.socket?.connected
+                ? 'Čekamo potvrdu profila. Ako je potrebno, prijavi se ponovo.'
+                : 'Veza je prekinuta. Čekamo ponovno povezivanje…';
+        }
     },
 
     azurirajBrojacZnakova: function() {

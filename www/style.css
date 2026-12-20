@@ -32,7 +32,15 @@
     font-weight: 800;
 }
 
-:root { --font-igre: 'Poppins', 'Montserrat', sans-serif; }
+:root {
+    --font-igre: 'Poppins', 'Montserrat', sans-serif;
+    --tekst-naslov: clamp(18px, 6vw, 27px);
+    --tekst-pitanje: clamp(16px, 4.2vw, 19px);
+    --tekst-dugme: clamp(13px, 3.6vw, 16px);
+    --tekst-opis: clamp(12px, 3.4vw, 15px);
+    --tekst-oznaka: clamp(11px, 3.1vw, 13px);
+    --tekst-bedz: clamp(10px, 2.8vw, 12px);
+}
 
 /* Statički rez nema unutrašnje linije na spojevima poteza pri iscrtavanju obruba. */
 @font-face {
@@ -45,6 +53,7 @@
 :is(.page-title, .dnevni-title, .dnevni-opis, .splash-quote, .login-legal-copy,
     .login-legal-links, .profile-setup-hint, .kvartal-heading, .kvartal-info-copy) {
     --font-igre: 'Poppins', 'Montserrat Obrub', 'Montserrat', sans-serif;
+    paint-order: stroke fill;
 }
 
 /* Fontsource 5.3.1, SIL OFL u fonts/. Oba pisma koriste iste CSS težine.
@@ -849,7 +858,6 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 }
 
 .top-circle-btn:active {
-    transform: scale(0.9);
     background: rgba(255, 255, 255, 0.2);
 }
 
@@ -872,11 +880,6 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 .top-menu-icon.trophy-room-icon {
     width: 100%;
     height: 100%;
-}
-
-.top-circle-btn:active .top-menu-icon {
-    transform: scale(0.92) rotate(-5deg);
-    filter: drop-shadow(0 0 14px rgba(245, 175, 25, 0.48));
 }
 
 .rank-btn {
@@ -926,7 +929,6 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 }
 
 .rank-btn:active {
-    transform: scale(0.95);
     background: rgba(245, 175, 25, 0.3);
 }
 
@@ -1378,16 +1380,26 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 
 .toplista-empty {
     margin: auto 0;
-    padding: 1.25rem 1rem;
+    padding: clamp(10px, 2dvh, 20px) 1rem;
+    flex-shrink: 0;
     border: 1px solid rgba(205, 239, 255, 0.46);
     border-radius: 19px 24px 18px 25px / 22px 18px 24px 20px;
     background: linear-gradient(145deg, rgba(9, 44, 92, 0.84), rgba(12, 55, 108, 0.74));
     box-shadow: 5px 7px 13px rgba(1, 22, 54, 0.27), inset 1px 1px 0 rgba(255, 255, 255, 0.15);
     color: rgba(240, 245, 255, 0.85);
-    font-size: 0.78rem;
+    font-size: clamp(14px, 3.8vw, 16px);
     font-weight: 700;
     line-height: 1.45;
     text-align: center;
+}
+
+#toplista-screen .toplista-ponovi {
+    display: block;
+    margin: 10px auto 0;
+    width: min(100%, 220px);
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 14px;
 }
 
 @keyframes toplistaKarticaUlazak {
@@ -1495,18 +1507,19 @@ body[data-tema="svetla"] #profil-setup-nadimak {
     text-align: center;
 }
 
-@media (max-height: 650px) {
+@media (max-height: 670px) {
+    #podesavanja-screen .settings-swipe-hint { display: none; }
     .settings-page-profile .settings-panel {
         padding: 0.25rem 0.55rem;
     }
 
     .settings-page-profile .profile-info-panel {
-        margin-top: 0.2rem;
-        padding: 0.2rem 0 0;
+        margin-top: 3px;
+        padding: 2px 0 0;
     }
 
     .settings-page-profile .profile-info-panel p {
-        margin-top: 0.2rem;
+        margin-top: 2px;
     }
 }
 
@@ -1555,6 +1568,44 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 }
 .sat-ikona { background-image: url("assets/sat-clay-3d.png"); }
 .zvono-ikona { background-image: url("assets/zvono-clay-3d.png"); }
+#custom-modal[data-ishod="dukati"] .modal-content > .zvono-ikona {
+    background-image: url("assets/dukat-clay-3d.png");
+}
+#custom-modal[data-ishod="token"] .modal-content > .zvono-ikona {
+    background-image: url("assets/status-tokeni-clay-3d-v2.png");
+}
+#custom-modal[data-ishod="potvrda"] .modal-content > .zvono-ikona {
+    background-image: url("assets/potvrdi-clay-3d.png");
+}
+/* Kratak naglasak na dobitku, bez pomeranja teksta i dugmadi. */
+@media (prefers-reduced-motion: no-preference) {
+    #custom-modal.active:is([data-ishod="dukati"], [data-ishod="token"]) .modal-content > .zvono-ikona,
+    #custom-modal.active .nova-nagrada,
+    #kviz-put .kviz-dukati img {
+        animation: dobitak 360ms ease-out 90ms backwards;
+    }
+    #custom-modal.active[data-ishod="potvrda"] .modal-content > .zvono-ikona,
+    #riznica-sadrzaj .nova-potvrda {
+        animation: potvrdaIzbora 260ms ease-out;
+    }
+    #kviz-put .kviz-kartica img {
+        animation: novaKartica 340ms ease-out 120ms backwards;
+    }
+}
+@keyframes dobitak {
+    from { scale: .78; translate: 0 9%; rotate: -10deg; }
+    55% { scale: 1.1; translate: 0 -4%; rotate: 3deg; }
+    to { scale: 1; translate: 0 0; rotate: 0deg; }
+}
+@keyframes potvrdaIzbora {
+    from { scale: .76; }
+    62% { scale: 1.07; }
+    to { scale: 1; }
+}
+@keyframes novaKartica {
+    from { scale: .85; rotate: 10deg; translate: 0 8%; }
+    to { scale: 1; rotate: 0deg; translate: 0 0; }
+}
 .grafikon-ikona {
     width: 1.25rem;
     background-image: url("assets/grafikon-clay-3d.png");
@@ -1892,7 +1943,7 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 }
 
 .profile-logout-btn {
-    min-height: 34px;
+    min-height: 44px;
     border: 1px solid rgba(255, 113, 142, 0.35);
     border-radius: 8px;
     background: rgba(255, 65, 108, 0.12);
@@ -1922,6 +1973,7 @@ body[data-tema="svetla"] #profil-setup-nadimak {
 .settings-profile-row {
     display: flex;
     align-items: stretch;
+    min-height: 44px;
     gap: 0.5rem;
 }
 
@@ -2050,19 +2102,20 @@ body[data-tema="svetla"] #postavke-nadimak {
 }
 
 #podesavanja-screen #postavke-nadimak {
+    font-size: clamp(14px, 3.8vw, 16px) !important;
     padding: min(0.46rem, 0.88vh) 0.65rem !important;
     border-radius: 8px !important;
 }
 
 #podesavanja-screen #btn-haptika,
-#podesavanja-screen #btn-zvuk,
+#podesavanja-screen .nivo-zvuka,
 #podesavanja-screen #btn-pismo {
     min-height: 40px;
     padding: min(0.42rem, 0.82vh) 0.65rem !important;
     border-radius: 8px !important;
 }
 
-#ikona-zvuk,
+.ikona-zvuk,
 #ikona-pismo {
     display: inline-block;
     width: 24px;
@@ -2071,7 +2124,7 @@ body[data-tema="svetla"] #postavke-nadimak {
     background: left center / 200% 100% no-repeat;
 }
 
-#ikona-zvuk {
+.ikona-zvuk {
     background-image: url("assets/zvuk-clay-3d.png");
 }
 
@@ -2079,7 +2132,7 @@ body[data-tema="svetla"] #postavke-nadimak {
     background-image: url("assets/pismo-clay-3d.png");
 }
 
-#btn-zvuk.is-off #ikona-zvuk,
+.nivo-zvuka.is-off .ikona-zvuk,
 #btn-pismo.is-cyrillic #ikona-pismo {
     background-position: right center;
 }
@@ -2134,7 +2187,6 @@ body[data-tema="svetla"] #postavke-nadimak {
 }
 
 .circle-btn:active {
-    transform: scale(0.9);
     background: rgba(56, 239, 125, 0.2);
     border-color: #38ef7d;
     color: #38ef7d;
@@ -2205,16 +2257,6 @@ body[data-tema="svetla"] #postavke-nadimak {
 .menu-action-icon.settings-icon {
     width: 100%;
     height: 100%;
-}
-
-.daily-challenge-btn:active .daily-challenge-icon {
-    transform: scale(0.92) rotate(-6deg);
-    filter: drop-shadow(0 0 14px rgba(245, 175, 25, 0.48));
-}
-
-.circle-btn:active .menu-action-icon {
-    transform: scale(0.92) rotate(-5deg);
-    filter: drop-shadow(0 0 14px rgba(245, 175, 25, 0.48));
 }
 
 /* =========================================
@@ -2296,11 +2338,6 @@ body[data-tema="svetla"] #postavke-nadimak {
 
 .big-mode-icon-slot .big-mode-icon {
     margin: 0;
-}
-
-.circle-half:active .big-mode-icon {
-    transform: scale(0.92) rotate(-5deg);
-    filter: drop-shadow(0 0 16px rgba(245, 175, 25, 0.5));
 }
 
 .circle-divider {
@@ -2437,10 +2474,6 @@ body[data-tema="svetla"] #postavke-nadimak {
     margin-bottom: 0;
 }
 
-.sub-mode-wrapper:active .sub-mode-btn {
-    transform: scale(0.9);
-}
-
 .sub-mode-icon {
     width: 78%;
     height: 78%;
@@ -2454,11 +2487,6 @@ body[data-tema="svetla"] #postavke-nadimak {
 .sub-mode-icon.tournament-mode-icon {
     width: 100%;
     height: 100%;
-}
-
-.sub-mode-wrapper:active .sub-mode-icon {
-    transform: scale(0.92) rotate(-5deg);
-    filter: drop-shadow(0 0 14px rgba(245, 175, 25, 0.48));
 }
 
 .sub-mode-label {
@@ -4049,10 +4077,10 @@ body[data-tema="planina"] #main-menu .menu-pattern::after {
     display: block;
     margin: 0;
     color: var(--theme-muted, #a0aec0);
-    font-size: clamp(0.52rem, 2.2vw, 0.64rem);
+    font-size: var(--tekst-bedz);
     font-weight: 800;
     line-height: 1;
-    letter-spacing: 0.08em;
+    letter-spacing: 0;
     text-transform: uppercase;
     white-space: nowrap;
 }
@@ -4562,7 +4590,7 @@ body.keyboard-open .dnevni-izazov-inputs {
     flex: 0 0 100%;
     text-align: center;
     color: var(--theme-text, white);
-    font-size: clamp(16px, 2.35dvh, 21px);
+    font-size: var(--tekst-pitanje);
     line-height: 1.3;
     font-weight: 600;
 }
@@ -6354,7 +6382,7 @@ body.keyboard-open .dnevni-input-group input {
 
 .tokeni-intro-word {
     color: #fff2dc;
-    font-family: 'Baloo 2', var(--font-igre);
+    font-family: var(--font-igre);
     font-size: clamp(1.5rem, 5.6vw, 2.05rem);
     font-weight: 800;
     line-height: 1;
@@ -6670,7 +6698,7 @@ body.keyboard-open .dnevni-input-group input {
 
 .online-igraci-intro-word {
     color: #f4fbff;
-    font-family: 'Baloo 2', var(--font-igre);
+    font-family: var(--font-igre);
     font-size: clamp(1.5rem, 5.6vw, 2.05rem);
     font-weight: 800;
     line-height: 1;
@@ -8167,6 +8195,17 @@ body.keyboard-open .dnevni-input-group input {
     background: #04142999;
 }
 .modal-overlay.active { display: flex; }
+/* Kasniji dijalog ima prednost. Poziv ostaje dostupan dok je važeći. */
+.modal-overlay.active:has(~ .modal-overlay.active) { display: none; }
+#chat-veza:not([hidden]) {
+    margin-bottom: 6px;
+    background: rgba(4, 18, 44, .89);
+    border-radius: 12px;
+    color: #ffe4a0;
+    padding: 6px 10px;
+    font-size: 13px;
+    text-align: center;
+}
 .modal-content {
     display: flex;
     flex-direction: column;
@@ -8183,6 +8222,7 @@ body.keyboard-open .dnevni-input-group input {
 #chat-rules-modal .modal-content { width: min(100%, 640px); }
 .modal-content > * { flex: none; }
 .modal-content > :is(p, .chat-rules-copy) {
+    overflow-wrap: anywhere;
     flex: 0 1 auto;
     min-height: 0;
     overflow-y: auto;
@@ -8196,6 +8236,7 @@ body.keyboard-open .dnevni-input-group input {
 }
 #chat-rules-modal .chat-rules-copy { margin-bottom: 0; }
 .modal-overlay .modal-content h2 {
+    overflow-wrap: anywhere;
     margin: 0;
     font-size: clamp(18px, 5.6vw, 23px);
     line-height: 1.2;
@@ -10206,8 +10247,9 @@ body[data-tema="aurora"] .btn-close { background: rgba(143, 255, 226, 0.14); col
     color: #fff;
     margin-bottom: min(0.2rem, 0.4vh);
     font-size: min(1.15rem, 2.3vh);
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    text-transform: none;
+    overflow-wrap: anywhere;
+    letter-spacing: normal;
 }
 
 .chat-title-icon {
@@ -13107,12 +13149,6 @@ body[data-tema] #ad-preview-time {
     font-size: clamp(0.62rem, 2.25vw, 0.76rem);
 }
 
-#main-menu .top-header-menu .top-circle-btn:active .top-menu-icon,
-#main-menu .top-header-menu .top-circle-btn:active .rank-icon-bg {
-    transform: scale(0.92) rotate(-5deg);
-    filter: none;
-}
-
 /* Jedna PNG podloga. Kolone prate pregrade na slici. */
 #main-menu .status-bar {
     position: relative;
@@ -13262,7 +13298,6 @@ body[data-tema] #ad-preview-time {
 }
 #main-menu button.status-field:active { background-color: #f548682b; }
 #main-menu button.status-field:focus-visible { outline: 2px solid white; outline-offset: -3px; }
-#main-menu button.status-field:active .status-value { scale: .92; }
 #main-menu .status-label {
     position: absolute;
     width: 1px;
@@ -13278,7 +13313,6 @@ body[data-tema] #ad-preview-time {
     line-height: 1;
     font-variant-numeric: tabular-nums;
     text-shadow: 0 2px 2px #010c25;
-    transition: scale .14s;
 }
 #main-menu #meni-tokeni { color: #86f5bc; }
 #main-menu #meni-online { color: #83e7ff; }
@@ -13420,6 +13454,22 @@ body[data-tema] #private-room-setup > div > div {
 /* Kada je razmak između pet dugmadi mali, pojačava se sjaj bez širenja. */
 @media (max-width: 360px) {
     #main-menu .icon-menu-row { --halo-peak: 1.026; }
+}
+/* Pritisak menja samo ilustraciju. Oreol, broj i površina dugmeta miruju. */
+#main-menu :is(.top-circle-btn, .circle-btn, .sub-mode-btn, .circle-half):enabled:active img,
+#main-menu button.status-field:enabled:active .status-room-icon {
+    opacity: .84;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #main-menu :is(.top-circle-btn, .circle-btn, .sub-mode-btn, .circle-half) img,
+    #main-menu button.status-field .status-room-icon {
+        transition: scale 145ms ease-out, opacity 120ms ease-out;
+    }
+    #main-menu :is(.top-circle-btn, .circle-btn, .sub-mode-btn, .circle-half):enabled:active img,
+    #main-menu button.status-field:enabled:active .status-room-icon {
+        scale: .93;
+        transition-duration: 65ms;
+    }
 }
 @keyframes roomHalo {
     0%, 100% { opacity: .43; transform: scale(1.01); }
@@ -14397,6 +14447,7 @@ body[data-tema] #toplista-screen .toplista-period-tab {
 
 /* Teget kartice koriste istu providnost kao podrazumevane splash kartice.
    Boja je namerno fiksna: tema ne sme da ih pretvori u bele površine. */
+body[data-tema] #toplista-screen #toplista-sadrzaj > .toplista-empty,
 body[data-tema] :is(
     #soba-prijatelja-screen .soba-prijatelja-add-card,
     #soba-prijatelja-screen .prijatelj-kartica,
@@ -14592,12 +14643,12 @@ body[data-tema] #podesavanja-screen :is(
 body[data-tema] #podesavanja-screen .profile-choice.active,
 body[data-tema] #podesavanja-screen .avatar-option.active,
 body[data-tema] #podesavanja-screen .settings-theme-tile.active,
-body[data-tema] #podesavanja-screen #btn-zvuk.is-on {
+body[data-tema] #podesavanja-screen .nivo-zvuka.is-on {
     border-color: rgba(116, 232, 172, 0.72) !important;
     box-shadow: 0 0 16px rgba(116, 232, 172, 0.2) !important;
 }
 
-body[data-tema] #podesavanja-screen #btn-zvuk.is-off {
+body[data-tema] #podesavanja-screen .nivo-zvuka.is-off {
     border-color: rgba(255, 145, 169, 0.72) !important;
     box-shadow: 0 0 16px rgba(255, 145, 169, 0.16) !important;
 }
@@ -14663,22 +14714,22 @@ body[data-tema] #podesavanja-screen .settings-system-panel .menu-btn {
     color: #fff !important;
 }
 
-body[data-tema] #podesavanja-screen :is(#zvuk-status, #pismo-status) {
+body[data-tema] #podesavanja-screen #pismo-status {
     color: #fff !important;
 }
 
-body[data-tema] #podesavanja-screen #btn-zvuk.is-on #zvuk-status {
+body[data-tema] #podesavanja-screen .settings-system-panel .nivo-zvuka.is-on span:last-child {
     color: #74e8ac !important;
 }
 
-body[data-tema] #podesavanja-screen #btn-zvuk.is-off #zvuk-status {
+body[data-tema] #podesavanja-screen .settings-system-panel .nivo-zvuka.is-off span:last-child {
     color: #ff91a9 !important;
 }
 
 body[data-tema] #podesavanja-screen .settings-theme-grid {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 0.38rem !important;
+    gap: 0.38rem clamp(3px, 5vw - 13px, 0.38rem) !important;
     margin-top: 0.15rem;
 }
 
@@ -14687,7 +14738,8 @@ body[data-tema] #podesavanja-screen .settings-theme-tile {
     min-width: 0;
     min-height: 4.4rem;
     margin: 0;
-    padding: 0.28rem clamp(0px, 10vw - 32px, 0.16rem) 0.3rem;
+    padding: 0.28rem 0 0.3rem;
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -14715,7 +14767,9 @@ body[data-tema] #podesavanja-screen .settings-theme-tile-label {
     max-width: 100%;
     overflow: hidden;
     color: #fff;
-    font-size: clamp(10px, 2.85vw, 12px);
+    font-size: 10px;
+    font-size: clamp(10px, 16cqi, 12px);
+    letter-spacing: -0.02em;
     font-weight: 700;
     line-height: 1.05;
     text-align: center;
@@ -14729,7 +14783,7 @@ body[data-tema] #podesavanja-screen .settings-theme-tile-label {
     display: inline-block;
     width: 1rem;
     height: 1rem;
-    background: url("assets/katanac-clay-3d.png") center / contain no-repeat;
+    background: url("assets/katanac-clay-3d.png?v=2") center / contain no-repeat;
     pointer-events: none;
 }
 
@@ -14746,7 +14800,7 @@ body[data-tema] #podesavanja-screen .settings-theme-tile-label {
     height: 0.875rem;
 }
 
-body[data-tema] #podesavanja-screen .settings-theme-tile.locked {
+body[data-tema] #podesavanja-screen .settings-theme-tile.locked :is(.settings-theme-icon, .settings-theme-tile-label) {
     opacity: 0.68;
 }
 
@@ -14867,6 +14921,7 @@ body[data-tema] #global-chat-screen .chat-msg-header {
 }
 
 body[data-tema] #global-chat-screen :is(.chat-ime, .chat-tekst) {
+    overflow-wrap: anywhere;
     color: #fff !important;
     text-shadow: none !important;
 }
@@ -20016,7 +20071,8 @@ body[data-pismo="cirilica"] .kviz-round-break.kviz-podpitanje-pauza .kviz-break-
 #kviz-igra .kviz-text-input { font-size: .92rem; }
 #kviz-progress-fill { background: linear-gradient(90deg,#54b89e,#93e8cf); }
 #kviz-pitanje { color: #fff3dd; font-size: clamp(.9rem, 3.9vw, 1.1rem); line-height: 1.35; }
-#kviz-igra { padding-bottom: max(60px, calc(env(safe-area-inset-bottom) + 56px), calc(var(--safe-area-inset-bottom,0px) + 56px)); }
+/* Donji bezbedni prostor već je izdvojen na #zemljopis-kviz-screen. */
+#kviz-igra { padding-bottom: 56px; }
 #kviz-igra.kviz-round-paused { padding-bottom: 0; }
 body:not(.keyboard-open) #zemljopis-kviz-screen .kviz-round-submit {
     bottom: max(8px, calc(env(safe-area-inset-bottom) + 4px), calc(var(--safe-area-inset-bottom,0px) + 4px));
@@ -20444,7 +20500,7 @@ clay-compass { display: inline-block; pointer-events: none; }
 }
 #custom-keyboard .kb-enter[data-unos="dalje"] img { transform: rotate(180deg); }
 
-#btn-haptika {
+#btn-haptika, .nivo-zvuka {
     display:flex; justify-content:space-between; align-items:center;
     width:100%; margin:0; padding:min(.6rem,1.2vh);
 }
@@ -20481,7 +20537,11 @@ clay-compass { display: inline-block; pointer-events: none; }
     white-space:normal !important; overflow-wrap:anywhere; line-height:1.2;
     letter-spacing:0 !important; font-size:clamp(12px,1.75vh,16px) !important;
 }
-#round-summary-screen .round-answer-category { width:34% !important; }
+#round-summary-screen .round-answer-category { width:max(34%, 9.4em) !important; flex: none; }
+#round-summary-screen :is(.round-answer-category, .solo-answer-category) .category-label-text {
+    text-transform: none;
+    letter-spacing: 0;
+}
 #round-summary-screen .round-answer-status { flex:none; margin-left:4px; font-size:12px !important; }
 #round-summary-screen :is(.solo-answer-category,.round-answer-category) {
     color:#dbeeff !important; font-size:clamp(10px,1.5vh,13px) !important;
@@ -20528,7 +20588,7 @@ body[data-tema] .screen:not(#riznica-screen) > .page-heading .page-title-icon {
 body[data-tema] .screen:not(#riznica-screen) > .page-heading .page-title {
     width: auto;
     margin: 0 !important;
-    font-size: clamp(18px, 6vw, 27px) !important;
+    font-size: var(--tekst-naslov) !important;
     text-wrap: balance;
 }
 /* Na pregledu i pozadina zaglavlja ide do ivice, tekst ostaje ispod izreza. */
@@ -20708,6 +20768,12 @@ body.keyboard-open #dnevni-izazov-screen .dnevni-opis { font-size: 12px; }
     }
 }
 
+@media (max-height: 600px) {
+    body[data-tema] #podesavanja-screen .settings-theme-grid { row-gap: 3px !important; }
+    body[data-tema] #podesavanja-screen .settings-theme-tile { min-height: 46px; padding-block: 1px; }
+    body[data-tema] #podesavanja-screen .settings-theme-icon { width: 26px; }
+}
+
 /* Zajedničke kontrole tokom igre i pregleda odgovora. */
 body:has(> :is(#game-board, #dnevni-izazov-screen, #round-summary-screen, #dnevni-rezime-screen).active) {
     padding-bottom: var(--dno-ekrana);
@@ -20843,6 +20909,7 @@ body[data-tema] .modal-overlay .modal-actions .menu-btn, #custom-modal #modal-bt
     border-radius: 15px !important;
     box-shadow: inset 0 2px #ffffff24, 0 3px 0 #05193288 !important;
 }
+body[data-tema] #toplista-screen .toplista-ponovi,
 body[data-tema] .modal-overlay .modal-actions .btn-primary, #custom-modal #modal-btn,
 #confirm-modal.potvrda-oprez #btn-confirm-no, #kviz-poziv #kviz-poziv-da {
     background: linear-gradient(#aff5de, #62cbb7) !important;
@@ -21014,3 +21081,79 @@ body[data-tema] #trofeji-main-screen .trofej-preuzmi:enabled {
 }
 body[data-tema] #podesavanja-screen .settings-swipe-hint { font-size: clamp(11px, 3.3vw, 13px); }
 body[data-tema] #riznica-screen :is(.riznica-akcija, .tastatura-akcija) { min-height: 44px; }
+
+/* Ista hijerarhija za oba pisma. Boje aktivnih stanja i upozorenja ostaju lokalne. */
+#podesavanja-screen #profil-info-opis { overflow-wrap: anywhere; }
+:is(#timer-display, #dnevni-tajmer, #kviz-tajmer, #kviz-pauza-tajmer,
+    .status-value, .stat-value, .toplista-poeni, .trofej-napredak-vrednost,
+    .riznica-stanje, .chat-character-count) {
+    font-variant-numeric: tabular-nums;
+}
+body[data-tema] #podesavanja-screen .profile-choice-status,
+body[data-tema] #game-board .mode-badge {
+    font-size: var(--tekst-bedz);
+    letter-spacing: 0;
+    line-height: 1.2;
+}
+body[data-tema] #podesavanja-screen :is(.settings-label, .settings-theme-label,
+    .profile-choice-copy small, .profile-info-row small, .profile-logout-btn),
+body[data-tema] #riznica-screen .riznica-stanje small,
+body[data-tema] #toplista-screen :is(.toplista-pozicija, .toplista-poeni-oznaka, .toplista-redni-broj),
+body[data-tema] #soba-prijatelja-screen #broj-zahteva,
+body[data-tema] #global-chat-screen :is(.chat-character-count, .chat-self-label) {
+    font-size: var(--tekst-oznaka);
+    line-height: 1.25;
+}
+body[data-tema] #podesavanja-screen .profile-choice-copy small {
+    font-weight: 600;
+    color: #e1f1ff !important;
+}
+body[data-tema] #podesavanja-screen .profile-info-panel p {
+    font-size: var(--tekst-opis);
+    line-height: 1.35;
+    font-weight: 600;
+}
+body[data-tema] #podesavanja-screen .settings-system-panel .menu-btn span {
+    font-size: var(--tekst-opis) !important;
+}
+body[data-tema] #riznica-screen :is(.riznica-opremljeno, .riznica-akcija,
+    .tastatura-opremljena, .tastatura-akcija, .riznica-teme-uvod p),
+body[data-tema] #toplista-screen .toplista-moj-plasman-sadrzaj strong,
+body[data-tema] #trofeji-main-screen .trofej-napredak-vrednost,
+body[data-tema] #soba-prijatelja-screen .stat-box span,
+body[data-tema] #kvartalni-nivo-screen .kvartal-empty-state {
+    font-size: var(--tekst-opis);
+    line-height: 1.25;
+}
+body[data-tema] #riznica-screen .riznica-tab,
+body[data-tema] #toplista-screen .toplista-period-tab {
+    font-size: var(--tekst-oznaka) !important;
+    padding-inline: 2px;
+    letter-spacing: 0;
+}
+
+/* Izbor kartice prati stvarnu promenu aktivne stranice, uključujući prevlačenje. */
+.screen button:is(.settings-page-tab, .soba-prijatelja-tab, .riznica-tab,
+    .toplista-tab, .toplista-period-tab, .kvartal-tab):focus-visible {
+    outline: 2px solid #ffe4a0;
+    outline-offset: -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .screen :is(.settings-page-tab, .soba-prijatelja-tab, .riznica-tab,
+        .toplista-tab, .kvartal-tab) > :is(img, clay-compass):first-child {
+        scale: .93;
+        transition: scale 150ms ease-out;
+    }
+    .screen :is(.settings-page-tab, .soba-prijatelja-tab, .riznica-tab,
+        .toplista-tab, .kvartal-tab).active > :is(img, clay-compass):first-child {
+        scale: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    body[data-tema] .screen[id] button:is(.settings-page-tab, .soba-prijatelja-tab,
+        .riznica-tab, .toplista-tab, .toplista-period-tab, .kvartal-tab):active {
+        transform: none !important;
+        transition: none;
+        filter: brightness(1.15);
+    }
+}

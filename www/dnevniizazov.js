@@ -772,7 +772,7 @@ const DnevniIzazovManager = {
 
             this.primeniServerStanje(odgovor);
             try { sessionStorage.removeItem('dnevni-odgovori'); } catch { /* Nema lokalne sesije. */ }
-            const rezultat = odgovor.rezultat || {};
+            const rezultat = { ...odgovor.rezultat, duplikat: odgovor.duplikat || odgovor.rezultat?.duplikat };
             this.poslednjiRezultat = rezultat;
             this.obojiPoljaPoServeru(rezultat.provera);
             this.azurirajLokalneNagrade(odgovor);
@@ -926,7 +926,11 @@ const DnevniIzazovManager = {
                     ukupnoDukata: osvojenoDukata + (odgovor.x2BonusDukata || osvojenoDukata)
                 };
                 this.x2PreuzimanjeUToku = false;
+                if (!odgovor.duplikat) window.Zvuci?.pusti('nagrada');
                 this.osveziDnevniRezultatModal(noviRezultat, 'Nagrada je udvostručena.');
+                if (!odgovor.duplikat && noviRezultat.x2BonusDukata > 0) {
+                    document.querySelector('#modal-message .dnevni-result-total .dukat-ikona')?.classList.add('nova-nagrada');
+                }
             } catch (error) {
                 this.x2PreuzimanjeUToku = false;
                 this.postaviDnevniX2Status("Upis nije potvrđen. Dodirni 2× ponovo, bez nove reklame.", false);
@@ -963,6 +967,7 @@ const DnevniIzazovManager = {
                 .map(stavka => [Number(stavka.index), stavka])
         );
         const ukupnoTacnih = Math.max(0, Number(this.poslednjiRezultat.tacniPojmovi) || 0);
+        window.Zvuci?.pusti(ukupnoTacnih === 7 ? 'pobeda' : 'kraj');
 
         if (kartica) {
             const redovi = zadaci.map((zadatak, index) => {
@@ -1022,6 +1027,8 @@ const DnevniIzazovManager = {
     },
 
     prikaziRezultat: function(rezultat) {
+        const novaNagrada = rezultat?.osvojenoDukata > 0 && !rezultat.duplikat && !rezultat.trening;
+        if (novaNagrada) window.Zvuci?.pusti('nagrada');
         this.poslednjiRezultat = rezultat || {};
         this.x2PreuzimanjeUToku = false;
         this.cekaUpisBonusa = null;
@@ -1037,6 +1044,7 @@ const DnevniIzazovManager = {
             },
             "Nazad u meni"
         );
+        if (novaNagrada) document.querySelector('#modal-message .dukat-ikona')?.classList.add('nova-nagrada');
         this.poveziDnevniX2Dugme();
     }
 };

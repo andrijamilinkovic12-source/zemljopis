@@ -10,7 +10,7 @@ const TrofejiManager = {
     ikone: {
         r1: 'dijamant-clay-3d.png',
         r2: 'zvezda-dostignuca-clay-3d-192.png',
-        r3: 'sobe-mat/riznica.png',
+        r3: 'sobe-mat/riznica.png?v=2',
         r4: 'riznica-teme-clay-3d-navy-v2.png',
         r5: 'riznica-efekti-clay-3d-navy-v2.png',
         r6: 'riznica-tastature-clay-3d-navy-v2.png',
@@ -183,8 +183,9 @@ const TrofejiManager = {
         }
         this.snimiStanje();
         this.sinhronizujNagraduOdmah();
+        window.Zvuci?.pusti('nagrada');
         this.osveziPrikaz();
-        if (typeof UIManager !== 'undefined') UIManager.prikaziObavestenje('Nagrada preuzeta!', `Osvojio si <b style="color:#f5af19;">${trofej.nagrada} dukata</b>!`, null, 'Super');
+        if (typeof UIManager !== 'undefined') UIManager.prikaziObavestenje('Nagrada preuzeta!', `Osvojio si <b style="color:#f5af19;">${trofej.nagrada} dukata</b>!`, null, 'Super', 'dukati');
     }
 };
 

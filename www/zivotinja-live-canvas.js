@@ -3,8 +3,7 @@
 
     const parts = window.ZivotinjaClayParts;
     const canvas = document.createElement('canvas');
-    canvas.width = 1051;
-    canvas.height = 1497;
+    canvas.width = canvas.height = 1;
     canvas.className = 'theme-live-png';
     canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d', {alpha:false});
@@ -67,8 +66,17 @@
         return loading;
     }
 
+    let fullFrame = true;
+    canvas.addEventListener('contextrestored', () => { fullFrame = true; });
     function render() {
-        ctx.drawImage(images.forest,0,0);
+        if (fullFrame) {
+            ctx.drawImage(images.forest,0,0);
+            fullFrame = false;
+        } else {
+            // Restore every pose footprint before compositing overlapping animals.
+            for (const [,x,y,w,h] of parts) ctx.drawImage(images.forest,x,y,w,h,x,y,w,h);
+            ctx.drawImage(images.forest,123,484,191,138,123,484,191,138);
+        }
         // The falling sheet and foam travel forward together. Sixty poses at
         // 24 fps give an exact number of turns in the five-minute scene.
         const waterPose = (seconds*24)%60;
@@ -120,7 +128,12 @@
         if (!ctx || !parts || target === screen) return;
         hide();
         target = screen;
+        fullFrame = true;
         const current = generation;
+        if (canvas.width === 1) {
+            canvas.width = 1051;
+            canvas.height = 1497;
+        }
         screen.appendChild(canvas);
         load().then(ready => {
             if (!ready || generation !== current) return;
@@ -141,7 +154,7 @@
         if (target || !stillUnused() || (loading && pending !== loading)) return;
         loading = null;
         for (const name of Object.keys(images)) delete images[name];
-        canvas.width = canvas.width;
+        canvas.width = canvas.height = 1;
     }
 
     window.ZivotinjaLiveCanvas = { show, hide, release, seek};

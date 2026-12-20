@@ -26,8 +26,7 @@
 
     const canvas = document.createElement('canvas');
     canvas.className = 'theme-live-png';
-    canvas.width = 588;
-    canvas.height = 1045;
+    canvas.width = canvas.height = 1;
     canvas.hidden = true;
     canvas.setAttribute('aria-hidden', 'true');
     const context = canvas.getContext('2d', { alpha: true });
@@ -124,11 +123,20 @@
         }
     }
 
+    // Only the propeller phase and bank change between identical atlas views.
+    const hubs = Array.from({length:128}, (_,view) => {
+        const yaw = view * 2 * Math.PI / 128, elevation = 44 * Math.PI / 180;
+        return {
+            x: Math.round(-35.5 * 1.38 * Math.sin(yaw)),
+            y: Math.round(35.5 * (1.38 * Math.sin(elevation) * Math.cos(yaw) - .02 * Math.cos(elevation)))
+        };
+    });
     function render() {
         const phase = elapsed * 96 / LOOP_MS;
         const theta = 2 * Math.PI * phase / 96;
         context.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
-        context.clearRect(0, 0, WIDTH, HEIGHT);
+        // Southernmost pin and its impact end at y=1020.
+        context.clearRect(0, 0, WIDTH, 1040);
 
         sprite('cloud-left', 137 + 21 * Math.sin(theta), 125, 285, 184);
         sprite('cloud-right', 763 + 18 * Math.sin(theta + 1.2), 93, 238, 170);
@@ -157,10 +165,7 @@
         context.drawImage(images.get('plane-atlas'), (view % 8) * 160, Math.floor(view / 8) * 112,
             160, 112, -69, -48, 138, 96);
         // Project the hub in the baked pose, then apply the same scale and bank as the body.
-        const yaw = view * 2 * Math.PI / 128;
-        const elevation = 44 * Math.PI / 180;
-        const hubX = Math.round(-35.5 * 1.38 * Math.sin(yaw));
-        const hubY = Math.round(35.5 * (1.38 * Math.sin(elevation) * Math.cos(yaw) - .02 * Math.cos(elevation)));
+        const {x:hubX, y:hubY} = hubs[view];
         const rotorPhase = Math.floor(elapsed * 36 / 1000) % 12;
         const rotorCell = view * 12 + rotorPhase;
         context.drawImage(images.get('plane-rotor'), (rotorCell % 32) * 40, Math.floor(rotorCell / 32) * 40,
@@ -191,6 +196,10 @@
         if (activeScreen) hide();
         activeScreen = screen;
         const currentGeneration = ++generation;
+        if (canvas.width === 1) {
+            canvas.width = 588;
+            canvas.height = 1045;
+        }
         screen.appendChild(canvas);
         ensureLoaded().then((loaded) => {
             if (generation !== currentGeneration || activeScreen !== screen) return;
@@ -212,7 +221,7 @@
         if (activeScreen || !stillUnused() || (loading && pending !== loading)) return;
         loading = null;
         images.clear();
-        canvas.width = canvas.width;
+        canvas.width = canvas.height = 1;
     }
 
     window.DrzavaLiveCanvas = { show, hide, release, prefetch: ensureLoaded };

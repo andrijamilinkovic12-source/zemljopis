@@ -28,7 +28,7 @@
 
     // Orthographic projection. Cache longitude, latitude and diffuse lighting
     // once per surface sample. The light stays fixed when the globe spins.
-    function makeGlobe(map, radius, target=g) {
+    function prepareRelief(map) {
         const w=map.width, h=map.height;
         const m=buffer(w,h);
         m.drawImage(map,0,0);
@@ -44,6 +44,10 @@
             relief[p*3+1]=160+41*land+lip;
             relief[p*3+2]=Math.min(255,220-153*land+lip);
         }
+        return {w,h,relief};
+    }
+
+    function makeGlobe({w,h,relief}, radius, target=g) {
         const size=radius*2, tile=buffer(size,size);
         const frame=tile.createImageData(size,size), out=frame.data;
         const count=size*size, u=new Float32Array(count), v=new Float32Array(count);
@@ -82,7 +86,8 @@
         };
     }
 
-    const mapTexture=load('globe-relief').catch(()=>null);
+    // Both globe sizes and all orientations sample the same relief.
+    const mapTexture=load('globe-relief').then(prepareRelief).catch(()=>null);
     mapTexture.then(map=>{
         if(!map) return;
         const face=buffer(256,256);
@@ -220,6 +225,7 @@
          [1404,555,1416,570],[1409,600,1454,592],[1380,624,1410,641]],
         [[1485,464,1493,474],[1523,478,1524,523],[1567,481,1548,568],[1593,478,1558,620]]
     ];
+    const rippleOffsets = Array.from({length:25}, (_,i)=>Math.sin((i-12)*Math.PI/12));
     function stream(points,project,water) {
         const sides=points;
         const values=[];
@@ -233,10 +239,13 @@
         }
         // Vary the spacing and speed, taper both ends of each low ripple.
         const n=values.length;
+        const waves=Array.from({length:Math.ceil(n/15)},(_,i)=>({
+            speed:48+7*Math.cos(i*7), length:9+5*Math.cos(4*i)
+        }));
         return t=>{
-            for(let i=0;i<n/15;i++) {
-                const p=(t*(48+7*Math.cos(i*7)) + i*51.67)%n;
-                const len=9+5*Math.cos(4*i);
+            for(let i=0;i<waves.length;i++) {
+                const p=(t*waves[i].speed + i*51.67)%n;
+                const len=waves[i].length;
                 const strength=.5+.5*Math.cos(t*1.43+i*3.83);
                 const alpha=.19*strength*smooth(Math.min(p,n-p)/16);
                 if(alpha<.007) continue;
@@ -250,7 +259,7 @@
                     const a=values[index], b=values[index+1], f=clamp(q-index);
                     const x=a[0]+(b[0]-a[0])*f, y=a[1]+(b[1]-a[1])*f;
                     const dx=a[2]+(b[2]-a[2])*f-x, dy=a[3]+(b[3]-a[3])*f-y;
-                    const offset=lane+width*Math.sin(k*Math.PI/12)/Math.max(8,Math.hypot(dx,dy));
+                    const offset=lane+width*rippleOffsets[k+12]/Math.max(8,Math.hypot(dx,dy));
                     if(water(a[4]+(a[6]-a[4])*offset,a[5]+(a[7]-a[5])*offset)) visible++;
                     g.lineTo(x+dx*offset,y+dy*offset);
                 }
@@ -339,12 +348,13 @@
         return time=>{
             const phase=tau*time/2.15+offset+.18*Math.sin(time*1.61+offset);
             const breeze=.84+.16*Math.sin(time*1.27+offset);
+            const sway=Math.sin(phase-.6);
             rgba.fill(0);
             for(let k=0;k<=samples;k++) {
                 const u=k/samples, wave=7.4*u-phase, ripple=13*u-2*phase;
                 const depth=u*(Math.sin(wave)+.19*Math.sin(ripple));
                 const normal=u*(Math.cos(wave)+.26*Math.cos(ripple));
-                const dy=height*breeze*(.19*depth+.085*u*Math.sin(phase-.6));
+                const dy=height*breeze*(.19*depth+.085*u*sway);
                 const tip=Math.min(2,lower[k]-upper[k]-.6)*smooth((u-.94)/.06);
                 const a=2*(upper[k]+dy)+tip, b=2*(lower[k]+dy)-tip;
                 const col=width>0?8+k:2*patch.w-9-k;
@@ -487,6 +497,7 @@
     }
 
     let frame=0, last=0, seconds=0, render, loading, orientation, size, suspended=false;
+    let revision=0;
     function tick(now) {
         if (!last || now-last>=1000/30-1) {
             if(last) seconds+=Math.min(100,now-last)/1000;
@@ -496,13 +507,14 @@
         frame=requestAnimationFrame(tick);
     }
     function sync() {
+        const current=++revision;
         cancelAnimationFrame(frame);
         frame=last=0;
         if(!screen.classList.contains('active') || document.hidden || suspended || !screen.clientWidth) {
             if(!screen.classList.contains('active')) {
                 render=loading=size=null;
                 canvas.hidden=true;
-                canvas.width=canvas.height=1;
+                if(canvas.width!==1) canvas.width=canvas.height=1;
             }
             return;
         }
@@ -522,7 +534,7 @@
         const request=loading;
         const next=screen.clientWidth+'x'+screen.clientHeight;
         request.then(art=>{
-            if(loading!==request || suspended || document.hidden || !screen.classList.contains('active')) return;
+            if(current!==revision || loading!==request || suspended || document.hidden || !screen.classList.contains('active')) return;
             cancelAnimationFrame(frame);
             if(!render || size!==next) {
                 render=compose(wide,art);

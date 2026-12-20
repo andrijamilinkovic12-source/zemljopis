@@ -47,6 +47,8 @@ const SinhronizacijaManager = {
             verzija: this.verzijaFormata,
             podesavanja: {
                 zvuk: postavke.zvuk !== false,
+                nivoMuzike: postavke.nivoMuzike,
+                nivoEfekata: postavke.nivoEfekata,
                 tema: postavke.tema || "tamna",
                 pismo: postavke.pismo || "latinica"
             },
@@ -79,6 +81,8 @@ const SinhronizacijaManager = {
 
         if (typeof PodesavanjaManager !== "undefined") {
             PodesavanjaManager.postavke.zvuk = true;
+            PodesavanjaManager.postavke.nivoMuzike = 2;
+            PodesavanjaManager.postavke.nivoEfekata = 2;
             PodesavanjaManager.postavke.tema = "drzava";
             PodesavanjaManager.postavke.pismo = "latinica";
             PodesavanjaManager.snimiULokalnuMemoriju();
@@ -247,7 +251,10 @@ const SinhronizacijaManager = {
         };
 
         if (napredak.podesavanja && typeof PodesavanjaManager !== "undefined") {
-            const dozvoljenaPodesavanja = ["zvuk", "tema", "pismo"];
+            const dozvoljenaPodesavanja = ["tema", "pismo"];
+            if (['zvuk', 'nivoMuzike', 'nivoEfekata'].some(k => Object.hasOwn(napredak.podesavanja, k))) {
+                PodesavanjaManager.ucitajNivoeZvuka(napredak.podesavanja);
+            }
             dozvoljenaPodesavanja.forEach(polje => {
                 if (Object.prototype.hasOwnProperty.call(napredak.podesavanja, polje)) {
                     PodesavanjaManager.postavke[polje] = napredak.podesavanja[polje];

@@ -7,6 +7,7 @@ import android.os.Build;
 import android.view.WindowManager;
 import android.webkit.WebView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -38,6 +39,22 @@ public class MainActivity extends BridgeActivity {
         WebView webView = getBridge().getWebView();
         if (webView != null) {
             webView.setBackgroundColor(ZEMLJOPIS_LAUNCH_BACKGROUND);
+            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                private boolean pending;
+
+                @Override
+                public void handleOnBackPressed() {
+                    if (pending) return;
+                    pending = true;
+                    webView.evaluateJavascript("window.zemljopisNazad?.()", result -> {
+                        pending = false;
+                        // Samo početni ekran i glavni meni vraćaju aplikaciju u pozadinu.
+                        if ("false".equals(result) && !isFinishing() && !isDestroyed()) {
+                            moveTaskToBack(true);
+                        }
+                    });
+                }
+            });
         }
     }
 

@@ -91,26 +91,27 @@
         if (!slika?.src && !slika?.currentSrc) return Promise.resolve();
 
         // Meni se priprema dok je još sakriven. Ostale slike čekaju svoj ekran.
-        slika.decoding = 'async';
-        slika.loading = 'eager';
+        if (slika.decoding !== 'async') slika.decoding = 'async';
+        if (slika.loading !== 'eager') slika.loading = 'eager';
         const url = normalizujUrl(slika.currentSrc || slika.src);
         if (STANJE.poslovi.has(url)) return STANJE.poslovi.get(url);
 
-        const posao = new Promise(resolve => {
-            const zavrsi = () => {
-                if (typeof slika.decode === 'function') {
-                    slika.decode().then(resolve, resolve);
-                } else {
+        // decode() čeka i preuzimanje. Ne zadržavaj neuspelu sliku u kešu poslova.
+        const ucitavanje = typeof slika.decode === 'function'
+            ? slika.decode()
+            : new Promise(resolve => {
+                if (slika.complete) return resolve();
+                const zavrsi = () => {
+                    slika.removeEventListener('load', zavrsi);
+                    slika.removeEventListener('error', zavrsi);
                     resolve();
-                }
-            };
-            if (slika.complete) {
-                zavrsi();
-                return;
-            }
-            slika.addEventListener('load', zavrsi, { once: true });
-            slika.addEventListener('error', resolve, { once: true });
-        });
+                };
+                slika.addEventListener('load', zavrsi);
+                slika.addEventListener('error', zavrsi);
+            });
+        const posao = ucitavanje.then(() => {
+            if (!slika.naturalWidth) STANJE.poslovi.delete(url);
+        }, () => STANJE.poslovi.delete(url));
         STANJE.poslovi.set(url, posao);
         return posao;
     }
@@ -135,7 +136,7 @@
     }
 
     function slikeZaSelektore(selektori = []) {
-        return selektori.flatMap(selektor => Array.from(document.querySelectorAll(selektor)));
+        return selektori.length ? Array.from(document.querySelectorAll(selektori.join(','))) : [];
     }
 
     function pripremiEkran(ekranId) {

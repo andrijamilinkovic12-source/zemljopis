@@ -13,6 +13,8 @@ const UIManager = {
     },
 
     prikaziEkran: function(ekranId, preskociProveruProfila = false) {
+        const ekran = document.getElementById(ekranId);
+        if (!ekran) return;
         const dozvoljeniBezProfila = ['splash-screen', 'profil-setup-screen'];
         if (
             !preskociProveruProfila
@@ -32,9 +34,11 @@ const UIManager = {
             KvartalniNivoManager.mapLibreInstanca.remove();
             KvartalniNivoManager.mapLibreInstanca = null;
         }
-        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-        const ekran = document.getElementById(ekranId);
-        if (!ekran) return;
+        document.querySelectorAll('.screen.active').forEach(el => {
+            if (el === ekran) return;
+            if (el.contains(document.activeElement)) document.activeElement.blur();
+            el.classList.remove('active');
+        });
         if (ekranId === 'main-menu') this.zaustaviProslavu();
         ekran.classList.add('active');
 
@@ -215,6 +219,7 @@ const UIManager = {
         }
 
         this.zaustaviProslavu();
+        window.Zvuci?.pusti(pobednici.some(p => p.isMe) ? 'poen' : 'kraj');
         naslov.textContent = pobednici.length > 1 ? 'DELE PRVO MESTO' : 'NAJBOLJI U RUNDI';
         oznakaRunde.textContent = `RUNDA ${brojRunde}`;
         lista.replaceChildren();
@@ -255,6 +260,7 @@ const UIManager = {
 
     prikaziKrajTreninga: function(ime, tacni, efekat, zavrsi) {
         this.zaustaviProslavu();
+        window.Zvuci?.pusti(tacni === 42 ? 'pobeda' : 'kraj');
         const overlay = document.getElementById('final-ranking-overlay');
         overlay.classList.add('solo-finale');
         const rezultat = overlay.querySelector('.solo-finale-rezultat');
@@ -351,6 +357,7 @@ const UIManager = {
             lista.appendChild(red);
         });
 
+        window.Zvuci?.pusti(pobednici.some(p => p.isMe) ? 'pobeda' : 'kraj');
         const baza = Math.max(0, Math.floor(Number(mojiTacniPojmovi) || 0));
         osnovica.textContent = String(baza);
         brojRundiEl.textContent = String(Math.max(1, Number(brojRundi) || 6));
@@ -493,7 +500,10 @@ const UIManager = {
         const vreme = Math.max(0, Math.ceil(sekunde));
         const tekst = id === 'kviz-tajmer' ? String(vreme)
             : String(Math.floor(vreme / 60)).padStart(2, '0') + ':' + String(vreme % 60).padStart(2, '0');
-        if (prikaz.textContent !== tekst) prikaz.textContent = tekst;
+        if (prikaz.textContent !== tekst) {
+            if (vreme === 5 && prikaz.getClientRects().length) window.Zvuci?.pusti('vreme');
+            prikaz.textContent = tekst;
+        }
         prikaz.classList.toggle('vreme-istice', vreme > 0 && vreme <= 5);
         prikaz.classList.toggle('vreme-isteklo', vreme === 0);
     },
@@ -517,8 +527,10 @@ const UIManager = {
         }
     },
 
-    prikaziObavestenje: function(naslov, poruka, akcijaNakonKlika, tekstDugmeta = "U redu") {
+    prikaziObavestenje: function(naslov, poruka, akcijaNakonKlika, tekstDugmeta = "U redu", ishod = '') {
         const modal = document.getElementById('custom-modal');
+        modal.dataset.ishod = ishod;
+        modal.dataset.nazad = typeof akcijaNakonKlika === 'function' ? 'ne' : 'da';
         const naslovEl = document.getElementById('modal-title');
         const porukaEl = document.getElementById('modal-message');
         

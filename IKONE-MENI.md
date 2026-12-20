@@ -1,10 +1,31 @@
 # Ikone glavnog menija
 
-Referentna ikona za materijal, svetlo i prikaz valute je [Dukati](www/assets/status-dukati-clay-3d-v2.png).
+Referentni prikaz valute je [zlatni dukat sa kartom sveta](www/assets/dukat-clay-3d.png).
 
 ## Redovan plan za nastavak
 
-- [ ] Posle kompasa i lupe pregledati ostale predmete koji se ponavljaju na početnom ekranu, u temama, ikonama i sobama. Zabeležiti gde se izgled razlikuje i predložiti zajednički uzor za svaki predmet uz očuvanje položaja i perspektive. Pregled i izmene su odloženi za nastavak redovnog plana.
+- [x] Upoređeni su predmeti u meniju, temama, ikonama i sobama. Predlozi ispod odnose se na naredne izmene.
+- [x] Usklađena munja uz bonus za brzinu. Proveren prikaz od 320 × 568 do 430 × 932 na oba pisma.
+- [x] Usklađen pehar na medaljonu Sobe trofeja. Sačuvani su ljubičasti obod i obe kartice.
+- [x] Usklađeni su zupčanici u uvodu Podešavanja i na karticama Profil i Sistem.
+- [x] Usklađeni su oblik katanca, krem alka i teget ključaonica. Plava vrata kolekcija ostaju nepromenjena.
+- [x] Usklađeni dukati u sanduku Riznice. Provereni su ceo i podeljeni statusni panel, uvod, zaglavlje i dostignuće „Čuvar riznice”.
+
+## Pregled ponovljenih motiva
+
+| Motiv | Gde se razlikuje | Predloženi uzor |
+| --- | --- | --- |
+| Munja | Pregled odgovora u [kvizu](www/zemljopis-kviz.js), Trojke, uvodi i efekat pobede dele PNG. | [Zlatna munja](www/assets/munja-clay-3d.png) uz tekst +1 i pristupačan opis bonusa. |
+| Pehar | [Medaljon](www/assets/sobe-mat/trofeji.png) ima pehar sa mint dijamantom i dve kartice. | [Samostalni pehar](www/assets/pehar-clay-3d.png) ostaje uzor za uvod, rezultate i kolekcije. |
+| Zupčanik | [Podešavanja](www/assets/sobe-mat/podesavanja.png), Profil i Sistem koriste koralni zupčanik sa sedam zaobljenih zubaca. | [Samostalni PNG](www/assets/zupcanik-clay-3d.png) za naslov uvoda i kao uzor za obe kartice. |
+| Dukat, token i dijamant | U [sanduku](www/assets/sobe-mat/riznica.png) i na obe verzije panela prednji dukat je okrenut ka igraču. | [Dukat](www/assets/dukat-clay-3d.png) sa izdignutom kartom sveta, [token](www/assets/status-tokeni-clay-3d-v2.png) i [dijamant](www/assets/dijamant-clay-3d.png). |
+| Katanac | [Podešavanja i Riznica](www/assets/katanac-clay-3d.png) koriste zlatnu ikonu, [kolekcije](www/assets/kolekcije/brava.png) plavu bravu na vratima. | Zajednički oblik prati bravu na vratima. Zlatni katanac se prikazuje na 14 px u Podešavanjima i 16 px u Riznici. |
+| Pin i globus | [Pikado](www/assets/pin-meta-clay-3d.png) ima metu, [Put](www/assets/sobe-mat/put.png) putanju, a [Država](www/drzava-live-canvas.js) četiri boje pinova. [Čet](www/assets/globus-clay-3d.png) koristi mrežu meridijana. | Zadržati boje rute, metu, različite uglove i mrežu za komunikaciju. Koralni pin sa krem centrom je uzor za novu lokaciju. |
+| Kompas i lupa | [ClayProps](www/clay-props.js) prikazuje kompas na karti, polici, logotipu i putovanju. Lupa ima različit smer drške na stolu i u pretrazi. | Sačuvati postojeće perspektive i originalne ilustracije [Solo](www/assets/sobe-mat/solo.png) i [Dnevnog izazova](www/assets/sobe-mat/izazov.png). |
+| Prijatelji i igrači | Likovi i srce označavaju prijateljstvo, grupa broj igrača, koverta poziv ili zahtev. | Zadržati različite oznake radnji. Za ulazak u sobu koristiti njen medaljon i u uvodu. |
+| Sat, štoperica, kruna i medalje | Vreme i merenje brzine imaju različite simbole. Kruna i tri medalje razlikuju pobednika i plasman. | Zadržati postojeće modele i boje. |
+
+Stari fajlovi `status-dukati-clay-3d-v2.png`, `put-moj-kompas-clay-3d.png` i `lupa-clay-3d.png` nisu aktivni uzori u trenutnom meniju. Rezervne oznake kategorija u Dnevnom izazovu ostaju dostupne ako se modul CategoryIcons ne učita.
 
 ## Oblik i materijal
 
@@ -12,7 +33,7 @@ Ikone prate stil **3D Soft Clay Mat**. Zadržavamo siluetu i prepoznatljivu akce
 
 ## Veličina PNG ikona glavnog menija
 
-U meniju se prikazuje 15 providnih PNG ikona u punoj boji. Statusni medaljon Dukati koristi 192 × 192 px. Preostalih 14 medaljona koristi 512 × 512 px zbog većih prikaza u uvodima i na vratima. Svaka ikona koristi isti fajl na svim mestima. Pri izmeni uvek treba poći od originala visoke rezolucije. Prvobitne verzije od 1254 × 1254 px nalaze se u Git commitu `134aef4`.
+U [sobe-mat](www/assets/sobe-mat) nalaze se 13 medaljona veličine 256 × 256 px. Jedanaest je u meniju, a dva u gornjem panelu (Igrači uživo i Globalni čet). Tokeni koriste zaseban PNG. Dukati su ucrtani u [celi panel](www/assets/meni-status-chat-clay.png) i [levi deo podeljenog panela](www/assets/meni-status-levo.png).
 
 Medaljoni se prikazuju direktno kao PNG slike. U glavnom meniju nema dodatnog WebGL prikaza preko medaljona.
 
@@ -44,7 +65,7 @@ Za početno slovo koristimo [latiničko Z](www/assets/zemljopis-z-latinica-clay-
 
 Zeleno **LJ** se na početnom ekranu pojavljuje kao celina. Za vrata koristimo [L](www/assets/zemljopis-l-latinica-clay-3d.png) na levom i [J](www/assets/zemljopis-j-latinica-clay-3d.png) na desnom krilu. Oba PNG-a imaju 152 × 192 px. U ćirilici je [Љ](www/assets/zemljopis-lj-cirilica-clay-3d.png) jedan providni PNG od 312 × 192 px koji ostaje na levom krilu, a zasebno J se skriva.
 
-[Slovo O](www/assets/zemljopis-o-clay-3d.png) prikazuje plavi globus sa krem obodom i osmokrakom ružom kompasa po uzoru na središte velikog logotipa. Isti providni PNG od 192 × 192 px koristimo na početnom ekranu i na vratima u oba pisma.
+Slovo O na početnom ekranu i vratima koristi [živi kompas](www/clay-props.js) u varijanti `world`. Isti model se prikazuje u sredini velikog logotipa.
 
 Roze [latiničko P](www/assets/zemljopis-p-latinica-clay-3d.png) i [ćiriličko П](www/assets/zemljopis-p-cirilica-clay-3d.png) koriste providne PNG slike od 176 × 192 px. Na početnom ekranu i na desnom krilu vrata oba znaka zauzimaju isti prostor između globusa i slova I ili И.
 
@@ -76,7 +97,7 @@ Svih sedam tema koristi svoje PNG pozadine i žive detalje. Meni više ne učita
 
 Obe samostalne ikone koristimo kao providne PNG slike u punoj boji od 192 × 192 px. U uvodu Riznice i uz iznose prikazuju se do približno 42 CSS piksela, pa imaju dovoljno detalja i pri četvorostrukoj gustini ekrana. Za buduće izmene koristimo izvorne fajlove od 1254 × 1254 px iz commita `9a22bd4`.
 
-[Dukat](www/assets/dukat-clay-3d.png) je zlatnik sa zaobljenim obodom i izdignutom zlatnom kartom sveta. Pojedinačni PNG koristimo uz iznose, cene i nagrade. U glavnom meniju ostaje medaljon sa više dukata i dijamantom. Na svim vidljivim licima novčića ponavljamo isti raspored kontinenata, prilagođen uglu gledanja.
+[Dukat](www/assets/dukat-clay-3d.png) je zlatnik sa zaobljenim obodom i izdignutom zlatnom kartom sveta. Pojedinačni PNG koristimo uz iznose, cene i nagrade. Na vrhu menija gomila dukata je deo slike panela. Na svim vidljivim licima novčića ponavljamo isti raspored kontinenata, prilagođen uglu gledanja.
 
 [Dijamant](www/assets/dijamant-clay-3d.png) je brušen mint kamen sa širokom gornjom plohom, jasnim fasetama i suženim donjim delom. Zadržava istu boju i oblik u svim veličinama. U uvodu Riznice vrh je okrenut nadole.
 
@@ -102,9 +123,9 @@ Prednji žeton na [ikoni sobe Tokeni](www/assets/status-tokeni-clay-3d-v2.png) s
 
 ## Put oko sveta
 
-[Put oko sveta](www/assets/put-oko-sveta-clay-3d-navy-v2.png) koristi isti PNG u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
+[Put oko sveta](www/assets/sobe-mat/put.png) koristi isti PNG u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
-Uvod i glavna dugmad dele tri providne PNG ikone. [Zlatni kompas](www/assets/put-moj-kompas-clay-3d.png) označava „Moj put”, [tirkizni znak beskonačnosti sa krunom](www/assets/put-rekordi-clay-3d.png) označava „Rekorde”, a [zlatna medalja](www/assets/medalja-zlatna-clay-3d.png) označava „Dvoranu slavnih”. Znak za rekorde se prikazuje i iznad naslova „Svetski rekorderi”. Uz globus u uvodu su dve [zvezde dostignuća](www/assets/zvezda-dostignuca-clay-3d-192.png).
+Uvod i glavna dugmad dele tri oznake. [Živi kompas](www/clay-props.js) u varijanti `travel` označava „Moj put”, [tirkizni znak beskonačnosti sa krunom](www/assets/put-rekordi-clay-3d.png) označava „Rekorde”, a [zlatna medalja](www/assets/medalja-zlatna-clay-3d.png) označava „Dvoranu slavnih”. Znak za rekorde se prikazuje i iznad naslova „Svetski rekorderi”. Uz globus u uvodu su dve [zvezde dostignuća](www/assets/zvezda-dostignuca-clay-3d-192.png).
 
 Svaki od 24 avatara ima ime iz `PodesavanjaManager.avatari` i [providni PNG za hod](www/assets/putnici). U Riznici se pri izboru prikazuju ime lika i kratak hod. Na mapi se prikazuje nadimak igrača u izvornom pismu, uz „Gost” kao zamenu za prazno polje. Na svih šest etapa [Putnici](www/putnici.js) učitava samo izabrani lik i prelazi poslednje tri deonice do osvojene pozicije. Dodir na nadimak ponavlja osvojeni deo od početka etape. Na startu i pri smanjenom kretanju lik miruje.
 
@@ -120,11 +141,11 @@ U prikazima „Istraživači”, „Rekordi”, „Medalje” i „Pobednici” 
 
 ## Pehar
 
-[Soba trofeja](www/assets/soba-trofeja-clay-3d-navy-v4.png) koristi isti PNG medaljona sa policom u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
+[Soba trofeja](www/assets/sobe-mat/trofeji.png) koristi isti PNG medaljona sa peharom i karticama u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
 Ikone devet dostignuća dodeljuje [TrofejiManager](www/trofeji.js) prema identifikatoru dostignuća. Prva tri koriste dijamant, zvezdu i sanduk. Sledeća tri koriste ikone tema, efekata i tastatura iz Riznice. Tri nivoa štednje označavaju bronzana, srebrna i zlatna medalja. Nagrada je prikazana u dukatima.
 
-[Univerzalni pehar](www/assets/pehar-clay-3d.png) prati zlatni pehar iz [Sobe trofeja](www/assets/soba-trofeja-clay-3d-navy-v4.png). Ima poklopac, dve uvijene ručke i mint dijamant u zlatnom prstenu. Za samostalni pehar koristimo klasu `pehar-ikona` ili isti PNG na listi šampiona. Medaljon sa policom ostaje oznaka sobe.
+[Univerzalni pehar](www/assets/pehar-clay-3d.png) koristimo na rezultatima, u kolekcijama i uz šampione. Ima poklopac, dve uvijene ručke i mint dijamant u zlatnom prstenu. Za samostalni pehar koristimo klasu `pehar-ikona` ili isti PNG na listi šampiona. Na medaljonu sobe pehar ima isti motiv mint dijamanta.
 
 ## Kruna
 
@@ -136,7 +157,7 @@ Ikone devet dostignuća dodeljuje [TrofejiManager](www/trofeji.js) prema identif
 
 ## Zvezda dostignuća
 
-[Zvezda dostignuća](www/assets/zvezda-dostignuca-clay-3d.png) je zajednički vizuelni znak za otključano dostignuće. Ima pet zaobljenih krakova, jedan vrh okrenut nagore, krem lice sa blagim reljefom i zlatnu ivicu. U drugim ikonama koristimo isti oblik i boje. Postolje pripada polici u [Sobi trofeja](www/assets/soba-trofeja-clay-3d-navy-v4.png).
+[Zvezda dostignuća](www/assets/zvezda-dostignuca-clay-3d.png) je zajednički vizuelni znak za otključano dostignuće. Ima pet zaobljenih krakova, jedan vrh okrenut nagore, krem lice sa blagim reljefom i zlatnu ivicu. U drugim ikonama koristimo isti oblik i boje. U Sobi trofeja zvezda označava dostignuće „Mali kolekcionar”.
 
 Klasa `zvezda-ikona` koristi [PNG od 192 × 192 px](www/assets/zvezda-dostignuca-clay-3d-192.png) u uvodima Top liste i Dnevnog izazova, uz poene i oko krune pobednika runde. Isti PNG svetluca u efektu „Zvezdana prašina”. U odeljku „Tvoj plasman” zvezda označava plasman od četvrtog mesta nadalje. Prva tri mesta imaju medalje.
 
@@ -178,7 +199,7 @@ Zvezdana prašina prati oblik ikone iz Riznice. [Zajednička zvezda](www/assets/
 
 U trenutnom poretku i pregledu odgovora [mint figura profila](www/assets/profil-clay-3d.png) označava tvoj red, a [tirkizni globus](www/assets/globus-clay-3d.png) protivnike. Panel statistike koristi iste oznake. Obe ikone prikazujemo odvojeno od nadimka, koji zadržava izvorno pismo. Kod dugih imena mesto i poeni ostaju vidljivi.
 
-[Top lista](www/assets/top-lista-clay-3d-navy-v3.png) koristi isti PNG postolja sa zvezdom u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
+[Top lista](www/assets/sobe-mat/rang.png) koristi isti PNG postolja sa zvezdom u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
 [Globalno](www/assets/toplista-globalno-clay-3d.png) prikazuje plavi globus sa zelenim kontinentima, koralnim pinom i zlatnim lukom na tamnoplavom postolju. Isti providni PNG od 256 × 256 px koristimo na kartici „Globalno” i u uvodu Top liste.
 
@@ -190,7 +211,7 @@ U trenutnom poretku i pregledu odgovora [mint figura profila](www/assets/profil-
 
 ## Zemljopis kviz
 
-[Lupa](www/assets/lupa-clay-3d.png) ima zlatni obod, tirkizno staklo i plavu dršku po uzoru na ikonu teme Predmet. Tokom traženja protivnika providni PNG od 192 × 192 px blago se pomera uz „TRAŽIMO...”. Uz smanjeno kretanje lupa miruje. Po završetku pretrage dugme ponovo prikazuje zlatnu munju.
+[Lupa](www/assets/splash-predmet-detail.png) ima zlatni obod, svetlo staklo i smeđu dršku iz teme Predmet. Tokom traženja protivnika izdvojeni prikaz lupe blago se pomera uz „TRAŽIMO...”. Uz smanjeno kretanje lupa miruje. Po završetku pretrage dugme ponovo prikazuje zlatnu munju.
 
 [Globus sa dva pina](www/assets/kviz-duel-clay-3d.png) je providni PNG od 812 × 406 px. Lebdi iznad naslova „Duel kroz sedam rundi” u predvorju. Uz smanjeno kretanje miruje. Dugme sa [knjigom](www/assets/knjiga-clay-3d.png) otvara opšta pravila, a u toku igre zamenjuje ga ikona aktivne runde.
 
@@ -207,7 +228,7 @@ Redosled prikaza, nazivi, pravila i ikone za predvorje, pitanja, pauze i tabelu 
 | Brzopotezne trojke | [Munja](www/assets/munja-clay-3d.png) |
 | Geografske spojnice | [Dve karike](www/assets/kviz-spojnice-clay-3d.png) |
 | Mutna voda | [Talas sa pločicama](www/assets/kviz-voda-clay-3d.png) |
-| Pronađi uljeza | [Lupa](www/assets/lupa-clay-3d.png) |
+| Pronađi uljeza | [Lupa](www/assets/splash-predmet-detail.png) |
 | Ko sam ja? | [Upitnik](www/assets/upitnik-clay-3d.png) |
 | Emodži geografija | [Osmeh](www/assets/kviz-emoji-clay-3d.png) |
 | Geografski pikado | [Pin na meti](www/assets/pin-meta-clay-3d.png) |
@@ -218,7 +239,7 @@ Na karti Geografskog pikada izbor igrača označava [koralni pin](www/assets/the
 
 ## Globalni čet
 
-[Ikona Globalnog četa](www/assets/global-chat-clay-3d-navy-v4.png) prikazuje tirkizni oblačić sa globusom i krem oblačić na tamnoplavoj podlozi. Isti PNG koristimo u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
+[Ikona Globalnog četa](www/assets/sobe-mat/chat.png) prikazuje tirkizni oblačić sa globusom i krem oblačić na tamnoplavoj podlozi. Isti PNG koristimo u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
 [Globus](www/assets/globus-clay-3d.png) pored naslova u uvodu četa ima tirkiznu osnovu i izdignute krem linije po uzoru na glavnu ikonu četa. Providni PNG od 192 × 192 px koristi postojeću animaciju `globalChatIntroGlobe`.
 
@@ -274,7 +295,7 @@ Na početku učitavamo samo [minijaturu](www/assets/avatars/mini) izabranog lika
 
 Za prijavu i povezivanje profila koristimo [zvanični Google PNG](www/assets/google-signin.png) iz [Google paketa za prijavu](https://developers.google.com/identity/branding-guidelines). Okrugla svetla varijanta za Android i veb prikazuje se u originalnim bojama na 30 × 30 px. Dok je prijava u toku, dugme prikazuje [peščani sat](www/assets/pescani-sat-clay-3d.png) iz igre.
 
-[Podešavanja profila](www/assets/podesavanja-profil-clay-3d.png) prikazuju mint figuru sa zlatnim zupčanikom, tamnoplavim prstenom i krem sredinom. Isti providni PNG od 192 × 192 px koristimo na kartici „Profil” i u uvodu podešavanja.
+[Podešavanja profila](www/assets/podesavanja-profil-clay-3d.png) prikazuju mint figuru sa koralnim zupčanikom i teget sredinom. Isti providni PNG od 192 × 192 px koristimo na kartici „Profil” i u uvodu podešavanja.
 
 [Profil](www/assets/profil-clay-3d.png) je mint figura bez dodatnih oznaka. Providni PNG od 192 × 192 px koristimo na dugmetu „Igraj kao gost”, uz „Tvoj profil” u podešavanjima i kao rezervnu ikonu na Top listi i listi igrača uživo kada prikaz avatara nije dostupan.
 
@@ -286,21 +307,21 @@ Za prijavu i povezivanje profila koristimo [zvanični Google PNG](www/assets/goo
 
 [Nadimak](www/assets/nadimak-clay-3d.png) je mint znak @ uz polje „Ime u igri” pri kreiranju gostujućeg profila. Providni PNG od 192 × 192 px prikazujemo u veličini 24 × 24 px. Znak ostaje izvan unetog imena.
 
-Dok traje provera nadimka, dugme „Uđi kao gost” prikazuje „Provera imena...” i istu [lupu](www/assets/lupa-clay-3d.png) kao pri traženju protivnika u kvizu. Lupa miruje kada je uključeno smanjeno kretanje. Posle odgovora servera vraća se strelica.
+Dok traje provera nadimka, dugme „Uđi kao gost” prikazuje „Provera imena...” i istu [lupu](www/assets/splash-predmet-detail.png) kao pri traženju protivnika u kvizu. Lupa miruje kada je uključeno smanjeno kretanje. Posle odgovora servera vraća se strelica.
 
 [Odjava](www/assets/odjava-clay-3d.png) prikazuje krem strelicu sa zlatnim obodom koja izlazi iz mint okvira. Providni PNG od 192 × 192 px prikazujemo na dugmetu „Odjavi se” u podešavanjima profila.
 
 ## Sistem
 
-[Zupčanik](www/assets/zupcanik-clay-3d.png) uz naslov uvoda „Podešavanja” prati zlatni zupčanik sa ikona „Profil” i „Sistem”. Providni PNG od 192 × 192 px ima osam zaobljenih zubaca, tamnoplavi prsten i krem sredinu. Veličina prati slova naslova na oba pisma.
+[Zupčanik](www/assets/zupcanik-clay-3d.png) uz naslov uvoda „Podešavanja” prati koralni zupčanik sa medaljona sobe. Providni PNG od 192 × 192 px ima sedam zaobljenih zubaca i otvorenu sredinu. Veličina prati slova naslova na oba pisma.
 
-[Podešavanja](www/assets/podesavanja-clay-3d-navy-v3.png) koriste isti PNG zupčanika sa klizačima u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
+[Podešavanja](www/assets/sobe-mat/podesavanja.png) koriste isti PNG zupčanika sa klizačima u glavnom meniju, uz naslov, u uvodu i kao statičan ukras u pozadini. Svih sedam aktivnih tema skriva pozadinski ukras.
 
-[Sistem](www/assets/podesavanja-sistem-clay-3d.png) prikazuje tri uspravna krem klizača sa dva mint i jednim zlatnim dugmetom. Zlatni zupčanik u donjem desnom uglu prati izgled zupčanika na ikoni „Profil”. Isti providni PNG od 192 × 192 px koristimo na kartici „Sistem” i u uvodu podešavanja.
+[Sistem](www/assets/podesavanja-sistem-clay-3d.png) prikazuje tri uspravna krem klizača sa dva mint i jednim zlatnim dugmetom. Koralni zupčanik u donjem desnom uglu prati izgled zupčanika na ikoni „Profil”. Isti providni PNG od 192 × 192 px koristimo na kartici „Sistem” i u uvodu podešavanja.
 
 [Klizači](www/assets/klizaci-clay-3d.png) stoje uz naslov „Sistem” unutar panela podešavanja. Tri vodoravne krem trake nose dva mint i jedno zlatno dugme. Koristimo providni PNG od 192 × 192 px.
 
-[Zvuk](www/assets/zvuk-clay-3d.png) koristi jedan providni PNG od 384 × 144 px. Leva polovina prikazuje uključen zvučnik sa mint talasima, a desna isključen zvučnik sa koralnim znakom ×. Obe polovine prikazujemo u istoj veličini od 24 × 18 px.
+[Zvuk](www/assets/zvuk-clay-3d.png) koristi jedan providni PNG od 384 × 144 px. Muzika i zvučni efekti imaju odvojene kontrole. Dodir menja jačinu između četiri nivoa. Leva polovina prikazuje uključen zvučnik sa mint talasima, a desna isključen zvučnik sa koralnim znakom ×. Obe polovine prikazujemo u istoj veličini od 24 × 18 px.
 
 [Pismo](www/assets/pismo-clay-3d.png) prikazuje aktivno pismo tamnoplavim slovima na krem kartici sa zlatnim obodom. Leva polovina providnog PNG fajla od 384 × 144 px sadrži latinično „AB”, a desna ćirilično „АБ”. Na dugmetu prikazujemo jednu karticu od 24 × 18 px.
 

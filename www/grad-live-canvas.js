@@ -3,14 +3,12 @@
 
     const canvas = document.createElement('canvas');
     canvas.className = 'theme-live-png';
-    canvas.width = 588;
-    canvas.height = 1045;
+    canvas.width = canvas.height = 1;
     canvas.hidden = true;
     canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d', { alpha: false });
     const skyLayer = document.createElement('canvas');
-    skyLayer.width = canvas.width;
-    skyLayer.height = Math.ceil(580*canvas.width/941);
+    skyLayer.width = skyLayer.height = 1;
     const skyCtx = skyLayer.getContext('2d');
     const images = {};
     let loading, screen, request = 0, previous = null, elapsed = 0;
@@ -66,6 +64,10 @@
         [187,247,1],[622,376,1.5],[743,303,1]];
 
     function drawNightSky(seconds, night, flagFrame, setting) {
+        if (skyLayer.width === 1) {
+            skyLayer.width = canvas.width;
+            skyLayer.height = Math.ceil(580*canvas.width/941);
+        }
         skyCtx.setTransform(skyLayer.width/941,0,0,skyLayer.height/580,0,0);
         skyCtx.clearRect(0,0,941,580);
         skyCtx.drawImage(images['night-sky'],0,0);
@@ -93,6 +95,8 @@
 
     function render(seconds) {
         ctx.setTransform(canvas.width/941, 0, 0, canvas.height/1672, 0, 0);
+        const phase = seconds % cycle;
+        const night = smooth((phase-dusk)/(fullNight-dusk)) * (1-smooth((phase-dawn)/(cycle-dawn)));
         ctx.drawImage(images.square, 0, 0, 941, 1672);
         drawClouds(ctx, seconds);
         sequence('water', Math.floor(seconds*20)%32, 256,118, 48,1244,424,196);
@@ -100,8 +104,6 @@
         sequence('flag', flagFrame, 56,34, 727,383,56,34);
 
         // Only the lighting clock wraps. Water, wind and flag stay continuous at dawn.
-        const phase = seconds % cycle;
-        const night = smooth((phase-dusk)/(fullNight-dusk)) * (1-smooth((phase-dawn)/(cycle-dawn)));
         if (night > 0) {
             ctx.globalAlpha = night * 188/255;
             ctx.fillStyle = '#0c133f';
@@ -157,6 +159,10 @@
         if (!ctx || !skyCtx || screen === target) return;
         hide();
         screen = target;
+        if (canvas.width === 1) {
+            canvas.width = 588;
+            canvas.height = 1045;
+        }
         target.appendChild(canvas);
         load().then(ready => {
             if (!ready || screen !== target || request) return;
@@ -178,8 +184,8 @@
         if (screen || !stillUnused() || (loading && pending !== loading)) return;
         loading = null;
         for (const name of Object.keys(images)) delete images[name];
-        canvas.width = canvas.width;
-        skyLayer.width = skyLayer.width;
+        canvas.width = canvas.height = 1;
+        skyLayer.width = skyLayer.height = 1;
     }
 
     window.GradLiveCanvas = { show, hide, release, seek };

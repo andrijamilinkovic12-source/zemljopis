@@ -249,10 +249,10 @@ const KvizManager = {
         const uputstva = {
             brzopotezne: 'Upiši tri pojma i pošalji odgovor.',
             spojnice: 'Dodirni pojam levo, zatim njegov par desno.',
-            anagram: 'Složi slova — prvi tačan odgovor donosi +1.',
-            uljez: 'Izaberi uljeza — prvi tačan odgovor donosi +1.',
+            anagram: 'Prvi tačan odgovor donosi +1.',
+            uljez: 'Prvi tačan odgovor donosi +1.',
             misterija: 'Pogodi pojam na osnovu tragova.',
-            emoji: 'Prepoznaj pojam — prvi tačan odgovor donosi +1.',
+            emoji: 'Prvi tačan odgovor donosi +1.',
             pikado: 'Dodirni kartu i prevuci pin za precizniji položaj.'
         };
         return uputstva[tip] || 'Odgovori pre isteka vremena.';
@@ -935,8 +935,10 @@ const KvizManager = {
                     const prikaz = Number.isFinite(ms) ? (ms / 1000).toFixed(3).replace('.', ',') + ' s' : 'Bez odgovora';
                     const polje = dodaj(vremena, 'div', '', tekst(prikaz));
                     if (unos?.bonusBrzina) {
-                        const oznaka = dodaj(polje, 'strong', '', '⚡ +1');
-                        oznaka.setAttribute('aria-label', tekst('Bonus za brzinu uračunat u poene'));
+                        const oznaka = dodaj(polje, 'strong', '');
+                        dodaj(oznaka, 'i', 'munja-ikona').setAttribute('aria-hidden', 'true');
+                        oznaka.append('+1');
+                        oznaka.setAttribute('aria-label', tekst('Bonus za brzinu +1, uračunat u poene'));
                     }
                 });
             }
@@ -953,6 +955,9 @@ const KvizManager = {
             const zadatak = tip === 'emoji' ? pitanje.emoji : tip === 'misterija' ? pitanje.izazovi?.[0]?.tragovi?.at(-1) : pitanje.pitanje;
             dodaj(okvir, 'h3', 'kv-zadatak', tekst(zadatak || pitanje.pitanje));
             const unosi = igraci.map(p => p.unos?.stavke || []);
+            const mojUnos = igraci[0].unos;
+            if (mojUnos?.poeni > 0) window.Zvuci?.pusti('poen');
+            else if (mojUnos?.vremeOdgovoraMs != null) window.Zvuci?.pusti('promasaj');
             const upis = (red, unos) => {
                 const prazan = !unos?.odgovor || unos.odgovor === '—';
                 const polje = dodaj(red, 'div', prazan ? 'kv-prazno' : unos.tacno ? 'kv-tacno' : 'kv-greska');
@@ -1059,7 +1064,17 @@ const KvizManager = {
         ikona.src = slika;
         ikona.alt = '';
         const podatak = document.createElement('b');
-        podatak.textContent = vrednost;
+        if (tip === 'kviz-pobednik') {
+            podatak.dataset.zadrziIzvornoPismo = 'true';
+            // Prelom na granici reči u nadimku, bez menjanja samog teksta.
+            const delovi = String(vrednost ?? '').split(/(?<=\p{Ll})(?=\p{Lu}|\d)/u);
+            delovi.forEach((deo, i) => {
+                if (i) podatak.append(document.createElement('wbr'));
+                podatak.append(deo);
+            });
+        } else {
+            podatak.textContent = vrednost;
+        }
         oznaka.append(naziv, ikona, podatak);
         return oznaka;
     },
@@ -1102,6 +1117,7 @@ const KvizManager = {
         const naslov = jeNereseno ? 'Nerešeno!' : (pobedio ? 'Pobeda!' : 'Poraz');
 
         this.prikaziSekciju('kraj');
+        window.Zvuci?.pusti(jeNereseno ? 'kraj' : pobedio ? 'pobeda' : 'poraz');
         document.querySelector('#kviz-kraj .kviz-result-scroll').scrollTop = 0;
         clearTimeout(this.tajmerPuta);
         this.postaviTekst('kviz-put', '');

@@ -9,13 +9,13 @@
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=168">
+    <link rel="stylesheet" href="style.css?v=175">
     <link rel="stylesheet" href="kviz-pozivi.css?v=2">
-    <link rel="stylesheet" href="kviz-prikaz.css?v=7">
+    <link rel="stylesheet" href="kviz-prikaz.css?v=9">
     <link rel="stylesheet" href="kolekcije.css?v=6">
     <script defer src="menu-cutout.js?v=2"></script>
     <script defer src="clay-props.js?v=4"></script>
-    <script defer src="splash-live.js?v=5"></script>
+    <script defer src="splash-live.js?v=6"></script>
 </head>
 <body>
 
@@ -157,7 +157,7 @@
             </button>
 
             <button class="top-circle-btn trophy-room-btn" onclick="TrofejiManager.otvoriEkran()" title="Trofeji" aria-label="Soba trofeja">
-                <img loading="lazy" class="top-menu-icon trophy-room-icon" src="assets/sobe-mat/trofeji.png" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="top-menu-icon trophy-room-icon" src="assets/sobe-mat/trofeji.png?v=2" alt="" aria-hidden="true" decoding="async">
             </button>
         </div>
 
@@ -232,7 +232,7 @@
             </button>
             
             <button class="circle-btn treasury-btn" onclick="RiznicaManager.otvoriEkran()" title="Riznica" aria-label="Riznica">
-                <img loading="lazy" class="menu-action-icon treasury-icon" src="assets/sobe-mat/riznica.png" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="menu-action-icon treasury-icon" src="assets/sobe-mat/riznica.png?v=2" alt="" aria-hidden="true" decoding="async">
             </button>
             
             <button class="circle-btn leaderboard-btn" onclick="TopListaManager.otvoriEkran()" title="Top lista" aria-label="Top lista">
@@ -382,11 +382,11 @@
 
     <div id="trofeji-main-screen" class="screen">
         <div class="menu-pattern">
-            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/sobe-mat/trofeji.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="pattern-icon pattern-img screen-pattern-icon" src="assets/sobe-mat/trofeji.png?v=2" alt="" aria-hidden="true" decoding="async">
         </div>
         
         <div class="page-heading">
-            <img loading="lazy" class="page-title-icon" src="assets/sobe-mat/trofeji.png" alt="" aria-hidden="true" decoding="async">
+            <img loading="lazy" class="page-title-icon" src="assets/sobe-mat/trofeji.png?v=2" alt="" aria-hidden="true" decoding="async">
             <h2 class="page-title trofeji-title">SOBA TROFEJA</h2>
         </div>
         
@@ -413,7 +413,7 @@
 
     <div id="riznica-screen" class="screen">
         <header class="page-heading">
-            <img loading="lazy" class="page-title-icon" src="assets/sobe-mat/riznica.png" alt="" decoding="async">
+            <img loading="lazy" class="page-title-icon" src="assets/sobe-mat/riznica.png?v=2" alt="" decoding="async">
             <h2 class="page-title">Riznica</h2>
             <div class="riznica-stanje" role="status">
                 <img loading="lazy" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
@@ -498,11 +498,11 @@
 
         <div class="settings-pager" role="tablist" aria-label="Stranice podešavanja">
             <button type="button" class="settings-page-tab active" data-settings-page-dot="0" role="tab" aria-label="Profil" aria-selected="true" onclick="PodesavanjaManager.idiNaStranicuPodesavanja(0)">
-                <img loading="lazy" class="settings-page-tab-icon" src="assets/podesavanja-profil-clay-3d.png" width="192" height="192" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="settings-page-tab-icon" src="assets/podesavanja-profil-clay-3d.png?v=2" width="192" height="192" alt="" aria-hidden="true" decoding="async">
                 <span>Profil</span>
             </button>
             <button type="button" class="settings-page-tab" data-settings-page-dot="1" role="tab" aria-label="Sistem" aria-selected="false" onclick="PodesavanjaManager.idiNaStranicuPodesavanja(1)">
-                <img loading="lazy" class="settings-page-tab-icon" src="assets/podesavanja-sistem-clay-3d.png" width="192" height="192" alt="" aria-hidden="true" decoding="async">
+                <img loading="lazy" class="settings-page-tab-icon" src="assets/podesavanja-sistem-clay-3d.png?v=2" width="192" height="192" alt="" aria-hidden="true" decoding="async">
                 <span>Sistem</span>
             </button>
         </div>
@@ -545,15 +545,15 @@
                             <span>Odjavi se</span>
                         </button>
                     </div>
-                    <p id="profil-info-opis">Gost profil čuva ime, avatar i napredak na ovom uređaju.</p>
-                    <p id="profil-google-info">Poveži Google nalog da sačuvaš TOP LISTU i napredak, pa ih vratiš i posle promene ili gubitka uređaja.</p>
+                    <p id="profil-info-opis">Profil gosta ostaje na ovom uređaju.</p>
+                    <p id="profil-google-info">Poveži Google nalog da preneseš napredak na drugi uređaj.</p>
                 </div>
             </div>
             
             <div class="settings-panel settings-profile-panel">
                 <label class="settings-label"><img loading="lazy" class="profil-ikona" src="assets/profil-clay-3d.png" alt="" decoding="async"> Tvoj profil</label>
                 <div class="settings-profile-row">
-                    <button type="button" class="settings-avatar-preview" id="postavke-avatar-preview" title="Izaberi avatar" onclick="PodesavanjaManager.toggleAvatarPicker(event)">
+                    <button type="button" class="settings-avatar-preview" id="postavke-avatar-preview" title="Izaberi avatar" aria-controls="postavke-avatar-picker" aria-expanded="false" onclick="PodesavanjaManager.toggleAvatarPicker(event)">
                         <span class="avatar-portrait" id="postavke-avatar-figura"></span>
                     </button>
                     <input type="text" id="postavke-nadimak" placeholder="Unesi nadimak..." maxlength="20" style="flex: 1; min-width: 0; padding: min(0.6rem, 1.2vh); border-radius: 10px; border: 2px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.3); color: #fff; font-size: min(0.95rem, 2vh); outline: none; transition: border-color 0.3s;" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -576,9 +576,11 @@
                 <button type="button" class="menu-btn" id="btn-haptika" aria-pressed="true" onclick="PodesavanjaManager.toggleHaptika()">
                     <span><img loading="lazy" src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" width="22" height="22" style="vertical-align:middle;object-fit:contain"> Vibracija tastature</span><span>SREDNJA</span>
                 </button>
-                <button class="menu-btn" id="btn-zvuk" style="margin-bottom: 0; border: 1px solid transparent; display: flex; justify-content: space-between; align-items: center; width: 100%; padding: min(0.6rem, 1.2vh);" onclick="PodesavanjaManager.toggleZvuk()">
-                    <span style="font-size: min(0.9rem, 2vh);"><span id="ikona-zvuk" aria-hidden="true"></span> Zvuk</span>
-                    <span id="zvuk-status" style="font-weight: 800; font-size: min(0.9rem, 2vh);">UKLJ</span>
+                <button type="button" class="menu-btn nivo-zvuka" id="btn-muzika" onclick="PodesavanjaManager.promeniZvuk('nivoMuzike')">
+                    <span><i class="ikona-zvuk" aria-hidden="true"></i> Muzika</span><span>SREDNJA</span>
+                </button>
+                <button type="button" class="menu-btn nivo-zvuka" id="btn-efekti" onclick="PodesavanjaManager.promeniZvuk('nivoEfekata')">
+                    <span><i class="ikona-zvuk" aria-hidden="true"></i> Zvučni efekti</span><span>SREDNJI</span>
                 </button>
 
                 <button class="menu-btn" id="btn-pismo" style="margin-bottom: 0; border: 1px solid transparent; display: flex; justify-content: space-between; align-items: center; width: 100%; padding: min(0.6rem, 1.2vh);" onclick="PodesavanjaManager.togglePismo()">
@@ -646,7 +648,7 @@
     <div id="game-board" class="screen">
         <div class="game-header" role="group" aria-label="Kontrolni panel runde">
             <div class="game-info-left">
-                <div id="mode-indicator" class="mode-badge badge-multi">MULTIPLAYER</div>
+                <div id="mode-indicator" class="mode-badge badge-multi">MULTI</div>
                 <span class="stat-value">Runda <span id="round-number">1</span>/6</span>
             </div>
 
@@ -761,7 +763,7 @@
                 <div class="kviz-player kviz-player-me">
                     <img loading="lazy" id="kviz-moj-avatar" class="kviz-duel-avatar" alt="">
                     <div class="kviz-player-identity">
-                        <strong id="kviz-moje-ime">Igrač</strong>
+                        <strong id="kviz-moje-ime" data-zadrzi-izvorno-pismo="true">Igrač</strong>
                     </div>
                     <b id="kviz-moji-poeni">0</b>
                 </div>
@@ -771,7 +773,7 @@
                 <div class="kviz-player kviz-player-rival">
                     <img loading="lazy" id="kviz-protivnik-avatar" class="kviz-duel-avatar" alt="">
                     <div class="kviz-player-identity">
-                        <strong id="kviz-protivnik-ime">...</strong>
+                        <strong id="kviz-protivnik-ime" data-zadrzi-izvorno-pismo="true">...</strong>
                     </div>
                     <b id="kviz-protivnik-poeni">0</b>
                 </div>
@@ -796,7 +798,7 @@
                 <p id="kviz-result-eyebrow" class="kviz-eyebrow">REZULTAT MEČA</p>
                 <h3 id="kviz-result-title">Meč je završen</h3>
                 <div class="kviz-final-table">
-                    <div class="kviz-final-names"><b id="kviz-final-ja"></b><b id="kviz-final-rival"></b></div>
+                    <div class="kviz-final-names" data-zadrzi-izvorno-pismo="true"><b id="kviz-final-ja"></b><b id="kviz-final-rival"></b></div>
                     <div id="kviz-final-rounds" class="kviz-final-rounds" aria-label="Rezultati po rundama"></div>
                 </div>
                 <div class="kviz-final-score"><b id="kviz-final-moji">0</b><span>:</span><b id="kviz-final-protivnik">0</b></div>
@@ -838,6 +840,7 @@
         
         <div class="global-chat-content">
             <div id="chat-messages" class="global-chat-messages" aria-live="polite" aria-label="Poruke globalnog četa"></div>
+            <div id="chat-veza" role="status" hidden></div>
 
             <div class="global-chat-composer">
                 <div class="global-chat-composer-field">
@@ -1110,7 +1113,7 @@
                 <div class="door-dial"></div>
                 <span class="trofeji-intro-orbit trofeji-intro-orbit-left"></span>
                 <span class="trofeji-intro-orbit trofeji-intro-orbit-right"></span>
-                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/trofeji.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/trofeji.png?v=2" alt="" decoding="async">
             </div>
             <div class="room-items" aria-hidden="true">
                 <span class="room-item"><img loading="lazy" src="assets/medalja-zlatna-clay-3d.png" alt="" decoding="async"><small>ZLATO</small></span>
@@ -1185,7 +1188,7 @@
                 <div class="door-dial"></div>
                 <img loading="lazy" class="riznica-intro-orbit riznica-intro-orbit-left" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
                 <img loading="lazy" class="riznica-intro-orbit riznica-intro-orbit-right" src="assets/dukat-clay-3d.png" alt="" decoding="async" fetchpriority="low">
-                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/riznica.png" alt="" decoding="async">
+                <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/riznica.png?v=2" alt="" decoding="async">
             </div>
             <div class="room-items">
                 <span class="room-item"><img loading="lazy" src="assets/riznica-teme-clay-3d-navy-v2.png" alt="" decoding="async"><small>TEME</small></span>
@@ -1256,7 +1259,7 @@
             <span class="room-kicker">PRILAGODI SVOJU IGRU</span>
             <div class="room-title">
                 <span class="room-word">PODEŠAVANJA</span>
-                <img loading="lazy" class="podesavanja-intro-gear" src="assets/zupcanik-clay-3d.png" width="192" height="192" alt="" decoding="async">
+                <img loading="lazy" class="podesavanja-intro-gear" src="assets/zupcanik-clay-3d.png?v=2" width="192" height="192" alt="" decoding="async">
             </div>
             <div class="door-lock" aria-hidden="true">
                 <div class="door-dial"></div>
@@ -1265,8 +1268,8 @@
                 <img loading="lazy" class="door-mode-icon" src="assets/sobe-mat/podesavanja.png" alt="" decoding="async">
             </div>
             <div class="room-items" aria-hidden="true">
-                <span class="room-item"><img loading="lazy" src="assets/podesavanja-profil-clay-3d.png" width="192" height="192" alt="" decoding="async"><small>PROFIL</small></span>
-                <span class="room-item"><img loading="lazy" src="assets/podesavanja-sistem-clay-3d.png" width="192" height="192" alt="" decoding="async"><small>SISTEM</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/podesavanja-profil-clay-3d.png?v=2" width="192" height="192" alt="" decoding="async"><small>PROFIL</small></span>
+                <span class="room-item"><img loading="lazy" src="assets/podesavanja-sistem-clay-3d.png?v=2" width="192" height="192" alt="" decoding="async"><small>SISTEM</small></span>
                 <span class="room-item"><img loading="lazy" src="assets/knjiga-clay-3d.png" width="192" height="144" alt="" decoding="async"><small>PRAVILA</small></span>
                 <span class="room-item"><img loading="lazy" src="assets/novosti-clay-3d.png" width="192" height="168" alt="" decoding="async"><small>NOVOSTI</small></span>
             </div>
@@ -1329,30 +1332,30 @@
 
     <script src="bazapodataka.js?v=4"></script>
     <script src="kosovo-poruka.js?v=4"></script>
-    <script src="toplista.js?v=6"></script>
+    <script src="toplista.js?v=7"></script>
     <script src="auth.js?v=2"></script>
     <script src="putnici.js?v=4"></script>
-    <script src="podesavanja.js?v=20"></script>
-    <script src="riznica.js?v=15"></script>
-    <script src="trofeji.js?v=7"></script>
-    <script src="tokeni.js?v=5"></script>
+    <script src="podesavanja.js?v=25"></script>
+    <script src="zvuci.js?v=2"></script>
+    <script src="riznica.js?v=16"></script>
+    <script src="trofeji.js?v=10"></script>
+    <script src="tokeni.js?v=6"></script>
     <script src="onlineigraci.js?v=6"></script>
-    <script src="sobaprijatelja.js?v=4"></script>
+    <script src="sobaprijatelja.js?v=5"></script>
     <script src="category-icons.js?v=3"></script>
-    <script src="clay-theme-3d.js"></script>
     <script src="ekspedicije.js?v=2"></script>
-    <script src="dnevniizazov.js?v=19"></script>
-    <script src="kvartalninivo.js?v=25"></script>
+    <script src="dnevniizazov.js?v=22"></script>
+    <script src="kvartalninivo.js?v=26"></script>
     <script src="kolekcije.js?v=6"></script>
     <script src="kviz-pozivi.js?v=3"></script>
-    <script src="zemljopis-kviz.js?v=23"></script>
+    <script src="zemljopis-kviz.js?v=26"></script>
     <script src="vendor/socket.io.min.js?v=4.8.3"></script>
-    <script src="keyboard.js?v=13"></script>
+    <script src="keyboard.js?v=15"></script>
     <script src="efekti-pobede.js?v=6"></script>
-    <script src="managers.js?v=29"></script>
-    <script src="globalchat.js?v=3"></script>
-    <script src="sinhronizacija.js?v=3"></script>
-    <script src="asset-preloader.js?v=22"></script>
+    <script src="managers.js?v=32"></script>
+    <script src="globalchat.js?v=4"></script>
+    <script src="sinhronizacija.js?v=4"></script>
+    <script src="asset-preloader.js?v=23"></script>
     <script>
         window.ZemljopisIntroQuotes = [
             { text: 'Zemlja je ono što nam je svima zajedničko.', author: 'Wendell Berry' },
@@ -1408,17 +1411,18 @@
             window.ZemljopisIntro.izaberiCitat();
         }
     </script>
-    <script src="drzava-live-canvas.js?v=9"></script>
-    <script src="grad-live-canvas.js?v=8"></script>
-    <script src="planina-live-canvas.js?v=2"></script>
+    <script src="drzava-live-canvas.js?v=10"></script>
+    <script src="grad-live-canvas.js?v=9"></script>
+    <script src="planina-live-canvas.js?v=3"></script>
     <script src="reka-lily-tracks.js?v=1"></script>
-    <script src="reka-live-canvas.js?v=5"></script>
+    <script src="reka-live-canvas.js?v=6"></script>
     <script src="assets/zivotinja-clay/layout.js?v=3"></script>
-    <script src="zivotinja-live-canvas.js?v=7"></script>
-    <script src="predmet-live-canvas.js?v=4"></script>
-    <script src="theme-live-png.js?v=29"></script>
+    <script src="zivotinja-live-canvas.js?v=8"></script>
+    <script src="predmet-live-canvas.js?v=5"></script>
+    <script src="theme-live-png.js?v=30"></script>
     <script type="module" src="splash-logo-3d.js?v=5"></script>
-    <script src="game.js?v=17"></script>
+    <script src="game.js?v=18"></script>
+    <script src="navigacija.js?v=1"></script>
 
     <script>
         let izabraniPrijateljiZaSobu = [];
@@ -1494,10 +1498,6 @@
             document.querySelectorAll('#main-menu .circle-half').forEach(dugme => dugme.inert = false);
             if (vratiFokus) document.querySelector(selectedMode === 'multi' ? '.top-half' : '.bottom-half').focus({ preventScroll: true });
         }
-
-        document.getElementById('player-select-overlay').addEventListener('keydown', event => {
-            if (event.key === 'Escape') nazadIzIzbora();
-        });
 
         function startGameWithPlayers(num) {
             if (selectedMode === 'multi') {

@@ -371,19 +371,19 @@ const RiznicaManager = {
                 artikal.kupljeno = true;
                 
                 // Automatski opremi nakon kupovine
-                this.opremiPredmet(kategorija, predmetId);
+                this.opremiPredmet(kategorija, predmetId, false);
                 if (typeof TrofejiManager !== 'undefined') {
                     TrofejiManager.proveriRiznicu();
                 }
                 
-                UIManager.prikaziObavestenje("Uspešna kupovina!", `Uspešno si kupio: <b>${artikal.naziv}</b>`, null, "Odlično");
+                UIManager.prikaziObavestenje("Uspešna kupovina!", `<b>${artikal.naziv}</b><br>Otključano i opremljeno.`, null, "Odlično", "potvrda");
             } else {
                 UIManager.prikaziObavestenje("Nemate dovoljno dukata", `Ovaj predmet košta ${artikal.cena} dukata, a vi imate ${this.dukati}. Odigrajte još partija!`, null, "U redu");
             }
         }
     },
 
-    opremiPredmet: function(kategorija, predmetId) {
+    opremiPredmet: function(kategorija, predmetId, prikaziPotvrdu = true) {
         let artikal = this.podaci[kategorija].find(p => p.id === predmetId);
         if (!artikal || !this.jeOtkljucano(artikal)) return;
 
@@ -405,6 +405,9 @@ const RiznicaManager = {
         
         this.snimiStanje();
         this.osveziPrikaz();
+        if (prikaziPotvrdu && kategorija === this.aktivnaKategorija) {
+            document.querySelector('#riznica-sadrzaj .opremljena .potvrdi-ikona')?.classList.add('nova-potvrda');
+        }
     }
 };
 

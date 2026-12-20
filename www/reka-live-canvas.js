@@ -18,8 +18,7 @@
         [282,676,505,-68,44]
     ];
     const canvas = document.createElement('canvas');
-    canvas.width = 588;
-    canvas.height = 1045;
+    canvas.width = canvas.height = 1;
     canvas.className = 'theme-live-png';
     canvas.setAttribute('aria-hidden', 'true');
     canvas.hidden = true;
@@ -90,10 +89,12 @@
         ctx.drawImage(images.river,0,0,941,1672);
         ctx.drawImage(images.sun,0,0,204,188,532,178,204,188);
         const sunlight = (1-Math.cos(time*tau/150))/2;
-        ctx.globalAlpha = sunlight;
-        ctx.drawImage(images.sun,204,0,204,188,532,178,204,188);
-        ctx.drawImage(images.reflection,0,393,941,1279);
-        ctx.globalAlpha = 1;
+        if (sunlight > 0) {
+            ctx.globalAlpha = sunlight;
+            ctx.drawImage(images.sun,204,0,204,188,532,178,204,188);
+            ctx.drawImage(images.reflection,0,393,941,1279);
+            ctx.globalAlpha = 1;
+        }
         clouds.forEach(([x,y,w,h,drift],i) => {
             const phase = time*tau*(3+i%2)/cycle+i*.9;
             ctx.drawImage(images.clouds,i*248,0,248,132,
@@ -101,10 +102,13 @@
         });
         const flow = (time*32/10)%32;
         // Linear temporal filtering keeps shoreline glints smooth between baked frames.
-        ctx.globalAlpha = 1-(flow%1);
-        tile(images.current,Math.floor(flow),236,326,0,393,941,1279);
-        ctx.globalAlpha = flow%1;
-        tile(images.current,(Math.floor(flow)+1)%32,236,326,0,393,941,1279);
+        const frame = Math.floor(flow), next = (frame+1)%32, blend = flow-frame;
+        ctx.globalAlpha = 1-blend;
+        tile(images.current,frame,236,326,0,393,941,1279);
+        if (blend > 0) {
+            ctx.globalAlpha = blend;
+            tile(images.current,next,236,326,0,393,941,1279);
+        }
         ctx.globalAlpha = 1;
         for (const [start,x,y,travel,height] of jumps) {
             const age = time-start;
@@ -113,8 +117,7 @@
         window.RekaLilyTracks.forEach(([x,y,w,heights],i) => {
             const group = Math.floor(i/3);
             const drift = time*tau*(11+group)/cycle+group*1.9+i%3*.22;
-            const frame = Math.floor(flow);
-            const wave = (heights[frame]+(heights[(frame+1)%32]-heights[frame])*(flow-frame))/100;
+            const wave = (heights[frame]+(heights[next]-heights[frame])*blend)/100;
             const cx = x+(2.2+group*.5)*Math.sin(drift);
             const cy = y+1.15*Math.cos(drift)-.50*wave;
             // Rock about the waterline. The projected contact ellipse stays horizontal.
@@ -147,6 +150,10 @@
         hide();
         target = screen;
         const current = generation;
+        if (canvas.width === 1) {
+            canvas.width = 588;
+            canvas.height = 1045;
+        }
         screen.appendChild(canvas);
         load().then(ready => {
             if (!ready || generation !== current) return;
@@ -168,7 +175,7 @@
         if (target || !stillUnused() || (loading && pending !== loading)) return;
         loading = null;
         for (const name of Object.keys(images)) delete images[name];
-        canvas.width = canvas.width;
+        canvas.width = canvas.height = 1;
     }
 
     window.RekaLiveCanvas = { show, hide, release, seek};

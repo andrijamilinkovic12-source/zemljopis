@@ -266,6 +266,7 @@ const TokeniManager = {
         }
 
         const akcija = this.nakonDopune;
+        const preReklame = this.tokeni;
         this.prikaziReklamu('rewarded', {
             naslov: 'TOKEN REKLAMA',
             opis: 'Odgledaj reklamu do kraja da dobiješ +1 token za igru.',
@@ -290,11 +291,15 @@ const TokeniManager = {
                         akcija.nastavi();
                         return;
                     }
+                    if (this.tokeni <= preReklame) {
+                        UIManager.prikaziObavestenje("Stanje tokena", "Broj tokena je ostao isti.", null, "Zatvori");
+                        return;
+                    }
                     UIManager.prikaziObavestenje(
                         "Čestitamo!",
                         "Uspešno si odgledao reklamu i dobio <b style='color:#38ef7d; font-size:1.2rem;'>+1 token</b>!",
                         null,
-                        "Zatvori"
+                        "Zatvori", "token"
                     );
                 });
             },

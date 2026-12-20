@@ -190,6 +190,17 @@ const KvartalniNivoManager = {
         const prethodniCiklus = this.ciklus;
         const { noveKartice, nagradaPuta, dukati, revizijaPuta, ...stanje } = podaci;
         this.statistika = stanje;
+        // Isti upis stiže kroz događaj i potvrdu. Obična sinhronizacija nema ove nagrade.
+        const cilj = prethodniBroj < this.antarktikPrag && stanje.sezonskiPojmovi >= this.antarktikPrag;
+        if (noveKartice?.length || nagradaPuta > 0 || cilj) {
+            const kljuc = [PodesavanjaManager.postavke.playerId, this.ciklus, stanje.sezonskiPojmovi].join('/');
+            if (this.poslednjiZvukPuta !== kljuc) {
+                this.poslednjiZvukPuta = kljuc;
+                window.Zvuci?.pusti('dolazak');
+                if (noveKartice?.length) window.Zvuci?.pusti('kartica');
+                if (nagradaPuta > 0) window.Zvuci?.pusti('nagrada');
+            }
+        }
         if (nagradaPuta && Number.isFinite(dukati) && revizijaPuta > SinhronizacijaManager.revizija) {
             SinhronizacijaManager.revizija = revizijaPuta;
             RiznicaManager.dukati = dukati;
@@ -206,7 +217,7 @@ const KvartalniNivoManager = {
             prethodniCiklus !== this.ciklus)) {
             this.renderEkran();
         }
-        if (prethodniBroj < this.antarktikPrag && this.statistika.sezonskiPojmovi >= this.antarktikPrag) {
+        if (cilj) {
             this.prikaziDolazakNaAntarktik();
         }
         this.posaljiDogadjajeNaCekanju();

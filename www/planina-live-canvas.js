@@ -10,8 +10,7 @@
     ];
     const clouds = [[124,145,283,148,36,0],[834,178,265,140,33,1.2],[678,291,128,68,20,2.4]];
     const canvas = document.createElement('canvas');
-    canvas.width = 588;
-    canvas.height = 1045;
+    canvas.width = canvas.height = 1;
     canvas.className = 'theme-live-png';
     canvas.setAttribute('aria-hidden','true');
     canvas.hidden = true;
@@ -95,6 +94,10 @@
         hide();
         target = screen;
         const current = generation;
+        if (canvas.width === 1) {
+            canvas.width = 588;
+            canvas.height = 1045;
+        }
         screen.appendChild(canvas);
         load().then(ready => {
             if (generation !== current || !ready) return;
@@ -116,7 +119,7 @@
         if (target || !stillUnused() || (loading && pending !== loading)) return;
         loading = null;
         for (const name of Object.keys(images)) delete images[name];
-        canvas.width = canvas.width;
+        canvas.width = canvas.height = 1;
     }
 
     window.PlaninaLiveCanvas = { show, hide, release, seek};

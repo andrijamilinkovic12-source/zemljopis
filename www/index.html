@@ -9,9 +9,9 @@
     <link rel="preload" href="assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png" media="(orientation: landscape)" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/montserrat-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=161">
-    <link rel="stylesheet" href="kviz-pozivi.css?v=1">
-    <link rel="stylesheet" href="kviz-prikaz.css?v=5">
+    <link rel="stylesheet" href="style.css?v=168">
+    <link rel="stylesheet" href="kviz-pozivi.css?v=2">
+    <link rel="stylesheet" href="kviz-prikaz.css?v=7">
     <link rel="stylesheet" href="kolekcije.css?v=6">
     <script defer src="menu-cutout.js?v=2"></script>
     <script defer src="clay-props.js?v=4"></script>
@@ -164,26 +164,26 @@
         <div class="main-actions" style="z-index: 5; width: 100%; display: flex; flex-direction: column; align-items: center; margin-bottom: 1.5rem;">
             
             <div class="big-circle">
-                <div class="circle-half top-half" onclick="showPlayerSelect('multi')">
+                <button type="button" aria-controls="player-select-overlay" class="circle-half top-half" onclick="showPlayerSelect('multi')">
                     <span class="big-mode-icon-slot multiplayer-icon-slot">
                         <img loading="lazy" class="big-mode-icon multiplayer-mode-icon" src="assets/sobe-mat/multi.png" alt="" aria-hidden="true" decoding="async">
                     </span>
                     <span class="big-mode-label">MULTIPLAYER</span>
-                </div>
+                </button>
                 
                 <div class="circle-divider"></div>
                 
-                <div class="circle-half bottom-half" onclick="showPlayerSelect('private')">
+                <button type="button" aria-controls="player-select-overlay" class="circle-half bottom-half" onclick="showPlayerSelect('private')">
                     <span class="big-mode-label invite-friends-label">POZOVI PRIJATELJE</span>
                     <span class="big-mode-icon-slot invite-friends-icon-slot">
                         <img loading="lazy" class="big-mode-icon invite-friends-mode-icon" src="assets/sobe-mat/poziv.png" alt="" aria-hidden="true" decoding="async">
                     </span>
-                </div>
+                </button>
                 
-                <div id="player-select-overlay" class="circle-overlay">
-                    <button class="close-overlay-btn nazad-ikona" type="button" onclick="hidePlayerSelect()" aria-label="Nazad" title="Nazad"></button>
+                <div id="player-select-overlay" class="circle-overlay" role="group" aria-labelledby="player-select-title" inert>
+                    <button class="close-overlay-btn nazad-ikona" type="button" onclick="nazadIzIzbora()" aria-label="Nazad" title="Nazad"></button>
                     
-                    <span id="player-select-title" style="font-size:0.75rem; font-weight:800; text-transform:uppercase;">BROJ IGRAČA</span>
+                    <span id="player-select-title">BROJ IGRAČA</span>
                     
                     <div id="multi-bubbles" class="player-bubbles">
                         <button class="bubble-btn" onclick="startGameWithPlayers(2)">2</button>
@@ -192,7 +192,7 @@
                         <button class="bubble-btn" onclick="startGameWithPlayers(5)">5</button>
                     </div>
 
-                    <div id="private-bubbles" class="player-bubbles" style="display:none; gap: 5px;">
+                    <div id="private-bubbles" class="player-bubbles" style="display:none;">
                         <span class="invite-btn domacin-sobe" role="img" aria-label="Domaćin" title="Domaćin">
                             <img loading="lazy" src="assets/domacin-clay-3d.png" alt="" decoding="async" fetchpriority="low">
                         </span>
@@ -202,12 +202,9 @@
                         <button type="button" class="invite-btn plus-ikona" id="invite-slot-4" onclick="pokaziPrijateljeZaPoziv(4)"></button>
                     </div>
                     
-                    <div id="friends-dropdown-container" style="width:100%; display:flex; justify-content:center; overflow:hidden; transition: max-height 0.3s ease; max-height: 0;">
-                        <div id="friends-dropdown" style="width:85%; max-height:75px; overflow-y:auto; background:rgba(0,0,0,0.8); border:1px solid rgba(245, 175, 25, 0.5); border-radius:8px; padding:3px; scrollbar-width:none; font-size:0.75rem;">
-                        </div>
-                    </div>
+                    <div id="friends-dropdown" hidden></div>
 
-                    <button id="btn-kreiraj-privatnu" class="join-go-btn" style="display:none; width:auto; padding: 4px 12px; font-size:0.8rem; border-radius:15px;" onclick="Game.kreirajPrivatnuSobuIPozovi()">
+                    <button id="btn-kreiraj-privatnu" class="join-go-btn" style="display:none;" onclick="Game.kreirajPrivatnuSobuIPozovi()">
                         <i class="potvrdi-ikona" aria-hidden="true"></i> START
                     </button>
                 </div>
@@ -291,7 +288,7 @@
         </div>
         
         <div class="online-igraci-content">
-            <p class="online-igraci-info-card">Ovo su igrači koji su trenutno u igri. Pošalji im zahtev za prijateljstvo!</p>
+            <p class="online-igraci-info-card">Pošalji zahtev igraču koji je na mreži.</p>
             
             <div id="online-igraci-lista" class="online-igraci-lista"></div>
             
@@ -317,7 +314,7 @@
         <div class="soba-prijatelja-content">
             
             <div class="soba-prijatelja-add-card">
-                <input class="soba-prijatelja-input" type="text" id="unos-novog-prijatelja" placeholder="Unesi nadimak igrača..." autocomplete="off" autocorrect="off" spellcheck="false">
+                <input class="soba-prijatelja-input" type="text" id="unos-novog-prijatelja" aria-label="Nadimak igrača" placeholder="Nadimak igrača" autocomplete="off" autocorrect="off" spellcheck="false">
                 <button class="btn-primary soba-prijatelja-add-btn" onclick="SobaPrijateljaManager.posaljiZahtevPoImenu()">
                     <img loading="lazy" class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async" fetchpriority="low"> Dodaj
                 </button>
@@ -361,8 +358,9 @@
             
             <div class="tokeni-card">
                 <img loading="lazy" class="tokeni-main-icon" src="assets/status-tokeni-clay-3d-v2.png" alt="" aria-hidden="true" decoding="async">
-                <div class="tokeni-stanje"><span id="tokeni-stanje-veliko">3</span><span class="tokeni-maksimum">/3</span></div>
-                <p class="tokeni-card-copy">Svaka partija košta 1 token.<br>Svakog dana dobijaš 3 besplatna tokena.</p>
+                <div class="tokeni-stanje" role="status"><span id="tokeni-stanje-veliko">3</span><span class="tokeni-maksimum">/3</span></div>
+                <div class="tokeni-traka" aria-hidden="true"></div>
+                <p class="tokeni-card-copy">Jedna partija košta 1 token.<br>Svakog dana dobijaš 3 besplatna tokena.</p>
             </div>
 
             <button id="btn-gledaj-reklamu" class="btn-primary tokeni-ad-button" onclick="TokeniManager.pogledajReklamu()">
@@ -370,7 +368,7 @@
             </button>
 
             <p class="tokeni-info-card">
-                Prazan si? Nema problema! Pogledaj kratku reklamu i odmah preuzmi novi token za igru. Možeš dopuniti uvek do maksimum 3.
+                Za svaku odgledanu reklamu dobijaš 1 token. Možeš imati najviše 3 tokena.
             </p>
 
         </div>
@@ -576,7 +574,7 @@
                 <label class="settings-label" style="margin-bottom: 2px;"><img loading="lazy" class="klizaci-ikona" src="assets/klizaci-clay-3d.png" alt="" decoding="async" fetchpriority="low"> Sistem</label>
                 
                 <button type="button" class="menu-btn" id="btn-haptika" aria-pressed="true" onclick="PodesavanjaManager.toggleHaptika()">
-                    <span><img src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" width="22" height="22" style="vertical-align:middle;object-fit:contain"> Vibracija tastature</span><span>SREDNJA</span>
+                    <span><img loading="lazy" src="assets/riznica-tastature-clay-3d-navy-v2.png" alt="" width="22" height="22" style="vertical-align:middle;object-fit:contain"> Vibracija tastature</span><span>SREDNJA</span>
                 </button>
                 <button class="menu-btn" id="btn-zvuk" style="margin-bottom: 0; border: 1px solid transparent; display: flex; justify-content: space-between; align-items: center; width: 100%; padding: min(0.6rem, 1.2vh);" onclick="PodesavanjaManager.toggleZvuk()">
                     <span style="font-size: min(0.9rem, 2vh);"><span id="ikona-zvuk" aria-hidden="true"></span> Zvuk</span>
@@ -794,7 +792,7 @@
 
         <section id="kviz-kraj" class="kviz-result" hidden aria-live="polite">
             <div class="kviz-result-scroll">
-                <span id="kviz-result-icon" class="kviz-result-icon" aria-hidden="true"><span class="pehar-ikona"></span></span>
+                <span id="kviz-result-icon" class="kviz-result-icon" aria-hidden="true"><span class="pehar-ikona"></span><img loading="lazy" class="kviz-srebro" src="assets/medalja-srebrna-clay-3d.png" alt=""><img loading="lazy" class="kviz-remi" src="assets/kviz-duel-clay-3d.png" alt=""></span>
                 <p id="kviz-result-eyebrow" class="kviz-eyebrow">REZULTAT MEČA</p>
                 <h3 id="kviz-result-title">Meč je završen</h3>
                 <div class="kviz-final-table">
@@ -859,10 +857,10 @@
         </div>
     </div>
 
-    <div id="chat-rules-modal" class="modal-overlay">
-        <div class="modal-content chat-rules-content" style="border-color: #ff416c; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(255, 65, 108, 0.2);">
-            <h2 style="color: #ff416c;"><i class="upozorenje-ikona" aria-hidden="true"></i> PRAVILA ČETA</h2>
-            <div class="chat-rules-copy">
+    <div id="chat-rules-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="chat-rules-title" aria-describedby="chat-rules-message">
+        <div class="modal-content chat-rules-content">
+            <h2 id="chat-rules-title"><i class="upozorenje-ikona" aria-hidden="true"></i> PRAVILA ČETA</h2>
+            <div id="chat-rules-message" class="chat-rules-copy">
                 <p>Dobrodošao/la u globalni čet. Razgovaraj pristojno i bezbedno.</p>
                 <p>Zabranjeno je:</p>
                 <ul class="chat-rules-list">
@@ -873,53 +871,54 @@
                 </ul>
                 <p>Poruku možeš prijaviti, a igrača utišati. Teža ili ponovljena kršenja mogu dovesti do privremenog utišavanja ili trajnog isključenja iz globalnog četa.</p>
             </div>
-            <div style="display: flex; gap: 0.5rem;">
-                <button class="menu-btn btn-secondary otkazi-dugme" style="flex: 1; margin: 0; padding: 0.8rem;" onclick="document.getElementById('chat-rules-modal').classList.remove('active')">Odustani</button>
-                <button class="menu-btn btn-primary" style="flex: 1; margin: 0; padding: 0.8rem;" onclick="GlobalChatManager.prihvatiPravila()">Prihvatam</button>
+            <div class="modal-actions">
+                <button class="menu-btn btn-secondary otkazi-dugme" onclick="document.getElementById('chat-rules-modal').classList.remove('active')">Odustani</button>
+                <button class="menu-btn btn-primary" onclick="GlobalChatManager.prihvatiPravila()">Prihvatam</button>
             </div>
         </div>
     </div>
 
-    <div id="friend-request-modal" class="modal-overlay">
-        <div class="modal-content" style="border-color: #38bdf8; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(56, 189, 248, 0.2);">
-            <h2 style="color: #38bdf8;"><img loading="lazy" class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async" fetchpriority="low"> NOVI ZAHTEV</h2>
-            <p style="text-align: center; font-size: 1rem; margin-bottom: 1.5rem; color: #cbd5e0;">
-                Igrač <b id="friend-request-name" data-zadrzi-izvorno-pismo="true" style="color: #fff;">Neko</b> želi da postane tvoj prijatelj!
-            </p>
-            <div style="display: flex; gap: 0.5rem;">
-                <button id="btn-odbij-zahtev" class="menu-btn btn-secondary" style="flex: 1; margin: 0; padding: 0.8rem;">Odbij</button>
-                <button id="btn-prihvati-zahtev" class="menu-btn btn-primary" style="flex: 1; margin: 0; padding: 0.8rem;">Prihvati</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="game-invite-modal" class="modal-overlay">
-        <div class="modal-content" style="border-color: #f5af19; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(245, 175, 25, 0.2);">
-            <h2 style="color: #f5af19;"><img loading="lazy" class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"> POZIV ZA IGRU</h2>
-            <p style="text-align: center; font-size: 1rem; margin-bottom: 1.5rem; color: #cbd5e0;">
-                <b id="game-invite-name" data-zadrzi-izvorno-pismo="true" style="color: #fff;">Neko</b> te poziva u svoju sobu!
-            </p>
-            <div style="display: flex; gap: 0.5rem;">
-                <button id="btn-odbij-igru" class="menu-btn btn-secondary" style="flex: 1; margin: 0; padding: 0.8rem;" onclick="Game.odbijPozivUSobu()">Odbij</button>
-                <button id="btn-prihvati-igru" class="menu-btn btn-primary" style="flex: 1; margin: 0; padding: 0.8rem;">Prihvati</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="custom-modal" class="modal-overlay">
+    <div id="friend-request-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="friend-request-title" aria-describedby="friend-request-message">
         <div class="modal-content">
+            <h2 id="friend-request-title"><img loading="lazy" class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async" fetchpriority="low"> NOVI ZAHTEV</h2>
+            <p id="friend-request-message">
+                Igrač <b id="friend-request-name" data-zadrzi-izvorno-pismo="true">Neko</b> želi da postane tvoj prijatelj!
+            </p>
+            <div class="modal-actions">
+                <button id="btn-odbij-zahtev" class="menu-btn btn-secondary">Odbij</button>
+                <button id="btn-prihvati-zahtev" class="menu-btn btn-primary">Prihvati</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-invite-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="game-invite-title" aria-describedby="game-invite-message">
+        <div class="modal-content">
+            <h2 id="game-invite-title"><img loading="lazy" class="dzojstik-ikona" src="assets/dzojstik-clay-3d.png" alt="" decoding="async" fetchpriority="low"> POZIV ZA IGRU</h2>
+            <p id="game-invite-message">
+                <b id="game-invite-name" data-zadrzi-izvorno-pismo="true">Neko</b> te poziva u svoju sobu!
+            </p>
+            <div class="modal-actions">
+                <button id="btn-odbij-igru" class="menu-btn btn-secondary" onclick="Game.odbijPozivUSobu()">Odbij</button>
+                <button id="btn-prihvati-igru" class="menu-btn btn-primary">Prihvati</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="custom-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message">
+        <div class="modal-content">
+            <i class="zvono-ikona" aria-hidden="true"></i>
             <h2 id="modal-title">Naslov</h2>
             <p id="modal-message">Poruka obaveštenja ide ovde.</p>
             <button id="modal-btn" class="menu-btn btn-primary">U redu</button>
         </div>
     </div>
 
-    <div id="confirm-modal" class="modal-overlay">
-        <div class="modal-content" style="border-color: #f5af19; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(245, 175, 25, 0.2);">
+    <div id="confirm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <div class="modal-content">
             <img loading="lazy" class="confirm-icon" src="assets/upitnik-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low">
-            <h2 id="confirm-title" style="color: #f5af19;">POTVRDA</h2>
-            <p id="confirm-message" style="text-align: center; font-size: 0.95rem; margin-bottom: 1.5rem; color: #cbd5e0;">Da li ste sigurni?</p>
-            <div style="display: flex; gap: 0.5rem;">
+            <h2 id="confirm-title">POTVRDA</h2>
+            <p id="confirm-message">Da li ste sigurni?</p>
+            <div class="modal-actions">
                 <button id="btn-confirm-no" class="menu-btn btn-secondary otkazi-dugme">Odustani</button>
                 <button id="btn-confirm-yes" class="menu-btn btn-primary">Završi rundu</button>
             </div>
@@ -987,18 +986,18 @@
                 <div class="final-bonus-copy">
                     <span class="final-bonus-label">NAGRADA ZA POJMOVE</span>
                     <h3 id="final-bonus-title"><span id="final-base-concepts">0</span> tačnih pojmova kroz <span id="final-round-count">6</span> rundi</h3>
-                    <p id="final-bonus-status">Izaberi jedno uvećanje. Nagrada se može preuzeti samo jednom.</p>
+                    <p id="final-bonus-status" role="status">Izaberi jedan bonus uz reklamu.</p>
                 </div>
 
                 <div class="final-bonus-actions">
                     <button id="btn-final-5x" class="final-bonus-btn final-bonus-5x" type="button">
                         <img loading="lazy" class="filmska-klapa-ikona" src="assets/filmska-klapa-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low">
-                        <span><strong>5x</strong> Intersticijalna</span>
+                        <span><strong>5×</strong> Reklama</span>
                         <small id="final-total-5x">0 pojmova</small>
                     </button>
                     <button id="btn-final-10x" class="final-bonus-btn final-bonus-10x" type="button">
                         <img loading="lazy" class="poklon-ikona" src="assets/poklon-clay-3d.png" width="192" height="192" alt="" decoding="async" fetchpriority="low">
-                        <span><strong>10x</strong> Nagrađena</span>
+                        <span><strong>10×</strong> Video</span>
                         <small id="final-total-10x">0 pojmova</small>
                     </button>
                 </div>
@@ -1334,26 +1333,26 @@
     <script src="auth.js?v=2"></script>
     <script src="putnici.js?v=4"></script>
     <script src="podesavanja.js?v=20"></script>
-    <script src="riznica.js?v=14"></script>
+    <script src="riznica.js?v=15"></script>
     <script src="trofeji.js?v=7"></script>
-    <script src="tokeni.js?v=4"></script>
-    <script src="onlineigraci.js?v=5"></script>
-    <script src="sobaprijatelja.js?v=2"></script>
+    <script src="tokeni.js?v=5"></script>
+    <script src="onlineigraci.js?v=6"></script>
+    <script src="sobaprijatelja.js?v=4"></script>
     <script src="category-icons.js?v=3"></script>
     <script src="clay-theme-3d.js"></script>
     <script src="ekspedicije.js?v=2"></script>
-    <script src="dnevniizazov.js?v=18"></script>
+    <script src="dnevniizazov.js?v=19"></script>
     <script src="kvartalninivo.js?v=25"></script>
     <script src="kolekcije.js?v=6"></script>
     <script src="kviz-pozivi.js?v=3"></script>
-    <script src="zemljopis-kviz.js?v=20"></script>
+    <script src="zemljopis-kviz.js?v=23"></script>
     <script src="vendor/socket.io.min.js?v=4.8.3"></script>
-    <script src="keyboard.js?v=11"></script>
+    <script src="keyboard.js?v=13"></script>
     <script src="efekti-pobede.js?v=6"></script>
-    <script src="managers.js?v=26"></script>
-    <script src="globalchat.js?v=2"></script>
+    <script src="managers.js?v=29"></script>
+    <script src="globalchat.js?v=3"></script>
     <script src="sinhronizacija.js?v=3"></script>
-    <script src="asset-preloader.js?v=21"></script>
+    <script src="asset-preloader.js?v=22"></script>
     <script>
         window.ZemljopisIntroQuotes = [
             { text: 'Zemlja je ono što nam je svima zajedničko.', author: 'Wendell Berry' },
@@ -1409,17 +1408,17 @@
             window.ZemljopisIntro.izaberiCitat();
         }
     </script>
-    <script src="drzava-live-canvas.js?v=8"></script>
-    <script src="grad-live-canvas.js?v=7"></script>
-    <script src="planina-live-canvas.js?v=1"></script>
+    <script src="drzava-live-canvas.js?v=9"></script>
+    <script src="grad-live-canvas.js?v=8"></script>
+    <script src="planina-live-canvas.js?v=2"></script>
     <script src="reka-lily-tracks.js?v=1"></script>
-    <script src="reka-live-canvas.js?v=4"></script>
+    <script src="reka-live-canvas.js?v=5"></script>
     <script src="assets/zivotinja-clay/layout.js?v=3"></script>
-    <script src="zivotinja-live-canvas.js?v=6"></script>
-    <script src="predmet-live-canvas.js?v=3"></script>
-    <script src="theme-live-png.js?v=28"></script>
+    <script src="zivotinja-live-canvas.js?v=7"></script>
+    <script src="predmet-live-canvas.js?v=4"></script>
+    <script src="theme-live-png.js?v=29"></script>
     <script type="module" src="splash-logo-3d.js?v=5"></script>
-    <script src="game.js?v=15"></script>
+    <script src="game.js?v=17"></script>
 
     <script>
         let izabraniPrijateljiZaSobu = [];
@@ -1434,14 +1433,13 @@
             const multiBubbles = document.getElementById('multi-bubbles');
             const privateBubbles = document.getElementById('private-bubbles');
             const btnStart = document.getElementById('btn-kreiraj-privatnu');
-            const friendsDropdownContainer = document.getElementById('friends-dropdown-container');
-            
-            overlay.className = 'circle-overlay'; 
-            if (friendsDropdownContainer) friendsDropdownContainer.style.maxHeight = '0';
-            
+            overlay.className = 'circle-overlay';
+            overlay.inert = false;
+            document.getElementById('friends-dropdown').hidden = true;
+            document.querySelectorAll('#main-menu .circle-half').forEach(dugme => dugme.inert = true);
+
             if (mode === 'multi') {
                 title.innerText = 'BROJ IGRAČA';
-                title.style.color = '#38ef7d';
                 overlay.classList.add('overlay-multi');
                 
                 multiBubbles.style.display = 'flex';
@@ -1449,12 +1447,11 @@
                 btnStart.style.display = 'none';
             } else {
                 title.innerText = 'POZOVI PRIJATELJE';
-                title.style.color = '#f5af19';
                 overlay.classList.add('overlay-private');
                 
                 multiBubbles.style.display = 'none';
                 privateBubbles.style.display = 'flex';
-                btnStart.style.display = 'block';
+                btnStart.style.display = 'flex';
                 
                 // Očisti slotove pri svakom ulasku
                 izabraniPrijateljiZaSobu = [];
@@ -1474,14 +1471,34 @@
             }
             
             overlay.classList.add('active');
+            overlay.querySelector('.close-overlay-btn').focus({ preventScroll: true });
         }
-        
+
+        function zatvoriListuPrijatelja() {
+            document.getElementById('friends-dropdown').hidden = true;
+            document.getElementById('player-select-title').textContent = 'POZOVI PRIJATELJE';
+            document.getElementById('invite-slot-' + currentSlotIndex)?.focus({ preventScroll: true });
+        }
+
+        function nazadIzIzbora() {
+            if (document.getElementById('friends-dropdown').hidden) hidePlayerSelect();
+            else zatvoriListuPrijatelja();
+        }
+
         function hidePlayerSelect() {
-            document.getElementById('player-select-overlay').classList.remove('active');
-            const friendsDropdownContainer = document.getElementById('friends-dropdown-container');
-            if(friendsDropdownContainer) friendsDropdownContainer.style.maxHeight = '0';
+            const overlay = document.getElementById('player-select-overlay');
+            const vratiFokus = overlay.contains(document.activeElement);
+            overlay.classList.remove('active');
+            overlay.inert = true;
+            document.getElementById('friends-dropdown').hidden = true;
+            document.querySelectorAll('#main-menu .circle-half').forEach(dugme => dugme.inert = false);
+            if (vratiFokus) document.querySelector(selectedMode === 'multi' ? '.top-half' : '.bottom-half').focus({ preventScroll: true });
         }
-        
+
+        document.getElementById('player-select-overlay').addEventListener('keydown', event => {
+            if (event.key === 'Escape') nazadIzIzbora();
+        });
+
         function startGameWithPlayers(num) {
             if (selectedMode === 'multi') {
                 Game.traziSobu(num);
@@ -1492,26 +1509,24 @@
 
         function pokaziPrijateljeZaPoziv(slotId) {
             currentSlotIndex = slotId;
-            const container = document.getElementById('friends-dropdown-container');
             const dropdown = document.getElementById('friends-dropdown');
-            
-            // Izvuci prijatelje koji su TRENUTNO ONLINE i KOJI NISU VEĆ DODATI
-            let onlineFriends = [];
-            if (typeof SobaPrijateljaManager !== 'undefined') {
-                onlineFriends = SobaPrijateljaManager.prijatelji.filter(p => p.online && !izabraniPrijateljiZaSobu.includes(p.ime));
+            const prijatelji = typeof SobaPrijateljaManager === 'undefined' ? [] : SobaPrijateljaManager.prijatelji;
+            const dostupni = prijatelji.filter(p => p.online && !izabraniPrijateljiZaSobu.includes(p.ime));
+            document.getElementById('player-select-title').textContent = 'IZABERI PRIJATELJA';
+            dropdown.replaceChildren();
+            for (const { ime } of dostupni) {
+                const dugme = document.createElement('button');
+                dugme.type = 'button';
+                dugme.dataset.zadrziIzvornoPismo = 'true';
+                dugme.textContent = ime;
+                dugme.onclick = () => izaberiPrijateljaZaSobu(ime);
+                dropdown.append(dugme);
             }
-            
-            if (onlineFriends.length === 0) {
-                dropdown.innerHTML = '<div style="color:#a0aec0; text-align:center; padding:5px;">Nema dostupnih online prijatelja.</div>';
-            } else {
-                let html = '';
-                onlineFriends.forEach(p => {
-                    html += `<div data-zadrzi-izvorno-pismo="true" style="padding:5px; border-bottom:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer; display:flex; align-items:center; gap:5px;" onclick="izaberiPrijateljaZaSobu('${p.ime}')"><img src="assets/profil-clay-3d.png" width="16" height="16" alt="" decoding="async"> ${p.ime}</div>`;
-                });
-                dropdown.innerHTML = html;
-            }
-            
-            container.style.maxHeight = '80px'; // Okida animaciju KA DOLE!
+            if (!dostupni.length) dropdown.textContent = 'Nema dostupnih prijatelja na mreži.';
+            dropdown.hidden = false;
+            dropdown.scrollTop = 0;
+            const nazad = document.querySelector('#player-select-overlay .close-overlay-btn');
+            (dropdown.firstElementChild || nazad).focus({ preventScroll: true });
         }
 
         function izaberiPrijateljaZaSobu(ime) {
@@ -1532,8 +1547,7 @@
             slot.setAttribute('aria-label', ime);
             slot.classList.add('filled');
             
-            // Zatvara animaciju ka gore
-            document.getElementById('friends-dropdown-container').style.maxHeight = '0';
+            zatvoriListuPrijatelja();
         }
     </script>
 </body>

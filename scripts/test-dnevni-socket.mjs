@@ -187,9 +187,18 @@ assert.equal(Boolean((await pozovi('Pokreni')).treningId), trening);
 reset();
 await pozovi('Pokreni');
 pokreniSat();
-const elementi = { 'dnevni-tajmer': { style: {} }, 'dnevni-bonus-vreme': {}, 'dnevni-potvrdi-unos': {} };
+const klaseTajmera = new Set();
+const elementi = {
+    'dnevni-tajmer': { classList: { toggle(ime, prikazi) {
+        if (prikazi) klaseTajmera.add(ime);
+        else klaseTajmera.delete(ime);
+    } } },
+    'dnevni-bonus-vreme': {},
+    'dnevni-potvrdi-unos': { setAttribute() {} }
+};
 let sesija;
-const igra = runInNewContext(readFileSync(new URL('../www/dnevniizazov.js', import.meta.url), 'utf8')
+const igra = runInNewContext(readFileSync(new URL('../www/managers.js', import.meta.url), 'utf8')
+    + '\n' + readFileSync(new URL('../www/dnevniizazov.js', import.meta.url), 'utf8')
     + '\nDnevniIzazovManager', {
     document: {
         addEventListener() {}, getElementById: id => elementi[id], querySelector: () => null,
@@ -208,7 +217,8 @@ Object.assign(igra, {
     pozoviServer: (naziv, podaci) => pozovi(naziv.slice('dnevniIzazov'.length), podaci)
 });
 igra.prikaziZadatke();
-assert.equal(elementi['dnevni-tajmer'].innerText, '01:00');
+assert.equal(elementi['dnevni-tajmer'].textContent, '01:00');
+assert.equal(klaseTajmera.size, 0);
 for (let i = 0; i < 6; i++) {
     const kljuc = zadaci[i].kljuc;
     igra.odgovori[kljuc] = odgovori[kljuc];
@@ -217,13 +227,13 @@ for (let i = 0; i < 6; i++) {
     await igra.potvrdaUToku;
     assert.equal(elementi['dnevni-bonus-vreme'].textContent, '+3 s');
     if (i === 0) {
-        assert.equal(elementi['dnevni-tajmer'].innerText, '01:03');
+        assert.equal(elementi['dnevni-tajmer'].textContent, '01:03');
         igra.dnevniPodaci = await pozovi('Pokreni');
         igra.prikaziZadatke();
         assert.equal(igra.indeks, 1);
     }
 }
-assert.equal(elementi['dnevni-tajmer'].innerText, '01:18');
+assert.equal(elementi['dnevni-tajmer'].textContent, '01:18');
 cas += 60000;
 igra.proveriIstekVremena();
 assert.equal(krajIgre, 0);

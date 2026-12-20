@@ -86,16 +86,21 @@
         ];
     }
 
-    function drawRoute(points, fraction, alpha) {
+    // Putanja je stalna. Samo vrh linije zavisi od trenutka u animaciji.
+    for (const route of routes) {
+        route.samples = Array.from({ length: 161 }, (_, index) => bezier(route.points, index / 160));
+    }
+
+    function drawRoute(route, fraction, alpha) {
         if (fraction <= 0 || alpha <= 0) return;
         const stamp = images.get('route-stamp');
         context.globalAlpha = alpha;
         const count = Math.floor(160 * fraction);
         for (let index = 0; index <= count; index++) {
-            const [x, y] = bezier(points, index / 160);
+            const [x, y] = route.samples[index];
             context.drawImage(stamp, x - 10, y - 10, 20, 20);
         }
-        const [x, y] = bezier(points, fraction);
+        const [x, y] = bezier(route.points, fraction);
         context.drawImage(stamp, x - 10, y - 10, 20, 20);
         context.globalAlpha = 1;
     }
@@ -131,9 +136,9 @@
 
         for (const route of routes) {
             if (phase >= route.start && phase <= route.arrival) {
-                drawRoute(route.points, (phase - route.start) / (route.arrival - route.start), 1);
+                drawRoute(route, (phase - route.start) / (route.arrival - route.start), 1);
             } else if (phase > route.arrival && phase < route.impact) {
-                drawRoute(route.points, 1, (route.impact - phase) / (route.impact - route.arrival));
+                drawRoute(route, 1, (route.impact - phase) / (route.impact - route.arrival));
             }
         }
         for (const pin of pins) drawPin(pin, phase);
@@ -201,5 +206,14 @@
         return true;
     }
 
-    window.DrzavaLiveCanvas = { show, hide, prefetch: ensureLoaded };
+    async function release(stillUnused) {
+        const pending = loading;
+        if (pending) await pending;
+        if (activeScreen || !stillUnused() || (loading && pending !== loading)) return;
+        loading = null;
+        images.clear();
+        canvas.width = canvas.width;
+    }
+
+    window.DrzavaLiveCanvas = { show, hide, release, prefetch: ensureLoaded };
 })();

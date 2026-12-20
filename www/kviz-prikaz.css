@@ -175,7 +175,100 @@ body.kviz-keyboard-open #kviz-igra #kviz-runda-sadrzaj { margin-bottom:auto; }
     font-weight:700; font-variant-numeric:tabular-nums;
 }
 .kv-vremena strong { margin-left:6px; color:var(--kv-gold); white-space:nowrap; }
+
+/* Rezultat ostaje čitljiv i kad su animacije isključene. */
+.kviz-final-round-row, .kviz-final-score, .kv-zbir, .kv-nastavak {
+    font-variant-numeric: tabular-nums;
+}
+.kviz-final-round-row > b {
+    min-width: 2.2em;
+    line-height: 1.4;
+    border-radius: 8px;
+    justify-self: start;
+}
+.kviz-final-round-row > img { justify-self: center; }
+.kviz-final-round-name { text-align: left; padding-left: 6px; overflow-wrap: anywhere; }
+.kviz-final-round-row > b:last-child { justify-self: end; }
+#zemljopis-kviz-screen .kviz-final-round-row > b { text-align: center; }
+.kviz-final-round-row .kv-vise-poena {
+    background: #94e8cf24;
+    box-shadow: inset 0 0 0 1px #94e8cf70;
+}
+.kviz-final-round-row .kv-vise-poena:last-child {
+    background: #ffd47824;
+    box-shadow: inset 0 0 0 1px #ffd47870;
+}
+#kviz-kraj .kviz-final-score {
+    border-top: 1px solid #bee5ff38;
+    padding-top: clamp(4px, 1vh, 10px);
+    width: min(100%, 356px);
+    margin-inline: auto;
+}
+.kv-imena > div > b { flex: none; }
+.kv-imena > div > bdi { min-width: 0; }
+.kv-tacno > span, .kv-greska > span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.4em;
+    height: 1.4em;
+    border-radius: 50%;
+    background: #94e8cf24;
+    line-height: 1;
+}
+.kv-greska > span { background: #ff999124; }
+.kv-nastavak b {
+    display: inline-block;
+    min-width: 1.5em;
+    border-radius: 6px;
+    background: #ffd47821;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #kviz-pregled > .kv-zaglavlje { animation: ulazPregleda 180ms ease-out; }
+    .kv-imena b, .kv-zbir b, .kv-tacno > span, .kv-greska > span {
+        animation: potvrdaBodova 230ms ease-out;
+    }
+}
+@keyframes ulazPregleda {
+    from { opacity: .7; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 @media(max-height:620px) {
     .kv-vremena { margin-bottom:4px; }
     #kviz-pregled[data-tip=spojnice] .kv-par { padding-block:2px; }
+}
+
+/* Pregled odgovora i ishod duela */
+.kv-imena > div > b {
+    border-radius: .65em;
+    padding: .1em .38em;
+    background: #05173088;
+    font-variant-numeric: tabular-nums;
+}
+#kviz-kraj #kviz-result-icon img { display: none; width: 90%; }
+#kviz-kraj:is([data-ishod="poraz"],[data-ishod="nereseno"]) #kviz-result-icon .pehar-ikona { display: none; }
+#kviz-kraj[data-ishod="poraz"] #kviz-result-icon .kviz-srebro,
+#kviz-kraj[data-ishod="nereseno"] #kviz-result-icon .kviz-remi { display: block; }
+#kviz-kraj[data-ishod="pobeda"] #kviz-result-title { color: #ffdc78 !important; }
+#kviz-kraj[data-ishod="poraz"] #kviz-result-title { color: #ffb5aa !important; }
+#kviz-kraj[data-ishod="nereseno"] #kviz-result-title { color: #bce5ff !important; }
+#kviz-kraj .kviz-ishod:has(.kviz-oznaka) {
+    background: #07193185;
+    border: 1px solid #b6ddff33;
+    border-radius: 15px;
+    align-items: flex-start;
+    column-gap: 1%;
+}
+#kviz-kraj .kviz-ishod > #kviz-result-copy, #kviz-kraj #kviz-put .kviz-oznaka {
+    flex: 1 1 23%;
+    max-width: 110px;
+    min-width: 0;
+}
+#kviz-kraj .kviz-oznaka { grid-template-columns: minmax(0,1fr); }
+#kviz-kraj .kviz-oznaka small { text-wrap: balance; }
+@media (max-width: 375px) {
+    #kviz-kraj .kviz-oznaka small { min-height: 2.4em; display: grid; align-items: center; }
+}
+@media (max-height: 620px) {
+    #kviz-kraj .kviz-final-round-row { min-height: 25px; }
 }

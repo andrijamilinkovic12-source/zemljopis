@@ -141,7 +141,7 @@ const SobaPrijateljaManager = {
                         <div class="prijatelj-kartica">
                             <div class="prijatelj-header">
                                 <div class="prijatelj-avatar">${this.napraviAvatar(p.avatar)}</div>
-                                <div style="flex:1;">
+                                <div class="prijatelj-podaci">
                                      <div class="prijatelj-ime" data-zadrzi-izvorno-pismo="true">${p.ime}</div>
                                      ${isOnline}
                                  </div>
@@ -159,8 +159,8 @@ const SobaPrijateljaManager = {
                             </div>
                             <div class="prijatelj-stats">
                                 <div class="stat-box"><span>Uspešnost</span><strong>${p.indeks || '0%'}</strong></div>
-                                <div class="stat-box"><span>Poeni svih vremena</span><strong>${p.poeni || 0}</strong></div>
-                                <div class="stat-box" style="grid-column: span 2;"><span>Ukupno pogođenih pojmova</span><strong>${p.pojmovi || 0}</strong></div>
+                                <div class="stat-box"><span>Ukupno poena</span><strong>${p.poeni || 0}</strong></div>
+                                <div class="stat-box"><span>Tačni pojmovi</span><strong>${p.pojmovi || 0}</strong></div>
                             </div>
                         </div>
                     `;
@@ -267,7 +267,8 @@ const SobaPrijateljaManager = {
             `Da li si siguran da želiš da izbrišeš igrača <b data-zadrzi-izvorno-pismo="true">${prijatelj.ime}</b> iz liste prijatelja?<br><br>Bićete uklonjeni sa liste prijatelja jedno drugom.`,
             () => this.obrisiPrijatelja(playerIdPrijatelja),
             "Izbriši",
-            "Odustani"
+            "Odustani",
+            { oprez: true }
         );
     },
 

@@ -135,5 +135,14 @@
         previous = null;
         if (target && !canvas.hidden) render();
     }
-    window.ZivotinjaLiveCanvas = {show, hide, seek};
+    async function release(stillUnused) {
+        const pending = loading;
+        if (pending) await pending;
+        if (target || !stillUnused() || (loading && pending !== loading)) return;
+        loading = null;
+        for (const name of Object.keys(images)) delete images[name];
+        canvas.width = canvas.width;
+    }
+
+    window.ZivotinjaLiveCanvas = { show, hide, release, seek};
 })();

@@ -89,6 +89,7 @@ const OnlineIgraciManager = {
             mojiPrijatelji = SobaPrijateljaManager.prijatelji;
         }
 
+        const redovi = document.createDocumentFragment();
         igraci.forEach(igrac => {
             // Proveravamo u GLAVNOJ listi da li smo već prijatelji
             const vecPrijatelj = mojiPrijatelji.some(p => {
@@ -101,7 +102,7 @@ const OnlineIgraciManager = {
                 actionHtml = `<button class="btn-prijatelj disabled" title="Već ste prijatelji" aria-label="Već ste prijatelji" disabled><img class="vec-prijatelji-ikona" src="assets/vec-prijatelji-clay-3d.png" alt="" decoding="async"></button>`;
             } else {
                 // Ako nije, prikazujemo "plus" dugme
-                actionHtml = `<button class="btn-prijatelj" id="btn-add-${igrac.id}" onclick="OnlineIgraciManager.posaljiZahtev('${igrac.id}', '${igrac.ime}')" title="Dodaj za prijatelja" aria-label="Dodaj za prijatelja"><img class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async"></button>`;
+                actionHtml = `<button class="btn-prijatelj" id="btn-add-${igrac.id}" title="Dodaj za prijatelja" aria-label="Dodaj za prijatelja"><img class="dodaj-prijatelja-ikona" src="assets/dodaj-prijatelja-clay-3d.png" alt="" decoding="async"></button>`;
             }
 
             const avatarHtml = typeof SobaPrijateljaManager !== 'undefined'
@@ -109,16 +110,15 @@ const OnlineIgraciManager = {
                 ? SobaPrijateljaManager.napraviAvatar(igrac.avatar)
                 : '<img class="profil-ikona" src="assets/profil-clay-3d.png" alt="" decoding="async">';
 
-            kontejner.innerHTML += `
-                <div class="online-igrac-red">
-                    <div class="online-igrac-info">
-                        <div class="online-igrac-avatar">${avatarHtml}</div>
-                        <span data-zadrzi-izvorno-pismo="true">${igrac.ime}</span>
-                    </div>
-                    ${actionHtml}
-                </div>
-            `;
+            const red = document.createElement('div');
+            red.className = 'online-igrac-red';
+            red.innerHTML = '<div class="online-igrac-info"><div class="online-igrac-avatar">' + avatarHtml +
+                '</div><span data-zadrzi-izvorno-pismo="true"></span></div>' + actionHtml;
+            red.querySelector('.online-igrac-info > span').textContent = igrac.ime;
+            if (!vecPrijatelj) red.querySelector('button').onclick = () => this.posaljiZahtev(igrac.id, igrac.ime);
+            redovi.appendChild(red);
         });
+        kontejner.appendChild(redovi);
     },
 
     posaljiZahtev: function(ciljId, ime) {

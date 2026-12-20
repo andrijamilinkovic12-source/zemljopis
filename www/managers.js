@@ -260,6 +260,7 @@ const UIManager = {
         const rezultat = overlay.querySelector('.solo-finale-rezultat');
         rezultat.querySelector('strong').textContent = ime;
         rezultat.querySelector('b').textContent = tacni + ' / 42';
+        rezultat.style.setProperty('--tacnost', Math.min(100, Math.max(0, tacni / 42 * 100)) + '%');
         rezultat.querySelector('button').onclick = () => {
             this.sakrijKonacniPlasman();
             zavrsi();
@@ -292,6 +293,8 @@ const UIManager = {
         lista.scrollTop = 0;
         lista.dataset.brojIgraca = String(Math.min(igraci.length, 5));
 
+        const zaglavlje = overlay.querySelector('.final-ranking-header .final-ranking-kicker');
+        zaglavlje.textContent = 'KRAJ MEČA';
         let prethodniPoeni = null;
         let prethodnoMesto = 0;
 
@@ -300,6 +303,7 @@ const UIManager = {
             prethodniPoeni = igrac.poeni;
             prethodnoMesto = mesto;
 
+            if (igrac.isMe) zaglavlje.textContent = mesto + '. MESTO';
             if (mesto === 1) pobednici.push(igrac);
             const red = document.createElement('article');
             red.className = 'final-ranking-player';
@@ -387,6 +391,7 @@ const UIManager = {
         const btnZavrsi = document.getElementById('btn-final-finish');
         if (!status || !btn5x || !btn10x || !btnZavrsi) return;
 
+        status.closest('.final-bonus-panel').dataset.status = podaci.status || 'spreman';
         if (podaci.status === 'reklama') {
             btn5x.disabled = true;
             btn10x.disabled = true;
@@ -400,12 +405,12 @@ const UIManager = {
             btn5x.disabled = true;
             btn10x.disabled = true;
             btnZavrsi.disabled = false;
-            btnZavrsi.textContent = 'PREUZETO - NAZAD U MENI';
+            btnZavrsi.textContent = 'NAZAD U MENI';
             btnZavrsi.classList.add('nazad-ikona');
             status.className = 'is-success';
             status.textContent = podaci.bonus
-                ? `Uspešno: +${podaci.bonus} bonus pojmova. Ukupna vrednost meča je ${podaci.ukupno}.`
-                : `Bonus je već preuzet. Ukupna vrednost meča je ${podaci.ukupno}.`;
+                ? `Bonus +${podaci.bonus} · Ukupno ${podaci.ukupno} pojmova`
+                : `Bonus je već preuzet · Ukupno ${podaci.ukupno} pojmova`;
             return;
         }
 
@@ -427,7 +432,7 @@ const UIManager = {
         }
 
         status.className = '';
-        status.textContent = 'Izaberi jedno uvećanje. Nagrada se može preuzeti samo jednom.';
+        status.textContent = 'Izaberi jedan bonus uz reklamu.';
     },
 
     sakrijKonacniPlasman: function() {
@@ -482,20 +487,15 @@ const UIManager = {
         }
     },
 
-    azurirajTajmer: function(sekunde) {
-        const display = document.getElementById('timer-display');
-        let m = parseInt(sekunde / 60, 10);
-        let s = parseInt(sekunde % 60, 10);
-
-        m = m < 10 ? "0" + m : m;
-        s = s < 10 ? "0" + s : s;
-
-        display.textContent = m + ":" + s;
-
-        display.style.color = "#ff416c";
-        if (sekunde <= 10 && sekunde > 0) {
-            display.style.color = "#ff0000";
-        }
+    azurirajTajmer(sekunde, id = 'timer-display') {
+        const prikaz = document.getElementById(id);
+        if (!prikaz) return;
+        const vreme = Math.max(0, Math.ceil(sekunde));
+        const tekst = id === 'kviz-tajmer' ? String(vreme)
+            : String(Math.floor(vreme / 60)).padStart(2, '0') + ':' + String(vreme % 60).padStart(2, '0');
+        if (prikaz.textContent !== tekst) prikaz.textContent = tekst;
+        prikaz.classList.toggle('vreme-istice', vreme > 0 && vreme <= 5);
+        prikaz.classList.toggle('vreme-isteklo', vreme === 0);
     },
 
     pripremiPolja: function() {
@@ -548,7 +548,7 @@ const UIManager = {
         });
 
         modal.classList.add('active');
-        modal.querySelector('.modal-content').scrollTop = 0;
+        porukaEl.scrollTop = 0;
     },
 
     zatvoriObavestenje: function() {
@@ -559,7 +559,9 @@ const UIManager = {
         const modal = document.getElementById('confirm-modal');
         if (!modal) return;
 
-        modal.querySelector('.confirm-icon').src = opcije.ikona || 'assets/upitnik-clay-3d.png';
+        modal.classList.toggle('potvrda-oprez', Boolean(opcije.oprez));
+        modal.querySelector('.confirm-icon').src = opcije.ikona || (opcije.oprez
+            ? 'assets/upozorenje-clay-3d.png' : 'assets/upitnik-clay-3d.png');
         modal.classList.toggle('dopuna-tokena', Boolean(opcije.ikona));
         const naslovEl = document.getElementById('confirm-title');
         const porukaEl = document.getElementById('confirm-message');
@@ -600,6 +602,7 @@ const UIManager = {
         });
 
         modal.classList.add('active');
+        porukaEl.scrollTop = 0;
     },
 
     azurirajLiveStatistiku: function(trenutniSkor, mod, podaciProtivnika = []) {

@@ -870,8 +870,10 @@ const KvizManager = {
             const protivnik = rezultati.find(rezultat => rezultat.playerId !== this.igracId()) || {};
             const red = document.createElement('article');
             red.className = 'kviz-final-round-row';
-            red.style.setProperty('--kviz-final-delay', `${260 + redniBroj * 60}ms`);
-            red.setAttribute('aria-label', `Runda ${indeks + 1}, ${opis.naziv}: ${Number(ja.poeniRunde) || 0} prema ${Number(protivnik.poeniRunde) || 0}`);
+            red.style.setProperty('--kviz-final-delay', `${120 + redniBroj * 40}ms`);
+            const a = Number(ja.poeniRunde) || 0;
+            const b = Number(protivnik.poeniRunde) || 0;
+            red.setAttribute('aria-label', `Runda ${indeks + 1}, ${opis.naziv}: ${a} prema ${b}`);
             const ikona = new Image();
             ikona.src = 'assets/' + opis.slika;
             ikona.alt = '';
@@ -879,9 +881,10 @@ const KvizManager = {
             naziv.className = 'kviz-final-round-name';
             naziv.textContent = this.runde[podaciRunde.tip]?.kratko || opis.naziv;
             const moji = document.createElement('b');
-            moji.textContent = Number(ja.poeniRunde) || 0;
+            moji.textContent = a;
             const njihovi = document.createElement('b');
-            njihovi.textContent = Number(protivnik.poeniRunde) || 0;
+            njihovi.textContent = b;
+            if (a !== b) (a > b ? moji : njihovi).classList.add('kv-vise-poena');
             red.append(moji, ikona, naziv, njihovi);
             tabela.appendChild(red);
         });
@@ -1120,8 +1123,7 @@ const KvizManager = {
         this.postaviTekst('kviz-final-ja', this.mojeIme);
         this.postaviTekst('kviz-final-rival', protivnik.ime || this.protivnik?.ime || 'Protivnik');
         this.prikaziKrajnjuTabeluRundi();
-        const ikona = document.getElementById('kviz-result-icon');
-        if (ikona) ikona.classList.toggle('loss', !jeNereseno && !pobedio);
+        document.getElementById('kviz-kraj').dataset.ishod = jeNereseno ? 'nereseno' : pobedio ? 'pobeda' : 'poraz';
         this.pokreniAnimacijuKrajaMeca();
     },
 
@@ -1165,7 +1167,8 @@ const KvizManager = {
                 'Sigurno želiš da izađeš? Aktuelni kviz će biti prekinut, a protivnik će dobiti pobedu.',
                 potvrdi,
                 'NAPUSTI IGRU',
-                'NASTAVI IGRU'
+                'NASTAVI IGRU',
+                { oprez: true }
             );
             return;
         }
@@ -1241,7 +1244,7 @@ const KvizManager = {
         const osvezi = () => {
             const serverSada = typeof Game !== 'undefined' && typeof Game.serverSada === 'function' ? Game.serverSada() : Date.now();
             const preostalo = Math.max(0, Math.ceil((this.krajRundeAt - serverSada) / 1000));
-            this.postaviTekst('kviz-tajmer', String(preostalo));
+            UIManager.azurirajTajmer(preostalo, 'kviz-tajmer');
             if (preostalo <= 0) {
                 this.onemoguciUnosRunde();
                 if (!this.odgovorPoslat) this.postaviTekst('kviz-answer-status', 'Vreme je isteklo. Čekamo rezultat runde...');
@@ -1254,6 +1257,7 @@ const KvizManager = {
 
     pokreniOdbrojavanjePocetka: function() {
         this.zaustaviOdbrojavanjePocetka();
+        document.getElementById('kviz-tajmer')?.classList.remove('vreme-istice', 'vreme-isteklo');
         const osvezi = () => {
             const preostalo = Math.max(0, Math.ceil((this.pocetakMecaAt - this.serverSada()) / 1000));
             this.postaviTekst('kviz-tajmer', String(preostalo));

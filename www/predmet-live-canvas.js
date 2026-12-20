@@ -185,5 +185,14 @@
         seconds=time%300; previous=null;
         if(screen && !canvas.hidden) render();
     }
-    window.PredmetLiveCanvas={show,hide,seek};
+    async function release(stillUnused) {
+        const pending = loading;
+        if (pending) await pending;
+        if (screen || !stillUnused() || (loading && pending !== loading)) return;
+        loading = null;
+        assets = null;
+        canvas.width = canvas.width;
+    }
+
+    window.PredmetLiveCanvas={ show, hide, release, seek};
 })();

@@ -1671,7 +1671,9 @@ const Game = {
                     <div style="color: #38ef7d; font-size: min(0.75rem, 1.5vh); font-weight: 800; text-transform: uppercase; margin-bottom: min(0.4rem, 0.8vh); text-align: center; letter-spacing: 1px;"><i class="grafikon-ikona" aria-hidden="true"></i> Trenutni poredak</div>
                     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: min(0.4rem, 0.8vh);">`;
             
+            let mesto = 1;
             trenutnaTabela.forEach((igrac, idx) => {
+                if (idx && igrac.poeni !== trenutnaTabela[idx - 1].poeni) mesto = idx + 1;
                 let bgBoja = igrac.isMe ? 'rgba(56,239,125,0.15)' : 'rgba(255,255,255,0.05)';
                 let bojaTeksta = igrac.isMe ? '#38ef7d' : '#fff';
                 let fw = igrac.isMe ? '800' : '600';
@@ -1679,7 +1681,7 @@ const Game = {
                 
                 tabelaHtml += `
                     <div style="background: ${bgBoja}; color: ${bojaTeksta}; font-weight: ${fw}; border: ${border}; font-size: min(0.75rem, 1.5vh); padding: min(0.3rem, 0.6vh) min(0.5rem, 1vw); border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
-                        <span class="round-player-rank">${idx + 1}. ${this.imeIgracaZaRezime(igrac)}</span>
+                        <span class="round-player-rank">${mesto}. ${this.imeIgracaZaRezime(igrac)}</span>
                         <span>${igrac.poeni}</span>
                     </div>`;
             });
@@ -2145,7 +2147,8 @@ const Game = {
                 this.napustiAktivnuSobu(razlog, true);
             },
             bioUMecu ? "Napusti meč" : "Napusti sobu",
-            "Ostani"
+            "Ostani",
+            { oprez: true }
         );
     },
 
@@ -2156,7 +2159,8 @@ const Game = {
                 "Da li si siguran da želiš da napustiš solo partiju?<br><br>Nezavršena runda neće biti upisana. Već završene runde ostaju sačuvane u kvartalnom nivou.",
                 () => this.povratakUMeni(),
                 "Napusti igru",
-                "Ostani"
+                "Ostani",
+                { oprez: true }
             );
             return;
         }

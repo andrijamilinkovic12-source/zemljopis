@@ -172,5 +172,15 @@
         if (screen && !canvas.hidden) render(seconds);
     }
 
-    window.GradLiveCanvas = { show, hide, seek };
+    async function release(stillUnused) {
+        const pending = loading;
+        if (pending) await pending;
+        if (screen || !stillUnused() || (loading && pending !== loading)) return;
+        loading = null;
+        for (const name of Object.keys(images)) delete images[name];
+        canvas.width = canvas.width;
+        skyLayer.width = skyLayer.width;
+    }
+
+    window.GradLiveCanvas = { show, hide, release, seek };
 })();

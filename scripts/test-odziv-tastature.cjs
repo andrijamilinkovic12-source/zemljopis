@@ -32,7 +32,7 @@ async function test() {
         const cdp = await page.context().newCDPSession(page);
         const touch = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints});
         const point = async (key, id = 1) => {
-            const b = await page.locator('[data-key="' + key + '"]').boundingBox();
+            const b = await page.locator('[data-key="' + key + '"]:visible').boundingBox();
             return { x: b.x + b.width / 2, y: b.y + b.height / 2, id };
         };
         const value = () => page.locator('input').inputValue();
@@ -64,9 +64,17 @@ async function test() {
         await page.evaluate(() => PodesavanjaManager.toggleHaptika());
         await page.locator('[data-key="Њ"]').press('Enter');
         assert.equal(await value(), 'ASDŽ AЉЊ');
+        await page.locator('.kb-page').tap();
+        assert.equal(await page.locator('.kb-page').innerText(), 'АБВ');
+        for (const key of ['2', '-', '3', '{backspace}']) {
+            await page.locator('[data-key="' + key + '"]:visible').tap();
+        }
+        assert.equal(await value(), 'ASDŽ AЉЊ2-');
+        await page.locator('.kb-page').tap();
+        assert.equal(await page.locator('.kb-page').innerText(), '123');
         await page.locator('.kb-enter').tap();
         assert.ok(await page.evaluate(() => KeyboardManager.activeInput === null));
-        assert.deepEqual(await page.evaluate(() => pulses.slice(8)), [true, true, true]);
+        assert.deepEqual(await page.evaluate(() => pulses.slice(8)), Array(9).fill(true));
         assert.deepEqual(errors, []);
         console.log('OK — pointerdown do input, ms (bez fizičke tastature i iscrtavanja):',
             await page.evaluate(() => samples.slice(0, 8)));

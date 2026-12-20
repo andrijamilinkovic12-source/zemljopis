@@ -24,6 +24,8 @@
     image.hidden = true;
     image.addEventListener('load', () => { if (image.isConnected) image.hidden = false; });
     let canvasFailed = false;
+    let previousTheme;
+    let previousState;
 
     // The new strips each include 32 source pixels of overlap. Keep the
     // animated scene centred and project its edges with the very same scale.
@@ -54,15 +56,12 @@
     }
     new ResizeObserver(fitScene).observe(frame, {box: 'border-box'});
 
-    const syncScene = () => {
-        const theme = frame.dataset.tema;
+    const syncScene = (theme, active) => {
         // Isključi stare CSS slojeve pre prvog prikaza menija, čak i tokom prijave.
-        const supported = themes.has(theme);
-        frame.classList.toggle('theme-live-png-ready', supported);
-        const active = supported && screens.some(screen => screen.classList.contains('active'));
+        frame.classList.toggle('theme-live-png-ready', themes.has(theme));
         frame.classList.toggle('theme-live-png-enabled', active);
         if (active) fitScene();
-        if (theme === 'drzava' && !canvasFailed && !reducedMotion.matches) {
+        if (theme === 'drzava' && !canvasFailed && !reducedMotion.matches && !document.hidden) {
             window.DrzavaLiveCanvas?.prefetch?.();
         }
         const animate = active && !document.hidden && !reducedMotion.matches;
@@ -105,8 +104,20 @@
     const compass=document.createElement('clay-compass');
     compass.setAttribute('aria-hidden','true');
     const sync=()=>{
-        syncScene();
         const theme=frame.dataset.tema;
+        // Promene klase tokom ulaska u sobu ne menjaju pozadinu.
+        const active = themes.has(theme) && screens.some(s => s.classList.contains('active'));
+        const state = [theme, active, document.hidden, reducedMotion.matches, canvasFailed].join(':');
+        if (state === previousState) return;
+        previousState = state;
+        syncScene(theme, active);
+        // Zadrži odabranu temu kroz partiju, oslobodi prethodnu nakon promene.
+        if (previousTheme && previousTheme !== theme) {
+            const old = previousTheme;
+            const scene = old === 'drzava' ? window.DrzavaLiveCanvas : clayScenes[old];
+            scene?.release?.(() => frame.dataset.tema !== old);
+        }
+        previousTheme = theme;
         if(!frame.classList.contains('theme-live-png-enabled') || !['drzava','predmet'].includes(theme)){
             compass.remove();
             return;

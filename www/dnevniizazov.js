@@ -645,25 +645,7 @@ const DnevniIzazovManager = {
     },
 
     azurirajTajmerUI: function() {
-        const el = document.getElementById('dnevni-tajmer');
-        if (!el) return;
-
-        let m = parseInt(this.preostaloVreme / 60, 10);
-        let s = parseInt(this.preostaloVreme % 60, 10);
-        m = m < 10 ? "0" + m : m;
-        s = s < 10 ? "0" + s : s;
-
-        el.innerText = m + ":" + s;
-
-        if (this.preostaloVreme <= 10 && this.preostaloVreme > 0) {
-            el.style.color = "#ff0000";
-            el.style.borderColor = "rgba(255, 0, 0, 0.4)";
-            el.style.transform = this.preostaloVreme % 2 === 0 ? "scale(1.08)" : "scale(1)";
-        } else {
-            el.style.color = "#ff416c";
-            el.style.borderColor = "rgba(255, 65, 108, 0.3)";
-            el.style.transform = "scale(1)";
-        }
+        UIManager.azurirajTajmer(this.preostaloVreme, 'dnevni-tajmer');
     },
 
     azurirajDugmePotvrde: function() {

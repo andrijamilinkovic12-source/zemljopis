@@ -8,14 +8,17 @@ const KeyboardManager = {
     latinLayout: [
         ['LJ', 'NJ', 'E', 'R', 'T', 'Z', 'U', 'I', 'O', 'P', 'Š'],
         ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Č', 'Ć'],
-        ['DŽ', 'C', 'V', 'B', 'N', 'M', 'Đ', 'Ž', '{backspace}'],
-        ['{space}', '{enter}']
+        ['DŽ', 'C', 'V', 'B', 'N', 'M', 'Đ', 'Ž', '{backspace}']
     ],
     cyrillicLayout: [
         ['Љ', 'Њ', 'Е', 'Р', 'Т', 'З', 'У', 'И', 'О', 'П', 'Ш'],
         ['А', 'С', 'Д', 'Ф', 'Г', 'Х', 'Ј', 'К', 'Л', 'Ч', 'Ћ'],
-        ['Џ', 'Ц', 'В', 'Б', 'Н', 'М', 'Ђ', 'Ж', '{backspace}'],
-        ['{space}', '{enter}']
+        ['Џ', 'Ц', 'В', 'Б', 'Н', 'М', 'Ђ', 'Ж', '{backspace}']
+    ],
+    symbolLayout: [
+        ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+        ['-', '–', '_', '/', ':', ';', '(', ')', "'", '"'],
+        ['.', ',', '?', '!', '+', '=', '%', '°', '{backspace}']
     ],
 
     init: function() {
@@ -33,6 +36,10 @@ const KeyboardManager = {
             const dugme = e.target.closest('button.kb-key:enabled');
             if (!dugme) return;
             e.preventDefault(); // Fokus ostaje na polju čak i pri brzom unosu sa dva prsta.
+            // Kratak dodir može da se završi pre prvog iscrtavanja :active.
+            clearTimeout(dugme.tajmerDodira);
+            dugme.classList.add('pritisnut');
+            dugme.tajmerDodira = setTimeout(() => dugme.classList.remove('pritisnut'), 85);
             this.pritisniTaster(dugme.dataset.key, e.isTrusted);
         });
         tastatura.addEventListener('click', e => {
@@ -52,7 +59,8 @@ const KeyboardManager = {
 
     pritisniTaster: function(key, vibriraj) {
         if (!this.activeInput || this.activeInput.disabled) return;
-        if (key === '{enter}') this.handleEnter();
+        if (key === '{page}') this.prikaziZnakove(!this.znakovi);
+        else if (key === '{enter}') this.handleEnter();
         else if (key === '{backspace}') this.handleBackspace();
         else this.handleKeyPress(key === '{space}' ? ' ' : key);
         if (vibriraj) this.vibracijaTastera();
@@ -173,6 +181,7 @@ const KeyboardManager = {
         if (this.activeInput && this.activeInput !== input) {
             this.activeInput.classList.remove('active-keyboard-input');
         }
+        if (this.activeInput !== input && this.znakovi) this.prikaziZnakove(false);
 
         this.activeInput = input;
         this.activeInput.classList.add('active-keyboard-input');
@@ -195,11 +204,11 @@ const KeyboardManager = {
         container.innerHTML = '';
         this.sinhronizujPismo();
         
-        const layout = this.pismo === 'cirilica' ? this.cyrillicLayout : this.latinLayout;
-
-        layout.forEach(row => {
+        const slova = this.pismo === 'cirilica' ? this.cyrillicLayout : this.latinLayout;
+        const napraviRed = (row, strana) => {
             const rowEl = document.createElement('div');
             rowEl.className = 'kb-row';
+            if (strana) rowEl.dataset.strana = strana;
             
             row.forEach(key => {
                 const keyEl = document.createElement('button');
@@ -207,7 +216,10 @@ const KeyboardManager = {
                 keyEl.type = 'button';
                 keyEl.dataset.key = key;
                 
-                if (key === '{space}') {
+                if (key === '{page}') {
+                    keyEl.classList.add('kb-special', 'kb-page');
+                    keyEl.setAttribute('data-zadrzi-izvorno-pismo', 'true');
+                } else if (key === '{space}') {
                     keyEl.classList.add('kb-special', 'kb-space');
                     keyEl.setAttribute('aria-label', this.pismo === 'cirilica' ? 'Размак' : 'Razmak');
                     keyEl.innerHTML = '<img class="levo-desno-ikona" src="assets/levo-desno-clay-3d.png" alt="" decoding="async">';
@@ -228,8 +240,27 @@ const KeyboardManager = {
                 rowEl.appendChild(keyEl);
             });
             container.appendChild(rowEl);
-        });
+        };
+        // Donji red ostaje na mestu i zadržava fokus pri promeni strane.
+        slova.forEach(red => napraviRed(red, 'slova'));
+        this.symbolLayout.forEach(red => napraviRed(red, 'znakovi'));
+        napraviRed(['{page}', '{space}', '{enter}']);
+        this.prikaziZnakove(false);
         this.osveziTasterUnosa();
+    },
+
+    prikaziZnakove: function(znakovi) {
+        const kb = document.getElementById('custom-keyboard');
+        const dugme = kb.querySelector('.kb-page');
+        const cirilica = this.pismo === 'cirilica';
+        this.znakovi = znakovi;
+        kb.querySelectorAll('[data-strana]').forEach(red => {
+            red.hidden = (red.dataset.strana === 'znakovi') !== znakovi;
+        });
+        dugme.textContent = znakovi ? (cirilica ? 'АБВ' : 'ABC') : '123';
+        dugme.setAttribute('aria-label', znakovi
+            ? (cirilica ? 'Слова' : 'Slova')
+            : (cirilica ? 'Бројеви и знакови' : 'Brojevi i znakovi'));
     },
 
     osveziTasterUnosa: function() {

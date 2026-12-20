@@ -4,7 +4,6 @@
 
     const STANJE = {
         poslovi: new Map(),
-        slike: new Map(),
         pokretanje: null
     };
 
@@ -120,7 +119,6 @@
         const putanja = normalizujUrl(url);
         if (STANJE.poslovi.has(putanja)) return STANJE.poslovi.get(putanja);
         const slika = new Image();
-        STANJE.slike.set(putanja, slika);
         slika.src = putanja;
         return dekodirajSliku(slika);
     }

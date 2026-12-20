@@ -296,7 +296,8 @@ const GlobalChatManager = {
             `Da li želiš da prijaviš poruku igrača ${this.escapeTekstZaPotvrdu(poruka.ime)}?`,
             () => this.prijaviPoruku(poruka),
             'Prijavi',
-            'Odustani'
+            'Odustani',
+            { oprez: true }
         );
     },
 
@@ -329,7 +330,8 @@ const GlobalChatManager = {
                 : `Utišati igrača ${this.escapeTekstZaPotvrdu(poruka.ime)} na 24 sata?`,
             () => this.moderirajIgraca(poruka.playerId, akcija),
             trajno ? 'Blokiraj' : 'Utišaj',
-            'Odustani'
+            'Odustani',
+            { oprez: true }
         );
     },
 

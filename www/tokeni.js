@@ -55,7 +55,16 @@ const TokeniManager = {
         
         // Ažuriranje brojke na velikom ekranu
         const velikoStanje = document.getElementById('tokeni-stanje-veliko');
-        if (velikoStanje) velikoStanje.innerText = this.tokeni;
+        if (velikoStanje) {
+            velikoStanje.textContent = this.tokeni;
+            const traka = document.querySelector('#tokeni-screen .tokeni-traka');
+            if (traka) {
+                if (traka.childElementCount !== this.maxTokena) {
+                    traka.replaceChildren(...Array.from({ length: this.maxTokena }, () => document.createElement('span')));
+                }
+                Array.from(traka.children).forEach((deo, i) => deo.classList.toggle('pun', i < this.tokeni));
+            }
+        }
         
         // Ažuriranje dugmeta za gledanje reklame
         const btnReklama = document.getElementById('btn-gledaj-reklamu');
@@ -67,7 +76,7 @@ const TokeniManager = {
                 btnReklama.classList.add('is-loading');
             } else if (this.tokeni >= this.maxTokena) {
                 btnReklama.disabled = true;
-                btnReklama.innerHTML = '<i class="potvrdi-ikona" aria-hidden="true"></i> Maksimalan broj tokena';
+                btnReklama.innerHTML = '<i class="potvrdi-ikona" aria-hidden="true"></i> Imaš sve tokene';
                 btnReklama.classList.add('is-maxed');
             } else {
                 btnReklama.disabled = false;

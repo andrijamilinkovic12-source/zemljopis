@@ -2,6 +2,18 @@
 
 Jedan zahtev „Proširi bazu“ pokreće jedan ciklus od pregleda postojećih podataka do izveštaja o proveri. Ako zahtev precizira oblast, rundu ili broj unosa, prati taj obim. Bez dodatnih smernica pregledaj svih sedam kategorija i svih sedam rundi, pa izaberi jednu celinu koju možeš u potpunosti da proveriš. Ne popunjavaj kvotu sumnjivim unosima.
 
+## Važeća pravila provere odgovora
+
+Ova pravila imaju prednost nad starijim beleškama u dnevniku. Važe za Solo, Multiplayer i slobodan unos u kvizu i dnevnom izazovu.
+
+- Prvo slovo mora biti tačno, uključujući kvačicu i ceo digraf. Oba pisma, velika i mala slova i kanonski ekvivalentni Unicode zapisi daju isti rezultat. LJ, NJ i DŽ su po jedno slovo, bez obzira na način unosa. U ćirilici koriste se Љ, Њ i Џ.
+- Do četiri slova traži se tačan zapis. Od pet slova dozvoljava se jedna greška posle prvog slova. To može biti dodavanje, izostavljanje, zamena ili zamena mesta dva susedna slova. Prag se računa prema tačnom nazivu bez razmaka i interpunkcije. Svaka pogrešna ili izostavljena kvačica troši jednu grešku. Na Č prolaze Čacak i Čaćak. Cacak, Nis, Kljuć i Niksic ne prolaze za Čačak, Niš, Ključ i Nikšić.
+- DJ i DZ ne zamenjuju Đ i DŽ. Rastavljeni ЛЈ, НЈ i ДЖ se odbijaju. ДЈ i ДЗ mogu predstavljati zasebna slova samo u doslovnom nazivu iz fonda, kao u Мидјат i Лидз. Postojeći nazivi koji doslovno počinju sa DJ ili DZ pripadaju slovu D.
+- Tačan zapis ima prednost (Ruse i Ruše, Resen i Rešen). Ispravka je dozvoljena samo kada svi pogoci daju isti bodovni ključ. Kocani se odbija jer su mogući Kočani i Kozani. Ispravka i prihvaćena varijanta dele ključ osnovnog pojma.
+- Kviz proverava i ograničenja samog pitanja. U anagramu se slažu sva slova tačnim redom, bez tolerancije na greške. Spojnice, uljez i pikado imaju zasebna pravila.
+
+Regresione provere su u `scripts/test-validacija-odgovora.mjs`, `scripts/test-srpska-slova.mjs` i `scripts/test-tolerancija.mjs`.
+
 ## 1. Odredi sledeću celinu
 
 1. Pregledaj poslednji izveštaj, stvarno stanje u `www/bazapodataka.js` i oba skupa pitanja u `server.js` (`KVIZ_RUNDE` i `KVIZ_DODATNA_PITANJA`). Zabeleži početne brojeve po kategoriji i rundi. Varijante naziva broji odvojeno.

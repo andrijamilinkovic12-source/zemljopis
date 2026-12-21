@@ -48,6 +48,7 @@ function napraviDocument() {
     const elementi = new Map();
     return {
         addEventListener() {},
+        querySelector() { return null; },
         getElementById(id) {
             if (!elementi.has(id)) elementi.set(id, napraviElement(id));
             return elementi.get(id);
@@ -107,11 +108,13 @@ for (const stanje of [2, 1, 0]) {
 }
 TokeniManager.postaviServerskoStanje(-1, datumServera);
 assert.equal(TokeniManager.tokeni, 0);
+context.PodesavanjaManager = { postavke: { playerId: 'test-player' } };
+TokeniManager.reklameDostupne = TokeniManager.testReklame = true;
 let upisi = 0;
 context.Game = { socket: {
     connected: true,
     timeout() { return this; },
-    emit(dogadjaj, callback) {
+    emit(dogadjaj, paket, callback) {
         assert.equal(dogadjaj, "preuzmiTokenNagradu");
         upisi++;
         callback(null, { uspeh: true, tokeni: 3, datum: datumServera });
@@ -123,12 +126,11 @@ let rewardPozvan = false;
 TokeniManager.postaviAdapterReklama({
     prikaziRewarded: async () => {
         rewardPozvan = true;
-        return { nagradaDodeljena: true };
+        return { nagradaDodeljena: true, potvrda: { id:'test-token', test:true } };
     }
 });
 TokeniManager.pogledajReklamu();
-await Promise.resolve();
-await Promise.resolve();
+await new Promise(resolve => setImmediate(resolve));
 assert.equal(rewardPozvan, true, "Rewarded adapter treba da bude pozvan.");
 assert.equal(TokeniManager.tokeni, 3, "Uspesan reward treba da doda +1 token do maksimuma.");
 
@@ -137,14 +139,15 @@ TokeniManager.postaviAdapterReklama({
     prikaziRewarded: async () => ({ nagradaDodeljena: false })
 });
 TokeniManager.pogledajReklamu();
-await Promise.resolve();
-await Promise.resolve();
+await new Promise(resolve => setImmediate(resolve));
 assert.equal(TokeniManager.tokeni, 2, "Nedovrsena reward reklama ne sme da doda token.");
 assert.equal(upisi, 1);
 
 const SinhronizacijaManager = ucitajScript("www/sinhronizacija.js", "SinhronizacijaManager");
 context.__zakazanoSlanje = null;
 context.localStorage.clear();
+delete context.PodesavanjaManager;
+TokeniManager.datum = null;
 
 SinhronizacijaManager.obradiProfil({
     playerId: "test-player",
@@ -154,7 +157,7 @@ SinhronizacijaManager.obradiProfil({
         napredak: {
             tokeni: {
                 stanje: 0,
-                datum: "stari-datum"
+                datum: "2026-12-17"
             }
         }
     }

@@ -1,7 +1,7 @@
 // Jedan poziv po profilu, prihvatanje samo sa uređaja kome je poziv poslat.
 const { randomUUID } = require('node:crypto');
 
-module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplati, vrati, osveziTokene, pokreni, trajanje = 30000 }) {
+module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplatiGrupu, pokreni, trajanje = 30000 }) {
     const pozivi = new Map();
     const obicanDuel = new Set();
     function prisutan(p) {
@@ -72,33 +72,21 @@ module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplat
             if (prihvati !== true) return ukloni(poziv, 'Poziv nije prihvaćen.');
             poziv.pokretanje = true;
             clearTimeout(poziv.tajmer);
-            const par = [poziv.od, za], naplaceni = [];
+            const par = [poziv.od, za];
             const provera = () => !poziv.prekinut && par.every(slobodan);
             let bezTokena;
             let poruka = 'Duel nije pokrenut.';
             try {
                 if (!(await prijatelji(poziv.od)).some(p => p.playerId === za.playerId) || !provera())
                     throw new Error('Igrač više nije dostupan.');
-                for (const p of par) {
-                    const stanje = await naplati(p.bazaId);
-                    if (!stanje) {
-                        bezTokena = p;
-                        poruka = 'Prijatelj nema token za duel. Tvoj token nije potrošen.';
-                        throw new Error(poruka);
-                    }
-                    naplaceni.push({ p, stanje });
-                    if (!provera()) throw new Error('Prekid poziva');
+                const ishod = await naplatiGrupu(par, provera, () => pokreni(par));
+                if (!ishod.uspeh) {
+                    bezTokena = ishod.bezTokena;
+                    poruka = 'Prijatelj nema token za duel. Tvoj token nije potrošen.';
+                    throw new Error(poruka);
                 }
-                pokreni(par);
                 ukloni(poziv);
-                for (const { p, stanje } of naplaceni) osveziTokene(p.id, stanje);
             } catch {
-                for (const { p } of naplaceni) {
-                    try {
-                        const stanje = await vrati(p.bazaId);
-                        if (prisutan(p)) osveziTokene(p.id, stanje);
-                    } catch (error) { console.error('Neuspešno vraćanje tokena za kviz', error); }
-                }
                 ukloni(poziv, poruka, bezTokena);
             }
         });

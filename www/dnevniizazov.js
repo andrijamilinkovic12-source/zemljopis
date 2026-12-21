@@ -13,6 +13,19 @@ const DnevniIzazovManager = {
         { id: 'predmet', ikona: '📦', naziv: 'Predmet' }
     ],
 
+    nacrtDnevnog() {
+        try { return localStorage.getItem(this.kljucSesije) || sessionStorage.getItem(this.kljucSesije); }
+        catch { return sessionStorage.getItem(this.kljucSesije); }
+    },
+    obrisiNacrtDnevnog() {
+        try { localStorage.removeItem(this.kljucSesije); } finally { sessionStorage.removeItem(this.kljucSesije); }
+    },
+    get kljucSesije() {
+        const id = typeof PodesavanjaManager !== 'undefined' && PodesavanjaManager.postavke.playerId;
+        if (!id) throw new Error('Nema aktivnog profila');
+        return 'dnevni-odgovori_' + id;
+    },
+
     dnevniPodaci: null,
     tajmerInterval: null,
     preostaloVreme: 60,
@@ -50,6 +63,7 @@ const DnevniIzazovManager = {
     },
 
     nazivKategorije: function(zadatak) {
+        if (zadatak?.tip === 'pikado') return 'Lokacija';
         const id = zadatak ? (zadatak.kategorija || zadatak.id) : "";
         const fallback = zadatak && zadatak.naziv ? zadatak.naziv : id;
         if (typeof CategoryIcons !== 'undefined' && typeof CategoryIcons.naziv === 'function') {
@@ -59,6 +73,7 @@ const DnevniIzazovManager = {
     },
 
     renderujKategoriju: function(zadatak, labelClass = 'category-label') {
+        if (zadatak?.tip === 'pikado') zadatak = { ...zadatak, kategorija: 'lokacija' };
         const id = zadatak ? (zadatak.kategorija || zadatak.id) : "";
         const naziv = this.nazivKategorije(zadatak);
         if (typeof CategoryIcons !== 'undefined' && typeof CategoryIcons.labelHtml === 'function') {
@@ -184,6 +199,7 @@ const DnevniIzazovManager = {
     },
 
     otvoriEkran: async function() {
+        const sesija = this.sesija;
         if (this.ucitavanje || this.izazovUToku) return;
 
         if (!this.serverDostupan()) {
@@ -198,7 +214,12 @@ const DnevniIzazovManager = {
 
         this.ucitavanje = true;
         try {
-            const odgovor = await this.pozoviServer('dnevniIzazovPokreni');
+            let kljucPokusaja;
+            try {
+                kljucPokusaja = JSON.parse(this.nacrtDnevnog())?.kljuc;
+            } catch { /* Oporavak iz potvrđenih odgovora radi i bez lokalne sesije. */ }
+            const odgovor = await this.pozoviServer('dnevniIzazovPokreni', { kljucPokusaja });
+            if (sesija !== this.sesija) return;
             this.primeniServerStanje(odgovor);
 
             if (!odgovor.uspeh) {
@@ -216,8 +237,24 @@ const DnevniIzazovManager = {
                 return;
             }
 
-            this.izazovUToku = true;
             this.zavrsavanjeUToku = false;
+            this.potvrdaUToku = null;
+            if (odgovor.odigrano && odgovor.rezultat) {
+                try { this.obrisiNacrtDnevnog(); } catch { /* Bez lokalne sesije. */ }
+                this.azurirajLokalneNagrade(odgovor);
+                this.prikaziRezimeDnevnogIzazova(odgovor.rezultat);
+                return;
+            }
+            if (odgovor.samoPredaja || this.sadaServer() >= this.rokAt) {
+                this.odgovori = { ...odgovor.potvrdjeniOdgovori };
+                try {
+                    const zapis = JSON.parse(this.nacrtDnevnog());
+                    const kljuc = odgovor.treningId || odgovor.datumId + ':' + this.pocetakIgreAt;
+                    if (zapis?.kljuc === kljuc) this.odgovori = { ...zapis.odgovori, ...this.odgovori };
+                } catch { /* Ostaju serverske potvrde. */ }
+                return await this.zavrsiIzazov();
+            }
+            this.izazovUToku = true;
             if (typeof KeyboardManager !== 'undefined') {
                 KeyboardManager.hideKeyboard();
             }
@@ -239,6 +276,7 @@ const DnevniIzazovManager = {
                 this.pokreniIgruIzServera();
             }
         } catch (error) {
+            if (sesija !== this.sesija) return;
             UIManager.prikaziObavestenje(
                 "Dnevni izazov",
                 "Server trenutno ne može da potvrdi dnevni izazov. Proveri internet i pokušaj ponovo.",
@@ -246,7 +284,7 @@ const DnevniIzazovManager = {
                 "U redu"
             );
         } finally {
-            this.ucitavanje = false;
+            if (sesija === this.sesija) this.ucitavanje = false;
         }
     },
 
@@ -255,12 +293,14 @@ const DnevniIzazovManager = {
     },
 
     prikaziIntro: function(preostaloDoStarta, callback, callbackPoZatvaranju = null) {
+        const sesija = this.sesija;
         const overlay = document.getElementById('dnevni-intro-overlay');
         const trajanje = Math.min(6000, Math.ceil(preostaloDoStarta) || this.introTrajanjeMs);
         const trajanjeZatvaranja = Math.min(420, trajanje);
 
         if (!overlay) {
             setTimeout(() => {
+                if (sesija !== this.sesija) return;
                 callback();
                 if (typeof callbackPoZatvaranju === 'function') callbackPoZatvaranju();
             }, trajanje);
@@ -292,6 +332,7 @@ const DnevniIzazovManager = {
             callback();
             requestAnimationFrame(() => overlay.classList.add('closing'));
             setTimeout(() => {
+                if (sesija !== this.sesija) return;
                 overlay.classList.remove('active', 'closing');
                 overlay.setAttribute('aria-hidden', 'true');
                 if (typeof callbackPoZatvaranju === 'function') callbackPoZatvaranju();
@@ -340,6 +381,7 @@ const DnevniIzazovManager = {
             this.primeniPismoNaElement(opis);
         }
         this.potvrdaUToku = null;
+        this.zamrzniUnos(false);
         this.odgovori = { ...this.dnevniPodaci.potvrdjeniOdgovori };
         this.indeks = this.dnevniPodaci.brojPotvrda || 0;
         const bonus = document.getElementById('dnevni-bonus-vreme');
@@ -347,7 +389,7 @@ const DnevniIzazovManager = {
         let pocetakPitanja;
         this.kljucPokusaja = this.dnevniPodaci.treningId || this.dnevniPodaci.datumId + ':' + this.pocetakIgreAt;
         try {
-            const sacuvano = JSON.parse(sessionStorage.getItem('dnevni-odgovori'));
+            const sacuvano = JSON.parse(this.nacrtDnevnog());
             if (sacuvano?.kljuc === this.kljucPokusaja && this.dnevniPodaci.zadaci[sacuvano.indeks]
                 && sacuvano.indeks >= this.indeks && sacuvano.odgovori && typeof sacuvano.odgovori === 'object') {
                 this.indeks = sacuvano.indeks;
@@ -366,7 +408,8 @@ const DnevniIzazovManager = {
     },
 
     sacuvajUnos: function(tekst) {
-        if (this.izazovUToku && this.rokAt && this.sadaServer() >= this.rokAt) {
+        if (!this.izazovUToku || this.zavrsavanjeUToku) return;
+        if (this.rokAt && this.sadaServer() >= this.rokAt) {
             this.proveriIstekVremena();
             return;
         }
@@ -378,10 +421,13 @@ const DnevniIzazovManager = {
 
     sacuvajPokusaj: function() {
         try {
-            sessionStorage.setItem('dnevni-odgovori', JSON.stringify({
+            const zapis = JSON.stringify({
                 kljuc: this.kljucPokusaja, indeks: this.indeks, odgovori: this.odgovori,
-                pocetakPitanja: this.pocetakPitanja
-            }));
+                datumId: this.dnevniPodaci?.datumId, pocetakPitanja: this.pocetakPitanja
+            });
+            try { localStorage.setItem(this.kljucSesije, zapis); }
+            catch { /* Rezervni zapis ostaje u ovoj sesiji. */ }
+            sessionStorage.setItem(this.kljucSesije, zapis);
         } catch { /* Server i dalje dobija odgovore na kraju. */ }
     },
 
@@ -535,7 +581,7 @@ const DnevniIzazovManager = {
     prikaziPikado: function(polja, z, unos) {
         polja.innerHTML = '<button type="button" class="dnevni-karta"></button>';
         const karta = polja.firstElementChild;
-        karta.setAttribute('aria-label', this.formatirajTekst('Postavi ili prevuci pin za grad ' + z.grad));
+        karta.setAttribute('aria-label', this.formatirajTekst('Lokacija ' + z.grad + '. Postavi ili prevuci pin.'));
         karta.innerHTML = this.kartaHtml(z, { x: 50, y: 50 });
         const pin = karta.querySelector('.kviz-map-pin');
         const postavi = (x, y) => {
@@ -632,16 +678,17 @@ const DnevniIzazovManager = {
         azuriraj();
     },
 
+    zamrzniUnos: function(zakljucan) {
+        const polja = document.querySelector('#dnevni-izazov-screen .dnevni-izazov-inputs');
+        if (polja) polja.inert = zakljucan;
+        if (zakljucan && typeof KeyboardManager !== 'undefined') KeyboardManager.hideKeyboard();
+    },
+
     proveriIstekVremena: function() {
-        if (
-            this.izazovUToku
-            && !this.zavrsavanjeUToku
-            && !this.potvrdaUToku
-            && this.rokAt
-            && this.sadaServer() >= this.rokAt
-        ) {
-            this.zavrsiIzazov();
-        }
+        if (!this.izazovUToku || this.zavrsavanjeUToku || !this.rokAt) return;
+        if (this.sadaServer() < this.rokAt) return;
+        this.zamrzniUnos(true);
+        if (!this.potvrdaUToku) this.zavrsiIzazov();
     },
 
     azurirajTajmerUI: function() {
@@ -685,6 +732,7 @@ const DnevniIzazovManager = {
             if (pokusaj !== this.dnevniPodaci || !odgovor.uspeh || odgovor.rokAt <= this.rokAt) return;
             const dodatak = (odgovor.rokAt - this.rokAt) / 1000;
             pokusaj.rokAt = this.rokAt = odgovor.rokAt;
+            if (this.izazovUToku && this.sadaServer() < this.rokAt) this.zamrzniUnos(false);
             this.preostaloVreme = this.preostaloSekundi();
             this.azurirajTajmerUI();
             const bonus = document.getElementById('dnevni-bonus-vreme');
@@ -726,7 +774,10 @@ const DnevniIzazovManager = {
     },
 
     azurirajLokalneNagrade: function(odgovor) {
-        if (typeof odgovor.dukati === 'number' && typeof RiznicaManager !== 'undefined') {
+        const sync = typeof SinhronizacijaManager === 'undefined' ? null : SinhronizacijaManager;
+        if (typeof odgovor.dukati === 'number' && typeof RiznicaManager !== 'undefined'
+            && !(odgovor.revizija < sync?.revizijaSalda)) {
+            if (sync && Number.isInteger(odgovor.revizija)) sync.revizijaSalda = odgovor.revizija;
             RiznicaManager.dukati = RiznicaManager.normalizujDukate(odgovor.dukati, RiznicaManager.dukati);
             RiznicaManager.snimiStanje();
         }
@@ -737,6 +788,7 @@ const DnevniIzazovManager = {
     },
 
     zavrsiIzazov: async function() {
+        const sesija = this.sesija;
         if (this.zavrsavanjeUToku || !this.dnevniPodaci) return;
 
         this.zavrsavanjeUToku = true;
@@ -754,11 +806,13 @@ const DnevniIzazovManager = {
 
         try {
             if (this.potvrdaUToku) await this.potvrdaUToku;
+            if (sesija !== this.sesija) return;
             const odgovor = await this.pozoviServer('dnevniIzazovZavrsi', {
                 datumId: this.dnevniPodaci.datumId,
                 treningId: this.dnevniPodaci.treningId,
                 odgovori: { ...this.odgovori }
             });
+            if (sesija !== this.sesija) return;
 
             if (odgovor.kod === 'DNEVNI_TRENING_NEVAZECI' || odgovor.kod === 'DNEVNI_DATUM_NEVAZECI') {
                 this.zavrsavanjeUToku = false;
@@ -771,7 +825,7 @@ const DnevniIzazovManager = {
             }
 
             this.primeniServerStanje(odgovor);
-            try { sessionStorage.removeItem('dnevni-odgovori'); } catch { /* Nema lokalne sesije. */ }
+            try { this.obrisiNacrtDnevnog(); } catch { /* Nema lokalne sesije. */ }
             const rezultat = { ...odgovor.rezultat, duplikat: odgovor.duplikat || odgovor.rezultat?.duplikat };
             this.poslednjiRezultat = rezultat;
             this.obojiPoljaPoServeru(rezultat.provera);
@@ -779,12 +833,13 @@ const DnevniIzazovManager = {
             const prikaziKosovoPoruku = this.prikaziKosovoPorukuAkoTreba();
 
             setTimeout(
-                () => this.prikaziRezimeDnevnogIzazova(rezultat),
+                () => sesija === this.sesija && this.prikaziRezimeDnevnogIzazova(rezultat),
                 prikaziKosovoPoruku && typeof KosovoPorukaManager !== 'undefined'
                     ? KosovoPorukaManager.vremePreRezimea
                     : 900
             );
         } catch (error) {
+            if (sesija !== this.sesija) return;
             this.zavrsavanjeUToku = false;
             UIManager.prikaziObavestenje(
                 "Dnevni izazov",
@@ -817,6 +872,9 @@ const DnevniIzazovManager = {
         if (rezultat.trening) {
             poruka += 'Trening je završen. Tvoj dnevni rezultat ostaje sačuvan.';
         } else if (osvojenoDukata > 0) {
+            if (ukupnoTacnih === 0) {
+                poruka += 'Delimični pogoci donose dukate. Za korak i nastavak niza reši bar jednu celu rundu.<br>';
+            }
             if (bonusPerfektno > 0) {
                 poruka += `Bonus za ${broj}/${broj}: <b style="color:#38ef7d;">+${bonusPerfektno}</b><br>`;
             }
@@ -892,7 +950,7 @@ const DnevniIzazovManager = {
 
         const rezultat = this.poslednjiRezultat || (this.dnevniPodaci && this.dnevniPodaci.rezultat) || {};
         const osvojenoDukata = Math.max(0, Number(rezultat.osvojenoDukata) || 0);
-        if (!this.dnevniPodaci || osvojenoDukata < 1 || rezultat.x2Preuzet) {
+        if (!this.dnevniPodaci || this.dnevniPodaci.treningId || rezultat.trening || osvojenoDukata < 1 || rezultat.x2Preuzet) {
             this.postaviDnevniX2Status("2× nagrada nije dostupna za ovaj rezultat.", false);
             return;
         }
@@ -904,27 +962,31 @@ const DnevniIzazovManager = {
 
         this.x2PreuzimanjeUToku = true;
         const datumId = this.dnevniPodaci.datumId;
+        const pokusaj = this.dnevniPodaci;
         const upisiBonus = async () => {
-            this.cekaUpisBonusa = datumId;
+            if (this.dnevniPodaci !== pokusaj) {
+                this.x2PreuzimanjeUToku = false;
+                return;
+            }
+            this.cekaUpisBonusa = pokusaj;
             try {
                 this.postaviDnevniX2Status("Upisujem 2× nagradu na server...", true);
                 const odgovor = await this.pozoviServer('dnevniIzazovDuplirajNagradu', {
-                    datumId
+                    datumId, nagradaDodeljena: true, potvrda: this.potvrdaReklame
                 });
 
-                if (!odgovor.uspeh) {
+                if (this.dnevniPodaci !== pokusaj) return;
+                if (!odgovor.uspeh || odgovor.datumId !== datumId
+                    || odgovor.rezultat?.x2Preuzet !== true || odgovor.rezultat.x2BonusDukata !== osvojenoDukata) {
                     throw new Error(odgovor.kod || 'DNEVNI_X2_NEUSPEO');
                 }
 
+                TokeniManager.potvrdiNagradu?.(this.potvrdaReklame);
+                this.potvrdaReklame = null;
                 this.cekaUpisBonusa = null;
                 this.primeniServerStanje(odgovor);
                 this.azurirajLokalneNagrade(odgovor);
-                const noviRezultat = odgovor.rezultat || {
-                    ...rezultat,
-                    x2Preuzet: true,
-                    x2BonusDukata: odgovor.x2BonusDukata || osvojenoDukata,
-                    ukupnoDukata: osvojenoDukata + (odgovor.x2BonusDukata || osvojenoDukata)
-                };
+                const noviRezultat = odgovor.rezultat;
                 this.x2PreuzimanjeUToku = false;
                 if (!odgovor.duplikat) window.Zvuci?.pusti('nagrada');
                 this.osveziDnevniRezultatModal(noviRezultat, 'Nagrada je udvostručena.');
@@ -932,16 +994,27 @@ const DnevniIzazovManager = {
                     document.querySelector('#modal-message .dnevni-result-total .dukat-ikona')?.classList.add('nova-nagrada');
                 }
             } catch (error) {
+                if (this.dnevniPodaci !== pokusaj) return;
                 this.x2PreuzimanjeUToku = false;
                 this.postaviDnevniX2Status("Upis nije potvrđen. Dodirni 2× ponovo, bez nove reklame.", false);
             }
         };
-        if (this.cekaUpisBonusa === datumId) return upisiBonus();
+        if (this.cekaUpisBonusa === pokusaj) return upisiBonus();
         this.postaviDnevniX2Status("Pripremam nagrađenu reklamu...", true);
         const pokrenuto = TokeniManager.prikaziReklamu('rewarded', {
             naslov: this.formatirajTekst('2× DNEVNA NAGRADA'),
             opis: this.formatirajTekst('Odgledaj reklamu do kraja da dupliraš dnevnu nagradu.'),
-            onUspeh: upisiBonus,
+            zahtevaPotvrdu: true,
+            vrsta: 'dnevni', cilj: datumId,
+            samoPotvrdjenaNagrada: true,
+            onUspeh: potvrda => {
+                if (potvrda?.nagradaDodeljena === true) {
+                    this.potvrdaReklame = potvrda.potvrda;
+                    return upisiBonus();
+                }
+                this.x2PreuzimanjeUToku = false;
+                this.postaviDnevniX2Status('Nagrada za reklamu nije potvrđena.', false);
+            },
             onNeuspeh: (poruka) => {
                 this.x2PreuzimanjeUToku = false;
                 this.postaviDnevniX2Status(poruka || "Reklama nije završena, 2× nije preuzet.", false);

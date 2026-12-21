@@ -7,11 +7,11 @@ import mongoose from 'mongoose';
 let potvrda, ekran, nagrada, poruka;
 const pozivi = [];
 const kontekst = vm.createContext({
-    window: { location: {} },
+    window: { location: {} }, crypto: globalThis.crypto,
     document: { addEventListener() {}, getElementById: id => id === 'kviz-poziv'
         ? { close() {}, addEventListener() {} } : null },
     localStorage: { setItem() {}, getItem: () => null },
-    PodesavanjaManager: { postavke: { nadimak: 'Test' }, zahtevajProfil: () => true },
+    PodesavanjaManager: { postavke: { nadimak: 'Test', playerId: 'test' }, zahtevajProfil: () => true },
     UIManager: {
         prikaziPotvrdu(...args) { potvrda = args; },
         prikaziEkran(id) { ekran = id; },
@@ -30,15 +30,15 @@ poziv.lista = () => pozivi.push('lista');
 const socket = {
     connected: true, timeout() { return this; },
     emit(ime, ...args) {
-        if (ime === 'preuzmiTokenNagradu') nagrada = args[0];
-        else if (ime === 'potrosiTokenZaSolo' && !t.tokeni) args[0](null, { kod: 'NEMA_TOKENA' });
+        if (ime === 'preuzmiTokenNagradu') nagrada = args.at(-1);
+        else if (ime === 'potrosiTokenZaSolo' && !t.tokeni) args.at(-1)(null, { kod: 'NEMA_TOKENA' });
         else pozivi.push(ime);
     }
 };
 g.socket = k.socket = socket;
 Object.assign(k, { resetujPrikaz() {}, prikaziCekanje() {}, postaviStatus() {} });
 Object.assign(t, { prikaziIntro: cb => cb(), pokreniBlagiUlazakUSobu() {},
-    prikaziReklamu: (_, opcije) => opcije.onUspeh() });
+    prikaziReklamu: (_, opcije) => opcije.onUspeh({}) });
 for (const [pocetak, cilj] of [
     [() => g.pokreniIgru('solo'), 'potrosiTokenZaSolo'],
     [() => g.traziSobu(2), 'traziJavnuSobu'],
@@ -77,7 +77,7 @@ k.traziMec();
 potvrda[2]();
 t.pogledajReklamu();
 nagrada(new Error('timeout'));
-assert.equal(poruka, 'Nagrada nije sačuvana');
+assert.equal(poruka, 'Nagrada čeka potvrdu');
 t.pogledajReklamu();
 t.otkaziNastavak();
 nagrada(null, { uspeh: true, tokeni: 1 });
@@ -89,6 +89,12 @@ process.env.KVIZ_TEST_BOT = 'false';
 const { sobaTestApi, duelTestApi: { io, onlineIgraci } } = (await import('../server.js')).default;
 const povezi = io.of('/').listeners('connection').at(-1);
 const stanje = {};
+mongoose.connection.transaction = async fn => {
+    const pre = {...stanje};
+    try { await fn({}); } catch(e) { Object.assign(stanje,pre); throw e; }
+};
+mongoose.model('RezervacijaTokena').create = mongoose.model('RezervacijaTokena').deleteOne = async () => {};
+mongoose.model('Igrac').findById = async id => ({playerId:id,tokeni:stanje[id]});
 mongoose.model('Igrac').findOneAndUpdate = async ({ _id, $or }) => {
     if ($or && !stanje[_id]) return null;
     stanje[_id] += $or ? -1 : 1;

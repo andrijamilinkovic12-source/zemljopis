@@ -27,6 +27,10 @@ for (const pojam of zivotinje) {
 }
 
 for (const [alijas, kanonski] of Object.entries(alijasi)) {
+    if (alijas === 'NERČ') {
+        assert.equal(BazaPodataka.proveriPojam('zivotinja', alijas, 'N'), false);
+        continue;
+    }
     assert.ok(zivotinje.includes(kanonski), `${alijas} mora voditi do postojećeg pojma ${kanonski}.`);
     assert.equal(
         dozvoljeniOblici[alijas],

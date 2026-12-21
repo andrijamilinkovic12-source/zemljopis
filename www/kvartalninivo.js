@@ -51,18 +51,30 @@ const KvartalniNivoManager = {
                 console.warn("Sačuvana kvartalna statistika nije ispravna.", error);
             }
         }
-        try {
-            this.dogadjajiNaCekanju = JSON.parse(
-                localStorage.getItem('zemljopis_kvartal_cekanje') || "[]"
-            );
-            this.poslatiDogadjaji = JSON.parse(
-                localStorage.getItem('zemljopis_kvartal_poslato') || "[]"
-            );
-        } catch (error) {
-            this.dogadjajiNaCekanju = [];
-            this.poslatiDogadjaji = [];
-        }
+        if (!this.vlasnikReda && typeof SinhronizacijaManager !== 'undefined' && SinhronizacijaManager.spreman)
+            this.ucitajRed(SinhronizacijaManager.playerId);
         this.azurirajBedzUMeniju();
+    },
+
+    ucitajRed(playerId) {
+        if (!playerId) return;
+        clearTimeout(this.ponoviSlanje);
+        this.vlasnikReda = playerId;
+        this.slanjeUToku = false;
+        this.aktivanZahtev = null;
+        const ucitaj = kljuc => {
+            const zapis = localStorage.getItem(kljuc + '_' + playerId) ?? localStorage.getItem(kljuc);
+            let lista;
+            try { lista = JSON.parse(zapis || '[]'); }
+            catch { return []; }
+            return Array.isArray(lista) ? lista : [];
+        };
+        this.dogadjajiNaCekanju = ucitaj('zemljopis_kvartal_cekanje');
+        this.poslatiDogadjaji = ucitaj('zemljopis_kvartal_poslato');
+        this.sacuvajRedSlanja();
+        localStorage.removeItem('zemljopis_kvartal_cekanje');
+        localStorage.removeItem('zemljopis_kvartal_poslato');
+        this.posaljiDogadjajeNaCekanju();
     },
 
     // --- SLANJE POGOĐENIH POJMOVA NA SERVER ---
@@ -70,7 +82,8 @@ const KvartalniNivoManager = {
         broj = Number(broj);
         if (!Number.isInteger(broj) || broj <= 0 || broj > 7) return;
 
-        const id = dogadjajId || `kv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        if (typeof dogadjajId !== 'string' || !dogadjajId) return;
+        const id = dogadjajId;
         if (
             this.poslatiDogadjaji.includes(id)
             || this.dogadjajiNaCekanju.some(dogadjaj => dogadjaj.dogadjajId === id)
@@ -83,8 +96,8 @@ const KvartalniNivoManager = {
         this.statistika.sezonskiPojmovi += broj;
         this.statistika.svaVremenaPojmovi += broj;
         this.dogadjajiNaCekanju.push({ broj, dogadjajId: id });
-        localStorage.setItem('zemljopis_kvartal', JSON.stringify(this.statistika));
         this.sacuvajRedSlanja();
+        localStorage.setItem('zemljopis_kvartal', JSON.stringify(this.statistika));
         if (typeof SinhronizacijaManager !== "undefined") {
             SinhronizacijaManager.zakaziSlanje();
         }
@@ -134,11 +147,11 @@ const KvartalniNivoManager = {
 
     sacuvajRedSlanja: function() {
         localStorage.setItem(
-            'zemljopis_kvartal_cekanje',
-            JSON.stringify(this.dogadjajiNaCekanju.slice(-100))
+            'zemljopis_kvartal_cekanje' + (this.vlasnikReda ? '_' + this.vlasnikReda : ''),
+            JSON.stringify(this.dogadjajiNaCekanju)
         );
         localStorage.setItem(
-            'zemljopis_kvartal_poslato',
+            'zemljopis_kvartal_poslato' + (this.vlasnikReda ? '_' + this.vlasnikReda : ''),
             JSON.stringify(this.poslatiDogadjaji.slice(-300))
         );
     },
@@ -146,6 +159,8 @@ const KvartalniNivoManager = {
     posaljiDogadjajeNaCekanju: function() {
         if (
             this.slanjeUToku
+            || !this.vlasnikReda || this.vlasnikReda !== SinhronizacijaManager.playerId
+            || !SinhronizacijaManager.spreman
             || this.dogadjajiNaCekanju.length === 0
             || typeof Game === 'undefined'
             || !Game.socket
@@ -157,10 +172,28 @@ const KvartalniNivoManager = {
         this.slanjeUToku = true;
         const dogadjaj = this.dogadjajiNaCekanju[0];
         const profil = SinhronizacijaManager.generacijaProfila;
-        Game.socket.timeout(10000).emit('dodajPojmove', dogadjaj, (greska, odgovor) => {
-            if (profil !== SinhronizacijaManager.generacijaProfila) return;
+        const zahtev = this.aktivanZahtev = { ...dogadjaj, playerId: this.vlasnikReda };
+        Game.socket.timeout(10000).emit('dodajPojmove', zahtev, (greska, odgovor) => {
+            if (profil !== SinhronizacijaManager.generacijaProfila || zahtev !== this.aktivanZahtev) return;
             this.slanjeUToku = false;
-            if (greska || !odgovor || !odgovor.uspeh) return;
+            if (!greska && ['NEISPRAVAN_DOGADJAJ', 'NEPLACENA_PARTIJA'].includes(odgovor?.kod)) {
+                // Zadržavamo stari zahtev za proveru, ali ne blokiramo naredne runde.
+                const kljuc = 'zemljopis_put_provera_' + this.vlasnikReda;
+                const stari = JSON.parse(localStorage.getItem(kljuc) || '[]');
+                if (!stari.some(p => p.dogadjajId === dogadjaj.dogadjajId))
+                    localStorage.setItem(kljuc, JSON.stringify([...stari, dogadjaj]));
+                this.dogadjajiNaCekanju.shift();
+                this.sacuvajRedSlanja();
+                this.posaljiDogadjajeNaCekanju();
+                return;
+            }
+            if (greska || !odgovor?.uspeh) {
+                clearTimeout(this.ponoviSlanje);
+                this.ponoviSlanje = setTimeout(() => {
+                    if (profil === SinhronizacijaManager.generacijaProfila) this.posaljiDogadjajeNaCekanju();
+                }, 5000);
+                return;
+            }
 
             this.dogadjajiNaCekanju = this.dogadjajiNaCekanju
                 .filter(stavka => stavka.dogadjajId !== dogadjaj.dogadjajId);
@@ -183,8 +216,25 @@ const KvartalniNivoManager = {
     },
 
     // --- PRIJEM PODATAKA SA SERVERA ---
+    prihvatiRedosled(stanje) {
+        const pre = this.poslednjiPut;
+        const ciklus = stanje.ciklus || pre?.ciklus || '';
+        const ukupno = Number(stanje.svaVremenaPojmovi) || 0;
+        const sezona = Number(stanje.sezonskiPojmovi) || 0;
+        if (pre && (ciklus < pre.ciklus || ukupno < pre.ukupno ||
+            (ciklus === pre.ciklus && sezona < pre.sezona))) return false;
+        this.poslednjiPut = { ciklus, ukupno, sezona };
+        return true;
+    },
+
     primiMojePodatke: function(podaci) {
         if (!podaci) return;
+        if (Number.isFinite(podaci.dukati) && podaci.revizijaPuta > SinhronizacijaManager.revizijaSalda) {
+            SinhronizacijaManager.revizijaSalda = podaci.revizijaPuta;
+            RiznicaManager.dukati = podaci.dukati;
+            RiznicaManager.snimiStanje();
+        }
+        if (!this.prihvatiRedosled(podaci)) return;
         const prethodniBroj = this.pojmoviPreSlanja ?? this.statistika.sezonskiPojmovi ?? 0;
         this.pojmoviPreSlanja = null;
         const prethodniCiklus = this.ciklus;
@@ -200,11 +250,6 @@ const KvartalniNivoManager = {
                 if (noveKartice?.length) window.Zvuci?.pusti('kartica');
                 if (nagradaPuta > 0) window.Zvuci?.pusti('nagrada');
             }
-        }
-        if (nagradaPuta && Number.isFinite(dukati) && revizijaPuta > SinhronizacijaManager.revizija) {
-            SinhronizacijaManager.revizija = revizijaPuta;
-            RiznicaManager.dukati = dukati;
-            RiznicaManager.snimiStanje();
         }
         if (prethodniCiklus !== this.ciklus) this.pregledArhive = null;
         localStorage.setItem('zemljopis_kvartal', JSON.stringify(this.statistika));

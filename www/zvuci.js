@@ -21,7 +21,7 @@ window.Zvuci = (() => {
     let poslednji = '';
     let pocetak = -Infinity;
     const aktivni = new Set();
-    const dozvoljeno = () => !document.hidden && PodesavanjaManager.postavke.nivoEfekata > 0;
+    const dozvoljeno = () => !document.hidden && !PodesavanjaManager.neaktivna?.() && PodesavanjaManager.postavke.nivoEfekata > 0;
     let zauzetoDo = 0;
 
     function pripremi() {

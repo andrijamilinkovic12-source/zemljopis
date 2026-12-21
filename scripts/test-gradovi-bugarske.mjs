@@ -15,7 +15,7 @@ for (const grad of gradovi) {
     assert.equal(b.reci.grad.filter(x => x === grad).length, 1, grad);
     const slovo = b.slovoZaProveru(grad);
     const cirilica = grad.replace(/DŽ|LJ|NJ|./gu, znak => mapa[znak] ?? znak);
-    for (const unos of [grad, cirilica, b.normalizujBezDijakritika(grad)]) {
+    for (const unos of [grad, cirilica, grad.toLowerCase()]) {
         assert.ok(b.proveriPojam('grad', unos, slovo), unos);
         assert.equal(b.standardizujPojam('grad', unos, slovo), grad, unos);
     }

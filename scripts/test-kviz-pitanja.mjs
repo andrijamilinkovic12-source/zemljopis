@@ -176,7 +176,8 @@ assert.equal(bodoviRegiona('si-k', 'Kotor', 'Kumanovo', 'Kikinda'), 0);
 assert.equal(bodoviRegiona('bih-b', 'Banjaluka', 'Banja Luka', 'Brčko'), 2);
 assert.equal(bodoviRegiona('bih-b', 'Brčko distrikt', 'Bar', 'Beograd'), 0);
 assert.equal(bodoviRegiona('cg-b', 'Bijelo Polje', 'Budva', 'Bihać'), 2);
-assert.equal(bodoviRegiona('mk-k', 'Кичево', 'Kocani', 'Kopar'), 2);
+assert.equal(bodoviRegiona('mk-k', 'Кичево', 'Kocani', 'Kopar'), 1); // Kočani ili Kozani
+assert.equal(bodoviRegiona('mk-k', 'Кичево', 'Kočani', 'Kopar'), 2);
 assert.equal(bodoviRegiona('hr-v', 'Vukovarr', 'Vis', 'Valjevo'), 2);
 
 // Merkatorova projekcija kao u tools/generate_country_dartboard_maps.py.

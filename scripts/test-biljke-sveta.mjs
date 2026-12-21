@@ -19,6 +19,11 @@ assert.equal(
 // Svaki sinonim mora voditi do kanonskog pojma iz glavne liste i biti dostupan
 // u strogom režimu provere, koji se koristi tokom igre.
 for (const [alijas, kanonski] of Object.entries(alijasi)) {
+    if (alijas === 'RUŽMARIN') {
+        assert.equal(BazaPodataka.standardizujPojam('biljka', alijas, 'R'), kanonski);
+        assert.equal(BazaPodataka.proveriPojam('biljka', 'Ružmarinn', 'R'), false);
+        continue;
+    }
     assert.ok(biljke.includes(kanonski), `${alijas} mora voditi do postojećeg pojma ${kanonski}.`);
     assert.equal(
         dozvoljeniOblici[alijas],

@@ -8801,6 +8801,18 @@ const VarijantePredmeta = {
 };
 
 const BazaPodataka = {
+    azbuka: Object.freeze([
+        "A", "B", "V", "G", "D", "Đ", "E", "Ž", "Z", "I",
+        "J", "K", "L", "LJ", "M", "N", "NJ", "O", "P", "R",
+        "S", "T", "Ć", "U", "F", "H", "C", "Č", "DŽ", "Š"
+    ]),
+
+    izvuciSlovo: function(iskoriscenaSlova) {
+        const preostala = this.azbuka.filter(slovo => !iskoriscenaSlova.includes(slovo));
+        if (!preostala.length) throw new RangeError("Sva slova su već iskorišćena u partiji.");
+        return preostala[Math.floor(Math.random() * preostala.length)];
+    },
+
     reci: {
         drzava: [
             "ALBANIJA", "ALŽIR", "ANDORA", "ANGOLA", "ANTIGVA I BARBUDA", "ARGENTINA", 
@@ -10459,18 +10471,19 @@ const BazaPodataka = {
         return tekst.split('').map(char => mapa[char] || char).join('');
     },
 
-    // U ćirilici su Љ, Њ i Џ zasebna slova. Ne prihvatamo nizove ЛЈ, НЈ i
-    // ДЖ kao njihovu zamenu, jer bi to izjednačilo dva različita načina
-    // pisanja koje ćirilica jasno razlikuje.
-    imaRastavljeniCirilicniDigraf: function(tekst) {
-        return /(?:ДЖ|ЛЈ|НЈ)/.test(String(tekst || '').toUpperCase());
+    // ДЈ i ДЗ mogu biti dva zasebna slova u tačnom nazivu, npr. Лидз.
+    imaRastavljeniCirilicniDigraf: function(tekst, dozvoliDvaSlova = false) {
+        const rec = String(tekst || '').normalize('NFC').toUpperCase();
+        return /Д[ЖŽ]|DЖ|[ЛН][ЈJ]|[LN]Ј/.test(rec) || (!dozvoliDvaSlova && /Д[ЗЈ]/.test(rec));
     },
 
-    /**
-     * Oblik za poređenje bez dijakritika. Tako unos bez kvačica može proći za
-     * odgovarajuće slovo (npr. C za Č, S za Š, Dz za Dž), ali se pri bodovanju
-     * uvek vraća izvorni kanonski naziv.
-     */
+    normalizujUnos: function(tekst) {
+        const rec = String(tekst || '').normalize("NFC").trim().toUpperCase()
+            .replace(/Ǉ/g, "LJ").replace(/Ǌ/g, "NJ").replace(/Ǆ/g, "DŽ");
+        return this.presloviULatinicu(rec).replace(/\s+/g, " ");
+    },
+
+    // Samo za pretragu izuzetaka i analizu baze, nikad za priznavanje odgovora.
     normalizujBezDijakritika: function(tekst) {
         const latinica = this.presloviULatinicu(tekst.trim().toUpperCase());
         return latinica
@@ -10494,19 +10507,8 @@ const BazaPodataka = {
             .replace(/ß/g, "SS");
     },
 
-    /**
-     * Normalizuje samo prvo slovo za proveru zadatog slova. DŽ, LJ i NJ
-     * ostaju posebni početni znaci, pa se DŽIBUTI ne računa pod D, niti
-     * LJUBLJANA pod L. Ostala tolerancija bez dijakritika (npr. C za Č)
-     * ostaje ista kao ranije.
-     */
     normalizujPocetnoSlovo: function(tekst) {
-        const normalizovano = this.normalizujBezDijakritika(String(tekst || ''));
-        if (normalizovano.startsWith("DZ")) return "DZ";
-        if (normalizovano.startsWith("LJ")) return "LJ";
-        if (normalizovano.startsWith("NJ")) return "NJ";
-        if (normalizovano.startsWith("DJ")) return "DJ";
-        return normalizovano.charAt(0);
+        return this.pocetnoSlovoPojma(this.normalizujUnos(tekst));
     },
 
     /**
@@ -10541,10 +10543,10 @@ const BazaPodataka = {
             ...VarijanteGradovaTurske,
 
             // Uobičajeni srpski i lokalni oblici gradova iz bivše Jugoslavije.
-            "SKOPJE": "SKOPLJE", "BITOLA": "BITOLJ", "STIP": "ŠTIP", "SHTIP": "ŠTIP",
+            "SKOPJE": "SKOPLJE", "BITOLA": "BITOLJ", "SHTIP": "ŠTIP",
             "GEVGELIJA": "ĐEVĐELIJA",
-            "KICEVO": "KIČEVO", "KOPER": "KOPAR", "BANJALUKA": "BANJA LUKA",
-            "BIJELOPOLJE": "BIJELO POLJE", "BELO POLJE": "BIJELO POLJE", "NIKSIC": "NIKŠIĆ",
+            "KOPER": "KOPAR", "BANJALUKA": "BANJA LUKA",
+            "BIJELOPOLJE": "BIJELO POLJE", "BELO POLJE": "BIJELO POLJE",
             "HERCEGNOVI": "HERCEG NOVI",
             ...DvojezicniNaziviIstre
         },
@@ -10552,7 +10554,7 @@ const BazaPodataka = {
             // Postojeći regionalni i stručni nazivi biljaka.
             "MENTA": "NANA", "RAJČICA": "PARADAJZ", "MRKVA": "ŠARGAREPA", "GRAH": "PASULJ",
             "KAPULA": "LUK", "KROMPIRI": "KROMPIR", "KUKURUZA": "KUKURUZ", "KIKIRIK": "KIKIRIKI",
-            "PATLIĐAN": "PATLIDŽAN", "CVIKLA": "CVEKLA", "KARFIJOL": "KARFIOL", "RUŽMARIN": "RUZMARIN",
+            "PATLIĐAN": "PATLIDŽAN", "CVIKLA": "CVEKLA", "KARFIJOL": "KARFIOL",
             "OREGANO": "ORIGANO", "AKACIJA": "BAGREM", "ALOE VERA": "ALOJA", "DRIJEN": "DREN",
             "ĐURĐICA": "ĐURĐEVAK", "INDIJSKI GINSENG": "AŠVAGANDA", "VINOVA LOZA": "LOZA",
             "VODENI LJILJAN": "LOKVANJ", "VRKUTA": "VIRAK", "JAGLAC": "JAGLIKA", "JAGORČEVINA": "JAGLIKA",
@@ -10572,46 +10574,42 @@ const BazaPodataka = {
     // trenutnu proveru kanonskog oblika, bez prolaska kroz hiljade pojmova.
     indeksiStrogihKanonskihOblika: {},
 
-    // Digrafi su jedno slovo na oba pisma. Tekst je već bez dijakritika.
+    // Jedan znak po srpskom slovu. DJ i DZ ostaju po dva znaka.
     slovaZaPoredjenje: function(tekst) {
-        return tekst.toUpperCase().replace(/LJ/g, "Љ").replace(/NJ/g, "Њ").replace(/DZ/g, "Џ").replace(/DJ/g, "Ђ");
+        return this.normalizujUnos(tekst).replace(/LJ/g, "Љ").replace(/NJ/g, "Њ").replace(/DŽ/g, "Џ");
     },
 
-    // Prag se računa prema tačnom nazivu, bez razmaka i interpunkcije.
     jednaGreska: function(unos, cilj) {
-        if (Math.abs(unos.length - cilj.length) > 1 || cilj.replace(/[^A-ZЉЊЏЂ]/g, "").length < 5) return false;
-        let i = 0;
+        if (!unos || unos[0] !== cilj[0] || Math.abs(unos.length - cilj.length) > 1 ||
+            cilj.replace(/[^\p{L}]/gu, "").length < 5) return false;
+        let i = 1;
         while (i < unos.length && unos[i] === cilj[i]) i++;
         if (unos.length > cilj.length) return unos.slice(i + 1) === cilj.slice(i);
         if (unos.length < cilj.length) return unos.slice(i) === cilj.slice(i + 1);
-        return unos.slice(i + 1) === cilj.slice(i + 1) ||
-            (unos[i] === cilj[i + 1] && unos[i + 1] === cilj[i] && unos.slice(i + 2) === cilj.slice(i + 2));
+        return i < cilj.length && (unos.slice(i + 1) === cilj.slice(i + 1) ||
+            (unos[i] === cilj[i + 1] && unos[i + 1] === cilj[i] && unos.slice(i + 2) === cilj.slice(i + 2)));
     },
 
     indeksPojmova: function(kategorija) {
         if (!this.indeksiStrogihKanonskihOblika[kategorija]) {
-            const tacni = new Map(), grupe = new Map();
+            const tacni = new Map(), grupe = new Map(), bezKvacica = new Set();
             const oblici = this.dozvoljeniKanonskiOblici[kategorija] || {};
-            for (const naziv of [...this.reci[kategorija], ...Object.keys(oblici)]) {
-                const tekst = this.normalizujBezDijakritika(naziv);
-                tacni.set(naziv, naziv);
-                // Tačan zapis ima prednost nezavisno od redosleda (Ruse i Ruše).
-                if (kategorija !== "grad" || !tacni.has(tekst)) tacni.set(tekst, naziv);
+            for (const naziv of new Set([...this.reci[kategorija], ...Object.keys(oblici)])) {
+                const tekst = this.normalizujUnos(naziv);
+                tacni.set(tekst, naziv);
+                if (kategorija === "grad") bezKvacica.add(this.normalizujBezDijakritika(tekst));
                 const slova = this.slovaZaPoredjenje(tekst);
-                const grupa = this.slovoZaProveru(naziv);
+                const grupa = this.slovoZaProveru(tekst);
                 if (!grupe.has(grupa)) grupe.set(grupa, []);
                 grupe.get(grupa).push({ naziv, slova, kljuc: oblici[naziv] || naziv });
             }
-            this.indeksiStrogihKanonskihOblika[kategorija] = { tacni, grupe };
+            this.indeksiStrogihKanonskihOblika[kategorija] = { tacni, grupe, bezKvacica };
         }
         return this.indeksiStrogihKanonskihOblika[kategorija];
     },
 
-    // U starijim spiskovima DJ i DZ su se već proveravali pod Đ i DŽ.
     slovoZaProveru: function(naziv) {
-        if (naziv.startsWith("DJ")) return "Đ";
-        if (naziv.startsWith("DZ")) return "DŽ";
-        return this.pocetnoSlovoPojma(naziv);
+        return this.normalizujPocetnoSlovo(naziv);
     },
 
     // Pravilo igre za državu važi i pre pokušaja automatske ispravke.
@@ -10621,61 +10619,53 @@ const BazaPodataka = {
     },
 
     izuzetIzIspravkeGrada: function(unos) {
-        const naziv = this.normalizujBezDijakritika(String(unos)).replace(/\s+/g, " ");
-        return bezIspravkeGrada.has(naziv) && !this.indeksPojmova("grad").tacni.has(naziv);
+        const naziv = this.normalizujBezDijakritika(this.normalizujUnos(unos));
+        return bezIspravkeGrada.has(naziv) && !this.indeksPojmova("grad").bezKvacica.has(naziv);
+    },
+
+    // Dodatni odgovori kviz pitanja učestvuju u istoj proveri dvosmislenosti.
+    pronadjiOdgovor: function(kategorija, unetaRec, zadatoSlovo, dodatni = new Map()) {
+        const rec = this.normalizujUnos(unetaRec);
+        const trazeno = this.normalizujUnos(zadatoSlovo);
+        if (!rec || this.pocetnoSlovoPojma(rec) !== trazeno || this.imaRastavljeniCirilicniDigraf(unetaRec, true)) return null;
+        if (kategorija === "drzava" && this.iskljucenNazivDrzave(rec)) return null;
+
+        const indeks = kategorija ? this.indeksPojmova(kategorija) : null;
+        if (dodatni.has(rec)) return { naziv: rec, kljuc: dodatni.get(rec) };
+        const tacan = indeks?.tacni.get(rec);
+        if (tacan) return { naziv: tacan, kljuc: this.dozvoljeniKanonskiOblici[kategorija]?.[tacan] || tacan };
+
+        // Samo doslovan zapis iz fonda može sadržati DJ/DZ (npr. LIDZ).
+        if (/D[JZ]/.test(rec)) return null;
+        if (kategorija === "grad" && this.izuzetIzIspravkeGrada(rec)) return null;
+        const alijas = this.alijasi[kategorija]?.[rec];
+        if (alijas && (this.slovoZaProveru(alijas) !== trazeno ||
+            this.normalizujBezDijakritika(rec) !== this.normalizujBezDijakritika(alijas))) return null;
+
+        const unos = this.slovaZaPoredjenje(rec);
+        let pogodak = null;
+        for (const kandidat of indeks?.grupe.get(trazeno) || []) {
+            if (!this.jednaGreska(unos, kandidat.slova)) continue;
+            const kljuc = dodatni.get(kandidat.naziv) || kandidat.kljuc;
+            if (pogodak && pogodak.kljuc !== kljuc) return null;
+            pogodak = { naziv: kandidat.naziv, kljuc };
+        }
+        for (const [naziv, kljuc] of dodatni) {
+            if (indeks?.tacni.has(naziv) || !this.jednaGreska(unos, this.slovaZaPoredjenje(naziv))) continue;
+            if (pogodak && pogodak.kljuc !== kljuc) return null;
+            pogodak = { naziv, kljuc };
+        }
+        return pogodak;
     },
 
     pronadjiPojamUBazi: function(kategorija, unetaRec, zadatoSlovo) {
         if (!Array.isArray(this.reci[kategorija])) return null;
-        if (this.imaRastavljeniCirilicniDigraf(unetaRec)) return null;
-        let rec = this.presloviULatinicu(unetaRec.trim().toUpperCase().normalize("NFC")).replace(/\s+/g, " ");
-        if (kategorija === "drzava" && this.iskljucenNazivDrzave(rec)) return null;
-        let slovo = this.presloviULatinicu(zadatoSlovo.toUpperCase());
-        let normalizovanaRec = this.normalizujBezDijakritika(rec);
-        let pocetnoSlovoReci = this.normalizujPocetnoSlovo(rec);
-        let pocetnoZadatoSlovo = this.normalizujPocetnoSlovo(slovo);
-
-        // Početno slovo mora biti tačno, uz toleranciju na izostavljene dijakritike
-        // (npr. Cacak je prihvatljiv odgovor za zadato slovo Č, ali Džibuti nije za D).
-        const trazeno = this.slovoZaProveru(slovo);
-        if (pocetnoSlovoReci !== pocetnoZadatoSlovo ||
-            (/^[ČĆŠŽĐ]/.test(rec) && rec[0] !== trazeno)) {
-            return null;
-        }
-
-        const { tacni, grupe } = this.indeksPojmova(kategorija);
-        const tacan = tacni.get(rec) || tacni.get(normalizovanaRec);
-        if (tacan) {
-            const kljuc = this.dozvoljeniKanonskiOblici[kategorija]?.[tacan] || tacan;
-            if (this.slovoZaProveru(tacan) !== trazeno &&
-                this.slovoZaProveru(kljuc) !== trazeno) return null;
-            return tacan;
-        }
-
-        if (kategorija === "grad" && bezIspravkeGrada.has(normalizovanaRec)) return null;
-
-        // Ne vraćaj izričito nedozvoljen strani naziv preko ispravke greške.
-        if (Object.hasOwn(this.alijasi[kategorija] || {}, rec)) return null;
-        const unos = this.slovaZaPoredjenje(normalizovanaRec);
-        let pogodak = null;
-        for (const kandidat of grupe.get(trazeno) || []) {
-            if (!this.jednaGreska(unos, kandidat.slova)) continue;
-            if (pogodak && pogodak.kljuc !== kandidat.kljuc) return null;
-            pogodak = kandidat;
-        }
-        return pogodak?.naziv || null;
+        return this.pronadjiOdgovor(kategorija, unetaRec, zadatoSlovo)?.naziv || null;
     },
 
     kljucGradaZaPrikaz: function(unos, slovo) {
         if (!unos) return "";
-        const naziv = this.presloviULatinicu(unos.trim().toUpperCase().normalize("NFC"));
-        // Kviz ponekad šalje samo naziv. Za lokalni zapis uzmi slovo iz indeksa prihvaćenih oblika.
-        if (!slovo) {
-            const { tacni } = this.indeksPojmova("grad");
-            const zapis = tacni.get(naziv) || tacni.get(this.normalizujBezDijakritika(naziv));
-            slovo = this.slovoZaProveru(zapis || naziv);
-        }
-        const oblik = this.pronadjiPojamUBazi("grad", naziv, slovo);
+        const oblik = this.pronadjiPojamUBazi("grad", unos, slovo || this.slovoZaProveru(unos));
         return this.dozvoljeniKanonskiOblici.grad[oblik] || oblik;
     },
 
@@ -10774,6 +10764,8 @@ BazaPodataka.dozvoljeniKanonskiOblici.drzava = BazaPodataka.alijasi.drzava;
 // Životinje, kao i Biljke, koriste strogi kanonski režim. Alijasi se zato
 // uključuju u poseban indeks za prepoznavanje i standardizaciju bodovanja.
 BazaPodataka.dozvoljeniKanonskiOblici.zivotinja = { ...BazaPodataka.alijasi.zivotinja };
+// NERČ je razlika u dijakritiku na kratkom pojmu NERC.
+delete BazaPodataka.dozvoljeniKanonskiOblici.zivotinja["NERČ"];
 
 // Export (ako se koristi u Node.js)
 if (typeof module !== 'undefined' && module.exports) {

@@ -6,6 +6,7 @@ process.env.KVARTALNI_TEST_CIKLUS = '2026-Q4';
 const { kvizTestApi: { upisiPutZaKviz, KVIZ_TEST_BOT } } = (await import('../server.js')).default;
 const Igrac = mongoose.model('Igrac');
 mongoose.model('LigaStanje').findOne = async () => ({ aktivniCiklus: process.env.KVARTALNI_TEST_CIKLUS });
+Igrac.updateOne = async () => ({matchedCount:1});
 Igrac.updateMany = async () => {};
 const profil = { sezonskiPojmovi: 10, svaVremenaPojmovi: 50, kvartalniObradjeniDogadjaji: [], arhiva: {} };
 const dogadjaji = new Set();

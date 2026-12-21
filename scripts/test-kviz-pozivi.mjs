@@ -11,9 +11,14 @@ function pripremi(trajanje = 30000) {
         io, online, trajanje,
         prijatelji: async () => stanje.prijatelji ? [online.b] : [],
         zauzet: p => p.id === 'b' && stanje.zauzet,
-        naplati: async id => stanje.tokeni[id] > 0 ? { tokeni: --stanje.tokeni[id] } : null,
-        vrati: async id => ({ tokeni: ++stanje.tokeni[id] }),
-        osveziTokene() {},
+        naplatiGrupu: async (par, spremni, start) => {
+            const bezTokena = par.find(p => !stanje.tokeni[p.bazaId]);
+            if (bezTokena) return { uspeh:false, bezTokena };
+            if (!spremni()) throw Error('prekid');
+            par.forEach(p => stanje.tokeni[p.bazaId]--);
+            start();
+            return { uspeh:true };
+        },
         pokreni: par => mecevi.push(par.map(p => p.id))
     });
     for (const id of ['a','b','c']) {

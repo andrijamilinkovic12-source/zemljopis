@@ -20,7 +20,7 @@ const mapa = Object.fromEntries([...'АБВГДЂЕЖЗИЈКЛЉМНЊОПРС�
 const varijante = x => [x, x.replace(/DŽ|LJ|NJ|./gu, znak => mapa[znak] ?? znak), b.normalizujBezDijakritika(x)];
 for (const grad of urbanaSedista) {
     assert.equal(b.reci.grad.filter(x => x === grad).length, 1, grad);
-    for (const unos of varijante(grad)) {
+    for (const unos of [...varijante(grad).slice(0, 2), grad.toLowerCase()]) {
         const slovo = b.slovoZaProveru(grad);
         assert.ok(b.proveriPojam('grad', unos, slovo), unos);
         assert.equal(b.standardizujPojam('grad', unos, slovo), grad);
@@ -40,7 +40,8 @@ for (const nazivKojiNijeGrad of naziviKojiNisuGradovi) {
     }
 }
 
-assert.equal(BazaPodataka.standardizujPojam('grad', 'Niksic', 'N'), 'NIKŠIĆ');
+assert.equal(b.proveriPojam('grad', 'Niksic', 'N'), false);
+assert.equal(b.standardizujPojam('grad', 'Nikšic', 'N'), 'NIKŠIĆ');
 assert.equal(BazaPodataka.standardizujPojam('grad', 'BijeloPolje', 'B'), 'BIJELO POLJE');
 assert.equal(BazaPodataka.standardizujPojam('grad', 'Rozaje', 'R'), 'ROŽAJE');
 

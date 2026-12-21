@@ -405,9 +405,16 @@ const GlobalChatManager = {
         });
     },
 
+    get kljucUtisanih() {
+        const id = PodesavanjaManager.postavke.playerId;
+        return id ? 'zemljopis_chat_utisani_v1_' + id : null;
+    },
+
     ucitajUtisaneIgrace: function() {
+        this.utisaniPlayerIds.clear();
+        if (!this.kljucUtisanih) return;
         try {
-            const sacuvano = JSON.parse(localStorage.getItem('zemljopis_chat_utisani_v1'));
+            const sacuvano = JSON.parse(localStorage.getItem(this.kljucUtisanih));
             if (Array.isArray(sacuvano)) {
                 this.utisaniPlayerIds = new Set(sacuvano.filter(playerId => typeof playerId === 'string' && playerId.length <= 100).slice(-200));
             }
@@ -417,7 +424,7 @@ const GlobalChatManager = {
     },
 
     sacuvajUtisaneIgrace: function() {
-        localStorage.setItem('zemljopis_chat_utisani_v1', JSON.stringify([...this.utisaniPlayerIds].slice(-200)));
+        if (this.kljucUtisanih) localStorage.setItem(this.kljucUtisanih, JSON.stringify([...this.utisaniPlayerIds].slice(-200)));
     },
 
     jeIgracUtisan: function(playerId) {

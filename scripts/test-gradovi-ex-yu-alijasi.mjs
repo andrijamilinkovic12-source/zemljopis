@@ -9,19 +9,19 @@ const BazaPodataka = require('../www/bazapodataka.js');
 const scenariji = [
     { grad: 'SKOPLJE', slovo: 'S', unosi: ['Skoplje', 'Skopje', 'Скопље', 'Скопје'] },
     { grad: 'BITOLJ', slovo: 'B', unosi: ['Bitolj', 'Bitola', 'Битољ', 'Битола'] },
-    { grad: 'ŠTIP', slovo: 'Š', unosi: ['Štip', 'Stip', 'Shtip', 'Штип'] },
+    { grad: 'ŠTIP', slovo: 'Š', unosi: ['Štip', 'štip', 'Штип'] },
     { grad: 'KIČEVO', slovo: 'K', unosi: ['Kičevo', 'Kicevo', 'Кичево'] },
     { grad: 'KOPAR', slovo: 'K', unosi: ['Kopar', 'Koper', 'Копар', 'Копер'] },
     { grad: 'BANJA LUKA', slovo: 'B', unosi: ['Banja Luka', 'Banjaluka', 'Бања Лука'] },
     { grad: 'BIJELO POLJE', slovo: 'B', unosi: ['Bijelo Polje', 'BijeloPolje', 'Belo Polje', 'Бијело Поље'] },
     { grad: 'HERCEG NOVI', slovo: 'H', unosi: ['Herceg Novi', 'HercegNovi', 'Херцег Нови', 'Херцегнови'] },
-    { grad: 'NIKŠIĆ', slovo: 'N', unosi: ['Nikšić', 'Niksic', 'Никшић'] },
+    { grad: 'NIKŠIĆ', slovo: 'N', unosi: ['Nikšić', 'Nikšic', 'Никшић'] },
     { grad: 'LJUBLJANA', slovo: 'LJ', unosi: ['Ljubljana', 'Љубљана'] },
-    { grad: 'KRŠKO', slovo: 'K', unosi: ['Krško', 'Krsko', 'Кршко'] },
+    { grad: 'KRŠKO', slovo: 'K', unosi: ['Krško', 'krško', 'Кршко'] },
     { grad: 'PULA', slovo: 'P', unosi: ['Pula', 'Pula-Pola'] },
-    { grad: 'ČAČAK', slovo: 'Č', unosi: ['Čačak', 'Cacak', 'Чачак'] },
-    { grad: 'NIŠ', slovo: 'N', unosi: ['Niš', 'Nis', 'Ниш'] },
-    { grad: 'ČRNOMELJ', slovo: 'Č', unosi: ['Črnomelj', 'Crnomelj', 'Чрномељ'] }
+    { grad: 'ČAČAK', slovo: 'Č', unosi: ['Čačak', 'Čacak', 'Чачак'] },
+    { grad: 'NIŠ', slovo: 'N', unosi: ['Niš', 'niš', 'Ниш'] },
+    { grad: 'ČRNOMELJ', slovo: 'Č', unosi: ['Črnomelj', 'črnomelj', 'Чрномељ'] }
 ];
 
 for (const { grad, slovo, unosi } of scenariji) {

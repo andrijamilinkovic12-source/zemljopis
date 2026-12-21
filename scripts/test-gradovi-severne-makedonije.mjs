@@ -20,7 +20,7 @@ const mapa = Object.fromEntries([...'АБВГДЂЕЖЗИЈКЛЉМНЊОПРС�
 for (const grad of urbanaSedista) {
     assert.equal(b.reci.grad.filter(x => x === grad).length, 1, grad);
     const cirilica = grad.replace(/DŽ|LJ|NJ|./gu, znak => mapa[znak] ?? znak);
-    for (const unos of [grad, cirilica, b.normalizujBezDijakritika(grad)]) {
+    for (const unos of [grad, cirilica, grad.toLowerCase()]) {
         assert.ok(b.proveriPojam('grad', unos, grad[0]), unos);
         assert.equal(b.standardizujPojam('grad', unos, grad[0]), grad, unos);
     }

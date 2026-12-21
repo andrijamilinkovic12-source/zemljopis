@@ -3,7 +3,7 @@
 const RiznicaManager = {
     dukati: 500, // Početni poklon dukati za testiranje
     aktivnaKategorija: 'teme', // Defaultna je sada teme
-    besplatanTestRezim: true,
+    besplatanTestRezim: false,
     introTrajanjeMs: 5200,
     introTajmer: null,
     ulazakTajmer: null,
@@ -41,29 +41,35 @@ const RiznicaManager = {
         ]
     },
 
+    resetujProfil() {
+        this.besplatanTestRezim = false;
+        this.dukati = 500;
+        this.podaci = JSON.parse(pocetnaRiznica);
+        document.body?.setAttribute?.('data-tema', 'drzava');
+        this.primeniSkinTastature();
+        this.azurirajPrikazDukata();
+    },
+
     init: function() {
-        const sacuvano = localStorage.getItem('zemljopis_riznica');
-        if (sacuvano) {
-            const parsirano = JSON.parse(sacuvano);
-            this.dukati = parsirano.dukati !== undefined ? parsirano.dukati : this.dukati;
-            
-            if (parsirano.podaci) {
-                ['teme', 'efekti', 'tastature'].forEach(kat => {
-                    if (parsirano.podaci[kat]) {
-                        parsirano.podaci[kat].forEach(sacuvanaStavka => {
-                            const orgStavka = this.podaci[kat].find(s => s.id === sacuvanaStavka.id);
-                            if (!orgStavka) return;
-
-                            // Trajno čuvamo samo vlasništvo i opremljenost; nazivi, cene i vizuelni podaci
-                            // moraju ostati iz trenutne verzije aplikacije.
-                            if (typeof sacuvanaStavka.kupljeno === 'boolean') orgStavka.kupljeno = sacuvanaStavka.kupljeno;
-                            if (typeof sacuvanaStavka.opremljeno === 'boolean') orgStavka.opremljeno = sacuvanaStavka.opremljeno;
-                        });
-                    }
-                });
+        let zapis;
+        try { zapis = JSON.parse(localStorage.getItem('zemljopis_riznica')); } catch { /* Oštećen zapis. */ }
+        this.podaci = JSON.parse(pocetnaRiznica);
+        this.dukati = this.normalizujDukate(zapis?.dukati ?? 500, 500);
+        for (const [kat, katalog] of Object.entries(this.podaci)) {
+            const lista = zapis?.podaci?.[kat];
+            if (!Array.isArray(lista)) continue;
+            for (const a of katalog) {
+                a.kupljeno = !a.cena || lista.some(x => x?.id === a.id && x.kupljeno === true);
             }
+            const izabrano = katalog.find(a => a.kupljeno && lista.some(x => x?.id === a.id && x.opremljeno === true));
+            for (const a of katalog) a.opremljeno = a === (izabrano || katalog[0]);
         }
-
+        if (typeof PodesavanjaManager !== 'undefined' && PodesavanjaManager.stariProfilBezTeme) {
+            PodesavanjaManager.stariProfilBezTeme = false;
+            const tema = this.podaci.teme.find(a => a.opremljeno && a.kupljeno);
+            if (tema) PodesavanjaManager.postavke.tema = tema.id.slice(5);
+            PodesavanjaManager.snimiULokalnuMemoriju();
+        }
         this.normalizujTeme();
         this.snimiStanje();
         this.primeniSkinTastature();
@@ -84,7 +90,16 @@ const RiznicaManager = {
         const aktivnaTema = typeof PodesavanjaManager !== 'undefined'
             ? `tema_${PodesavanjaManager.postavke.tema}`
             : null;
-        const ciljnaTema = this.podaci.teme.some(tema => tema.id === aktivnaTema) ? aktivnaTema : 'tema_drzava';
+        const ciljnaTema = this.podaci.teme.some(tema => tema.id === aktivnaTema && tema.kupljeno) ? aktivnaTema : 'tema_drzava';
+        if (typeof PodesavanjaManager !== 'undefined') {
+            const p = PodesavanjaManager, tema = ciljnaTema.slice(5);
+            if (p.postavke.tema !== tema) {
+                p.postavke.tema = tema;
+                p.snimiULokalnuMemoriju();
+            }
+            document.body?.setAttribute?.('data-tema', tema);
+            p.azurirajDugmadTeme?.();
+        }
         this.podaci.teme.forEach(tema => {
             tema.opremljeno = tema.id === ciljnaTema;
         });
@@ -367,16 +382,7 @@ const RiznicaManager = {
         
         if (artikal && !artikal.kupljeno) {
             if (this.dukati >= artikal.cena) {
-                this.dukati -= artikal.cena;
-                artikal.kupljeno = true;
-                
-                // Automatski opremi nakon kupovine
-                this.opremiPredmet(kategorija, predmetId, false);
-                if (typeof TrofejiManager !== 'undefined') {
-                    TrofejiManager.proveriRiznicu();
-                }
-                
-                UIManager.prikaziObavestenje("Uspešna kupovina!", `<b>${artikal.naziv}</b><br>Otključano i opremljeno.`, null, "Odlično", "potvrda");
+                SinhronizacijaManager.zatraziOperaciju(kategorija, predmetId);
             } else {
                 UIManager.prikaziObavestenje("Nemate dovoljno dukata", `Ovaj predmet košta ${artikal.cena} dukata, a vi imate ${this.dukati}. Odigrajte još partija!`, null, "U redu");
             }
@@ -411,7 +417,9 @@ const RiznicaManager = {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => {
+const pocetnaRiznica = JSON.stringify(RiznicaManager.podaci);
+if (typeof module !== 'undefined' && module.exports) module.exports = RiznicaManager.podaci;
+else document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('riznica-sadrzaj')?.addEventListener('error', ({ target: slika }) => {
         if (slika.matches('.avatar-option > img.avatar-clay-portrait')) {
             slika.className = 'profil-ikona';

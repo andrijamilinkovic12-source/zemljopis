@@ -36,6 +36,9 @@ const drugiZadaci = dnevni.napraviDnevneZadatke(datumId);
 assert.deepEqual(prviZadaci, drugiZadaci);
 assert.equal(prviZadaci.length, 7);
 const fond = new Set();
+const prethodna = new Map();
+const ciklusi = new Map();
+const duzine = new Map(kvizTestApi.KVIZ_RUNDE.map(r => [r.tip, r.pitanja.length]));
 const tipovi = new Set();
 let poslednjaPrva;
 let otvaranja = new Set();
@@ -62,6 +65,12 @@ for (
         if (!z.tip) return;
         tipovi.add(z.tip);
         fond.add(z.sifra);
+        assert.notEqual(prethodna.get(z.tip), z.sifra, testDatum + ' ' + z.tip);
+        prethodna.set(z.tip, z.sifra);
+        const krug = z.tip + Math.floor(datum.getTime() / 86400000 / duzine.get(z.tip));
+        if (!ciklusi.has(krug)) ciklusi.set(krug, new Set());
+        assert.ok(!ciklusi.get(krug).has(z.sifra), krug);
+        ciklusi.get(krug).add(z.sifra);
         assert.ok(z.tekst && z.runda && !z.resenje && !z.prihvaceni && !z.id);
         if (z.tip === 'brzopotezne' || z.tip === 'spojnice') {
             const trojke = z.tip === 'brzopotezne';
@@ -76,8 +85,14 @@ for (
         if (z.opcije) assert.ok(z.opcije.includes(istekli[i].resenje));
         if (z.tip === 'pikado') {
             assert.ok(!z.cilj);
+            assert.equal(z.naziv, 'Lokacija');
+            assert.equal(z.kategorija, 'lokacija');
             const {x, y} = istekli[i].cilj;
             odgovori[z.kljuc] = x + ',' + y;
+            for (const dist of [15, 15.01]) {
+                const pin = (x + (x > 50 ? -dist : dist)).toFixed(2) + ',' + y;
+                assert.equal(dnevni.proveriDnevneZadatke([z], { [z.kljuc]: pin })[0].tacno, dist === 15);
+            }
         } else odgovori[z.kljuc] = istekli[i].resenje;
     });
     const provera = dnevni.proveriDnevneZadatke(mesoviti, dnevni.normalizujDnevneOdgovore(odgovori));

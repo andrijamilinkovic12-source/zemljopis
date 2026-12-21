@@ -20,7 +20,7 @@ const mapa = Object.fromEntries([...'АБВГДЂЕЖЗИЈКЛЉМНЊОПРС�
 const varijante = naziv => [naziv, naziv.replace(/DŽ|LJ|NJ|./gu, x => mapa[x] ?? x), BazaPodataka.normalizujBezDijakritika(naziv)];
 for (const grad of zakonskiGradovi) {
     assert.equal(BazaPodataka.reci.grad.filter(x => x === grad).length, 1, grad);
-    for (const unos of varijante(grad)) {
+    for (const unos of [...varijante(grad).slice(0, 2), grad.toLowerCase()]) {
         assert.ok(BazaPodataka.proveriPojam('grad', unos, slovo(grad)), unos);
         assert.equal(BazaPodataka.standardizujPojam('grad', unos, slovo(grad)), grad);
     }

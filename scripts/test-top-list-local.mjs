@@ -97,8 +97,8 @@ assert.deepEqual(
             { playerId: 'napustio' }
         ]
     }),
-    ['pobednik'],
-    'Igrač koji je izašao usred meča ne sme dobiti upis odigranog meča.'
+    ['pobednik', 'napustio'],
+    'Odustajanje usred meča računa se kao odigran meč.'
 );
 
 console.log('Top lista: periodi, bodovanje, spajanje profila, pobednik i izlazak iz meča rade.');
@@ -121,7 +121,7 @@ Igrac.collection.updateOne = async (filter, pipeline) => {
     const kljuc = [filter._id, polje, id].join(':');
     if (upisi.has(kljuc)) return { modifiedCount: 0 };
     const set = pipeline[0].$set;
-    assert.deepEqual(set[polje].$slice[0].$concatArrays[1], [id]);
+    assert.deepEqual(set[polje].$concatArrays[1], [id]);
     upisi.set(kljuc, set);
     return { modifiedCount: 1 };
 };

@@ -36,6 +36,13 @@ const TrofejiManager = {
         { id: 'd3', tip: 'dukati', naziv: 'Tajkun', opis: 'Imaj 10.000 dukata na stanju.', uslov: 10000, napredak: 0, preuzeto: false, nagrada: 300 }
     ],
 
+    resetujProfil() {
+        for (const trofej of this.podaci) {
+            trofej.napredak = 0;
+            trofej.preuzeto = false;
+        }
+    },
+
     init: function() {
         const sacuvano = localStorage.getItem('zemljopis_trofeji');
         if (sacuvano) {
@@ -176,17 +183,9 @@ const TrofejiManager = {
     preuzmiNagradu: function(trofejId) {
         const trofej = this.podaci.find(t => t.id === trofejId);
         if (!trofej || trofej.napredak < trofej.uslov || trofej.preuzeto) return;
-        trofej.preuzeto = true;
-        if (typeof RiznicaManager !== 'undefined') {
-            RiznicaManager.dukati += trofej.nagrada;
-            RiznicaManager.snimiStanje();
-        }
-        this.snimiStanje();
-        this.sinhronizujNagraduOdmah();
-        window.Zvuci?.pusti('nagrada');
-        this.osveziPrikaz();
-        if (typeof UIManager !== 'undefined') UIManager.prikaziObavestenje('Nagrada preuzeta!', `Osvojio si <b style="color:#f5af19;">${trofej.nagrada} dukata</b>!`, null, 'Super', 'dukati');
+        SinhronizacijaManager.zatraziOperaciju('trofeji', trofejId);
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => TrofejiManager.init());
+if (typeof module !== 'undefined' && module.exports) module.exports = TrofejiManager.podaci;
+else document.addEventListener('DOMContentLoaded', () => TrofejiManager.init());

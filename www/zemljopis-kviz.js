@@ -192,6 +192,7 @@ const KvizManager = {
         this.sakrijObavestenjeVeze();
         this.sakrijPauzuRunde();
         this.vratiKvizNaPocetak();
+        this.slanjeOdgovora = null;
         this.odgovorPoslat = false;
         this.indeksRunde = Number(podaci.indeksRunde);
         this.indeksPitanja = Number(podaci.indeksPitanja);
@@ -694,13 +695,44 @@ const KvizManager = {
         }
         this.odgovorPoslat = true;
         this.onemoguciUnosRunde();
-        this.postaviTekst('kviz-answer-status', 'Odgovor je zaključan. Čekamo protivnika...');
-        this.socket.emit('kviz:odgovori', {
-            sobaId: this.sobaId,
-            indeksRunde: this.indeksRunde,
-            indeksPitanja: this.indeksPitanja,
-            odgovor
-        });
+        const paket = {
+            sobaId: this.sobaId, indeksRunde: this.indeksRunde, indeksPitanja: this.indeksPitanja,
+            pitanjeId: this.aktivnaRunda.id, odgovor: JSON.parse(JSON.stringify(odgovor))
+        };
+        this.slanjeOdgovora = paket;
+        const aktivno = () => this.mecUToku && this.slanjeOdgovora === paket
+            && this.sobaId === paket.sobaId && this.indeksRunde === paket.indeksRunde
+            && this.indeksPitanja === paket.indeksPitanja && this.aktivnaRunda?.id === paket.pitanjeId
+            && this.serverSada() < this.krajRundeAt;
+        const posalji = (ponovi = true) => {
+            if (!aktivno()) return;
+            this.postaviTekst('kviz-answer-status', 'Šaljem odgovor…');
+            let zavrseno = false;
+            this.socket.timeout(1800).emit('kviz:odgovori', paket, (greska, potvrda) => {
+                if (zavrseno || !aktivno()) return;
+                zavrseno = true;
+                const isti = ['sobaId', 'indeksRunde', 'indeksPitanja', 'pitanjeId']
+                    .every(k => potvrda?.[k] === paket[k]);
+                if (!greska && isti && potvrda.uspeh === true) {
+                    this.slanjeOdgovora = null;
+                    this.postaviTekst('kviz-answer-status', 'Odgovor je prihvaćen. Čekamo protivnika…');
+                    return;
+                }
+                if (ponovi && (greska || !isti)) return posalji(false);
+                this.postaviTekst('kviz-answer-status', isti && !greska
+                    ? 'Odgovor nije primljen. ' : 'Prijem nije potvrđen. ');
+                const dugme = document.createElement('button');
+                dugme.type = 'button';
+                dugme.textContent = 'Pošalji isti odgovor ponovo';
+                dugme.onclick = () => {
+                    if (dugme.disabled) return;
+                    dugme.disabled = true;
+                    posalji(false);
+                };
+                document.getElementById('kviz-answer-status')?.append(dugme);
+            });
+        };
+        posalji();
     },
 
     primiPitanjeZakljuceno: function(podaci) {
@@ -711,6 +743,7 @@ const KvizManager = {
             || Number(podaci.indeksPitanja) !== this.indeksPitanja
         ) return;
         this.zaustaviTajmer();
+        this.slanjeOdgovora = null;
         this.odgovorPoslat = true;
         this.onemoguciUnosRunde();
         const rezultati = Array.isArray(podaci.rezultati) ? podaci.rezultati : [];
@@ -724,6 +757,7 @@ const KvizManager = {
         if (!this.mecUToku || podaci.sobaId !== this.sobaId || Number(podaci.indeksRunde) !== this.indeksRunde) return;
         this.zaustaviTajmer();
         this.vratiKvizNaPocetak();
+        this.slanjeOdgovora = null;
         this.odgovorPoslat = true;
         this.onemoguciUnosRunde();
 
@@ -763,31 +797,31 @@ const KvizManager = {
     runde: {
         brzopotezne: {
             naziv: 'BRZOPOTEZNE TROJKE', kratko: 'Trojke', slika: 'munja-clay-3d.png', varijanta: 'speed',
-            objasnjenje: 'U svakoj od četiri oblasti upiši tri različita pojma. Svaki tačan pojam donosi bod, a pojam koji protivnik nema donosi bonus.'
+            objasnjenje: '4 pitanja po 45 s. Upiši do tri različita pojma po pitanju i pošalji ih zajedno. Svaki tačan pojam vredi 1 bod. Ponavljanja se računaju jednom. Ako bar jedan tvoj tačan pojam protivnik nema, dobijaš još 1 bod po pitanju.'
         },
         spojnice: {
             naziv: 'GEOGRAFSKE SPOJNICE', kratko: 'Spojnice', slika: 'kviz-spojnice-clay-3d.png', varijanta: 'links',
-            objasnjenje: 'Poveži pojmove iz dve kolone. Isti zadatak rešavate istovremeno, a svaki tačno spojen par donosi bod.'
+            objasnjenje: '2 zadatka po 55 s. Izaberi pojam levo, zatim par desno. Poveži do šest parova i potvrdi izbor. Svaki tačan par vredi 1 bod, čak i ako ne spojiš sve.'
         },
         anagram: {
             naziv: 'MUTNA VODA', kratko: 'Mutna voda', slika: 'kviz-voda-clay-3d.png', varijanta: 'water',
-            objasnjenje: 'Složi ispretumbana slova u tačan pojam. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
+            objasnjenje: '4 pitanja po 30 s. Dodirni sva slova redom i potvrdi anagram. Samo potpuno tačan pojam vredi 3 boda. Prvi tačan odgovor donosi još 1 bod. Ako oba stignu u istoj milisekundi, nema bonusa.'
         },
         uljez: {
             naziv: 'PRONAĐI ULJEZA', kratko: 'Uljez', slika: 'splash-predmet-detail.png', varijanta: 'odd',
-            objasnjenje: 'Od četiri ponuđena pojma pronađi onaj koji ne pripada istoj grupi kao ostala tri. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
+            objasnjenje: '4 pitanja po 25 s. Izaberi jedan od četiri pojma koji ne pripada grupi i potvrdi izbor. Tačan odgovor vredi 2 boda. Prvi tačan odgovor donosi još 1 bod. Ako oba stignu u istoj milisekundi, nema bonusa.'
         },
         misterija: {
             naziv: 'KO SAM JA?', kratko: 'Ko sam ja?', slika: 'upitnik-clay-3d.png', varijanta: 'mystery',
-            objasnjenje: 'Pogodi pojam na osnovu tragova. Raniji pogodak donosi više poena.'
+            objasnjenje: '4 pitanja po 33 s. Upiši pojam i pošalji jedan odgovor. Tragovi se otkrivaju na početku, posle 11 i posle 22 s. Pogodak vredi 3, 2 ili 1 bod prema broju otkrivenih tragova.'
         },
         emoji: {
             naziv: 'EMODŽI GEOGRAFIJA', kratko: 'Emodži', slika: 'kviz-emoji-clay-3d.png', varijanta: 'emoji',
-            objasnjenje: 'Pročitaj emodžije kao tragove i upiši pojam koji predstavljaju. Prvi tačan odgovor osvaja +1 bonus za brzinu.'
+            objasnjenje: '4 pitanja po 28 s. Prepoznaj pojam iz emodžija, upiši ga i pošalji. Tačan odgovor vredi 3 boda. Prvi tačan odgovor donosi još 1 bod. Ako oba stignu u istoj milisekundi, nema bonusa.'
         },
         pikado: {
             naziv: 'GEOGRAFSKI PIKADO', kratko: 'Geografski pikado', slika: 'pin-meta-clay-3d.png', varijanta: 'dart',
-            objasnjenje: 'Postavi pin što bliže traženom mestu na karti. Što si bliže, osvajaš više poena.'
+            objasnjenje: '6 lokacija po 40 s. Postavi ili prevuci pin i potvrdi položaj. Na skali karte od 0 do 100 po obe ose, udaljenost do 3 donosi 8 bodova, do 6 donosi 6, do 10 donosi 4, a do 15 donosi 2. Dalji pogoci vrede 0.'
         }
     },
 
@@ -839,7 +873,7 @@ const KvizManager = {
     prikaziInfoRunde: function(tip = this.mecUToku ? this.aktivnaRunda?.tip : null) {
         const opis = this.runde[tip];
         const naslov = opis?.naziv || 'ZEMLJOPIS KVIZ';
-        const pravila = opis?.objasnjenje || 'Za duel je potreban jedan token po igraču. Oba igrača rešavaju iste zadatke u sedam rundi. Pošalji odgovor pre isteka vremena. U finalu postavi pin što bliže traženom mestu. Pobeđuje igrač sa više poena.';
+        const pravila = opis?.objasnjenje || 'Za duel je potreban jedan token po igraču. Rešavate istih 28 pitanja u sedam rundi. Odgovor mora stići serveru pre isteka vremena. Ako izostane potvrda, možeš ponovo poslati isti odgovor. Više bodova donosi pobedu, a isti zbir znači remi.';
         UIManager.prikaziObavestenje(naslov, pravila, null, 'RAZUMEM');
     },
 
@@ -1193,7 +1227,10 @@ const KvizManager = {
 
     nazadUMeni: function() {
         if (this.cekanjeUToku) this.otkaziCekanje();
-        if (this.mecUToku && this.sobaId) this.socket?.emit('kviz:napusti');
+        if (this.mecUToku && this.sobaId) {
+            if (this.socket?.connected) this.socket.emit('kviz:napusti');
+            else Game.odustaoOffline = this.sobaId;
+        }
         this.resetujStanje();
         UIManager.prikaziEkran('main-menu');
     },
@@ -1219,6 +1256,7 @@ const KvizManager = {
         this.sobaId = null;
         this.cekanjeUToku = false;
         this.mecUToku = false;
+        this.slanjeOdgovora = null;
         this.odgovorPoslat = false;
         this.indeksRunde = -1;
         this.indeksPitanja = -1;
@@ -1263,7 +1301,10 @@ const KvizManager = {
             UIManager.azurirajTajmer(preostalo, 'kviz-tajmer');
             if (preostalo <= 0) {
                 this.onemoguciUnosRunde();
-                if (!this.odgovorPoslat) this.postaviTekst('kviz-answer-status', 'Vreme je isteklo. Čekamo rezultat runde...');
+                if (this.slanjeOdgovora || !this.odgovorPoslat) {
+                    this.slanjeOdgovora = null;
+                    this.postaviTekst('kviz-answer-status', 'Vreme je isteklo. Čekamo rezultat pitanja.');
+                }
                 this.zaustaviTajmer();
             }
         };
@@ -1378,20 +1419,40 @@ const KvizManager = {
     },
 
     primiPovratakVeze: function() {
-        if (!this.mecUToku && !this.cekanjeUToku) return;
-        const aktivanMec = this.mecUToku;
-        this.resetujPrikaz();
-        this.postaviStatus(
-            aktivanMec
-                ? 'Prethodni duel je prekinut zbog prekida veze. Spreman/na si za novi duel.'
-                : 'Veza je vraćena. Spreman/na si za novi duel.',
-            false
-        );
-        this.prikaziObavestenjeVeze(
-            aktivanMec
-                ? 'Veza je vraćena. Prethodni duel je prekinut zbog prekida veze.'
-                : 'Veza je vraćena. Možeš ponovo da potražiš duel.'
-        );
+        if (this.mecUToku) this.prikaziObavestenjeVeze('Proveravamo stanje duela…', true);
+    },
+
+    obnoviMec(p) {
+        const paket = this.slanjeOdgovora;
+        const isto = this.sobaId === p.sobaId && p.pitanje && !p.pregled &&
+            this.aktivnaRunda?.id === p.pitanje.runda.id && this.indeksRunde === p.pitanje.indeksRunde &&
+            this.indeksPitanja === p.pitanje.indeksPitanja;
+        UIManager.prikaziEkran('zemljopis-kviz-screen');
+        if (!isto) this.primiPronadjenMec(p);
+        this.sakrijObavestenjeVeze();
+        for (const [k, v] of Object.entries(p.istorija || {})) {
+            this.rezultatiPoRundama[k] = v.rezultati;
+            this.informacijeRundi[k] = { tip: v.tip, naziv: v.naziv };
+        }
+        if (!p.pitanje) return;
+        if (!isto) this.primiRundu(p.pitanje);
+        else {
+            this.krajRundeAt = p.pitanje.krajRundeAt;
+            this.slanjeOdgovora = null;
+        }
+        this.osveziRezultateIgraca(Object.entries(p.zbir).map(([playerId,v]) => ({ playerId, ...v })));
+        for (const trag of p.tragovi || []) this.primiTrag(trag);
+        if (p.pregled) {
+            if (p.pregled.indeksPitanja == null) this.primiRezultatRunde(p.pregled);
+            else this.primiPitanjeZakljuceno(p.pregled);
+        } else if (p.odgovor) {
+            this.odgovorPoslat = true;
+            this.onemoguciUnosRunde();
+            this.postaviTekst('kviz-answer-status', 'Odgovor je primljen. Čekamo protivnika…');
+        } else if (isto && paket && paket.pitanjeId === this.aktivnaRunda.id) {
+            this.odgovorPoslat = false;
+            this.posaljiOdgovor(paket.odgovor);
+        }
     },
 
     prikaziObavestenjeVeze: function(tekst, upozorenje = false) {

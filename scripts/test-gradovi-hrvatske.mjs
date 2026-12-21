@@ -38,7 +38,7 @@ const kljucevi = new Set();
 for (const grad of zakonskiGradovi) {
     assert.equal(b.reci.grad.filter(x => x === grad).length, 1, grad);
     const slovo = b.slovoZaProveru(grad);
-    for (const unos of varijante(grad)) {
+    for (const unos of [...varijante(grad).slice(0, 2), grad.toLowerCase()]) {
         assert.ok(b.proveriPojam('grad', unos, slovo), unos);
         const kljuc = b.standardizujPojam('grad', unos, slovo);
         assert.equal(kljuc, grad, unos);

@@ -28,7 +28,7 @@ for (const red of redovi) {
             assert.equal(baza.alijasi.predmet[pojam], naziv, pojam);
         }
         const prvo = baza.pocetnoSlovoPojma(pojam);
-        for (const unos of [pojam.toLowerCase(), cirilica(pojam), baza.normalizujBezDijakritika(pojam)]) {
+        for (const unos of [pojam.toLowerCase(), cirilica(pojam), pojam]) {
             assert.ok(baza.proveriPojam('predmet', unos, prvo), unos);
             assert.equal(baza.standardizujPojam('predmet', unos, prvo), naziv, unos);
         }

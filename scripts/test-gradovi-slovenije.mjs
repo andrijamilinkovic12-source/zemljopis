@@ -26,7 +26,7 @@ const varijante = x => [x, x.replace(/DŽ|LJ|NJ|./gu, znak => mapa[znak] ?? znak
 for (const grad of zakonskiGradovi) {
     assert.equal(b.reci.grad.filter(x => x === grad).length, 1, grad);
     const slovo = b.slovoZaProveru(grad);
-    for (const unos of varijante(grad)) {
+    for (const unos of [...varijante(grad).slice(0, 2), grad.toLowerCase()]) {
         assert.ok(b.proveriPojam('grad', unos, slovo), unos);
         const cilj = unos === 'RUSE' ? 'RUSE' : grad;
         assert.equal(b.standardizujPojam('grad', unos, slovo), cilj, unos);

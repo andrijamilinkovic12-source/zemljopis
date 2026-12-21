@@ -40,8 +40,8 @@ for (const grad of imena) {
     assert.equal(b.nazivGradaZaPrikaz(unos, slovo).toUpperCase(), grad);
     assert.equal(b.standardizujPojam('grad', unos, slovo), grad);
     assert.equal(b.proveriPojam('grad', unos, slovo), true, grad);
-    const bez = b.normalizujBezDijakritika(grad);
-    assert.equal(b.standardizujPojam('grad', bez, slovo), imena.has(bez) ? bez : grad);
+    // Oblici bez kvačica proveravaju se zasebno u test-validacija-odgovora.mjs.
+    assert.equal(b.standardizujPojam('grad', grad.toLowerCase(), slovo), grad);
     const ocena = trojka(slovo, grad, unos, grad.toLowerCase());
     assert.equal(ocena.poeni, 1, grad);
     assert.ok(!kljucevi.has(ocena.tacniPojmovi[0]), grad);

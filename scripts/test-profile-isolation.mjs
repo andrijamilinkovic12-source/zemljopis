@@ -54,6 +54,6 @@ assert.deepEqual(trofeji, [{ id: "samo-nalog-b", napredak: 2 }]);
 assert.equal(localStorage.getItem("zemljopis_riznica"), null);
 assert.equal(localStorage.getItem("zemljopis_tokeni_stanje"), null);
 assert.equal(context.PodesavanjaManager.postavke.tema, "drzava");
-assert.equal(context.PodesavanjaManager.postavke.pismo, "latinica");
+assert.equal(context.PodesavanjaManager.postavke.pismo, "cirilica");
 
 console.log("Izolacija profila: podaci prethodnog naloga ne prelaze na novi nalog.");

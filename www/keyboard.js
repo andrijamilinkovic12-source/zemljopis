@@ -70,7 +70,7 @@ const KeyboardManager = {
     },
 
     vibracijaTastera: function() {
-        if (PodesavanjaManager.postavke.haptika === false) return;
+        if (PodesavanjaManager.postavke.haptika === false || PodesavanjaManager.neaktivna?.()) return;
         const medium = PodesavanjaManager.postavke.jacinaHaptike !== 'blaga';
         const native = window.Capacitor?.Plugins?.DisplayLayout;
         if (native?.keyboardTap) {

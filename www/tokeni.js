@@ -25,7 +25,11 @@ const TokeniManager = {
         this.snimiStanje();
     },
 
-    postaviServerskoStanje: function(vrednost, datum = null) {
+    postaviServerskoStanje: function(vrednost, datum = null, revizija = 0) {
+        if (this.datum && datum && datum < this.datum) return;
+        if ((!datum || datum === this.datum) && revizija < (this.revizija || 0)) return;
+        this.datum = datum || this.datum;
+        this.revizija = revizija;
         this.tokeni = this.normalizujTokeni(vrednost);
         localStorage.setItem('zemljopis_tokeni_stanje', String(this.tokeni));
         if (datum) localStorage.setItem('zemljopis_datum_tokena', String(datum));
@@ -90,6 +94,66 @@ const TokeniManager = {
     },
     
 
+    get vlasnik() {
+        return typeof PodesavanjaManager === 'undefined' ? null : PodesavanjaManager.postavke.playerId;
+    },
+
+    nagrade() {
+        if (!this.vlasnik) return [];
+        return JSON.parse(localStorage.getItem('zemljopis_nagrade_' + this.vlasnik) || '[]');
+    },
+
+    upisiRed(red) {
+        const k = 'zemljopis_nagrade_' + this.vlasnik;
+        if (red.length) localStorage.setItem(k, JSON.stringify(red));
+        else localStorage.removeItem(k);
+    },
+
+    potvrdiNagradu(potvrda) {
+        if (potvrda?.id && this.vlasnik)
+            this.upisiRed(this.nagrade().filter(p => p.potvrda.id !== potvrda.id));
+    },
+
+    zakaziOporavak() {
+        clearTimeout(this.oporavak);
+        if (!this.nagrade().length) return;
+        const sesija = this.sesija;
+        this.oporavak = setTimeout(() => {
+            if (sesija === this.sesija) this.oporaviNagrade();
+        }, 15000);
+    },
+
+    oporaviNagrade() {
+        if (!this.vlasnik || !Game.socket?.connected || this.oporavlja) return;
+        const red = this.nagrade();
+        if (!red.length) return;
+        this.oporavlja = true;
+        let ostalo = red.length;
+        for (const { vrsta, cilj, potvrda } of red) {
+            const token = vrsta === 'token', dnevni = vrsta === 'dnevni';
+            const ime = token ? 'preuzmiTokenNagradu' : dnevni ? 'dnevniIzazovDuplirajNagradu' : 'preuzmiBonusMeca';
+            const podaci = token ? { playerId: this.vlasnik } : dnevni
+                ? { datumId: cilj, nagradaDodeljena: true } : { partijaId: cilj, mnozilac: Number(vrsta.slice(3)) };
+            Game.socket.timeout(12000).emit(ime, { ...podaci, potvrda }, (greska, o) => {
+                if (!greska && o?.uspeh) {
+                    this.potvrdiNagradu(potvrda);
+                    if (token) this.postaviServerskoStanje(o.tokeni, o.datum, o.revizija);
+                    else if (dnevni) {
+                        DnevniIzazovManager.azurirajLokalneNagrade(o);
+                        if (DnevniIzazovManager.dnevniPodaci?.datumId === cilj && o.rezultat) {
+                            DnevniIzazovManager.poslednjiRezultat = o.rezultat;
+                            DnevniIzazovManager.cekaUpisBonusa = null;
+                        }
+                    } else KvartalniNivoManager.primiMojePodatke(o.statistika);
+                }
+                if (!--ostalo) {
+                    this.oporavlja = false;
+                    this.zakaziOporavak();
+                }
+            });
+        }
+    },
+
     postaviAdapterReklama: function(adapter) {
         this.adapterReklama = adapter || null;
     },
@@ -97,6 +161,33 @@ const TokeniManager = {
     prikaziReklamu: function(tip, opcije = {}) {
         if (this.reklamaUToku) return false;
 
+        const sesija = this.sesija;
+        const { vrsta, cilj = '' } = opcije;
+        const playerId = this.vlasnik;
+        if (vrsta) {
+            const ranije = this.nagrade().find(p => p.cilj === cilj && (p.vrsta === vrsta ||
+                (vrsta.startsWith('mec') && p.vrsta.startsWith('mec'))));
+            if (ranije) {
+                opcije.onUspeh({ potvrda: ranije.potvrda, nagradaDodeljena: true, vrsta: ranije.vrsta });
+                return true;
+            }
+            if (!playerId || !this.reklameDostupne) {
+                opcije.onNeuspeh?.('Potvrđena reklama trenutno nije dostupna.');
+                return false;
+            }
+            const uspeh = opcije.onUspeh;
+            opcije = { ...opcije, zahtevaPotvrdu: true, onUspeh: rezultat => {
+                if (this.sesija !== sesija || playerId !== this.vlasnik) return;
+                const potvrda = rezultat?.potvrda;
+                if (!potvrda?.id || (!potvrda.potpis && !(this.testReklame && potvrda.test))) {
+                    opcije.onNeuspeh?.('Nedostaje potvrda nagrade.');
+                    return;
+                }
+                this.upisiRed([...this.nagrade(), { vrsta, cilj, potvrda }]);
+                this.zakaziOporavak();
+                uspeh(rezultat);
+            }};
+        }
         const dozvoljeniTipovi = ['interstitial', 'rewarded'];
         if (!dozvoljeniTipovi.includes(tip)) return false;
 
@@ -105,19 +196,27 @@ const TokeniManager = {
             this.reklamaUToku = true;
             this.azurirajPrikaz();
 
-            Promise.resolve(this.adapterReklama[metoda]())
+            Promise.resolve().then(() => sesija === this.sesija && this.adapterReklama[metoda]({ playerId, vrsta, cilj }))
                 .then(rezultat => {
+                    if (sesija !== this.sesija) return;
                     this.reklamaUToku = false;
                     this.azurirajPrikaz();
 
+                    if (opcije.zahtevaPotvrdu && (tip === 'rewarded'
+                        ? rezultat?.nagradaDodeljena !== true
+                        : rezultat !== true && rezultat?.uspeh !== true)) {
+                        opcije.onNeuspeh?.('Završetak reklame nije potvrđen.');
+                        return;
+                    }
                     if (tip === 'rewarded' && rezultat && rezultat.nagradaDodeljena === false) {
                         if (typeof opcije.onNeuspeh === 'function') opcije.onNeuspeh('Reklama nije odgledana do kraja.');
                         return;
                     }
 
-                    if (typeof opcije.onUspeh === 'function') opcije.onUspeh();
+                    if (typeof opcije.onUspeh === 'function') opcije.onUspeh(rezultat);
                 })
                 .catch(() => {
+                    if (sesija !== this.sesija) return;
                     this.reklamaUToku = false;
                     this.azurirajPrikaz();
                     if (typeof opcije.onNeuspeh === 'function') opcije.onNeuspeh('Reklama trenutno nije dostupna.');
@@ -126,10 +225,15 @@ const TokeniManager = {
             return true;
         }
 
+        if (!this.testReklame) {
+            opcije.onNeuspeh?.('Nagrađena reklama trenutno nije dostupna.');
+            return false;
+        }
         return this.prikaziTestReklamu(tip, opcije);
     },
 
     prikaziTestReklamu: function(tip, opcije = {}) {
+        if (!this.testReklame) return false;
         const overlay = document.getElementById('ad-preview-overlay');
         const naslov = document.getElementById('ad-preview-title');
         const opis = document.getElementById('ad-preview-description');
@@ -143,6 +247,7 @@ const TokeniManager = {
 
         const trajanje = tip === 'rewarded' ? 5 : 3;
         let preostalo = trajanje;
+        const sesija = this.sesija;
 
         this.reklamaUToku = true;
         this.azurirajPrikaz();
@@ -166,20 +271,23 @@ const TokeniManager = {
         });
 
         const interval = setInterval(() => {
+            if (sesija !== this.sesija) return clearInterval(interval);
             preostalo--;
             vreme.textContent = preostalo > 0 ? `${preostalo}s` : 'ZAVRŠENO';
         }, 1000);
 
         setTimeout(() => {
             clearInterval(interval);
+            if (sesija !== this.sesija) return;
             overlay.classList.add('closing');
 
             setTimeout(() => {
+                if (sesija !== this.sesija) return;
                 overlay.classList.remove('active', 'closing');
                 overlay.setAttribute('aria-hidden', 'true');
                 this.reklamaUToku = false;
                 this.azurirajPrikaz();
-                if (typeof opcije.onUspeh === 'function') opcije.onUspeh();
+                opcije.onUspeh?.({ nagradaDodeljena: true, potvrda: { id: crypto.randomUUID(), test: true } });
             }, 360);
         }, trajanje * 1000);
 
@@ -268,23 +376,25 @@ const TokeniManager = {
         const akcija = this.nakonDopune;
         const preReklame = this.tokeni;
         this.prikaziReklamu('rewarded', {
+            vrsta: 'token',
             naslov: 'TOKEN REKLAMA',
             opis: 'Odgledaj reklamu do kraja da dobiješ +1 token za igru.',
-            onUspeh: () => {
+            onUspeh: ({ potvrda }) => {
                 if (typeof Game === 'undefined' || !Game.socket || !Game.socket.connected) {
-                    UIManager.prikaziObavestenje("Nagrada nije sačuvana", "Poveži se sa serverom pa pokušaj ponovo.", null, "U redu");
+                    UIManager.prikaziObavestenje("Nagrada čeka potvrdu", "Upis će se ponoviti po povratku veze.", null, "U redu");
                     return;
                 }
                 this.upisNagrade = true;
                 this.azurirajPrikaz();
-                Game.socket.timeout(12000).emit('preuzmiTokenNagradu', (greska, odgovor) => {
+                Game.socket.timeout(12000).emit('preuzmiTokenNagradu', { playerId: this.vlasnik, potvrda }, (greska, odgovor) => {
                     this.upisNagrade = false;
                     this.azurirajPrikaz();
                     if (greska || !odgovor || !odgovor.uspeh) {
-                        UIManager.prikaziObavestenje("Nagrada nije sačuvana", "Token trenutno nije moguće dodati. Pokušaj ponovo kasnije.", null, "U redu");
+                        UIManager.prikaziObavestenje("Nagrada čeka potvrdu", "Upis će se automatski ponoviti.", null, "U redu");
                         return;
                     }
-                    this.postaviServerskoStanje(odgovor.tokeni, odgovor.datum);
+                    this.potvrdiNagradu(potvrda);
+                    this.postaviServerskoStanje(odgovor.tokeni, odgovor.datum, odgovor.revizija);
                     if (akcija && this.nakonDopune !== akcija) return;
                     if (akcija && this.imaTokena()) {
                         this.nakonDopune = null;

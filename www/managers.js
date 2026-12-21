@@ -13,6 +13,7 @@ const UIManager = {
     },
 
     prikaziEkran: function(ekranId, preskociProveruProfila = false) {
+        if (ekranId === 'main-menu' && typeof Game !== 'undefined' && Game.preuzmiOdlozenMec?.()) return;
         const ekran = document.getElementById(ekranId);
         if (!ekran) return;
         const dozvoljeniBezProfila = ['splash-screen', 'profil-setup-screen'];
@@ -48,6 +49,11 @@ const UIManager = {
 
         // Statusne ikonice ostaju mirne; njihove vrednosti izlaze tek kada je meni vidljiv.
         if (ekranId === 'main-menu') {
+            if (typeof Game !== 'undefined' && Game.profilPrijavljen && !Game.soloProveren &&
+                !Game.onlineMec && !(typeof KvizManager !== 'undefined' && KvizManager.mecUToku)) {
+                Game.soloProveren = true;
+                Game.ponudiSolo?.();
+            }
             requestAnimationFrame(() => {
                 if (typeof StatusBarMotion !== 'undefined') {
                     StatusBarMotion.pokreniUlazak();
@@ -112,7 +118,23 @@ const UIManager = {
         overlay.querySelector('.door-text').textContent = formatiraj(podaciModa.naziv);
     },
 
+    resetujSesiju() {
+        this.sesija = {};
+        this.zaustaviProslavu();
+        const vrata = document.getElementById('door-transition');
+        if (vrata) {
+            vrata.dataset.tranzicijaUToku = 'false';
+            vrata.classList.remove('active','closing','holding','opening');
+            vrata.setAttribute('aria-hidden','true');
+        }
+        for (const id of ['modal-btn', 'btn-confirm-no', 'btn-confirm-yes']) {
+            const dugme = document.getElementById(id);
+            if (dugme) dugme.replaceWith(dugme.cloneNode(true));
+        }
+    },
+
     pokreniTranzicijuVrata: function(callbackNaZatvaranju, callbackPoOtvaranju, opcije = {}) {
+        const sesija = this.sesija;
         const overlay = document.getElementById('door-transition');
         const levaVrata = overlay ? overlay.querySelector('.door-left') : null;
 
@@ -146,7 +168,7 @@ const UIManager = {
                 zavrseno = true;
                 element.removeEventListener('transitionend', obradiKraj);
                 clearTimeout(rezervniTajmer);
-                callback();
+                if (sesija === this.sesija) callback();
             };
 
             const obradiKraj = (dogadjaj) => {
@@ -172,9 +194,11 @@ const UIManager = {
             }
 
             setTimeout(() => {
+                if (sesija !== this.sesija) return;
                 overlay.classList.add('opening');
 
                 setTimeout(() => {
+                    if (sesija !== this.sesija) return;
                     if (typeof opcije.onPocetakOtvaranja === 'function') {
                         opcije.onPocetakOtvaranja();
                     }
@@ -300,16 +324,17 @@ const UIManager = {
         lista.dataset.brojIgraca = String(Math.min(igraci.length, 5));
 
         const zaglavlje = overlay.querySelector('.final-ranking-header .final-ranking-kicker');
-        zaglavlje.textContent = 'KRAJ MEČA';
+        const bezPobednika = !igraci.some(i => i.poeni > 0);
+        zaglavlje.textContent = bezPobednika ? 'BEZ POBEDNIKA' : 'KRAJ MEČA';
         let prethodniPoeni = null;
         let prethodnoMesto = 0;
 
         igraci.forEach((igrac, indeks) => {
-            const mesto = prethodniPoeni === igrac.poeni ? prethodnoMesto : indeks + 1;
+            const mesto = bezPobednika ? 0 : prethodniPoeni === igrac.poeni ? prethodnoMesto : indeks + 1;
             prethodniPoeni = igrac.poeni;
             prethodnoMesto = mesto;
 
-            if (igrac.isMe) zaglavlje.textContent = mesto + '. MESTO';
+            if (igrac.isMe && mesto) zaglavlje.textContent = mesto + '. MESTO';
             if (mesto === 1) pobednici.push(igrac);
             const red = document.createElement('article');
             red.className = 'final-ranking-player';
@@ -318,7 +343,7 @@ const UIManager = {
 
             const oznakaMesta = document.createElement('div');
             oznakaMesta.className = `final-ranking-place place-${Math.min(mesto, 4)}`;
-            if (mesto <= 3) {
+            if (mesto && mesto <= 3) {
                 const ikona = document.createElement(mesto === 1 ? 'i' : 'img');
                 if (mesto === 1) {
                     ikona.className = 'kruna-ikona';
@@ -330,7 +355,7 @@ const UIManager = {
                 oznakaMesta.appendChild(ikona);
             }
             const brojMesta = document.createElement('span');
-            brojMesta.textContent = `${mesto}.`;
+            brojMesta.textContent = mesto ? `${mesto}.` : '—';
             oznakaMesta.appendChild(brojMesta);
 
             const podaci = document.createElement('div');
@@ -388,7 +413,7 @@ const UIManager = {
         overlay.setAttribute('aria-hidden', 'false');
         void overlay.offsetWidth;
         overlay.classList.add('active');
-        this.zaustaviCestice = window.EfektiPobede?.pokreni(overlay, pobednici);
+        if (pobednici.length) this.zaustaviCestice = window.EfektiPobede?.pokreni(overlay, pobednici);
     },
 
     azurirajKonacniBonus: function(podaci = {}) {
@@ -399,12 +424,12 @@ const UIManager = {
         if (!status || !btn5x || !btn10x || !btnZavrsi) return;
 
         status.closest('.final-bonus-panel').dataset.status = podaci.status || 'spreman';
-        if (podaci.status === 'reklama') {
+        if (podaci.status === 'reklama' || podaci.status === 'upis') {
             btn5x.disabled = true;
             btn10x.disabled = true;
             btnZavrsi.disabled = true;
             status.className = 'is-loading';
-            status.textContent = 'Reklama je u toku. Nagrada će biti upisana po završetku.';
+            status.textContent = podaci.status === 'upis' ? 'Čekam potvrdu upisa…' : 'Reklama je u toku.';
             return;
         }
 
@@ -422,8 +447,8 @@ const UIManager = {
         }
 
         if (podaci.status === 'greska') {
-            btn5x.disabled = false;
-            btn10x.disabled = false;
+            btn5x.disabled = podaci.ponovi === 10;
+            btn10x.disabled = podaci.ponovi === 5;
             btnZavrsi.disabled = false;
             status.className = 'is-error';
             status.textContent = podaci.poruka || 'Reklama nije završena. Pokušaj ponovo.';

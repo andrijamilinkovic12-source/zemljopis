@@ -80,21 +80,21 @@ const Game = {
 
     init: function() {
         this.podesiTastaturu();
+        document.addEventListener('input', e => {
+            if (this.rundaUToku && e.target.matches?.('#game-board .game-input')) this.sacuvajTablu();
+        });
+        window.addEventListener('pagehide', () => { if (this.rundaUToku) this.sacuvajTablu(); });
         this.poveziSeNaServer();
         
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden') {
-                this.detektujVaralicu();
-                if (this.rundaUToku && this.trenutniMod === 'multi' && this.kazneniPoeni < 2) {
-                    this.antiCheatTimeout = setTimeout(() => {
-                        this.izbaciZbogVremena();
-                    }, 7000);
-                }
+                this.ulazakUPozadinu();
             } else if (document.visibilityState === 'visible') {
                 if (this.antiCheatTimeout) {
                     clearTimeout(this.antiCheatTimeout);
                     this.antiCheatTimeout = null;
                 }
+                this.proveriPozadinu();
                 this.proveriIstekSoloRundePoRealnomVremenu();
             }
         });
@@ -109,7 +109,9 @@ const Game = {
             if (capacitorApp && typeof capacitorApp.addListener === 'function') {
                 try {
                     capacitorApp.addListener('appStateChange', (stanje = {}) => {
-                        if (stanje.isActive !== false) {
+                        if (stanje.isActive === false) this.ulazakUPozadinu();
+                        else {
+                            this.proveriPozadinu();
                             this.proveriIstekSoloRundePoRealnomVremenu();
                         }
                     });
@@ -120,16 +122,94 @@ const Game = {
         }
 
         // Uvod ostaje kao ulazni ekran dok korisnik ne izabere Google ili gosta.
-        setTimeout(() => {
+        this.odloziZaSesiju(() => {
             const splashScreen = document.getElementById('splash-screen');
             if (splashScreen) splashScreen.classList.add('login-ready');
             if (typeof PodesavanjaManager !== 'undefined') PodesavanjaManager.postaviSetupPoruku("");
         }, 4800);
     },
 
+    // Jedna instanca veze pripada samo jednoj sesiji. I povratak na isti
+    // nalog dobija novi objekat, pa ne može prihvatiti stare potvrde.
+    vezaZaSesiju(raw) {
+        let aktivna = true;
+        const omotaci = new WeakMap();
+        const cuvaj = fn => (...args) => { if (aktivna) return fn(...args); };
+        const posalji = (ms, ime, ...args) => {
+            if (!aktivna) return;
+            if (typeof args.at(-1) === 'function') args[args.length - 1] = cuvaj(args.at(-1));
+            (ms == null ? raw : raw.timeout(ms)).emit(ime, ...args);
+        };
+        const veza = {
+            get connected() { return aktivna && raw.connected; },
+            get id() { return aktivna ? raw.id : undefined; },
+            on(ime, fn) {
+                if (!aktivna) return;
+                const poziv = omotaci.get(fn) || cuvaj(fn);
+                omotaci.set(fn, poziv);
+                raw.on(ime, poziv);
+            },
+            off(ime, fn) {
+                if (!fn) raw.off(ime);
+                else if (omotaci.has(fn)) raw.off(ime, omotaci.get(fn));
+            },
+            emit: (...args) => posalji(null, ...args),
+            timeout: ms => ({ emit: (...args) => posalji(ms, ...args) }),
+            odjavi() {
+                if (!aktivna) return Promise.resolve(false);
+                aktivna = false;
+                return new Promise(resolve => {
+                    const kraj = uspeh => {
+                        raw.disconnect();
+                        resolve(uspeh);
+                    };
+                    if (!raw.connected) return kraj(false);
+                    raw.timeout(2500).emit('odjaviProfil', (greska, odgovor) =>
+                        kraj(!greska && odgovor?.uspeh === true));
+                });
+            }
+        };
+        return veza;
+    },
+
+    odloziZaSesiju(fn, ms) {
+        const veza = this.socket;
+        return setTimeout(() => { if (veza === this.socket) fn(); }, ms);
+    },
+
+    prekiniNeuspeluPrijavu() {
+        // Posle isteka zahteva server još može poslati podatke na staru vezu.
+        SinhronizacijaManager.evidentiraj();
+        SinhronizacijaManager.zaustaviZaPromenuProfila();
+        this.zavrsiSesiju();
+        this.poveziSeNaServer();
+    },
+
+    zavrsiSesiju() {
+        this.odlozenMec = null;
+        this.dokazVeze = this.prekidMeca = this.sakrivenOd = this.odustaoOffline = null;
+        this.soloProveren = this.trazenjeSobe = this.onlineMec = this.obnovaUToku = false;
+        this.pokusajiVeze = 0;
+        clearTimeout(this.novaPrijava);
+        this.skloniPorukuVeze();
+        this.sinhronizacijaVremenaGeneracija++;
+        const potvrda = this.socket?.odjavi?.();
+        this.socket = null;
+        this.profilPrijavljen = this.prijavaProfilaUToku = false;
+        this.zaustaviTajmereRunde();
+        clearTimeout(this.antiCheatTimeout);
+        Object.assign(this, { trenutnaSoba: null, jeHost: false, aktivniPozivSobe: null,
+            odustajanjeOdSobeNaCekanju: false, tipOnlineModa: '', ishodOnlineMecaPoslat: false,
+            krajRundeAt: 0, preostaloVreme: 120, partijaId: null, aktivnaRundaId: null, aktivniIgraciNaKraju: null,
+            rezultatiProtivnika: {}, iskoriscenaSlova: [], ukupanScore: 0, ukupnoTacnihOdgovora: 0,
+            rundaUToku: false, trenutnaRunda: 1, trenutniMod: '', zadatoSlovo: '',
+            naplataSoloUToku: false, bonusMeca: null, kazneniPoeni: 0, brojIgracaUSobi: 0 });
+        return potvrda;
+    },
+
     poveziSeNaServer: function() {
         if (typeof io !== 'undefined') {
-            this.socket = io(this.socketURL);
+            this.socket = this.vezaZaSesiju(io(this.socketURL, { forceNew: true }));
             
             if (typeof GlobalChatManager !== 'undefined') {
                 GlobalChatManager.poveziSokete(this.socket);
@@ -139,22 +219,47 @@ const Game = {
                 KvizManager.poveziSokete(this.socket);
             }
 
+            this.socket.on('dokazVeze', dokaz => { this.dokazVeze = dokaz; });
+            this.socket.on('disconnect', () => this.prekinutaVeza());
+            this.socket.on('stanjeMeca', p => this.primiStanjeMeca(p));
+            this.socket.on('vezaMeca', p => {
+                if (p.tip === 'povratak') {
+                    const tabela = this.rezultatiProtivnika;
+                    if (tabela?.[p.id]) {
+                        tabela[p.novi] = tabela[p.id];
+                        delete tabela[p.id];
+                    }
+                    if (p.novi !== this.socket.id) this.porukaVeze('Igrač se vratio u meč.');
+                } else this.porukaVeze('Igrač je izgubio vezu. Povratak', p.doAt - p.serverVreme);
+            });
+            this.socket.on('izbacenPozadina', () => {
+                if (this.onlineMec) this.izbaciZbogVremena();
+            });
+            this.socket.on('povratMeca', id => {
+                const k = 'zemljopis_povrat_' + PodesavanjaManager.postavke.playerId;
+                if (localStorage.getItem(k) === id) return;
+                this.porukaVeze('Meč je tehnički prekinut. Server je potvrdio povrat tokena.');
+                localStorage.setItem(k, id);
+            });
             this.socket.on('connect', () => {
-                console.log("Povezan na server sa ID:", this.socket.id);
                 this.vremeSinhronizovano = false;
                 this.sinhronizujVremeSaServerom();
-                this.prijaviSacuvanProfil();
+                if (this.dokazVeze) this.obnoviVezu();
+                else this.prijaviSacuvanProfil();
             });
 
             this.socket.on('podaciProfila', (podaci) => {
-                console.log("📥 Podaci učitani iz baze:", podaci);
+                if (!podaci?.playerId) return;
+                const settings = PodesavanjaManager;
+                if (podaci.googlePovezan && settings.postavke.profilTip !== 'google')
+                    settings.zapamtiGosta();
+                const prethodni = settings.postavke.playerId;
+                if (prethodni !== podaci.playerId && (prethodni || !settings.postavke.profilZavrsen)) {
+                    SinhronizacijaManager.zaustaviZaPromenuProfila();
+                    SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil(!prethodni);
+                    settings.postavke.profilZavrsen = false;
+                }
 
-                // Sačuvaj identitet pre nego što ga odgovor servera zameni. Ovo je
-                // važno pri svežem pokretanju aplikacije: SinhronizacijaManager tada
-                // još nema playerId, ali localStorage možda pripada drugom nalogu.
-                const prethodniPlayerId = typeof PodesavanjaManager !== 'undefined'
-                    ? PodesavanjaManager.postavke.playerId
-                    : null;
                 if (typeof PodesavanjaManager !== 'undefined' && podaci) {
                     if (podaci.nadimak) PodesavanjaManager.postavke.nadimak = podaci.nadimak;
                     if (podaci.avatar) PodesavanjaManager.postavke.avatar = podaci.avatar;
@@ -174,6 +279,7 @@ const Game = {
                 
                 const imaCloudRiznicu = Boolean(podaci.sinhronizacija?.imaPodatke);
                 if (typeof RiznicaManager !== 'undefined') {
+                    RiznicaManager.besplatanTestRezim = podaci.testRiznica === true;
                     if (!imaCloudRiznicu) {
                         RiznicaManager.postaviPocetneDukateAkoNemaStanja(podaci.dukati);
                     } else {
@@ -183,16 +289,20 @@ const Game = {
                     dukatiEl.innerText = podaci.dukati;
                 }
                 if (typeof TokeniManager !== 'undefined') {
+                    TokeniManager.testReklame = podaci.testReklame === true;
+                    TokeniManager.reklameDostupne = podaci.reklameDostupne === true;
                     TokeniManager.postaviServerskoStanje(
                         podaci.tokeni,
-                        podaci.sinhronizacija?.napredak?.tokeni?.datum
+                        podaci.sinhronizacija?.napredak?.tokeni?.datum, podaci.sinhronizacija?.napredak?.tokeni?.revizija
                     );
                 } else {
                     if (tokeniEl) tokeniEl.innerText = `${podaci.tokeni}/3`;
                     if (tokeniVelikoEl) tokeniVelikoEl.innerText = podaci.tokeni;
                 }
                 if (typeof SinhronizacijaManager !== 'undefined') {
-                    SinhronizacijaManager.obradiProfil(podaci, { prethodniPlayerId });
+                    SinhronizacijaManager.obradiProfil(podaci);
+                    if (typeof TokeniManager !== 'undefined') TokeniManager.oporaviNagrade?.();
+                    if (typeof GlobalChatManager !== 'undefined') GlobalChatManager.ucitajUtisaneIgrace();
                 }
             });
 
@@ -332,12 +442,13 @@ const Game = {
 
             this.socket.on('igraPocela', (podaci) => {
                 UIManager.zatvoriObavestenje();
+                this.onlineMec = true;
                 this.pokreniIgru('multi', podaci.slovo, podaci);
             });
 
             this.socket.on('tokeniAzurirani', (podaci = {}) => {
                 if (typeof TokeniManager !== 'undefined') {
-                    TokeniManager.postaviServerskoStanje(podaci.stanje, podaci.datum);
+                    TokeniManager.postaviServerskoStanje(podaci.stanje, podaci.datum, podaci.revizija);
                 }
             });
 
@@ -361,6 +472,10 @@ const Game = {
             });
 
             this.socket.on('sviOdgovoriPrikupjeni', (odgovoriSobe, vremenskiPlan = {}) => {
+                if (vremenskiPlan.partijaId && vremenskiPlan.partijaId !== this.partijaId) return;
+                if (vremenskiPlan.rundaId && vremenskiPlan.rundaId === this.obradjenaRundaId) return;
+                if (vremenskiPlan.poslednjaRunda) this.onlineMec = false;
+                this.obradjenaRundaId = vremenskiPlan.rundaId;
                 UIManager.zatvoriObavestenje();
                 
                 this.rundaUToku = false;
@@ -421,7 +536,7 @@ const Game = {
 
             this.socket.on('pobedaZbogNapustanja', (podaci = {}) => {
                 if (podaci && podaci._dogadjajSobe) return;
-                if (this.trenutnaRunda >= 6 && !this.rundaUToku) return;
+                if (this.aktivniIgraciNaKraju) return;
 
                 this.rundaUToku = false;
                 this.zaustaviTajmereRunde();
@@ -513,7 +628,7 @@ const Game = {
         };
 
         for (let i = 0; i < brojPokusaja; i++) {
-            setTimeout(() => {
+            this.odloziZaSesiju(() => {
                 if (
                     generacija !== this.sinhronizacijaVremenaGeneracija
                     || !this.socket
@@ -614,7 +729,7 @@ const Game = {
             if (typeof requestAnimationFrame === 'function') {
                 this.rafPocetkaRunde = requestAnimationFrame(proveriFino);
             } else {
-                this.tajmerPocetkaRunde = setTimeout(proveriFino, 16);
+                this.tajmerPocetkaRunde = this.odloziZaSesiju(proveriFino, 16);
             }
         };
 
@@ -624,22 +739,181 @@ const Game = {
                 proveriFino();
                 return;
             }
-            this.tajmerPocetkaRunde = setTimeout(zakaziGrubo, Math.max(25, preostalo - 180));
+            this.tajmerPocetkaRunde = this.odloziZaSesiju(zakaziGrubo, Math.max(25, preostalo - 180));
         };
 
         zakaziGrubo();
     },
 
+    skloniPorukuVeze() {
+        clearInterval(this.odbrojavanjeVeze);
+        clearTimeout(this.sakrivanjeVeze);
+        if (typeof document !== 'undefined') document.getElementById('status-veze-meca')?.remove?.();
+    },
+
+    porukaVeze(tekst, ms = 0) {
+        this.skloniPorukuVeze();
+        const traka = document.createElement('div');
+        traka.id = 'status-veze-meca';
+        traka.setAttribute('role', 'status');
+        traka.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:5%;width:90%;box-sizing:border-box;padding:10px 14px;border-radius:16px;background:#162942;color:white;text-align:center;z-index:999999;pointer-events:none';
+        document.body.appendChild(traka);
+        const kraj = Date.now() + ms;
+        const prikazi = () => {
+            const n = Math.ceil((kraj - Date.now()) / 1000);
+            traka.textContent = tekst + (n > 0 ? ' · ' + n + ' s' : '');
+            if (n <= 0) this.skloniPorukuVeze();
+        };
+        if (ms > 0) {
+            this.odbrojavanjeVeze = setInterval(prikazi, 250);
+            prikazi();
+        } else {
+            traka.textContent = tekst;
+            this.sakrivanjeVeze = setTimeout(() => this.skloniPorukuVeze(), 5500);
+        }
+    },
+
+    prekinutaVeza() {
+        this.obnovaUToku = this.prijavaProfilaUToku = false;
+        this.odlozenMec = null;
+        clearTimeout(this.novaPrijava);
+        const kviz = typeof KvizManager !== 'undefined' && KvizManager;
+        const ceka = this.trenutnaSoba || this.aktivniPozivSobe || kviz?.cekanjeUToku || this.trazenjeSobe;
+        this.aktivniPozivSobe = null;
+        document.getElementById('game-invite-modal')?.classList.remove('active');
+        this.trazenjeSobe = false;
+        if (this.onlineMec || kviz?.mecUToku) {
+            this.prekidMeca = this.onlineMec ? 'multi' : 'kviz';
+            if (this.onlineMec && this.rundaUToku) this.sacuvajTablu();
+            this.porukaVeze('Veza je prekinuta. Pokušavamo povratak', 20000);
+        } else if (ceka) {
+            if (kviz?.cekanjeUToku) kviz.resetujPrikaz();
+            this.trenutnaSoba = null;
+            this.jeHost = this.odustajanjeOdSobeNaCekanju = false;
+            UIManager.zatvoriObavestenje();
+            this.porukaVeze('Veza je prekinuta. Čekanje i pozivi su otkazani.');
+        }
+    },
+
+    ponoviPrijavu(fn) {
+        clearTimeout(this.novaPrijava);
+        const vreme = Math.min(8000, 500 * 2 ** (this.pokusajiVeze || 0));
+        this.pokusajiVeze = (this.pokusajiVeze || 0) + 1;
+        this.novaPrijava = this.odloziZaSesiju(() => { if (this.socket?.connected) fn(); }, vreme);
+    },
+
+    obnoviVezu() {
+        if (!this.socket?.connected || this.obnovaUToku || !this.dokazVeze) return;
+        this.obnovaUToku = true;
+        const id = this.socket.id;
+        this.socket.timeout(4000).emit('obnoviVezu', this.dokazVeze, (err, odgovor) => {
+            if (id !== this.socket.id) return;
+            this.obnovaUToku = false;
+            if (odgovor?.uspeh) { this.profilPrijavljen = true; this.preuzmiOdlozenMec(); return; }
+            if (err || !odgovor?.istek) return this.ponoviPrijavu(() => this.obnoviVezu());
+            this.dokazVeze = null;
+            const profil = PodesavanjaManager.postavke;
+            if (profil.profilTip === 'google' || profil.googleUid) {
+                this.profilPrijavljen = false;
+                this.primiStanjeMeca({ poruka: 'Sesija je istekla. Prijavi se ponovo preko Google naloga.' });
+                PodesavanjaManager.prikaziObavezniProfil();
+            } else this.prijaviProfilKljuc(profil.profilKljuc);
+        });
+    },
+
+    primiStanjeMeca(p) {
+        this.pokusajiVeze = 0;
+        clearTimeout(this.novaPrijava);
+        const prekid = this.prekidMeca;
+        this.obnovaUToku = false;
+        this.prekidMeca = null;
+        if (!p.mod) {
+            if (prekid && !p.zauzet) {
+                if (prekid === 'kviz') KvizManager.resetujPrikaz();
+                else { this.trenutnaSoba = null; this.povratakUMeni(); }
+            }
+            if (p.poruka || prekid) this.porukaVeze(p.poruka || (p.zauzet ?
+                'Čekamo potvrdu prekida prethodne veze.' : 'Aktivan meč više nije dostupan.'));
+            return;
+        }
+        if (!this.profilPrijavljen) {
+            this.odlozenMec = p;
+            return;
+        }
+        if (this.odustaoOffline === p.sobaId) {
+            this.odustaoOffline = null;
+            return this.socket.emit(p.mod === 'kviz' ? 'kviz:napusti' : 'napustiSobu', 'odustao');
+        }
+        UIManager.zatvoriObavestenje();
+        this.uskladiVremeIzDogadjaja(p);
+        this.porukaVeze('Veza je vraćena. Meč se nastavlja.');
+        if (p.mod === 'kviz') return KvizManager.obnoviMec(p);
+        if (this.partijaId === p.partijaId) p.lokalnaUpozorenja = this.kazneniPoeni;
+        this.onlineMec = true;
+        this.trenutnaSoba = p.sobaId;
+        this.brojIgracaUSobi = p.tabela.length;
+        const t = this.ucitajTablu('multi');
+        if (!p.poslato && t?.rundaId === p.rundaId && t.partijaId === p.partijaId) {
+            p.odgovori = t.odgovori;
+            p.ponoviPredaju = t.poslato;
+        }
+        this.pokreniIgru('multi', p.slovo, { ...p, nastavak: true });
+        if (!document.hidden) {
+            this.proveriPozadinu();
+            this.javiPozadinu(false);
+        }
+    },
+
+    preuzmiOdlozenMec() {
+        const p = this.odlozenMec;
+        if (!p || !this.profilPrijavljen) return false;
+        this.odlozenMec = null;
+        this.primiStanjeMeca(p);
+        return true;
+    },
+
+    ulazakUPozadinu() {
+        if (!this.rundaUToku) return;
+        this.sacuvajTablu();
+        if (this.trenutniMod !== 'multi' || this.sakrivenOd) return;
+        this.sakrivenOd = Date.now();
+        this.javiPozadinu(true);
+        this.detektujVaralicu();
+        if (!this.rundaUToku) return;
+        this.antiCheatTimeout = this.odloziZaSesiju(() => {
+            if (this.sakrivenOd && this.rundaUToku) this.izbaciZbogVremena();
+        }, 7000);
+    },
+
+    javiPozadinu(skriven) {
+        if (this.socket?.connected && this.onlineMec)
+            this.socket.emit('pozadinaRunde', { skriven, rundaId: this.aktivnaRundaId });
+    },
+
+    proveriPozadinu() {
+        if (!this.sakrivenOd) return;
+        clearTimeout(this.antiCheatTimeout);
+        const trajanje = Date.now() - this.sakrivenOd;
+        this.sakrivenOd = null;
+        if (this.trenutniMod !== 'multi' || !this.rundaUToku) return;
+        if (trajanje >= 7000) this.izbaciZbogVremena();
+        else this.javiPozadinu(false);
+    },
+
     prijaviProfilKljuc: function(profilKljuc, oporavakPosleReinstalacije = false) {
         if (!this.socket || !this.socket.connected || !profilKljuc || this.prijavaProfilaUToku) return;
         this.prijavaProfilaUToku = true;
+        const vezaId = this.socket.id;
         this.socket.timeout(10000).emit(
             'prijavaProfila',
             { profilKljuc },
             (greska, odgovor) => {
+                if (vezaId !== this.socket.id) return;
                 this.prijavaProfilaUToku = false;
                 if (greska || !odgovor || !odgovor.uspeh) {
                     this.profilPrijavljen = false;
+                    if (greska || odgovor?.kod === 'GRESKA_SERVERA')
+                        this.ponoviPrijavu(() => this.prijaviProfilKljuc(profilKljuc, oporavakPosleReinstalacije));
                     if (!oporavakPosleReinstalacije || (odgovor && odgovor.kod !== 'PROFIL_NIJE_PRONADJEN')) {
                         console.warn("Profil nije potvrđen na serveru.", odgovor || greska);
                     }
@@ -660,6 +934,7 @@ const Game = {
                     if (typeof PodesavanjaManager.azurirajProfilOpcije === "function") {
                         PodesavanjaManager.azurirajProfilOpcije();
                     }
+                    this.preuzmiOdlozenMec();
                     if (typeof PodesavanjaManager.poveziStabilniProfilKljuc === "function") {
                         PodesavanjaManager.poveziStabilniProfilKljuc();
                     }
@@ -681,22 +956,13 @@ const Game = {
             return;
         }
 
-        if (PodesavanjaManager.profilKompletan()) {
+        if (this.profilPrijavljen && PodesavanjaManager.profilKompletan()) {
             this.prijaviProfilKljuc(PodesavanjaManager.postavke.profilKljuc, false);
             return;
         }
 
+        // Nepoznatog gosta tražimo tek kada korisnik izabere gosta.
         this.profilPrijavljen = false;
-        PodesavanjaManager.osigurajStabilniProfilKljuc().then(stabilniKljuc => {
-            if (
-                stabilniKljuc
-                && this.socket
-                && this.socket.connected
-                && !PodesavanjaManager.profilKompletan()
-            ) {
-                this.prijaviProfilKljuc(stabilniKljuc, true);
-            }
-        });
     },
 
     mojeIme: function() {
@@ -859,7 +1125,8 @@ const Game = {
         }
 
         if (dogadjaj.tip === "automatska_pobeda") {
-            if (this.trenutnaRunda >= 6 && !this.rundaUToku) return;
+            this.onlineMec = false;
+            if (this.aktivniIgraciNaKraju) return;
             const poslednjiIzlazak = dogadjaj.razlogTekst || "je poslednji napustio meč.";
             this.rundaUToku = false;
             this.zaustaviTajmereRunde();
@@ -927,8 +1194,9 @@ const Game = {
     },
 
     traziSobu: function(brojIgraca) {
+        if (this.trazenjeSobe) return;
         if (!this.profilSpremanZaIgru()) return;
-        if (!this.socket) return alert("Nema konekcije sa serverom!");
+        if (!this.socket?.connected || this.obnovaUToku) return this.porukaVeze('Sačekaj vezu sa serverom.');
 
         brojIgraca = Number(brojIgraca);
         if (!Number.isInteger(brojIgraca) || brojIgraca < 2 || brojIgraca > 5) {
@@ -954,7 +1222,9 @@ const Game = {
             "Odustani"
         );
 
+        this.trazenjeSobe = true;
         this.socket.emit('traziJavnuSobu', { brojIgraca: brojIgraca, ime: mojNadimak }, (odgovor) => {
+            this.trazenjeSobe = false;
             if (odgovor.uspeh) {
                 this.trenutnaSoba = odgovor.kodSobe;
                 this.jeHost = odgovor.isHost;
@@ -967,13 +1237,15 @@ const Game = {
             } else {
                 this.odustajanjeOdSobeNaCekanju = false;
                 this.tipOnlineModa = '';
+                UIManager.zatvoriObavestenje();
+                this.porukaVeze(odgovor.poruka || 'Pretraga je prekinuta.');
             }
         });
     },
 
     kreirajPrivatnuSobu: function(brojIgraca) {
         if (!this.profilSpremanZaIgru()) return;
-        if (!this.socket) return alert("Nema konekcije sa serverom!");
+        if (!this.socket?.connected || this.obnovaUToku) return this.porukaVeze('Sačekaj vezu sa serverom.');
 
         brojIgraca = Number(brojIgraca);
         if (!Number.isInteger(brojIgraca) || brojIgraca < 2 || brojIgraca > 5) {
@@ -1011,7 +1283,7 @@ const Game = {
 
     pridruziSeSobi: function() {
         if (!this.profilSpremanZaIgru()) return;
-        if (!this.socket) return alert("Nema konekcije sa serverom!");
+        if (!this.socket?.connected || this.obnovaUToku) return this.porukaVeze('Sačekaj vezu sa serverom.');
 
         const input = document.getElementById('room-code-input');
         const kod = input ? input.value.trim().toUpperCase() : '';
@@ -1051,7 +1323,7 @@ const Game = {
 
     pridruziSeSobiDirektno: function(kodSobe) {
         if (!this.profilSpremanZaIgru()) return;
-        if (!this.socket) return alert("Nema konekcije sa serverom!");
+        if (!this.socket?.connected || this.obnovaUToku) return this.porukaVeze('Sačekaj vezu sa serverom.');
 
         if (typeof TokeniManager !== 'undefined' && !TokeniManager.imaTokena()) {
             this.dopunaZaIgru(() => this.pridruziSeSobiDirektno(kodSobe), () => this.socket.emit("odbijPozivUSobu", { kodSobe }));
@@ -1082,13 +1354,14 @@ const Game = {
 
     kreirajPrivatnuSobuIPozovi: function() {
         if (!this.profilSpremanZaIgru()) return;
-        if (!this.socket) return alert("Nema konekcije sa serverom!");
+        if (!this.socket?.connected || this.obnovaUToku) return this.porukaVeze('Sačekaj vezu sa serverom.');
 
         const pozvani = typeof izabraniPrijateljiZaSobu !== 'undefined' ? [...izabraniPrijateljiZaSobu] : [];
         this.kreirajPrivatnuSobuIPozoviSaListom(pozvani);
     },
 
     kreirajPrivatnuSobuIPozoviSaListom: function(pozvani) {
+        if (!this.socket?.connected || this.obnovaUToku) return this.porukaVeze('Sačekaj vezu sa serverom.');
         pozvani = [...new Set(
             (Array.isArray(pozvani) ? pozvani : [])
                 .map(ime => String(ime || "").trim())
@@ -1154,12 +1427,76 @@ const Game = {
         });
     },
 
+    evidentirajTrofejeRunde(broj) {
+        if (typeof TrofejiManager === 'undefined') return;
+        const id = this.partijaId + ':' + this.trenutnaRunda;
+        const k = this.kljucTable(this.trenutniMod) + '_trofeji';
+        try { if (localStorage.getItem(k) === id) return; } catch { /* Skladište nije dostupno. */ }
+        TrofejiManager.azurirajNapredak('pojmovi', broj);
+        if (broj === 7) TrofejiManager.azurirajNapredak('perfektno', 1);
+        try { localStorage.setItem(k, id); } catch { /* Ostaje lokalni napredak. */ }
+    },
+
+    kljucTable(mod) {
+        const id = PodesavanjaManager.postavke.playerId;
+        return id && 'zemljopis_tabla_' + mod + '_' + id;
+    },
+
+    ucitajTablu(mod) {
+        try { return JSON.parse(localStorage.getItem(this.kljucTable(mod))); } catch { return null; }
+    },
+
+    sacuvajTablu(pregled = null, tacnih = 0, poslato = false) {
+        const mod = this.trenutniMod;
+        const kljuc = this.kljucTable(mod);
+        if (!kljuc || !this.partijaId || !this.aktivnaRundaId) return false;
+        const odgovori = {};
+        document.querySelectorAll('#game-board .game-input').forEach(input => {
+            odgovori[input.getAttribute('data-kategorija')] = input.value;
+        });
+        try {
+            localStorage.setItem(kljuc, JSON.stringify({
+                partijaId: this.partijaId, rundaId: this.aktivnaRundaId, runda: this.trenutnaRunda,
+                slovo: this.zadatoSlovo, slova: this.iskoriscenaSlova, krajRundeAt: this.krajRundeAt,
+                ukupno: this.ukupnoTacnihOdgovora, poeni: this.ukupanScore,
+                odgovori, pregled, tacnih, poslato
+            }));
+            return true;
+        } catch { this.porukaVeze('Nema prostora za čuvanje partije.'); return false; }
+    },
+
+    ponudiSolo() {
+        const t = this.ucitajTablu('solo');
+        if (!t?.partijaId?.startsWith('solo_') || !t.slovo || !Array.isArray(t.slova) ||
+            !Number.isInteger(t.runda) || t.runda < 1 || t.runda > 6) return false;
+        const kljuc = this.kljucTable('solo'), veza = this.socket;
+        const vazi = () => veza === this.socket && kljuc === this.kljucTable('solo') &&
+            this.ucitajTablu('solo')?.partijaId === t.partijaId;
+        UIManager.prikaziPotvrdu('Nedovršena Solo partija',
+            'Runda ' + t.runda + ' od 6. Nastavak ne troši novi token. Odustajanjem zadržavaš završene runde.',
+            () => {
+                if (!vazi()) return;
+                this.pokreniIgru('solo', t.slovo, { ...t, nastavak: true, tokenNaplacen: true });
+            }, 'Nastavi', 'Odustani', { odustani: () => {
+                if (!vazi()) return;
+                localStorage.removeItem(kljuc);
+                localStorage.removeItem('zemljopis_solo_' + PodesavanjaManager.postavke.playerId);
+            } });
+        return true;
+    },
+
     pokreniIgru: function(mod, zadatoSlovoSaServera = null, podaciRunde = {}) {
         if (!this.profilSpremanZaIgru()) return;
         if (mod === 'solo' && !podaciRunde.tokenNaplacen) {
-            if (this.naplataSoloUToku || !this.socket?.connected) return;
+            if (this.naplataSoloUToku || this.ponudiSolo()) return;
+            if (!this.socket?.connected) return this.porukaVeze('Za novu partiju potrebna je veza.');
+            const playerId = PodesavanjaManager.postavke.playerId;
+            if (!playerId) return;
+            const kljuc = 'zemljopis_solo_' + playerId;
+            const partijaId = localStorage.getItem(kljuc) || 'solo_' + crypto.randomUUID();
+            localStorage.setItem(kljuc, partijaId);
             this.naplataSoloUToku = true;
-            this.socket.timeout(12000).emit('potrosiTokenZaSolo', (greska, odgovor) => {
+            this.socket.timeout(12000).emit('potrosiTokenZaSolo', { playerId, partijaId }, (greska, odgovor) => {
                 this.naplataSoloUToku = false;
                 if (greska || !odgovor?.uspeh) {
                     if (!greska && odgovor?.kod === 'NEMA_TOKENA') {
@@ -1171,9 +1508,11 @@ const Game = {
                     return;
                 }
                 if (typeof TokeniManager !== 'undefined') {
-                    TokeniManager.postaviServerskoStanje(odgovor.tokeni, odgovor.datum);
+                    TokeniManager.postaviServerskoStanje(odgovor.tokeni, odgovor.datum, odgovor.revizija);
                 }
-                this.pokreniIgru('solo', zadatoSlovoSaServera, { ...podaciRunde, tokenNaplacen: true });
+                if (odgovor.partijaId !== partijaId || odgovor.playerId !== playerId) return;
+                this.pokreniIgru('solo', zadatoSlovoSaServera, { ...podaciRunde, partijaId, tokenNaplacen: true });
+                if (this.ucitajTablu('solo')?.partijaId === partijaId) localStorage.removeItem(kljuc);
             });
             return;
         }
@@ -1186,12 +1525,15 @@ const Game = {
             || `partija_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
         this.ishodOnlineMecaPoslat = false;
         this.aktivniIgraciNaKraju = null;
+        this.obradjenaRundaId = null;
+        this.bonusMeca = null;
         this.trenutnaRunda = Number(podaciRunde.runda) || 1;
         this.ukupanScore = 0;   
         this.ukupnoTacnihOdgovora = 0; 
         this.iskoriscenaSlova = []; 
         
-        this.kazneniPoeni = 0; 
+        this.kazneniPoeni = 0;
+        if (!podaciRunde.nastavak) this.sakrivenOd = null;
         if (this.antiCheatTimeout) {
             clearTimeout(this.antiCheatTimeout);
             this.antiCheatTimeout = null;
@@ -1200,6 +1542,28 @@ const Game = {
         
         this.rezultatiProtivnika = {}; 
         
+        if (podaciRunde.nastavak) {
+            this.zaustaviTajmereRunde();
+            if (mod === 'solo') {
+                this.iskoriscenaSlova = podaciRunde.slova.slice(0, -1);
+                this.ukupnoTacnihOdgovora = podaciRunde.ukupno;
+                this.ukupanScore = podaciRunde.poeni;
+                if (podaciRunde.pregled) {
+                    this.iskoriscenaSlova.push(podaciRunde.slovo);
+                    this.zadatoSlovo = podaciRunde.slovo;
+                    this.aktivnaRundaId = podaciRunde.rundaId;
+                    this.rundaUToku = false;
+                    return this.prikaziRezimeRunde(podaciRunde.pregled, podaciRunde.tacnih);
+                }
+            } else {
+                this.kazneniPoeni = Math.max(podaciRunde.upozorenja || 0, podaciRunde.lokalnaUpozorenja || 0);
+                this.azurirajAntiCheatUI();
+                for (const i of podaciRunde.tabela) {
+                    if (i.id !== this.socket.id) this.rezultatiProtivnika[i.id] = i;
+                    else { this.ukupanScore = i.poeni; this.ukupnoTacnihOdgovora = i.tacniPojmovi; }
+                }
+            }
+        }
         this.zapocniRundu(zadatoSlovoSaServera, podaciRunde);
     },
 
@@ -1207,6 +1571,7 @@ const Game = {
         clearTimeout(this.tajmerPocetkaRunde);
         this.tajmerPocetkaRunde = null;
 
+        this.generacijaTable = (this.generacijaTable || 0) + 1;
         const onlineRunda = this.trenutniMod === 'multi' && zadatoSlovoSaServera;
         if (onlineRunda) {
             this.uskladiVremeIzDogadjaja(podaciRunde);
@@ -1214,24 +1579,18 @@ const Game = {
             if (podaciRunde.partijaId) this.partijaId = podaciRunde.partijaId;
         }
 
-        if (this.trenutniMod === 'solo' || !zadatoSlovoSaServera) {
-            const svaSlova = "ABVGDĐEŽZIJKLLJMNNJOPRSTĆUFHCČDŽŠ".split("");
-            let dostupnaSlova = svaSlova.filter(slovo => !this.iskoriscenaSlova.includes(slovo));
-            if (dostupnaSlova.length === 0) {
-                this.iskoriscenaSlova = []; 
-                dostupnaSlova = svaSlova;
-            }
-            this.zadatoSlovo = dostupnaSlova[Math.floor(Math.random() * dostupnaSlova.length)];
+        if (!podaciRunde.nastavak && (this.trenutniMod === 'solo' || !zadatoSlovoSaServera)) {
+            this.zadatoSlovo = BazaPodataka.izvuciSlovo(this.iskoriscenaSlova);
         } else {
             this.zadatoSlovo = zadatoSlovoSaServera;
         }
 
         this.iskoriscenaSlova.push(this.zadatoSlovo);
         this.rundaUToku = false;
-        this.aktivnaRundaId = onlineRunda
+        this.aktivnaRundaId = onlineRunda || podaciRunde.nastavak
             ? (podaciRunde.rundaId || `${this.trenutnaSoba}:${this.trenutnaRunda}`)
             : `solo:${this.trenutnaRunda}:${Date.now()}`;
-        this.krajRundeAt = onlineRunda ? Number(podaciRunde.krajRundeAt) || 0 : 0;
+        this.krajRundeAt = onlineRunda || podaciRunde.nastavak ? Number(podaciRunde.krajRundeAt) || 0 : 0;
 
         UIManager.pripremiPolja();
         UIManager.podesiTabluZaIgru(this.trenutniMod, this.zadatoSlovo, this.tipOnlineModa);
@@ -1240,6 +1599,12 @@ const Game = {
             input.disabled = true;
         });
         
+        if (podaciRunde.nastavak) {
+            document.querySelectorAll('#game-board .game-input').forEach(input => {
+                input.value = podaciRunde.odgovori?.[input.getAttribute('data-kategorija')] || '';
+            });
+        }
+        if (!onlineRunda && !podaciRunde.nastavak) this.sacuvajTablu();
         let prikazRezultata = this.trenutniMod === 'solo'
             ? this.ukupnoTacnihOdgovora
             : this.ukupanScore;
@@ -1257,12 +1622,13 @@ const Game = {
             tabla.classList.remove('game-mode-entry-soft');
             void tabla.offsetWidth;
             tabla.classList.add('game-mode-entry-soft');
-            setTimeout(() => tabla.classList.remove('game-mode-entry-soft'), 1180);
+            this.odloziZaSesiju(() => tabla.classList.remove('game-mode-entry-soft'), 1180);
         };
 
+        const generacija = this.generacijaTable;
         const rundaIdPriZakazivanju = this.aktivnaRundaId;
         const pokreniIgruNaTabli = () => {
-            if (this.aktivnaRundaId !== rundaIdPriZakazivanju) return;
+            if (generacija !== this.generacijaTable || this.aktivnaRundaId !== rundaIdPriZakazivanju) return;
 
             clearInterval(this.tajmerPregledaRunde);
             this.tajmerPregledaRunde = null;
@@ -1270,27 +1636,42 @@ const Game = {
             document.querySelectorAll('#game-board .game-input').forEach(input => {
                 input.disabled = false;
             });
+            if (onlineRunda && podaciRunde.poslato) {
+                this.rundaUToku = false;
+                document.querySelectorAll('#game-board .game-input').forEach(input => input.disabled = true);
+                if (podaciRunde.pregled) {
+                    this.obradjenaRundaId = podaciRunde.rundaId;
+                    this.obradiMultiplayerOdgovore(podaciRunde.pregled, podaciRunde);
+                } else this.porukaVeze('Odgovori su primljeni. Čekamo ostale igrače.');
+                return;
+            }
             this.rundaUToku = true;
-
+            if (onlineRunda && document.hidden) {
+                if (!this.sakrivenOd) this.ulazakUPozadinu();
+                else this.javiPozadinu(true);
+                if (!this.rundaUToku) return;
+            }
+            if (onlineRunda && podaciRunde.ponoviPredaju) return this.zavrsiRundu(true);
             if (onlineRunda && this.krajRundeAt > 0) {
                 this.pokreniTajmerDoServerskogRoka(this.krajRundeAt);
             } else {
-                this.pokreniTajmer(120);
+                this.pokreniTajmer(120, podaciRunde.nastavak && podaciRunde.krajRundeAt);
+                if (this.rundaUToku) this.sacuvajTablu();
             }
 
-            setTimeout(() => {
+            this.odloziZaSesiju(() => {
                 const prviUnos = document.querySelector('#game-board .game-input');
                 if (prviUnos) prviUnos.focus();
             }, 100);
         };
 
         const pocetakRundeAt = onlineRunda ? Number(podaciRunde.pocetakRundeAt) : 0;
-        let animacijaSpremna = this.trenutnaRunda !== 1;
-        let vremeSpremno = !onlineRunda || !Number.isFinite(pocetakRundeAt) || pocetakRundeAt <= 0;
+        let animacijaSpremna = podaciRunde.nastavak || this.trenutnaRunda !== 1;
+        let vremeSpremno = podaciRunde.nastavak || !onlineRunda || !Number.isFinite(pocetakRundeAt) || pocetakRundeAt <= 0;
         let pocetakZakazan = false;
 
         const pokusajZakazivanja = () => {
-            if (pocetakZakazan || !animacijaSpremna || !vremeSpremno) return;
+            if (generacija !== this.generacijaTable || pocetakZakazan || !animacijaSpremna || !vremeSpremno) return;
             pocetakZakazan = true;
 
             if (onlineRunda && Number.isFinite(pocetakRundeAt) && pocetakRundeAt > 0) {
@@ -1300,7 +1681,7 @@ const Game = {
             }
         };
 
-        if (this.trenutnaRunda === 1) {
+        if (!podaciRunde.nastavak && this.trenutnaRunda === 1) {
             UIManager.pokreniTranzicijuVrata(prikaziTablu, () => {
                 animacijaSpremna = true;
                 pokusajZakazivanja();
@@ -1386,10 +1767,7 @@ const Game = {
             this.ukupnoTacnihOdgovora += tacnihOveRunde;
             UIManager.azurirajLiveStatistiku(this.ukupnoTacnihOdgovora, this.trenutniMod, []);
             
-            if (typeof TrofejiManager !== 'undefined') {
-                TrofejiManager.azurirajNapredak('pojmovi', tacnihOveRunde);
-                if (tacnihOveRunde === 7) TrofejiManager.azurirajNapredak('perfektno', 1);
-            }
+            this.evidentirajTrofejeRunde(tacnihOveRunde);
 
             if (typeof KvartalniNivoManager !== 'undefined') {
                 KvartalniNivoManager.dodajPojmove(
@@ -1398,7 +1776,8 @@ const Game = {
                 );
             }
 
-            setTimeout(() => {
+            this.sacuvajTablu(pregledIgraca, tacnihOveRunde);
+            this.odloziZaSesiju(() => {
                 window.Zvuci?.pusti(tacnihOveRunde > 0 ? 'poen' : 'kraj');
                 this.prikaziRezimeRunde(pregledIgraca, tacnihOveRunde);
             }, prikaziKosovoPoruku && typeof KosovoPorukaManager !== 'undefined'
@@ -1427,6 +1806,8 @@ const Game = {
             // Rezervno polje omogućava prikaz efekta i dok sobu još opslužuje starija verzija servera.
             mojiOdgovori.__efekat = opremljeniEfekat;
 
+            this.sacuvajTablu(null, 0, true);
+            if (!this.socket.connected || this.prekidMeca) return;
             this.socket.emit('posaljiOdgovore', {
                 kodSobe: this.trenutnaSoba,
                 odgovori: mojiOdgovori,
@@ -1536,6 +1917,10 @@ const Game = {
         });
 
         let arrayZaLiveStatistiku = [];
+        // Server šalje i prazne odgovore aktivnih igrača, pa odsutni više nisu u meču.
+        for (const id of Object.keys(this.rezultatiProtivnika)) {
+            if (!pregledIgraca[id]) delete this.rezultatiProtivnika[id];
+        }
         for (let socketId in pregledIgraca) {
             pregledIgraca[socketId].ukupnoPoena = scoreOveRunde[socketId];
 
@@ -1551,19 +1936,7 @@ const Game = {
             }
         }
 
-        if (typeof TrofejiManager !== 'undefined') {
-            const mojiTacni = tacniOveRunde[this.socket.id] || 0;
-            TrofejiManager.azurirajNapredak('pojmovi', mojiTacni);
-            if (mojiTacni === 7) TrofejiManager.azurirajNapredak('perfektno', 1);
-            
-            if (typeof KvartalniNivoManager !== 'undefined') {
-                KvartalniNivoManager.dodajPojmove(
-                    mojiTacni,
-                    `${this.partijaId}:r${this.trenutnaRunda}`
-                );
-            }
-        }
-
+        this.evidentirajTrofejeRunde(tacniOveRunde[this.socket.id] || 0);
         UIManager.azurirajLiveStatistiku(this.ukupanScore, 'multi', arrayZaLiveStatistiku);
 
         if (vremenskiPlan.poslednjaRunda) {
@@ -1575,12 +1948,12 @@ const Game = {
                     : Number(this.rezultatiProtivnika[socketId]?.poeni) || 0
             ));
             const najboljiKonacniRezultat = Math.max(...sviKonacniPoeni);
-            this.prijaviIshodOnlineMeca(this.ukupanScore === najboljiKonacniRezultat);
+            this.prijaviIshodOnlineMeca(najboljiKonacniRezultat > 0 && this.ukupanScore === najboljiKonacniRezultat);
         }
 
         const najboljiRezultat = Math.max(...Object.values(scoreOveRunde));
         const pobedniciRunde = Object.keys(scoreOveRunde)
-            .filter(socketId => scoreOveRunde[socketId] === najboljiRezultat)
+            .filter(socketId => najboljiRezultat > 0 && scoreOveRunde[socketId] === najboljiRezultat)
             .map(socketId => ({
                 ime: pregledIgraca[socketId].ime,
                 poeni: scoreOveRunde[socketId],
@@ -1588,11 +1961,15 @@ const Game = {
                 isMe: pregledIgraca[socketId].isMe
             }));
 
-        setTimeout(() => {
+        const prikaz = this.generacijaTable;
+        const istaTabla = () => prikaz === this.generacijaTable;
+        if (vremenskiPlan.nastavak) return this.prikaziRezimeRunde(pregledIgraca, 0, vremenskiPlan);
+        this.odloziZaSesiju(() => {
+            if (!istaTabla()) return;
             UIManager.prikaziEfekatPobednikaRunde(
                 pobedniciRunde,
                 this.trenutnaRunda,
-                () => this.prikaziRezimeRunde(pregledIgraca, 0, vremenskiPlan)
+                () => istaTabla() && this.prikaziRezimeRunde(pregledIgraca, 0, vremenskiPlan)
             );
         }, prikaziKosovoPoruku && typeof KosovoPorukaManager !== 'undefined'
             ? KosovoPorukaManager.vremePreRezimea
@@ -1682,7 +2059,7 @@ const Game = {
                 
                 tabelaHtml += `
                     <div style="background: ${bgBoja}; color: ${bojaTeksta}; font-weight: ${fw}; border: ${border}; font-size: min(0.75rem, 1.5vh); padding: min(0.3rem, 0.6vh) min(0.5rem, 1vw); border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
-                        <span class="round-player-rank">${mesto}. ${this.imeIgracaZaRezime(igrac)}</span>
+                        <span class="round-player-rank">${trenutnaTabela[0].poeni > 0 ? mesto + '.' : '—'} ${this.imeIgracaZaRezime(igrac)}</span>
                         <span>${igrac.poeni}</span>
                     </div>`;
             });
@@ -1866,6 +2243,8 @@ const Game = {
     },
 
     zavrsiIgruKonacno: function() {
+        try { localStorage.removeItem(this.kljucTable(this.trenutniMod)); }
+        catch { /* Nedostupno skladište ne sme zaustaviti završetak. */ }
         let mojNadimak = typeof PodesavanjaManager !== 'undefined' ? PodesavanjaManager.postavke.nadimak : "Igrač";
 
         if (typeof TrofejiManager !== 'undefined') {
@@ -1906,7 +2285,7 @@ const Game = {
             sviIgraci.sort((a, b) => b.poeni - a.poeni);
 
             const najboljiRezultat = sviIgraci.length > 0 ? sviIgraci[0].poeni : 0;
-            const jaSamPobednik = sviIgraci.some(igrac => igrac.isMe && igrac.poeni === najboljiRezultat);
+            const jaSamPobednik = najboljiRezultat > 0 && sviIgraci.some(igrac => igrac.isMe && igrac.poeni === najboljiRezultat);
 
             if (typeof TrofejiManager !== 'undefined' && jaSamPobednik) {
                 TrofejiManager.azurirajNapredak('pobede', 1);
@@ -1927,9 +2306,9 @@ const Game = {
         }
     },
 
-    pokreniTajmer: function(sekunde) {
+    pokreniTajmer: function(sekunde, rok) {
         sekunde = Math.max(0, Math.floor(Number(sekunde) || 0));
-        this.krajRundeAt = Date.now() + (sekunde * 1000);
+        this.krajRundeAt = Number(rok) || Date.now() + (sekunde * 1000);
         this.preostaloVreme = sekunde;
         clearInterval(this.tajmerInterval);
         UIManager.azurirajTajmer(this.preostaloVreme);
@@ -2011,7 +2390,7 @@ const Game = {
                 (greska, odgovor) => {
                     if (!greska && odgovor && odgovor.uspeh) return;
                     if (pokusaj < 3 && this.partijaId === partijaId) {
-                        setTimeout(posalji, 700 * pokusaj);
+                        this.odloziZaSesiju(posalji, 700 * pokusaj);
                     }
                 }
             );
@@ -2021,6 +2400,10 @@ const Game = {
     },
 
     povratakUMeni: function() {
+        this.onlineMec = false;
+        this.sakrivenOd = null;
+        this.generacijaTable = (this.generacijaTable || 0) + 1;
+        this.aktivnaRundaId = null;
         this.zaustaviTajmereRunde();
         if (this.antiCheatTimeout) {
             clearTimeout(this.antiCheatTimeout);
@@ -2034,7 +2417,8 @@ const Game = {
         const bioUMecu = this.trenutniMod === 'multi';
         const imaoAktivnuSobu = Boolean(this.trenutnaSoba);
         if (this.socket && this.trenutnaSoba) {
-            this.socket.emit('napustiSobu', razlog);
+            if (this.socket.connected) this.socket.emit('napustiSobu', razlog);
+            else this.odustaoOffline = this.trenutnaSoba;
         }
         if (imaoAktivnuSobu) {
             this.odustajanjeOdSobeNaCekanju = false;
@@ -2056,75 +2440,68 @@ const Game = {
     },
 
     pomnoziPojmoveNaKraju: function(mnozilac, tipReklame) {
-        const osnovica = Math.max(0, Math.floor(Number(this.ukupnoTacnihOdgovora) || 0));
-        const dozvoljeno = (mnozilac === 5 && tipReklame === 'interstitial')
-            || (mnozilac === 10 && tipReklame === 'rewarded');
+        const { partijaId, ukupnoTacnihOdgovora: osnovica } = this;
+        const { playerId } = PodesavanjaManager.postavke;
+        if (!partijaId || !osnovica || this.trenutniMod !== 'multi'
+            || !((mnozilac === 5 && tipReklame === 'interstitial')
+                || (mnozilac === 10 && tipReklame === 'rewarded'))) return;
 
-        if (
-            !dozvoljeno
-            || osnovica <= 0
-            || typeof TokeniManager === 'undefined'
-        ) {
+        if (!playerId || !this.socket?.connected || typeof TokeniManager === 'undefined') {
+            UIManager.azurirajKonacniBonus({ status: 'greska', poruka: 'Proveri vezu i prijavu pa pokušaj ponovo.' });
             return;
         }
-
-        const kljucMeceva = 'zemljopis_bonus_mecevi';
-        let preuzetiBonusi = {};
-
-        try {
-            preuzetiBonusi = JSON.parse(localStorage.getItem(kljucMeceva) || '{}');
-        } catch (error) {
-            preuzetiBonusi = {};
+        const generacija = SinhronizacijaManager.generacijaProfila;
+        let zahtev = this.bonusMeca;
+        if (zahtev?.partijaId !== partijaId || zahtev.playerId !== playerId || zahtev.generacija !== generacija) {
+            zahtev = this.bonusMeca = { partijaId, playerId, generacija };
         }
-
-        if (!this.partijaId) {
-            this.partijaId = `partija_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
-        }
-        const kljucPartije = this.partijaId;
-        if (preuzetiBonusi[kljucPartije]) {
-            UIManager.azurirajKonacniBonus({
-                status: 'preuzet',
-                ukupno: osnovica * preuzetiBonusi[kljucPartije]
+        if (zahtev.uToku || zahtev.preuzet) return;
+        zahtev.uToku = true;
+        const aktivan = () => this.bonusMeca === zahtev && this.partijaId === partijaId
+            && PodesavanjaManager.postavke.playerId === playerId
+            && SinhronizacijaManager.generacijaProfila === generacija;
+        const greska = poruka => {
+            zahtev.uToku = false;
+            if (aktivan()) UIManager.azurirajKonacniBonus({ status: 'greska', poruka, ponovi: zahtev.mnozilac });
+        };
+        const potvrdi = () => {
+            if (!aktivan()) return;
+            UIManager.azurirajKonacniBonus({ status: 'upis' });
+            this.socket.timeout(10000).emit('preuzmiBonusMeca', { partijaId, mnozilac: zahtev.mnozilac, potvrda: zahtev.potvrda }, (err, odgovor) => {
+                zahtev.uToku = false;
+                if (!aktivan()) return;
+                if (err || odgovor?.uspeh !== true || odgovor.partijaId !== partijaId
+                    || odgovor.playerId !== playerId || odgovor.osnovica !== osnovica
+                    || ![5, 10].includes(odgovor.mnozilac)
+                    || !Number.isFinite(odgovor.statistika?.sezonskiPojmovi)
+                    || !Number.isFinite(odgovor.statistika?.svaVremenaPojmovi)) {
+                    KvartalniNivoManager.posaljiDogadjajeNaCekanju();
+                    return greska('Upis nije potvrđen. Pokušaj ponovo bez nove reklame.');
+                }
+                KvartalniNivoManager.primiMojePodatke(odgovor.statistika);
+                TokeniManager.potvrdiNagradu?.(zahtev.potvrda);
+                zahtev.preuzet = true;
+                UIManager.azurirajKonacniBonus({
+                    status: 'preuzet', bonus: odgovor.duplikat ? 0 : osnovica * (odgovor.mnozilac - 1),
+                    ukupno: osnovica * odgovor.mnozilac
+                });
             });
-            return;
-        }
+        };
+        if (zahtev.mnozilac) return potvrdi();
 
         UIManager.azurirajKonacniBonus({ status: 'reklama' });
-
-        const reklamaPokrenuta = TokeniManager.prikaziReklamu(tipReklame, {
-            onUspeh: () => {
-                const bonusPojmovi = osnovica * (mnozilac - 1);
-
-                preuzetiBonusi[kljucPartije] = mnozilac;
-                const sacuvaniKljucevi = Object.keys(preuzetiBonusi).slice(-100);
-                const skraceniBonusi = {};
-                sacuvaniKljucevi.forEach(kljuc => {
-                    skraceniBonusi[kljuc] = preuzetiBonusi[kljuc];
-                });
-                localStorage.setItem(kljucMeceva, JSON.stringify(skraceniBonusi));
-
-                UIManager.azurirajKonacniBonus({
-                    status: 'preuzet',
-                    mnozilac,
-                    osnovica,
-                    bonus: bonusPojmovi,
-                    ukupno: osnovica * mnozilac
-                });
+        const pokrenuta = TokeniManager.prikaziReklamu(tipReklame, {
+            vrsta: 'mec' + mnozilac, cilj: partijaId,
+            zahtevaPotvrdu: true,
+            onUspeh: rezultat => {
+                if (!aktivan() || !zahtev.uToku || zahtev.mnozilac) return;
+                zahtev.potvrda = rezultat?.potvrda;
+                zahtev.mnozilac = rezultat?.vrsta ? Number(rezultat.vrsta.slice(3)) : mnozilac;
+                potvrdi();
             },
-            onNeuspeh: poruka => {
-                UIManager.azurirajKonacniBonus({
-                    status: 'greska',
-                    poruka: poruka || 'Reklama nije završena. Pokušaj ponovo.'
-                });
-            }
+            onNeuspeh: greska
         });
-
-        if (!reklamaPokrenuta) {
-            UIManager.azurirajKonacniBonus({
-                status: 'greska',
-                poruka: 'Druga reklama je već u toku. Sačekaj njen završetak.'
-            });
-        }
+        if (!pokrenuta && zahtev.uToku) greska('Reklama trenutno nije dostupna.');
     },
 
     zatraziNapustanjeOnlineModa: function(razlog = "napustio", forsirajPotvrdu = false) {
@@ -2158,7 +2535,7 @@ const Game = {
             UIManager.prikaziPotvrdu(
                 "Napusti igru?",
                 "Da li si siguran da želiš da napustiš solo partiju?<br><br>Nezavršena runda neće biti upisana. Već završene runde ostaju sačuvane u kvartalnom nivou.",
-                () => this.povratakUMeni(),
+                () => { localStorage.removeItem(this.kljucTable('solo')); this.povratakUMeni(); },
                 "Napusti igru",
                 "Ostani",
                 { oprez: true }
@@ -2201,11 +2578,15 @@ const Game = {
     },
 
     izbaciZbogVremena: function() {
+        this.onlineMec = false;
+        this.sakrivenOd = null;
+        clearTimeout(this.antiCheatTimeout);
         this.rundaUToku = false;
         this.zaustaviTajmereRunde();
         
         if (this.socket) {
-            this.socket.emit('napustiSobu', 'anti_cit');
+            if (this.socket.connected) this.socket.emit('napustiSobu', 'anti_cit');
+            else this.odustaoOffline = this.trenutnaSoba;
         }
         this.trenutnaSoba = null;
         this.jeHost = false;

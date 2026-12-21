@@ -37,9 +37,10 @@ assert.equal(oceni('emoji', 'Ljubav', 'Ljubaa'), true);
 assert.equal(oceni('emoji', 'Ljudi', 'Ljudii'), false);
 assert.equal(baza.proveriPojam('drzava', 'Trbija', 'S'), false);
 assert.equal(baza.proveriPojam('drzava', 'Šrbija', 'S'), false);
-assert.equal(baza.proveriPojam('drzava', 'Skotska', 'Š'), true);
+assert.equal(baza.proveriPojam('drzava', 'Skotska', 'Š'), false);
 assert.equal(baza.proveriPojam('drzava', 'Skotska', 'S'), false);
-assert.equal(baza.proveriPojam('drzava', 'Sjedinjene   Americke Drzave', 'S'), true);
+assert.equal(baza.proveriPojam('drzava', 'Sjedinjene   Americke Drzave', 'S'), false);
+assert.equal(baza.proveriPojam('drzava', 'Sjedinjene   Američke Drzave', 'S'), true);
 assert.equal(baza.proveriPojam('reka', 'Duna', 'D'), false);
 const trojke = (kategorija, prihvaceni, stavke) => kviz.proceniKvizOdgovor(
     'brzopotezne', { kategorija, trazeno: 3, prihvaceni }, { stavke });

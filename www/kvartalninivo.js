@@ -59,22 +59,62 @@ const KvartalniNivoManager = {
         this.azurirajBedzUMeniju();
     },
 
+    procitajListu(kljuc, cilj = kljuc, sacuvaj = false) {
+        // null znači da ne smemo prepisati izvor, čak ni praznom listom.
+        try {
+            const zapis = localStorage.getItem(kljuc);
+            if (zapis == null) return [];
+            let lista;
+            try { lista = JSON.parse(zapis); } catch { /* Izdvoj original. */ }
+            const id = s => typeof s === 'string' && s.trim().length > 0;
+            const validan = kljuc.startsWith('zemljopis_kvartal_poslato') ? id :
+                d => id(d?.dogadjajId) && Number.isSafeInteger(d.broj) && d.broj >= 0;
+            if (Array.isArray(lista) && lista.every(validan)) return lista;
+            if (!sacuvaj) return null;
+            const kopija = cilj + '_osteceno';
+            if (localStorage.getItem(kopija) == null) localStorage.setItem(kopija, zapis);
+            if (localStorage.getItem(kopija) !== zapis) return null;
+            console.warn('Oštećen red Puta je sačuvan za proveru.');
+            return Array.isArray(lista) ? lista.filter(validan) : [];
+        } catch { return null; }
+    },
+
+    redOstecen(id = this.vlasnikReda) {
+        if (!id) return false;
+        try {
+            return ['zemljopis_kvartal_cekanje','zemljopis_kvartal_poslato','zemljopis_put_provera'].some(osnova => {
+                const k = osnova + '_' + id;
+                return localStorage.getItem(k + '_osteceno') != null || this.procitajListu(k) === null ||
+                    (osnova !== 'zemljopis_put_provera' && this.procitajListu(osnova) === null);
+            });
+        } catch { return true; }
+    },
+
     ucitajRed(playerId) {
         if (!playerId) return;
         clearTimeout(this.ponoviSlanje);
         this.vlasnikReda = playerId;
         this.slanjeUToku = false;
         this.aktivanZahtev = null;
-        const ucitaj = kljuc => {
-            const zapis = localStorage.getItem(kljuc + '_' + playerId) ?? localStorage.getItem(kljuc);
-            let lista;
-            try { lista = JSON.parse(zapis || '[]'); }
-            catch { return []; }
-            return Array.isArray(lista) ? lista : [];
+        this.dogadjajiNaCekanju = [];
+        this.poslatiDogadjaji = [];
+        this.redBlokiran = true;
+        const ucitaj = osnova => {
+            const k = osnova + '_' + playerId;
+            // Zadrži prednost profilskog reda nad starim zapisom bez vlasnika.
+            try {
+                const stari = this.procitajListu(osnova, k, true);
+                if (!stari || localStorage.getItem(k) == null) return stari;
+                return this.procitajListu(k, k, true);
+            } catch { return null; }
         };
-        this.dogadjajiNaCekanju = ucitaj('zemljopis_kvartal_cekanje');
-        this.poslatiDogadjaji = ucitaj('zemljopis_kvartal_poslato');
-        this.sacuvajRedSlanja();
+        const ceka = ucitaj('zemljopis_kvartal_cekanje');
+        const poslato = ucitaj('zemljopis_kvartal_poslato');
+        if (!ceka || !poslato) return;
+        this.dogadjajiNaCekanju = ceka;
+        this.poslatiDogadjaji = poslato;
+        this.redBlokiran = false;
+        if (!this.sacuvajRedSlanja()) return;
         localStorage.removeItem('zemljopis_kvartal_cekanje');
         localStorage.removeItem('zemljopis_kvartal_poslato');
         this.posaljiDogadjajeNaCekanju();
@@ -143,19 +183,25 @@ const KvartalniNivoManager = {
     },
 
     sacuvajRedSlanja: function() {
-        localStorage.setItem(
-            'zemljopis_kvartal_cekanje' + (this.vlasnikReda ? '_' + this.vlasnikReda : ''),
-            JSON.stringify(this.dogadjajiNaCekanju)
-        );
-        localStorage.setItem(
-            'zemljopis_kvartal_poslato' + (this.vlasnikReda ? '_' + this.vlasnikReda : ''),
-            JSON.stringify(this.poslatiDogadjaji.slice(-300))
-        );
+        if (this.redBlokiran) return false;
+        for (const osnova of ['zemljopis_kvartal_cekanje','zemljopis_kvartal_poslato']) {
+            const k = osnova + (this.vlasnikReda ? '_' + this.vlasnikReda : '');
+            if (!this.procitajListu(k, k, true)) return false;
+        }
+        try {
+            const sufiks = this.vlasnikReda ? '_' + this.vlasnikReda : '';
+            localStorage.setItem('zemljopis_kvartal_cekanje' + sufiks, JSON.stringify(this.dogadjajiNaCekanju));
+            localStorage.setItem('zemljopis_kvartal_poslato' + sufiks, JSON.stringify(this.poslatiDogadjaji.slice(-300)));
+        } catch {
+            console.warn('Red Puta nije sačuvan.');
+            return false;
+        }
+        return true;
     },
 
     posaljiDogadjajeNaCekanju: function() {
         if (
-            this.slanjeUToku
+            this.redBlokiran || this.slanjeUToku
             || !this.vlasnikReda || this.vlasnikReda !== SinhronizacijaManager.playerId
             || !SinhronizacijaManager.spreman
             || this.dogadjajiNaCekanju.length === 0
@@ -176,11 +222,15 @@ const KvartalniNivoManager = {
             if (!greska && ['NEISPRAVAN_DOGADJAJ', 'NEPLACENA_PARTIJA', 'NEISPRAVAN_BROJ_POJMOVA'].includes(odgovor?.kod)) {
                 // Zadržavamo stari zahtev za proveru, ali ne blokiramo naredne runde.
                 const kljuc = 'zemljopis_put_provera_' + this.vlasnikReda;
-                let stari;
-                try { stari = JSON.parse(localStorage.getItem(kljuc)); } catch { stari = []; }
-                if (!Array.isArray(stari)) stari = [];
-                if (!stari.some(p => p.dogadjajId === dogadjaj.dogadjajId))
-                    localStorage.setItem(kljuc, JSON.stringify([...stari, dogadjaj]));
+                const stari = this.procitajListu(kljuc, kljuc, true);
+                if (!stari) return;
+                if (!stari.some(p => p.dogadjajId === dogadjaj.dogadjajId)) {
+                    const zapis = JSON.stringify([...stari, dogadjaj]);
+                    try {
+                        localStorage.setItem(kljuc, zapis);
+                        if (localStorage.getItem(kljuc) !== zapis) return;
+                    } catch { return; }
+                }
                 this.dogadjajiNaCekanju.shift();
                 this.sacuvajRedSlanja();
                 this.posaljiDogadjajeNaCekanju();

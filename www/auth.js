@@ -121,6 +121,11 @@ const GoogleAuthManager = {
     },
 
     poruka(kod, rezervna) {
+        if (kod === 'SOLO_CEKA') return 'Nastavi započetu Solo partiju na odgovarajućem profilu pre povezivanja.';
+        if (kod === 'DNEVNI_CEKA') return 'Nastavi Dnevni izazov na odgovarajućem profilu i sačekaj potvrdu rezultata.';
+        if (kod === 'ISHOD_CEKA') return 'Sačekaj potvrdu rezultata i napretka na Putu oko sveta.';
+        if (kod === 'DRUGA_SESIJA') return 'Zatvori igru na drugom uređaju i završi aktivni meč pre povezivanja.';
+        if (kod === 'PROMENJEN_PREGLED') return 'Podaci su se promenili. Ponovo pregledaj profile pre spajanja.';
         if (['GOOGLE_NONCE_NEISPRAVAN','GOOGLE_TOKEN_ISTEKAO','NEVAZECA_POTVRDA'].includes(kod))
             return 'Potvrda je istekla. Pokreni Google prijavu ponovo.';
         if (kod === 'NEMA_KONEKCIJE') return 'Proveri internet vezu i pokušaj ponovo.';
@@ -188,6 +193,9 @@ const GoogleAuthManager = {
     },
 
     zapisiOdluku(id, izbor) {
+        const ranije = this.procitajOdluku();
+        if (ranije && ranije.playerId !== PodesavanjaManager.postavke.playerId)
+            throw new Error('Prvo proveri prethodno povezivanje prijavom na odgovarajući Google nalog.');
         const vrednost = JSON.stringify({ id, izbor, playerId:PodesavanjaManager.postavke.playerId });
         try {
             localStorage.setItem('zemljopis_google_odluka', vrednost);
@@ -201,7 +209,8 @@ const GoogleAuthManager = {
         catch { return null; }
     },
 
-    obrisiOdluku() {
+    obrisiOdluku(id) {
+        if (!id || this.procitajOdluku()?.id !== id) return;
         try { localStorage.removeItem('zemljopis_google_odluka'); } catch { /* Potvrda je na serveru. */ }
     },
 
@@ -213,7 +222,9 @@ const GoogleAuthManager = {
                 if (veza !== Game.socket || !veza.connected || sesija !== veza.id)
                     return reject(new Error(this.poruka('NEMA_KONEKCIJE')));
                 if (greska || !odgovor?.uspeh) {
-                    reject(new Error(this.poruka(odgovor?.kod, odgovor?.poruka || 'Potvrda nije stigla. Prijavi se ponovo preko Google naloga.')));
+                    const e = new Error(this.poruka(odgovor?.kod, odgovor?.poruka || 'Potvrda nije stigla. Prijavi se ponovo preko Google naloga.'));
+                    e.odbijeno = !greska && odgovor?.uspeh === false && !!odgovor.kod;
+                    reject(e);
                 } else resolve(odgovor);
             });
         });
@@ -256,23 +267,62 @@ const GoogleAuthManager = {
         });
     },
 
+    proveriPrenos(id) {
+        const sync = SinhronizacijaManager, put = KvartalniNivoManager;
+        const tokeni = typeof TokeniManager !== 'undefined' ? TokeniManager : null;
+        if (!id || PodesavanjaManager.postavke.playerId !== id || !sync.spreman || sync.primenaUToku ||
+            sync.playerId !== id || put.vlasnikReda !== id || (tokeni && tokeni.vlasnik !== id))
+            throw new Error('Sačekaj učitavanje profila pa pokušaj ponovo.');
+        const citaj = k => localStorage.getItem(k + id);
+        const privremeno = k => typeof sessionStorage !== 'undefined' && sessionStorage.getItem(k + id);
+        const ostecen = 'Sačuvani podaci zahtevaju proveru. Gost ostaje zaseban. Nemoj brisati podatke igre.';
+        if (sync.redOstecen?.(id) || put.redOstecen?.(id) || put.redBlokiran ||
+            localStorage.getItem('zemljopis_nagrade_' + id + '_osteceno') != null) throw new Error(ostecen);
+        const provera = citaj('zemljopis_put_provera_');
+        if (provera != null && provera !== '[]') throw new Error('Put oko sveta ima zapis za proveru. Gost ostaje zaseban.');
+        if (Game.naplataSoloUToku || citaj('zemljopis_solo_') || localStorage.getItem('zemljopis_solo_' + id + '_priprema'))
+            throw new Error(this.poruka('SOLO_CEKA'));
+        for (const s of [citaj('dnevni-odgovori_'), privremeno('dnevni-odgovori_')]) {
+            if (!s) continue;
+            let datum;
+            try { datum = JSON.parse(s)?.datumId; } catch { throw new Error(ostecen); }
+            if (!datum || datum >= new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Belgrade'}).format(new Date()))
+                throw new Error(this.poruka('DNEVNI_CEKA'));
+        }
+        if (tokeni?.reklamaUToku || tokeni?.upisNagrade || Game.bonusMeca?.uToku)
+            throw new Error('Sačekaj završetak oglasa i potvrdu nagrade.');
+        const ceka = tokeni?.nagrade(id).length || tokeni?.oporavlja || privremeno('zemljopis_ceka_oglas_');
+        if (localStorage.getItem('zemljopis_nagrade_' + id + '_osteceno') != null) throw new Error(ostecen);
+        return !ceka;
+    },
+
+    redoviPrazni() {
+        const sync = SinhronizacijaManager, put = KvartalniNivoManager;
+        const redPuta = localStorage.getItem('zemljopis_kvartal_cekanje_' + put.vlasnikReda);
+        return (!redPuta || redPuta === '[]') && !sync.zahtev && !localStorage.getItem(sync.kljucReda()) &&
+            !put.slanjeUToku && !put.dogadjajiNaCekanju.length;
+    },
+
     async potvrdiRedove(veza, id) {
         const sync = SinhronizacijaManager;
         const put = KvartalniNivoManager;
-        const rok = Date.now() + 30000;
-        while (veza === Game.socket && veza.connected && sync.spreman && sync.playerId === id
+        const rok = Date.now() + 30000, sesija = veza.id;
+        let nagrada = false;
+        while (veza === Game.socket && veza.connected && veza.id === sesija && sync.spreman && sync.playerId === id
             && put.vlasnikReda === id && Date.now() < rok) {
-            sync.sinhronizujOdmah();
-            if (typeof TokeniManager !== 'undefined' && TokeniManager.nagrade().length) {
-                TokeniManager.oporaviNagrade();
+            nagrada = !this.proveriPrenos(id);
+            if (nagrada) {
+                if (typeof TokeniManager !== 'undefined') TokeniManager.oporaviNagrade();
                 await new Promise(resolve => setTimeout(resolve, 500));
                 continue;
             }
+            sync.sinhronizujOdmah();
             put.posaljiDogadjajeNaCekanju();
-            if (!sync.zahtev && !localStorage.getItem(sync.kljucReda())
-                && !put.slanjeUToku && !put.dogadjajiNaCekanju.length) return;
+            if (this.redoviPrazni() && this.proveriPrenos(id)) return;
             await new Promise(resolve => setTimeout(resolve, 250));
         }
+        if (!veza.connected || veza.id !== sesija) throw new Error(this.poruka('NEMA_KONEKCIJE'));
+        if (nagrada) throw new Error('Nagrada još nije potvrđena. Sačekaj potvrdu na profilu gosta pa pokušaj ponovo.');
         throw new Error('Sačekaj da se napredak i Put sačuvaju pa pokušaj ponovo. Gost je ostao odvojen.');
     },
 
@@ -298,9 +348,17 @@ const GoogleAuthManager = {
                     { povezi: 'Poveži' });
             let potvrda;
             if (izbor === 'spoji') {
-                ({ potvrda } = await odluka('spoji'));
+                this.prikaziIzbor('Provera napretka', 'Sačekaj pregled servera.');
+                await this.potvrdiRedove(veza, gost);
+                const o = await odluka('spoji');
+                potvrda = o.potvrda;
+                const r = o.pregled;
+                if (!potvrda || !r || ![r.dukati,r.tokeni,r.teme,r.preuzeto,r.prijatelji].every(Number.isSafeInteger))
+                    throw new Error('Pregled spajanja nije dostupan. Gost ostaje zaseban.');
                 izbor = await this.prikaziIzbor('Trajno spajanje',
-                    ['Gost „', ponuda.gost, '“ više neće biti zaseban. Ostaju ime, avatar i današnji tokeni profila „', ponuda.cilj, '“. Zadržavaš veći saldo dukata, objedinjene kupovine i trofeje. Spajanje se ne može poništiti.'],
+                    ['Gost „', ponuda.gost, '“ više neće biti zaseban. Ostaju ime, avatar i današnji tokeni profila „', ponuda.cilj,
+                        '“. Dukati (veći saldo) ' + r.dukati + ' · Tokeni ' + r.tokeni + ' · Kupljene teme ' + r.teme +
+                        ' · Preuzete nagrade za trofeje ' + r.preuzeto + ' · Prijatelji ' + r.prijatelji + '. Spajanje se ne može poništiti.'],
                     { potvrdi: 'Potvrdi trajno spajanje' });
             }
             if (izbor === 'odustani') {
@@ -315,7 +373,10 @@ const GoogleAuthManager = {
             if (PodesavanjaManager.zapamtiGosta() === false) throw new Error('Pristup profilu gosta nije sačuvan. Pokušaj ponovo.');
             try { SinhronizacijaManager.evidentiraj(); }
             catch { throw new Error('Napredak nije sačuvan. Proveri prostor na uređaju pa pokušaj ponovo.'); }
-            if (izbor !== 'odvojeno') this.zapisiOdluku(id, izbor);
+            if (izbor !== 'odvojeno') {
+                if (!this.proveriPrenos(gost) || !this.redoviPrazni()) throw new Error(this.poruka('ISHOD_CEKA'));
+                this.zapisiOdluku(id, izbor);
+            }
             SinhronizacijaManager.zaustaviZaPromenuProfila();
             let tekuca = veza;
             try {
@@ -335,12 +396,13 @@ const GoogleAuthManager = {
                 });
                 if (Game.socket !== nova) return;
                 if (izbor !== 'odvojeno') {
-                    PodesavanjaManager.zaboraviGosta();
-                    this.obrisiOdluku();
+                    PodesavanjaManager.zaboraviGosta(gost);
+                    this.obrisiOdluku(id);
                 }
                 return odgovor;
             } catch (error) {
                 if (Game.socket !== tekuca || pokusaj !== this.aktivanPokusaj) return;
+                if (error.odbijeno) this.obrisiOdluku(id);
                 // Posle izgubljene potvrde ne dozvoli nastavak na možda arhiviranom gostu.
                 Game.prekiniNeuspeluPrijavu();
                 promeniVezu(Game.socket);
@@ -506,12 +568,41 @@ const GoogleAuthManager = {
             identitet.nonce = nonce;
             if (PodesavanjaManager.zapamtiGosta() === false)
                 throw new Error('Pristup profilu gosta nije sačuvan. Proveri prostor na uređaju i pokušaj ponovo.');
-            let odgovor = await this.posaljiPrijavuServeru(identitet);
+            const prethodna = this.procitajOdluku();
+            const sacuvan = !prethodna && typeof localStorage !== 'undefined' &&
+                (localStorage.getItem('zemljopis_gost_kljuc') || localStorage.getItem('zemljopis_gost_ceka'));
+            let gost = false;
+            if (sacuvan) {
+                try {
+                    gost = await PodesavanjaManager.oporaviGostProfilAkoPostoji();
+                } catch (error) {
+                    if (Game.socket !== veza || !veza.connected || Game.profilPrijavljen) throw error;
+                    // Ne pokušavaj prenos bez potvrđenog vlasnika gosta.
+                    let izbor;
+                    try {
+                        izbor = await this.prikaziIzbor('Gost nije potvrđen',
+                            'Pristup gostu ostaje sačuvan. Želiš li da nastaviš samo sa Google nalogom?',
+                            {odvojeno:'Nastavi bez spajanja'});
+                    } finally { document.getElementById('google-povezivanje')?.close(); }
+                    if (izbor !== 'odvojeno' || Game.socket !== veza) throw error;
+                }
+            }
             if (Game.socket !== veza) return;
+            let odgovor = gost ? await this.poveziUzIzbor(identitet, nova => veza = nova)
+                : await this.posaljiPrijavuServeru(identitet);
+            if (Game.socket !== veza) return;
+            if (!odgovor) {
+                Game.prekiniNeuspeluPrijavu();
+                veza = Game.socket;
+                return;
+            }
 
+            if (prethodna && odgovor.kod === 'GOOGLE_PROFIL_NIJE_PRONADJEN')
+                throw new Error('Prethodna odluka nije potvrđena. Proveri izabrani Google nalog ili nastavi kao gost.');
             if (
                 !odgovor.uspeh
                 && odgovor.kod === 'GOOGLE_PROFIL_NIJE_PRONADJEN'
+                && !sacuvan
                 && typeof PodesavanjaManager !== 'undefined'
                 && await PodesavanjaManager.oporaviGostProfilAkoPostoji()
                 && Game.socket === veza
@@ -539,9 +630,10 @@ const GoogleAuthManager = {
             this.primeniProfil(odgovor);
             const odluka = this.procitajOdluku();
             let opis = odgovor.nov ? 'Tvoj Google profil je spreman.' : 'Tvoj profil i napredak su učitani.';
-            if (odgovor.potvrdjenaOdluka && odluka) {
+            if (odgovor.potvrdjenaOdluka && odluka && prethodna?.id === odluka.id) {
                 opis = odluka.izbor === 'potvrdi' ? 'Trajno spajanje je potvrđeno.' : 'Povezivanje profila gosta je potvrđeno.';
-                this.obrisiOdluku();
+                PodesavanjaManager.zaboraviGosta(odluka.playerId);
+                this.obrisiOdluku(odluka.id);
             } else if (odluka) {
                 opis += ' Prethodno povezivanje nije potvrđeno za ovaj nalog. Proveri izbor naloga.';
             }

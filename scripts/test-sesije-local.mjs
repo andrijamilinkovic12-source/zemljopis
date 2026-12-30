@@ -209,7 +209,8 @@ assert.equal(u.p.postavke.playerId,'N');
 assert.deepEqual(saldo(),[610,false,false]);
 assert.equal(u.p.postavke.profilKljuc,key);
 assert.equal(mongoose.connection.readyState,0);
-// Google prijava direktno posle restarta, uz zasebnog gosta na uređaju.
+// Potvrda ranije odluke posle restarta ne sme ukloniti novog gosta.
+local.set('zemljopis_google_odluka',JSON.stringify({id:'stara',playerId:'raniji',izbor:'potvrdi'}));
 u=uredjaj();
 u.a.zahtevajGoogleNonce=async()=> 'test';
 u.a.dohvatiGoogleIdentitet=async()=> ({});
@@ -218,9 +219,19 @@ const obradiGoogle=u.s.obradiProfil.bind(u.s);
 u.s.obradiProfil=(...args)=>{obradeGoogle++;return obradiGoogle(...args);};
 u.a.posaljiPrijavuServeru=async()=> {
     u.raw.primi('podaciProfila',A);
-    return {uspeh:true,profil:A};
+    return {uspeh:true,profil:A,potvrdjenaOdluka:true};
 };
 await u.a.prijaviPostojeciProfil();
+assert.ok(!local.has('zemljopis_google_odluka'));
+for (const [osnova,manager] of [['izmene_v2',u.s],['kvartal_cekanje',u.q],['put_provera',u.q]]) {
+    const k='zemljopis_'+osnova+'_test';
+    local.set(k,'{');
+    assert.ok(manager.redOstecen('test'));
+    if (manager===u.s) manager.redZaUpis(k);
+    else manager.procitajListu(k,k,true);
+    assert.equal(local.get(k+'_osteceno'),'{');
+    assert.ok(!manager.redOstecen('drugi'));
+}
 assert.equal(obradeGoogle,1);
 assert.deepEqual(saldo(),[1234,true,true]);
 assert.equal(local.get('zemljopis_gost_kljuc'),key);

@@ -138,7 +138,9 @@ const Privatnost = (() => {
             for(const prefiks of ['izmene_v2','kvartal_cekanje','kvartal_poslato','put_provera','chat_utisani_v1',
                 'nagrade','povrat','solo','tabla_solo','tabla_multi','tabla_prijatelji'])
                 brisi('zemljopis_'+prefiks+'_'+id);
-            brisi('zemljopis_nagrade_'+id+'_osteceno');
+            for (const red of ['nagrade','izmene_v2','kvartal_cekanje','kvartal_poslato','put_provera'])
+                brisi('zemljopis_'+red+'_'+id+'_osteceno');
+            brisi('zemljopis_gost_vlasnik', v=>v===id);
             brisi('dnevni-odgovori_'+id);
             try { if(typeof sessionStorage!=='undefined') sessionStorage.removeItem('dnevni-odgovori_'+id); }
             catch { uspeh=false; }

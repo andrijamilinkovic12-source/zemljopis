@@ -121,7 +121,10 @@ k=klijent();
 p=await k.pripremi();
 assert.equal((await k.akcija(p.id,'potvrdi')).uspeh,false);
 assert.equal((await k.akcija(p.id,'povezi')).uspeh,false);
-const {potvrda}=await k.akcija(p.id,'spoji');
+const {potvrda,pregled}=await k.akcija(p.id,'spoji');
+assert.equal(pregled.dukati,900);
+assert.equal(pregled.tokeni,1);
+assert.equal(pregled.prijatelji,1);
 assert.equal((await k.akcija(p.id,'potvrdi','pogresna')).uspeh,false);
 assert.equal(upisi,0);
 const izvrsi=()=>k.akcija(p.id,'potvrdi',potvrda);
@@ -147,6 +150,8 @@ assert.equal(B.avatar,'luna');
 assert.equal(B.dukati,900);
 assert.equal(B.cloudNapredak.riznica.dukati,900);
 assert.equal(B.tokeni,1);
+assert.equal(pregled.teme,B.cloudNapredak.riznica.podaci.teme.filter(t=>t.kupljeno).length);
+assert.equal(pregled.preuzeto,B.cloudNapredak.trofeji.filter(t=>t.preuzeto).length);
 assert.equal(B.brojDopuna,3);
 assert.ok(B.soloNaplate.includes('solo_test_001') && B.nagradjeneReklame.includes('test_reklama'));
 assert.equal(B.pobede,5);
@@ -190,8 +195,38 @@ assert.equal(baza.B.dukati,1234);
 assert.equal(baza.B.tokeni,5);
 assert.equal(mongoose.connection.readyState,0);
 
+postavi();
+k=klijent();
+p=await k.pripremi();
+const odobri=()=>k.akcija(p.id,'spoji');
+baza.A.soloRezervacija={id:'test'};
+assert.equal((await odobri()).kod,'SOLO_CEKA');
+baza.A.soloRezervacija=null;
+baza.B.dnevniIzazov.rokAt=Date.now()+60000;
+assert.equal((await odobri()).kod,'DNEVNI_CEKA');
+delete baza.B.dnevniIzazov.rokAt;
+const potvrdi=await odobri();
+onlineIgraci.drugi={bazaId:baza.B._id,playerId:'B'};
+assert.equal((await k.akcija(p.id,'potvrdi',potvrdi.potvrda)).kod,'DRUGA_SESIJA');
+delete onlineIgraci.drugi;
+baza.B.cloudRevizija=123;
+assert.equal((await k.akcija(p.id,'potvrdi',potvrdi.potvrda)).kod,'PROMENJEN_PREGLED');
+assert.ok(!baza.A.spojenUPlayerId);
+for (const id of ['A','B']) {
+    baza[id].prijatelji=Array.from({length:101},(_,i)=>id+'f'+i);
+    baza[id].zahteviPrijateljstva=Array.from({length:51},(_,i)=>({playerId:id+'z'+i}));
+    baza[id].pauzeZahteva=[{playerId:'Z',doAt:new Date(id==='A'?1000:2000)}];
+}
+const velika=await odobri();
+assert.equal(velika.pregled.prijatelji,202);
+assert.ok((await k.akcija(p.id,'potvrdi',velika.potvrda)).uspeh);
+assert.equal(baza.B.prijatelji.length,202);
+assert.equal(baza.B.zahteviPrijateljstva.length,102);
+assert.equal(baza.B.pauzeZahteva.length,1);
+assert.equal(+baza.B.pauzeZahteva[0].doAt,2000);
+
 // Klijentski tok sa lažnim dijalogom, vezama i redovima.
-async function izborKlijenta({postoji, izbori, pocetak=false, prekid=false}) {
+async function izborKlijenta({postoji, izbori, pocetak=false, prekid=false, podaci={},priprema,oporavak=false}) {
     const redosled=[];
     const noop=()=>{};
     let cloud=true, primenjen=false, greska=false;
@@ -225,7 +260,9 @@ async function izborKlijenta({postoji, izbori, pocetak=false, prekid=false}) {
     const auth=runInNewContext(readFileSync(new URL('../www/auth.js',import.meta.url),'utf8')+'\nGoogleAuthManager',ctx);
     auth.zahtevajGoogleNonce=async()=> 'nonce';
     auth.dohvatiGoogleIdentitet=async()=> ({});
-    auth.posaljiPrijavuServeru=async()=>postoji?{uspeh:true,profil:{playerId:'B'}}:
+    Object.assign(ctx.localStorage,podaci);
+    priprema?.(ctx,sync);
+    auth.posaljiPrijavuServeru=async()=>postoji?{uspeh:true,profil:{playerId:'B'},potvrdjenaOdluka:oporavak}:
         {uspeh:false,kod:'GOOGLE_PROFIL_NIJE_PRONADJEN'};
     auth.primeniProfil=o=>{primenjen=o.profil.playerId;};
     auth.prikaziIzbor=async (_,__,opcije)=>{
@@ -238,7 +275,7 @@ async function izborKlijenta({postoji, izbori, pocetak=false, prekid=false}) {
         if (ime==='pripremiGooglePovezivanje') return {id:'test',cilj:postoji?'B':null,gost:'A'};
         redosled.push(p.izbor);
         if (p.izbor==='potvrdi') assert.equal(p.potvrda,'test');
-        return {potvrda:'test',pristup:'test'};
+        return {potvrda:'test',pristup:'test',pregled};
     };
     if (pocetak) await auth.prijaviPostojeciProfil();
     else await auth.poveziTrenutniProfil();
@@ -251,7 +288,28 @@ assert.deepEqual(await izborKlijenta({pocetak:true,postoji:true,izbori:[]}),['B'
 assert.deepEqual(await izborKlijenta({pocetak:true,izbori:['odustani']}),[false,false,['odustani']]);
 assert.deepEqual(await izborKlijenta({pocetak:true,izbori:['povezi']}),['A',false,[...redovi,'povezi','uklonjen']]);
 assert.deepEqual(await izborKlijenta({postoji:true,izbori:['odvojeno']}),['B',false,['odvojeno']]);
-assert.deepEqual(await izborKlijenta({postoji:true,izbori:['spoji','odustani']}),[false,false,['spoji','odustani']]);
-assert.deepEqual(await izborKlijenta({postoji:true,izbori:['spoji','potvrdi']}),['B',false,['spoji',...redovi,'potvrdi','uklonjen']]);
-assert.deepEqual(await izborKlijenta({postoji:true,izbori:['spoji','potvrdi'],prekid:true}),[false,true,['spoji','cloud','put']]);
+assert.deepEqual(await izborKlijenta({postoji:true,izbori:['spoji','odustani']}),[false,false,[...redovi,'spoji','odustani']]);
+const sacuvan={zemljopis_gost_kljuc:'test'};
+for (const izbor of ['odvojeno','odustani'])
+    assert.deepEqual(await izborKlijenta({pocetak:true,podaci:sacuvan,postoji:true,izbori:[izbor]}),
+        [izbor==='odvojeno'?'B':false,false,[izbor]]);
+assert.deepEqual(await izborKlijenta({izbori:['povezi'],priprema:(_,s)=>{
+    s.evidentiraj=()=>{s.zahtev={};};
+}}),[false,true,redovi]);
+assert.deepEqual(await izborKlijenta({izbori:['povezi'],priprema:c=>{
+    let red=[1];
+    c.TokeniManager={vlasnik:'A',nagrade:()=>red,oporaviNagrade(){red=[];}};
+}}),['A',false,[...redovi,'povezi','uklonjen']]);
+for (const pocetak of [true,false])
+    assert.deepEqual(await izborKlijenta({pocetak,podaci:sacuvan,postoji:true,izbori:['spoji','potvrdi']}),
+        ['B',false,[...redovi,'spoji','cloud','put','potvrdi','uklonjen']]);
+assert.deepEqual(await izborKlijenta({postoji:true,izbori:['spoji'],prekid:true}),[false,true,['cloud','put']]);
+for (const kljuc of ['zemljopis_put_provera_A','zemljopis_solo_A','zemljopis_solo_A_priprema','dnevni-odgovori_A','zemljopis_nagrade_A_osteceno'])
+    assert.deepEqual(await izborKlijenta({podaci:{[kljuc]:'{"datumId":"2099-12-31"}'},izbori:['povezi']}),[false,true,[]]);
+for (const priprema of [(_,s)=>s.redOstecen=()=>true,c=>c.TokeniManager={vlasnik:'B'},
+    c=>c.TokeniManager={vlasnik:'A',upisNagrade:true},c=>c.KvartalniNivoManager.redOstecen=()=>true])
+    assert.deepEqual(await izborKlijenta({priprema,izbori:['povezi']}),[false,true,[]]);
+const odlukaRanije={...sacuvan,zemljopis_google_odluka:JSON.stringify({id:'test',playerId:'A',izbor:'potvrdi'})};
+for (const oporavak of [true,false])
+    assert.deepEqual(await izborKlijenta({postoji:true,pocetak:true,podaci:odlukaRanije,oporavak,izbori:[]}),['B',false,oporavak?['uklonjen']:[]]);
 console.log('OK spajanje profila');

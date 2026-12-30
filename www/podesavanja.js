@@ -399,10 +399,13 @@ const PodesavanjaManager = {
         return k;
     },
 
-    zaboraviGosta() {
+    zaboraviGosta(id) {
         try {
-            localStorage.removeItem('zemljopis_gost_ceka');
+            if (!id || localStorage.getItem('zemljopis_gost_vlasnik') !== id) return;
+            if (localStorage.getItem('zemljopis_gost_ceka') === localStorage.getItem('zemljopis_gost_kljuc'))
+                localStorage.removeItem('zemljopis_gost_ceka');
             localStorage.removeItem('zemljopis_gost_kljuc');
+            localStorage.removeItem('zemljopis_gost_vlasnik');
         } catch { /* Server odbija gostujuću prijavu na povezani profil. */ }
     },
 
@@ -594,7 +597,9 @@ const PodesavanjaManager = {
         const p = this.postavke;
         if (!p.profilZavrsen || !p.playerId || !p.profilKljuc || p.profilTip === 'google') return;
         try {
+            localStorage.removeItem('zemljopis_gost_vlasnik');
             localStorage.setItem('zemljopis_gost_kljuc', p.profilKljuc);
+            localStorage.setItem('zemljopis_gost_vlasnik', p.playerId);
             if (localStorage.getItem('zemljopis_gost_ceka') === p.profilKljuc)
                 localStorage.removeItem('zemljopis_gost_ceka');
         } catch {
@@ -635,7 +640,10 @@ const PodesavanjaManager = {
                 return true;
             }
             if (odgovor?.kod === 'OBRISAN' || odgovor?.kod === 'GOOGLE_PRIJAVA_OBAVEZNA') {
-                if (kljuc === raniji) localStorage.removeItem('zemljopis_gost_kljuc');
+                if (kljuc === raniji && localStorage.getItem('zemljopis_gost_kljuc') === kljuc) {
+                    localStorage.removeItem('zemljopis_gost_kljuc');
+                    localStorage.removeItem('zemljopis_gost_vlasnik');
+                }
                 if (kljuc === ceka) localStorage.removeItem('zemljopis_gost_ceka');
                 continue;
             }

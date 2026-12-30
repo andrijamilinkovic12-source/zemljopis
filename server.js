@@ -344,6 +344,7 @@ const CHAT_PRIJAVA_ZADRZAVANJE_MS = 90 * 24 * 60 * 60 * 1000;
 let istorijaChata = [];
 const originalniTekstoviChatPoruka = new Map();
 const pristupiGoogleProfilu = new Map();
+const povezivanjeUToku = new Set();
 // Dokaz živi samo u memoriji ove prijavljene sesije. Ne zamenjuje Google prijavu na novom uređaju.
 const nastavciVeze = new Map();
 const onlineIgraci = {};
@@ -5241,7 +5242,9 @@ function spojiListuPoPlayerId(stara = [], nova = []) {
         if (!stavka || typeof stavka !== "object") return;
         const playerId = stavka.playerId || stavka.id;
         if (!playerId) return;
-        mapa.set(playerId, { ...(mapa.get(playerId) || {}), ...stavka, playerId });
+        const pre = mapa.get(playerId);
+        if (+pre?.poslatoAt > +(stavka.poslatoAt || 0)) return;
+        mapa.set(playerId, { ...pre, ...(stavka.toObject?.() || stavka), playerId });
     };
 
     if (Array.isArray(stara)) stara.forEach(dodaj);
@@ -5378,17 +5381,25 @@ function spojiDnevni(cilj, gost) {
 
 function urediVeze(profil, stari, novi) {
     const zameni = id => id === stari ? novi : id;
-    for (const z of profil.pauzeZahteva || []) z.playerId = zameni(z.playerId);
+    const pauze = new Map();
+    for (const z of profil.pauzeZahteva || []) {
+        const id = zameni(z.playerId);
+        if (id && id !== profil.playerId && (!pauze.has(id) || +z.doAt > +pauze.get(id).doAt))
+            pauze.set(id, {playerId:id, doAt:z.doAt});
+    }
+    profil.pauzeZahteva = [...pauze.values()];
     const prijatelji = new Set(profil.prijatelji.map(zameni));
     prijatelji.delete(profil.playerId);
     profil.prijatelji = [...prijatelji];
     const zahtevi = new Map();
     for (const zahtev of profil.zahteviPrijateljstva) {
         const id = zameni(zahtev.playerId);
-        if (id && id !== profil.playerId && !prijatelji.has(id))
+        if (id && id !== profil.playerId && !prijatelji.has(id) &&
+            (!zahtevi.has(id) || +zahtev.poslatoAt > +zahtevi.get(id).poslatoAt))
             zahtevi.set(id, { playerId: id, poslatoAt: zahtev.poslatoAt, zahtevId: zahtev.zahtevId });
     }
     profil.zahteviPrijateljstva = [...zahtevi.values()];
+    profil.revizijaVeza = (profil.revizijaVeza || 0) + 1;
 }
 
 async function preusmeriVezeSpojenogProfila(gost, cilj, session) {
@@ -5476,6 +5487,30 @@ function objediniProfile(cilj, gost) {
     gost.spojenUPlayerId = cilj.playerId;
 }
 
+function proveriPrenos(profil) {
+    if (profil.soloRezervacija) throw greskaSaKodom('SOLO_CEKA', 'Solo');
+    if (profil.dnevniIzazov?.status === 'u_toku' && !profil.dnevniIzazov.odigrano &&
+        Number(profil.dnevniIzazov.rokAt) > Date.now()) throw greskaSaKodom('DNEVNI_CEKA', 'Dnevni');
+    if (profil.redPuta?.length || dnevnikPuta.ceka(profil.playerId) || cekaIshod(profil.playerId))
+        throw greskaSaKodom('ISHOD_CEKA', 'Ishod');
+}
+
+// Pregled koristi isti obračun kao upis. Dokumenti pregleda se nikada ne snimaju.
+function obracunPrenosa(cilj, gost) {
+    proveriPrenos(gost);
+    proveriPrenos(cilj);
+    const verzije = [cilj, gost].map(p => [p.__v, p.cloudRevizija, p.revizijaTokena,
+        p.sezonskiCiklus, p.nadimak, p.avatar, p.dukati, p.revizijaVeza, p.prijatelji,
+        p.zahteviPrijateljstva.map(z => [z.playerId, z.zahtevId])]);
+    objediniProfile(cilj, gost);
+    const pregled = {
+        dukati:cilj.dukati, tokeni:cilj.tokeni, prijatelji:cilj.prijatelji.length,
+        teme:(cilj.cloudNapredak.riznica?.podaci?.teme || []).filter(t => t.kupljeno).length,
+        preuzeto:(cilj.cloudNapredak.trofeji || []).filter(t => t.preuzeto).length
+    };
+    return { pregled, stanje:JSON.stringify([verzije, cilj.tokeniDatum, pregled]) };
+}
+
 async function izvrsiSpajanje(ponuda, proveriSesiju) {
     await osigurajAktivniKvartal();
     // Sve izmene, uključujući veze drugih igrača, uspevaju ili se zajedno poništavaju.
@@ -5488,7 +5523,8 @@ async function izvrsiSpajanje(ponuda, proveriSesiju) {
         if (gost.spojenUPlayerId === cilj.playerId) return;
         if (gost.spojenUPlayerId || gost.googleUid || gost.playerId === cilj.playerId)
             throw new Error('Gost više nije zaseban');
-        objediniProfile(cilj, gost);
+        if (obracunPrenosa(cilj, gost).stanje !== ponuda.stanje)
+            throw greskaSaKodom('PROMENJEN_PREGLED', 'Promenjen profil');
         cilj.poslednjaGoogleOdluka = ponuda.id;
         await cilj.save({ session });
         await gost.save({ session });
@@ -7808,6 +7844,7 @@ io.on('connection', (socket) => {
     function dozvoljenaPrijava(igrac) {
         const aktivan = onlineIgraci[socket.id];
         return !socket.odjavljen && !socket.disconnected
+            && !povezivanjeUToku.has(String(igrac._id))
             && !privatnost.brisanje.has(igrac.playerId) && !nedavnoObrisani.has(igrac.playerId)
             && (!aktivan || String(aktivan.bazaId) === String(igrac._id));
     }
@@ -7969,7 +8006,13 @@ io.on('connection', (socket) => {
             || socket.data.ponudaGoogle !== p) throw new Error('Istekla potvrda');
         if (aktivanMec(ja.playerId) || Object.values(sobe).some(s => s.status === 'u_igri' && s.igraci.some(i => i.playerId === ja.playerId))
             || Object.values(onlineIgraci).some(i => i !== ja && String(i.bazaId) === p.gost))
-            throw new Error('Aktivna sesija gosta');
+            throw greskaSaKodom('DRUGA_SESIJA', 'Aktivna sesija gosta');
+    }
+
+    function proveriObaProfila(p) {
+        proveriGosta(p);
+        if (p.cilj && Object.values(onlineIgraci).some(i => String(i.bazaId) === p.cilj))
+            throw greskaSaKodom('DRUGA_SESIJA', 'Aktivna Google sesija');
     }
 
     socket.on('pripremiGooglePovezivanje', async (podaci = {}, callback = () => {}) => {
@@ -8007,6 +8050,7 @@ io.on('connection', (socket) => {
         if (!p || p.id !== podaci.id || p.istice < Date.now() || p.uToku)
             return callback({ uspeh: false, kod: 'NEVAZECA_POTVRDA' });
         if (p.odgovor) return callback(p.odgovor);
+        const zauzeti = [];
         try {
             proveriGosta(p);
             const izbor = podaci.izbor;
@@ -8015,8 +8059,17 @@ io.on('connection', (socket) => {
                 return callback({ uspeh: true });
             }
             if (p.cilj && izbor === 'spoji') {
+                p.uToku = true;
+                delete p.potvrda;
+                const gost = await Igrac.findById(p.gost);
+                const cilj = await Igrac.findById(p.cilj);
+                proveriObaProfila(p);
+                if (!gost || gost.googleUid || gost.spojenUPlayerId || !cilj || cilj.googleUid !== p.uid || cilj.spojenUPlayerId)
+                    throw greskaSaKodom('PROMENJEN_PREGLED', 'Promenjen profil');
+                const { pregled, stanje } = obracunPrenosa(cilj, gost);
+                p.stanje = stanje;
                 p.potvrda = crypto.randomUUID();
-                return callback({ uspeh: true, potvrda: p.potvrda });
+                return callback({ uspeh: true, potvrda: p.potvrda, pregled });
             }
             const spajanje = p.cilj && izbor === 'potvrdi' && p.potvrda && p.potvrda === podaci.potvrda;
             const posebno = p.cilj && izbor === 'odvojeno';
@@ -8024,12 +8077,25 @@ io.on('connection', (socket) => {
                 return callback({ uspeh: false, kod: 'POTREBNA_POTVRDA' });
 
             p.uToku = true;
+            if (!posebno) {
+                proveriObaProfila(p);
+                for (const id of [p.gost, p.cilj].filter(Boolean)) {
+                    if (povezivanjeUToku.has(id)) throw greskaSaKodom('DRUGA_SESIJA', 'Zauzet profil');
+                    povezivanjeUToku.add(id);
+                    zauzeti.push(id);
+                }
+            }
             if (spajanje) {
-                await izvrsiSpajanje(p, () => proveriGosta(p));
+                await izvrsiSpajanje(p, () => proveriObaProfila(p));
             } else if (!posebno) {
                 if(await privatnost.blokiran('google',p.uid)) throw Error('Nedavno obrisan nalog');
+                const gost = await Igrac.findById(p.gost);
+                proveriGosta(p);
+                proveriPrenos(gost);
                 const vezan = await Igrac.findOneAndUpdate(
-                    { _id: p.gost, googleUid: null, spojenUPlayerId: null },
+                    { _id: p.gost, googleUid: null, spojenUPlayerId: null, soloRezervacija:null,
+                      'redPuta.0':{$exists:false}, cloudRevizija:gost.cloudRevizija, revizijaTokena:gost.revizijaTokena,
+                      $nor:[{'dnevniIzazov.status':'u_toku','dnevniIzazov.odigrano':{$ne:true},'dnevniIzazov.rokAt':{$gt:Date.now()}}] },
                     { $set: { googleUid: p.uid, poslednjaGoogleOdluka: p.id }, $unset: { uredjajGosta: 1 } }, { returnDocument: 'after' });
                 if (!vezan) throw new Error('Profil promenjen');
             }
@@ -8040,9 +8106,12 @@ io.on('connection', (socket) => {
             p.odgovor = { uspeh: true, pristup };
             zavrsiSesiju();
             callback(p.odgovor);
-        } catch {
+        } catch (error) {
+            if (['PROMENJEN_PREGLED','SOLO_CEKA','DNEVNI_CEKA','ISHOD_CEKA','DRUGA_SESIJA'].includes(error?.kod))
+                return callback({uspeh:false, kod:error.kod});
             callback({ uspeh: false, poruka: 'Povezivanje nije potvrđeno. Prijavi se ponovo da proveriš stanje profila.' });
         } finally {
+            for (const id of zauzeti) povezivanjeUToku.delete(id);
             p.uToku = false;
         }
     });

@@ -66,11 +66,21 @@ const SinhronizacijaManager = {
     },
 
     ocistiLokalniNapredakZaDrugiProfil(zadrziPostavke = false) {
+        const vlasnik = this.playerId;
         this.playerId = null;
         this.revizija = this.revizijaSalda = 0;
         let ocisceno = true;
         for (const kljuc of [...this.kljuceviNapretka,'zemljopis_chat_utisani_v1']) {
-            try { localStorage.removeItem(kljuc); } catch { ocisceno = false; }
+            try {
+                if (kljuc.startsWith('zemljopis_kvartal_') && typeof KvartalniNivoManager !== 'undefined'
+                    && KvartalniNivoManager.procitajListu?.(kljuc) === null) {
+                    if (!vlasnik || !KvartalniNivoManager.procitajListu(kljuc, kljuc + '_' + vlasnik, true)) {
+                        ocisceno = false;
+                        continue;
+                    }
+                }
+                localStorage.removeItem(kljuc);
+            } catch { ocisceno = false; }
         }
         try { sessionStorage.removeItem('dnevni-odgovori'); } catch { /* Bez sesije. */ }
         if (!zadrziPostavke && typeof PodesavanjaManager !== "undefined") {
@@ -126,7 +136,7 @@ const SinhronizacijaManager = {
             resetuj(KvartalniNivoManager, {
                 statistika: { sezonskiPojmovi: 0, svaVremenaPojmovi: 0 },
                 pregledArhive: null, etapaArhive: null, mapLibreInstanca: null, aktivanZahtev: null,
-                poslednjiPut: null, vlasnikReda: null, dogadjajiNaCekanju: [], poslatiDogadjaji: [], slanjeUToku: false,
+                poslednjiPut: null, vlasnikReda: null, redBlokiran: false, dogadjajiNaCekanju: [], poslatiDogadjaji: [], slanjeUToku: false,
                 proslava: null, poslednjiZvukPuta: null, ucitavanje: false, zahtevListe: null, strana: null,
                 serverPodaci: { sezona: Array.from({length: 6}, () => []), svaVremena: [], medalje: [], sampioni: [] }
             });
@@ -206,7 +216,8 @@ const SinhronizacijaManager = {
             && PodesavanjaManager.postavke.playerId !== this.playerId) return;
         const sada = this.snimak();
         const pre = this.poslednje;
-        const redovi = this.procitajRed();
+        const redovi = this.redZaUpis();
+        if (!redovi) return false;
         const red = redovi.nacrt ||
             { verzija: 2, podesavanja: {}, riznica: { podaci: {} }, trofeji: [] };
         if (prvi) {
@@ -298,10 +309,10 @@ const SinhronizacijaManager = {
         this.spreman = true;
         const sync = profil.sinhronizacija || {};
         this.revizija = sync.revizija || 0;
-        const red = this.procitajRed();
-        if (red.poslato || red.nacrt) localStorage.setItem(this.kljucReda(), JSON.stringify(red));
-        else if (localStorage.getItem(this.kljucReda())) localStorage.removeItem(this.kljucReda());
-        if (sync.imaPodatke || red.poslato || red.nacrt) {
+        const red = this.redZaUpis();
+        if (red?.poslato || red?.nacrt) localStorage.setItem(this.kljucReda(), JSON.stringify(red));
+        else if (red && localStorage.getItem(this.kljucReda()) != null) localStorage.removeItem(this.kljucReda());
+        if (sync.imaPodatke || red?.poslato || red?.nacrt) {
             this.uskladi(sync, true);
         } else {
             if (typeof TrofejiManager !== 'undefined')
@@ -312,11 +323,56 @@ const SinhronizacijaManager = {
         if (typeof KvartalniNivoManager !== 'undefined') KvartalniNivoManager.ucitajRed?.(profil.playerId);
     },
 
+    ispravanRed(red) {
+        const objekat = v => v && typeof v === 'object' && !Array.isArray(v);
+        const tekst = v => typeof v === 'string' && v.trim().length > 0;
+        const lista = (v, test) => v === undefined || (Array.isArray(v) && v.every(test));
+        const stavka = a => tekst(a?.id);
+        const paket = p => objekat(p) && ['verzija','avatar','podesavanja','riznica','trofeji','operacije','kvartal']
+            .some(k => Object.hasOwn(p,k)) && (p.avatar === undefined || tekst(p.avatar))
+            && (p.podesavanja === undefined || (objekat(p.podesavanja) &&
+                (p.podesavanja.tema === undefined || tekst(p.podesavanja.tema))))
+            && (p.kvartal === undefined || objekat(p.kvartal))
+            && (p.riznica === undefined || (objekat(p.riznica?.podaci) &&
+                ['teme','efekti','tastature'].every(k => lista(p.riznica.podaci[k], stavka))))
+            && lista(p.trofeji, stavka) && lista(p.operacije, o => stavka(o) && tekst(o.kat));
+        return objekat(red) && (red.nacrt !== undefined || red.poslato !== undefined)
+            && (red.nacrt === undefined || paket(red.nacrt))
+            && (red.poslato === undefined || (tekst(red.poslato?.id) && paket(red.poslato.napredak)));
+    },
+
+    redOstecen(id = this.playerId) {
+        if (!id) return false;
+        const k = this.kljucReda(id);
+        try {
+            const s = localStorage.getItem(k);
+            return localStorage.getItem(k + '_osteceno') != null ||
+                (s != null && !this.ispravanRed(JSON.parse(s)));
+        } catch { return true; }
+    },
+
     procitajRed(kljuc = this.kljucReda()) {
-        const red = this.procitajJSON(kljuc, null);
+        return this.redZaUpis(kljuc) || {};
+    },
+
+    redZaUpis(kljuc = this.kljucReda()) {
+        let zapis;
+        try { zapis = localStorage.getItem(kljuc); } catch { return null; }
+        if (zapis == null) return {};
+        let red;
+        try { red = JSON.parse(zapis); } catch { /* Sačuvaj izvorni tekst pre bilo kakve izmene. */ }
+        if (!this.ispravanRed(red)) {
+            const k = kljuc + '_osteceno';
+            // null zaustavlja upise ako original ne može bezbedno da se izdvoji.
+            try {
+                if (localStorage.getItem(k) == null) localStorage.setItem(k, zapis);
+                if (localStorage.getItem(k) !== zapis) return null;
+            } catch { return null; }
+            console.warn('Oštećen red napretka je sačuvan za proveru.');
+        }
         const objekat = v => v && typeof v === 'object' && !Array.isArray(v);
         if (!objekat(red)) return {};
-        if (!objekat(red.poslato?.napredak) || !red.poslato.id) delete red.poslato;
+        if (!objekat(red.poslato?.napredak) || typeof red.poslato.id !== 'string' || !red.poslato.id.trim()) delete red.poslato;
         if (!objekat(red.nacrt)) delete red.nacrt;
         for (const p of [red.poslato?.napredak, red.nacrt]) {
             if (!p) continue;
@@ -338,7 +394,8 @@ const SinhronizacijaManager = {
         const profil = PodesavanjaManager.postavke.playerId;
         if (!profil || !PodesavanjaManager.avatari.some(a => a.id === id)) return;
         const kljuc = this.kljucReda(profil);
-        const red = this.procitajRed(kljuc);
+        const red = this.redZaUpis(kljuc);
+        if (!red) return UIManager.prikaziObavestenje('Avatar', 'Red napretka čeka proveru. Izbor nije sačuvan.');
         red.nacrt ??= { verzija: 2, podesavanja: {}, riznica: { podaci: {} }, trofeji: [] };
         red.nacrt.avatar = id;
         try { localStorage.setItem(kljuc, JSON.stringify(red)); }
@@ -358,7 +415,8 @@ const SinhronizacijaManager = {
             return;
         }
         this.evidentiraj();
-        const red = this.procitajRed();
+        const red = this.redZaUpis();
+        if (!red) return UIManager.prikaziObavestenje('Sinhronizacija', 'Red napretka čeka proveru. Zahtev nije sačuvan.');
         red.nacrt ??= { verzija: 2, podesavanja: {}, riznica: { podaci: {} }, trofeji: [] };
         red.nacrt.operacije ??= [];
         const ranije = [...(red.poslato?.napredak.operacije || []), ...red.nacrt.operacije];
@@ -411,8 +469,8 @@ const SinhronizacijaManager = {
     posaljiOdmah() {
         if (!this.spreman || this.zahtev || typeof Game === 'undefined' || !Game.socket?.connected) return;
         const kljuc = this.kljucReda();
-        const red = this.procitajRed();
-        if (!red.poslato && !red.nacrt) return;
+        const red = this.redZaUpis();
+        if (!red || (!red.poslato && !red.nacrt)) return;
         // Zamrzni paket pre slanja. Sledeće izmene idu u zaseban nacrt.
         if (!red.poslato) {
             const id = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
@@ -431,7 +489,8 @@ const SinhronizacijaManager = {
                 return;
             }
             // Promene nastale dok je zahtev putovao ostaju u redu.
-            const preostalo = this.procitajRed();
+            const preostalo = this.redZaUpis();
+            if (!preostalo) return;
             if (odgovor.uspeh && preostalo?.poslato?.id === zahtev.id) {
                 delete preostalo.poslato;
                 try {

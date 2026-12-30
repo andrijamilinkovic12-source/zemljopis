@@ -1,5 +1,6 @@
 'use strict';
 const U=require('./chat-upravljanje');
+const {randomUUID}=require('node:crypto');
 const Naziv=require('./www/naziv-sobe');
 
 function stroze(cilj,gost){
@@ -51,10 +52,15 @@ async function spoji(db,gost,cilj,sada,ids){
         const stari=s.vlasnik;
         s.clanovi.forEach(i=>ids.add(i));
         if(s.clanovi.includes(ka)){
+            // Kada su oba profila članovi, zadrži samo presek njihovih prava čitanja.
+            const a=s.clanOd.find(c=>c.profil===od), b=s.clanOd.find(c=>c.profil===ka);
+            b.posle=Math.max(a.posle,b.posle);
+            b.od=new Date(Math.max(+a.od,+b.od));
+            b.oznaka=randomUUID();
             U.izdvoji(s,od,sada);
         }else{
             s.clanovi=s.clanovi.map(i=>i===od?ka:i);
-            s.clanOd=s.clanOd.map(c=>c.profil===od?{profil:ka,od:c.od}:c);
+            s.clanOd=s.clanOd.map(c=>c.profil===od?{...c,profil:ka,oznaka:randomUUID()}:c);
             s.clanskaMesta=s.clanskaMesta.map(m=>m.startsWith(od+':')?ka+':'+slobodno(clanska):m);
         }
         if(stari===od){

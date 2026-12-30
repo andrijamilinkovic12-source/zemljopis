@@ -9307,6 +9307,16 @@ if (rezim.izolovan) {
         izolovaneCetSobe = require('./chat-sobe').servis({
             transakcija,sat,status:chatStatusZaIgraca,dodatni:CHAT_BLOKIRANI_IZRAZI,
             avatar:p=>DOZVOLJENI_AVATARI.has(p.avatar)?p.avatar:'atlas',
+            tekst:{normalizuj:normalizujChatTekst,validan:porukaChataJeValidna,proveri:proveriChatSadrzaj},
+            novePoruke:({sobaId,red,clanovi})=>{
+                // Signal bez sadržaja. Svako učitavanje ponovo proverava pristup na serveru.
+                const pristup=new Map(clanovi.map(c=>[c.profil,c.oznaka]));
+                for(const p of Object.values(onlineIgraci)){
+                    const clanstvo=pristup.get(p.playerId);
+                    if(clanstvo && p.citaChat && !p.cekaUslove)
+                        io.to(p.id).emit('chat:novePoruke',{playerId:p.playerId,sobaId,clanstvo,red});
+                }
+            },
             obavesti:(ids,vest)=>{
                 for (const p of Object.values(onlineIgraci)) if (ids.has(p.playerId))
                     io.to(p.id).emit('chat:promenaPoziva',{playerId:p.playerId,

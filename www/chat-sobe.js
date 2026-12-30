@@ -14,7 +14,7 @@ const CetSobe = (() => {
         (typeof KvizManager!=='undefined' && (KvizManager.mecUToku || KvizManager.cekanjeUToku)) ||
         !!document.querySelector('#round-summary-screen.active,#dnevni-rezime-screen.active,#final-ranking-overlay.active,#zemljopis-kviz-screen.active #kviz-kraj:not([hidden])');
     function povratak() {
-        if(!document.hidden && !igraUToku() && promenaNaCekanju && vazi()) {
+        if(!document.hidden && !igraUToku() && (promenaNaCekanju || razgovor) && vazi()) {
             promenaNaCekanju=false;
             osveziEkran();
         }
@@ -181,6 +181,268 @@ const CetSobe = (() => {
         } else ne.focus();
     }
 
+    // Razgovor ima odvojene zahteve za istoriju i slanje. Nacrti nikad ne idu u skladište.
+    let razgovor=null, nastavak=null, izRazgovora=null;
+    const nacrti=new Map();
+    const kljucNacrta=(profil,id)=>JSON.stringify([profil,id]);
+    const ziv=r=>razgovor===r && vazi();
+    function krajRazgovora(){
+        if(!razgovor) return;
+        clearTimeout(razgovor.rok);
+        clearTimeout(razgovor.utisan);
+        clearTimeout(razgovor.istekNacrta);
+        razgovor.posmatrac?.disconnect();
+        razgovor.poruke.clear();
+        razgovor=null;
+        prozor.classList.remove('cs-razgovor');
+        el('naslov').replaceChildren();
+        el('poruka').onclick=null;
+    }
+    function vremeSobe(r){
+        return r.sada+Math.max(performance.now()-r.pocetak,Date.now()-r.lokalno);
+    }
+    function prikaziRazgovor(r){
+        clearTimeout(r.rok);
+        const sada=vremeSobe(r), lista=r.lista;
+        const dole=lista.scrollHeight-lista.scrollTop-lista.clientHeight<28;
+        const vrh=lista.getBoundingClientRect().top;
+        const prethodni=new Map();
+        for(const red of lista.querySelectorAll('.cs-zapis')){
+            const okvir=red.getBoundingClientRect();
+            if(okvir.bottom>vrh) prethodni.set(red.dataset.red,okvir.top-vrh);
+        }
+        const niz=[...r.poruke.values()].filter(p=>p.isticeAt>sada && p.red>=r.prvi)
+            .sort((a,b)=>a.red-b.red).slice(-75);
+        r.poruke=new Map(niz.map(p=>[p.red,p]));
+        r.starije.hidden=!r.imaJos || !niz.length || niz[0].red<=r.prvi;
+        const tekst=document.createDocumentFragment();
+        let sidro;
+        for(const p of niz){
+            const red=document.createElement('article');
+            red.className='cs-zapis'+(p.moja?' cs-moja':'');
+            red.dataset.red=String(p.red);
+            if(!sidro && prethodni.has(red.dataset.red)) sidro=red;
+            const slika=document.createElement('span');
+            slika.className='cs-avatar';
+            slika.setAttribute('aria-hidden','true');
+            slika.innerHTML=SobaPrijateljaManager.napraviAvatar(p.avatar);
+            const oblak=document.createElement('div');
+            const telo=document.createElement('p');
+            telo.dataset.zadrziIzvornoPismo='true';
+            telo.textContent=p.tekst;
+            const kada=document.createElement('time');
+            const datum=new Date(p.poslatoAt);
+            kada.dateTime=datum.toISOString();
+            kada.textContent=datum.toLocaleTimeString('sr-RS',{hour:'2-digit',minute:'2-digit'})+
+                (p.moja?t(' · ✓ Upisano'):'');
+            oblak.append(naziv(p.ime),telo,kada);
+            red.append(slika,oblak);
+            tekst.append(red);
+        }
+        if(!niz.length) opis(tekst,'Još nema poruka.');
+        lista.replaceChildren(r.starije,tekst);
+        if(dole && !r.dodajeStarije) lista.scrollTop=lista.scrollHeight;
+        else if(sidro) lista.scrollTop+=sidro.getBoundingClientRect().top-vrh-prethodni.get(sidro.dataset.red);
+        if(niz.length) r.rok=setTimeout(()=>{
+            if(ziv(r)) prikaziRazgovor(r);
+        },Math.max(1,Math.min(...niz.map(p=>p.isticeAt))-sada+5));
+    }
+    function starPokusaj(r){
+        clearTimeout(r.istekNacrta);
+        const n=r.nacrt;
+        if(!n?.zahtevId || r.salje) return false;
+        const ostalo=n.rok-vremeSobe(r);
+        if(ostalo>0){
+            r.istekNacrta=setTimeout(()=>{if(ziv(r)) stanjeRazgovora(r);},Math.ceil(ostalo));
+            return false;
+        }
+        nacrti.delete(r.kljuc);
+        r.unos.value=n.tekst='';
+        delete n.zahtevId;
+        r.obavestenje='Potvrda je istekla. Napiši novu poruku.';
+        return true;
+    }
+    function stanjeRazgovora(r){
+        starPokusaj(r);
+        const n=r.nacrt;
+        r.unos.disabled=!r.pise || r.salje;
+        r.posalji.disabled=r.unos.disabled || !r.unos.value.trim();
+        r.posalji.textContent=t(n?.zahtevId && !r.salje?'Ponovi':'Pošalji');
+        r.starije.disabled=r.ucitava;
+        r.ponovi.hidden=!r.greska;
+        poruka(r.greska || (r.salje?'Šaljemo…':r.obavestenje ||
+            (!n?'Učitavamo poruke…':!r.pise?'Trenutno možeš samo da čitaš.':
+                n.zahtevId?'Slanje nije potvrđeno. Ponovi ili izmeni poruku.':'')));
+    }
+    function gubitak(r,o){
+        nacrti.delete(r.kljuc);
+        nastavak=null;
+        if(o?.kod==='SESIJA') return ocistiProfil();
+        lista(o?.poruka || 'Pristup razgovoru je promenjen.');
+    }
+    function spoji(r,o,zapisi){
+        if(!r.sada || o.sada>=r.sada){
+            r.sada=o.sada;r.lokalno=Date.now();r.pocetak=performance.now();
+            r.prvi=Math.max(r.prvi,o.prviRed || 0);
+            if(o.prviRed===0 && !Array.isArray(o.aktivniRedovi)) r.poruke.clear();
+        }
+        for(const p of zapisi) r.poruke.set(p.red,p);
+        prikaziRazgovor(r);
+    }
+    function istorija(r,vrsta='novije'){
+        if(!ziv(r)) return;
+        if(r.ucitava){r.opet=true;return;}
+        const d={playerId:sesija.profil,sobaId:r.id};
+        if(r.nacrt){
+            d.clanstvo=r.nacrt.clanstvo;
+            if(vrsta==='starije' && r.poruke.size) d.pre=Math.min(...r.poruke.keys());
+            else d.posle=r.red;
+        }
+        r.ucitava=true;r.greska='';
+        stanjeRazgovora(r);
+        const zahtev=++r.istorija;
+        const vidjeni=new Set(r.poruke.keys());
+        GlobalChatManager.zahtev('chat:istorija',d,(greska,o)=>{
+            if(!ziv(r) || zahtev!==r.istorija) return;
+            r.ucitava=false;
+            if(!greska && (['PRISTUP','SESIJA'].includes(o?.kod) ||
+                (o?.uspeh && (o.sobaId!==r.id || !o.clanstvo || (d.clanstvo && d.clanstvo!==o.clanstvo)))))
+                return gubitak(r,o);
+            if(greska || !o?.uspeh){
+                r.greska=o?.poruka || 'Poruke nisu učitane.';
+                r.prethodna=vrsta;
+            } else {
+                if(!r.nacrt){
+                    const n=nacrti.get(r.kljuc);
+                    r.nacrt=n?.clanstvo===o.clanstvo?n:{clanstvo:o.clanstvo,tekst:''};
+                    nacrti.delete(r.kljuc);
+                    r.unos.value=r.nacrt.tekst;
+                    if(r.unos.value) nacrti.set(r.kljuc,r.nacrt);
+                }
+                r.lista.hidden=false;
+                r.naslov.textContent=o.naziv;
+                r.pise=o.mozePisati===true;
+                clearTimeout(r.utisan);
+                if(!r.pise && o.umutanDo>o.sada)
+                    r.utisan=setTimeout(()=>{if(ziv(r)) proveriRazgovor();},Math.min(2147483647,o.umutanDo-o.sada+100));
+                if(r.pise && r.odbijenoPisanje){r.obavestenje='';r.odbijenoPisanje=false;}
+                // Istorija je presek. Upis potvrđen tokom čitanja može biti noviji od preseka.
+                if(Array.isArray(o.aktivniRedovi)){
+                    const aktivni=new Set(o.aktivniRedovi);
+                    for(const red of vidjeni) if(!aktivni.has(red)) r.poruke.delete(red);
+                }
+                if(d.posle===undefined) r.imaJos=o.imaJos;
+                r.red=Math.max(r.red,...o.poruke.map(p=>p.red));
+                r.dodajeStarije=d.pre!==undefined;
+                spoji(r,o,o.poruke);
+                r.dodajeStarije=false;
+                if(r.obnova?.clanstvo===o.clanstvo && r.obnova.red && o.poruke[0]?.red>r.obnova.red+1){
+                    r.red=r.obnova.red;r.opet=true;
+                }
+                r.obnova=null;
+            }
+            stanjeRazgovora(r);
+            if(r.opet){r.opet=false;istorija(r);}
+        });
+    }
+    function posaljiTekst(r){
+        if(!ziv(r) || r.posalji.disabled || r.salje || !r.pise || igraUToku()) return;
+        const n=r.nacrt;
+        if(starPokusaj(r)) return stanjeRazgovora(r);
+        if(!n.zahtevId){
+            n.zahtevId=crypto.randomUUID();
+            n.rok=vremeSobe(r)+dan;
+        }
+        r.salje=true;r.obavestenje='';
+        stanjeRazgovora(r);
+        const d={playerId:sesija.profil,sobaId:r.id,clanstvo:n.clanstvo,zahtevId:n.zahtevId,tekst:n.tekst.trim()};
+        GlobalChatManager.zahtev('chat:posalji',d,(greska,o)=>{
+            if(!ziv(r) || n!==r.nacrt) return;
+            r.salje=false;
+            if(!greska && (['PRISTUP','SESIJA'].includes(o?.kod) ||
+                (o?.uspeh && (o.sobaId!==r.id || n.clanstvo!==o.clanstvo)))) return gubitak(r,o);
+            if(!greska && o?.uspeh && o.zapis){
+                n.tekst=r.unos.value='';
+                delete n.zahtevId;
+                nacrti.delete(r.kljuc);
+                spoji(r,o,[o.zapis]);
+                // Potvrda naše poruke ne sme preskočiti tuđe poruke poslate istovremeno.
+                if(r.red<o.zapis.red) istorija(r);
+            } else {
+                r.obavestenje=(!greska && o?.poruka) || 'Slanje nije potvrđeno. Ponovi ili izmeni poruku.';
+                if(o?.kod==='UTISAN' || o?.kod==='SAM'){
+                    r.pise=false;r.odbijenoPisanje=true;
+                    proveriRazgovor();
+                }
+            }
+            stanjeRazgovora(r);
+        });
+    }
+    function otvoriRazgovor(id,ime,obnova){
+        if(!vazi() || slanje || igraUToku()) return;
+        clearInterval(sat);clearTimeout(rokListe);
+        krajRazgovora();
+        zahtev++;tab='razgovor';izRazgovora=null;
+        prozor.classList.add('cs-razgovor');
+        const r=razgovor={id,kljuc:kljucNacrta(sesija.profil,id),naslov:naziv(ime),poruke:new Map(),
+            lista:document.createElement('section'),unos:document.createElement('textarea'),prvi:0,red:0,istorija:0,obnova};
+        const podesavanja=dugme('⚙',()=>{
+            if(!ziv(r)) return;
+            izRazgovora={id,ime:r.naslov.textContent};
+            krajRazgovora();detalji(id);
+        });
+        podesavanja.setAttribute('aria-label',t('Upravljanje sobom'));
+        podesavanja.id='cs-zupcanik';
+        el('naslov').replaceChildren(dugme('Nazad',nazad),r.naslov,podesavanja);
+        r.lista.id='cs-poruke';
+        r.lista.setAttribute('aria-label',t('Poruke'));
+        r.starije=dugme('Učitaj starije',()=>istorija(r,'starije'));
+        r.starije.id='cs-starije';
+        r.ponovi=dugme('Pokušaj ponovo',()=>istorija(r,r.prethodna));
+        r.ponovi.id='cs-ponovi';
+        el('sadrzaj').replaceChildren(r.lista,r.ponovi);
+        r.unos.id='cs-tekst';
+        r.unos.rows=2;r.unos.maxLength=180;
+        r.unos.placeholder=t('Poruka…');
+        r.unos.setAttribute('aria-label',t('Poruka do 180 znakova'));
+        r.unos.dataset.zadrziIzvornoPismo='true';
+        r.unos.autocomplete='off';
+        r.unos.oninput=()=>{
+            if(!ziv(r) || r.unos.disabled) return;
+            const tekst=r.unos.value;
+            if(r.nacrt.tekst!==tekst) delete r.nacrt.zahtevId;
+            r.nacrt.tekst=tekst;
+            if(tekst) nacrti.set(r.kljuc,r.nacrt);
+            else nacrti.delete(r.kljuc);
+            r.obavestenje='';
+            stanjeRazgovora(r);
+        };
+        r.unos.onkeydown=e=>{
+            if(e.key==='Enter' && !e.isComposing && !e.shiftKey){
+                e.preventDefault();
+                if(!e.repeat) posaljiTekst(r);
+            }
+        };
+        r.posalji=dugme('Pošalji',()=>posaljiTekst(r));
+        r.posalji.id='cs-posalji';
+        el('radnje').replaceChildren(r.unos,r.posalji);
+        let prati=true;
+        r.lista.onscroll=()=>{prati=r.lista.scrollHeight-r.lista.scrollTop-r.lista.clientHeight<28;};
+        r.posmatrac=new ResizeObserver(()=>{if(ziv(r) && prati && !r.lista.hidden) r.lista.scrollTop=r.lista.scrollHeight;});
+        r.posmatrac.observe(r.lista);
+        istorija(r);
+    }
+    function proveriRazgovor(){
+        const r=razgovor;
+        if(!r || !vazi()) return;
+        r.lista.hidden=true;r.istorija++;r.ucitava=r.opet=false;r.pise=false;
+        istorija(r);
+    }
+    function prekidVeze(){
+        if(razgovor && sesija) nastavak={profil:sesija.profil,id:razgovor.id,red:razgovor.red,clanstvo:razgovor.nacrt?.clanstvo};
+        odlozenaPoruka=null;redBroja++;broj(0);zatvori();
+    }
+
     function broj(n,rok,sada) {
         clearTimeout(satBroja);
         const b=document.getElementById('meni-chat-pozivi');
@@ -210,7 +472,8 @@ const CetSobe = (() => {
         if(!vazi() || slanje || izbor) return;
         if(document.hidden || igraUToku()){promenaNaCekanju=true;return;}
         promenaNaCekanju=false;
-        if(odlozenaPoruka || tab==='sobe') lista();
+        if(razgovor) proveriRazgovor();
+        else if(odlozenaPoruka || tab==='sobe') lista();
         else if(tab==='detalji') detalji(pregledSobe);
         else pozivnice(tab);
     }
@@ -220,7 +483,26 @@ const CetSobe = (() => {
         const aktivna=()=>vezaBroja===socket && Game.socket===socket;
         const ocisti=ocistiProfil;
         ocisti();
-        socket.on('disconnect',()=>{if(aktivna()) ocisti();});
+        socket.on('disconnect',()=>{if(aktivna()) prekidVeze();});
+        socket.on('podaciProfila',()=>queueMicrotask(()=>{
+            if(!aktivna() || !socket.connected || !nastavak) return;
+            const n=nastavak;
+            if(n.profil!==GlobalChatManager.mojPlayerId()) return ocistiProfil();
+            if(otvoreno() || document.hidden || igraUToku() || !document.querySelector('#main-menu.active')) return;
+            const id=socket.id;
+            GlobalChatManager.zahtev('traziChatStatus',{},(greska,o)=>{
+                if(!aktivna() || !socket.connected || id!==socket.id || n!==nastavak || otvoreno() ||
+                    document.hidden || igraUToku() || !document.querySelector('#main-menu.active')) return;
+                if(!greska && o?.uspeh && o.status?.playerId===n.profil && o.status.privatneSobe===true &&
+                    o.status.pravilaPrihvacena && !o.status.banovan) otvori();
+            });
+        }));
+        socket.on('chat:novePoruke',p=>{
+            const r=razgovor;
+            if(!aktivna() || !r || !vazi() || p?.playerId!==sesija.profil || p.sobaId!==r.id) return;
+            if(document.hidden || igraUToku()){promenaNaCekanju=true;return;}
+            if(!r.nacrt || (r.nacrt.clanstvo===p.clanstvo && p.red>r.red)) istorija(r);
+        });
         socket.on('chatStatusAzuriran',status=>{
             if(!aktivna() || !status?.privatneSobe || status.playerId!==GlobalChatManager.mojPlayerId()) return;
             if(status.banovan || !status.pravilaPrihvacena) ocisti();
@@ -235,7 +517,13 @@ const CetSobe = (() => {
             osveziEkran();
         }));
     }
-    function ocistiProfil() { odlozenaPoruka=null; redBroja++; broj(0); zatvori(); }
+    function ocistiProfil() {
+        // Globalni čet resetuje sesiju i na disconnect, pre ponovne prijave istog profila.
+        if(Game.socket?.connected!==false || !nastavak || nastavak.profil!==GlobalChatManager.mojPlayerId()){
+            nacrti.clear();nastavak=null;
+        }
+        odlozenaPoruka=null;redBroja++;broj(0);zatvori();
+    }
     function blokiraj() {
         slanje=true;
         for(const b of prozor.querySelectorAll('button:enabled')) { b.disabled=true; b.dataset.ceka='1'; }
@@ -348,6 +636,7 @@ const CetSobe = (() => {
         });
     }
     function zatvori() {
+        krajRazgovora();izRazgovora=null;
         clearInterval(sat);clearTimeout(rokListe);
         document.removeEventListener('visibilitychange',povratak);
         pregledSobe=null;
@@ -389,6 +678,7 @@ const CetSobe = (() => {
     function nazad() {
         if (slanje) return;
         if(tab==='detalji' && povratakNaDetalje) return detalji(pregledSobe);
+        if(tab==='detalji' && izRazgovora) return otvoriRazgovor(izRazgovora.id,izRazgovora.ime);
         if (izbor || tab!=='sobe') lista();
         else zatvori();
     }
@@ -404,14 +694,20 @@ const CetSobe = (() => {
         document.body.append(prozor);
         prozor.oncancel = e => {
             e.preventDefault();
-            if (prozor?.contains(document.activeElement) && document.activeElement.matches('input')) document.activeElement.blur();
+            if (prozor?.contains(document.activeElement) && document.activeElement.matches('input,textarea')) document.activeElement.blur();
             else nazad();
         };
         document.addEventListener('visibilitychange',povratak);
         prozor.showModal();
+        if(!direktan && nastavak?.profil===sesija.profil && !igraUToku()){
+            const n=nastavak;nastavak=null;
+            return otvoriRazgovor(n.id,'',n);
+        }
+        nastavak=null;
         lista();
     }
     function lista(obavestenje='') {
+        krajRazgovora();izRazgovora=null;
         if (!vazi()) return zatvori();
         clearInterval(sat);clearTimeout(rokListe);
         tab='sobe';
@@ -431,6 +727,10 @@ const CetSobe = (() => {
                 return;
             }
             zakazi(o);
+            if(!direktan){
+                const aktivne=new Set(o.sobe.map(s=>kljucNacrta(sesija.profil,s.id)));
+                for(const k of nacrti.keys()) if(!aktivne.has(k)) nacrti.delete(k);
+            }
             if (direktan) deo.append(naziv(direktan.ime));
             else {
                 broj(o.broj,o.rok,o.sada);
@@ -449,6 +749,11 @@ const CetSobe = (() => {
                     opis(red,(s.moja?'Vlasnik':'Član')+' · '+s.clanova+'/5');
                     upozorenje(red,s,o.sada);
                     if(!direktan){
+                        const otvori=dugme('Razgovor',()=>{
+                            if(prozor?.contains(red)) otvoriRazgovor(s.id,s.naziv);
+                        });
+                        otvori.className='cs-otvori';
+                        red.append(otvori);
                         const b=dugme(s.moja?'Upravljaj':'Članovi',()=>{
                             if(vazi() && !slanje && prozor.contains(red) && !igraUToku()) detalji(s.id);
                         });
@@ -577,5 +882,10 @@ const CetSobe = (() => {
             if (o.kod==='IZBOR') SobaPrijateljaManager.ucitajVeze();
         });
     }
-    return {otvori,otvoreno,zatvori,lista,osveziPrijatelje,povezi,ocistiProfil};
+    // Globalni čet traži osveženje liste kada se promeni pravo pisanja.
+    function osveziListu(){
+        if(razgovor) proveriRazgovor();
+        else lista();
+    }
+    return {otvori,otvoreno,zatvori,lista:osveziListu,osveziPrijatelje,povezi,ocistiProfil};
 })();

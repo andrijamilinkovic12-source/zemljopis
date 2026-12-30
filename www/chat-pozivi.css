@@ -48,3 +48,59 @@
 #cet-sobe #cs-radnje #cs-potvrdi.cs-oprez { background: #9d3542; }
 #cet-sobe #cs-novi-naziv { width: 100%; min-width: 0; box-sizing: border-box; }
 #cet-sobe :is(.cs-upravljanje,.cs-potvrda,#cs-radnje) button { white-space: normal; overflow-wrap: anywhere; }
+#cet-sobe .cs-otvori { background: #126555; }
+#cet-sobe.cs-razgovor[open] { display: flex; flex-direction: column; height: min(700px,92dvh); padding: 12px; }
+#cet-sobe.cs-razgovor [hidden] { display: none; }
+#cet-sobe.cs-razgovor #cs-naslov {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) 44px;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+}
+#cet-sobe #cs-zupcanik { font-size: 1.35rem; padding: 0; }
+#cet-sobe.cs-razgovor #cs-sadrzaj { flex: 1; overflow: hidden; }
+#cet-sobe #cs-poruke {
+    flex: 1;
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    text-align: left;
+}
+#cet-sobe .cs-zapis { display: flex; align-items: flex-start; gap: 6px; margin-block: 10px; }
+#cet-sobe .cs-zapis.cs-moja { flex-direction: row-reverse; }
+#cet-sobe .cs-zapis div {
+    max-width: 72%;
+    padding: 8px 10px;
+    border-radius: 3px 14px 14px;
+    box-sizing: border-box;
+    background: #24476b;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+#cet-sobe .cs-moja div { background: #116055; border-radius: 14px 3px 14px 14px; }
+#cet-sobe .cs-zapis bdi { font-weight: 700; font-size: .88rem; }
+#cet-sobe .cs-zapis p { white-space: pre-wrap; margin: 4px 0; line-height: 1.35; }
+#cet-sobe .cs-zapis time { font-size: .78rem; color: #daf2ff; display: block; text-align: right; }
+#cet-sobe #cs-tekst {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    border: 1px solid #aad7ff77;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 16px;
+    padding: 8px;
+    color: #fff;
+    background: #ffffff10;
+    user-select: text;
+}
+#cet-sobe #cs-tekst::placeholder { color: #d6e4f3; }
+#cet-sobe #cs-posalji { width: auto; padding-inline: 10px; }
+#cet-sobe.cs-razgovor #cs-poruka:empty { display: none; }
+@media (max-height: 410px) {
+    #cet-sobe.cs-razgovor { max-height: 98dvh; height: 98dvh; gap: 4px; padding: 6px; }
+    #cet-sobe #cs-tekst { height: 44px; box-sizing: border-box; }
+}

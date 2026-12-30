@@ -72,7 +72,7 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
                 provera();
                 if (await Rezervacija().exists({igraci:{$in:svi.map(g=>String(g._id))}}).session(session)) zauzet();
                 const igraci={$in:[...skup]};
-                osveziSobe=await cetSobe?.()?.profili([...skup],session);
+                osveziSobe=await cetSobe?.()?.profili([...skup],session,null,true);
                 await Igrac.updateMany({$or:[{prijatelji:igraci},{'zahteviPrijateljstva.playerId':igraci},
                     {'pauzeZahteva.playerId':igraci},{spojeniPlayerIds:igraci}]},
                     {$pull:{prijatelji:igraci,spojeniPlayerIds:igraci,zahteviPrijateljstva:{playerId:igraci},

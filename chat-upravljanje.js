@@ -30,6 +30,7 @@ async function ponisti(db,s,sada,ids){
 async function zatvori(db,s,sada,ids){
     for(const id of s.clanovi) ids.add(id);
     await ponisti(db,s,sada,ids);
+    if(db.razgovor) await db.razgovor.zatvori(s._id);
     Object.assign(s,{aktivna:false,zatvorena:new Date(sada),prenos:null,samaOd:null,
         clanovi:[],clanOd:[],clanskaMesta:[],pozvani:[]});
     await db.izmeni(s);

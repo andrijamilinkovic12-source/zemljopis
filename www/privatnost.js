@@ -251,8 +251,8 @@ const Privatnost = (() => {
         });
         dugme('Vidljivost i oglasi',async()=>{
             const {podaci}=await zahtev('pregled');
-            ekran('Vidljivost i oglasi','Sakrivanje važi samo za opštu listu igrača na mreži. Prijatelji, partije, čet i rang-liste zadržavaju svoj prikaz. '+(!TokeniManager.testReklame && typeof TokeniManager.adapterReklama?.otvoriPrivatnost==='function'?'':'Pružalac oglasa trenutno ne nudi podešavanja privatnosti.'));
-            dugme(podaci.sakrivenNaMrezi?'Prikaži me na listi':'Sakrij me sa liste',async()=>{
+            ekran('Vidljivost i oglasi','Sakrivanje te uklanja sa javne liste i iz njene pretrage. Ukupan broj igrača i dalje te uključuje. Ko zna tvoj nadimak može ti poslati zahtev. Dostupnost na listi prijatelja vide samo obostrano potvrđeni prijatelji. Partije, čet i rang-liste zadržavaju svoj prikaz. '+(!TokeniManager.testReklame && typeof TokeniManager.adapterReklama?.otvoriPrivatnost==='function'?'':'Pružalac oglasa trenutno ne nudi podešavanja privatnosti.'));
+            dugme(podaci.sakrivenNaMrezi?'Prikaži me na javnoj listi':'Sakrij me sa javne liste',async()=>{
                 await zahtev('vidljivost',{sakrij:!podaci.sakrivenNaMrezi});
                 meni(); status('Vidljivost je sačuvana.');
             });

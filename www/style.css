@@ -16659,17 +16659,19 @@ body[data-tema] #online-igraci-screen .online-igrac-avatar {
     background: rgba(255, 255, 255, 0.1);
 }
 
-body[data-tema] #online-igraci-screen .online-igrac-avatar::after {
-    position: absolute;
-    right: 0.04rem;
-    bottom: 0.04rem;
-    width: 0.56rem;
-    height: 0.56rem;
-    content: '';
-    border: 1px solid rgba(3, 21, 49, 0.85);
-    border-radius: 50%;
-    background: #74e8ac;
-    box-shadow: 0 0 7px rgba(116, 232, 172, 0.9);
+body[data-tema] #soba-prijatelja-screen .soba-prijatelja-zahtev-kartica {
+    gap: 6px;
+}
+#prijatelji-sadrzaj .soba-prijatelja-zahtev-kartica .prijatelj-avatar {
+    flex: none;
+    width: 34px;
+    height: 34px;
+}
+#prijatelji-sadrzaj .soba-prijatelja-zahtev-kartica bdi {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 body[data-tema] #online-igraci-screen .online-igrac-avatar :is(.avatar-svg, img) {

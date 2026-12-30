@@ -42,7 +42,8 @@ assert.equal(hsts('zemljopis.onrender.com','https'),'max-age=300');
 assert.equal(hsts('zemljopis.onrender.com','http'),undefined);
 assert.equal(hsts('localhost','https'),undefined);
 assert.equal(deo("socket.on('prijaviChatPoruku'", "socket.on('traziOnlineIgrace'").match(/returnDocument:\s*'after'/g).length,2);
-assert.match(read('privatnost.js'),/sakrivenNaMrezi:d\.sakrij===true.*returnDocument:'after'/);
+// Vidljivost se upisuje tek posle provere tipa. Neispravan zahtev ne sme otkriti profil.
+assert.match(read('privatnost.js'), /if\s*\(typeof d\.sakrij!=='boolean'[^;\n]*\)\s*odbij\(\);[\s\S]*?sakrivenNaMrezi:d\.sakrij\}.*returnDocument:'after'/);
 assert(!/\bnew:\s*true/.test(source+read('privatnost.js')));
 let now=0;
 const rows=[], output=(...args)=>rows.push(args);

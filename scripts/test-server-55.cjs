@@ -20,7 +20,7 @@ const report={};
 async function run(){
  for(const n of [50,200,500]){
  for(let i=0;i<n;i++){
- const id='u'+i, p={id,playerId:id,bazaId:id,citaChat:i%2===0,sakrivenNaMrezi:i===3};
+ const id='u'+i, p={id,ime:id,playerId:id,bazaId:id,citaChat:i%2===0,sakrivenNaMrezi:i===3};
  Object.defineProperty(online,id,{enumerable:true,configurable:true,get(){reads++;return p}});
  if(i%5===0){
  const room={status:'u_igri',igraci:[p]};
@@ -32,7 +32,9 @@ async function run(){
  reads=rooms=0;const start=performance.now();s.traziOnlineIgrace();times.push(performance.now()-start);
  assert.equal(list.length,n-2);
  for(const p of list){
- assert(!['u0','u3'].includes(p.playerId));assert.equal(p.zauzet,Number(p.playerId.slice(1))%5===0);
+ assert(!['u0','u3'].includes(p.ime));
+ if(pre) assert.equal(p.zauzet,Number(p.playerId.slice(1))%5===0);
+ else assert.deepEqual(Object.keys(p).sort(),['avatar','ime','oznaka']);
  }
  }
  report[n]={reads,rooms,ms:+times.slice(1).sort((a,b)=>a-b)[2].toFixed(3)};

@@ -5457,6 +5457,7 @@ function objediniProfile(cilj, gost) {
         istorija[id] = Math.max(istorija[id] || 0, koraci);
     cilj.arhiva = istorija;
     cilj.trofejiPuta = spojiJedinstveneVrednosti(cilj.trofejiPuta, gost.trofejiPuta);
+    cilj.sakrivenNaMrezi = cilj.sakrivenNaMrezi === true || gost.sakrivenNaMrezi === true;
     cilj.proslavePuta = spojiJedinstveneVrednosti(cilj.proslavePuta || [], gost.proslavePuta || []);
     const dnevnik = { ...cilj.dnevnikPuta };
     for (const [id, zapis] of Object.entries(gost.dnevnikPuta || {}))
@@ -5502,7 +5503,7 @@ function obracunPrenosa(cilj, gost) {
     proveriPrenos(gost);
     proveriPrenos(cilj);
     const verzije = [cilj, gost].map(p => [p.__v, p.cloudRevizija, p.revizijaTokena,
-        p.sezonskiCiklus, p.nadimak, p.avatar, p.dukati, p.revizijaVeza, p.prijatelji,
+        p.sezonskiCiklus, p.nadimak, p.avatar, p.sakrivenNaMrezi, p.dukati, p.revizijaVeza, p.prijatelji,
         p.zahteviPrijateljstva.map(z => [z.playerId, z.zahtevId])]);
     objediniProfile(cilj, gost);
     const pregled = {
@@ -5516,6 +5517,7 @@ function obracunPrenosa(cilj, gost) {
 async function izvrsiSpajanje(ponuda, proveriSesiju) {
     await osigurajAktivniKvartal();
     // Sve izmene, uključujući veze drugih igrača, uspevaju ili se zajedno poništavaju.
+    let spojeni;
     await mongoose.connection.transaction(async session => {
         const gost = await Igrac.findById(ponuda.gost).session(session);
         const cilj = await Igrac.findById(ponuda.cilj).session(session);
@@ -5531,9 +5533,11 @@ async function izvrsiSpajanje(ponuda, proveriSesiju) {
         await cilj.save({ session });
         await gost.save({ session });
         await preusmeriVezeSpojenogProfila(gost, cilj, session);
+        spojeni = cilj;
         if (dnevnikPuta.ceka(cilj.playerId) || dnevnikPuta.ceka(gost.playerId) || cekaIshod(gost.playerId) || cekaIshod(cilj.playerId)) throw new Error('Sačekaj upis Puta');
         proveriSesiju();
     });
+    if (spojeni) osveziVidljivost(spojeni);
 }
 
 function aktivnaTemaProfila(profil) {
@@ -5906,8 +5910,6 @@ function izracunajOnlineUspeh(profil = {}) {
         ? Math.min(100, Math.round((pobede / odigraniMecevi) * 100))
         : 0;
     return {
-        odigraniMecevi,
-        pobede,
         indeks: `${procenat}%`
     };
 }
@@ -5937,7 +5939,28 @@ function pregledPrisustva() {
     };
 }
 
-async function podaciPrijateljaZaKlijenta(igrac) {
+// Oznake su vezane za posmatračevu prijavu, bez trajne tabele svih parova.
+const sesijeListe = new WeakMap();
+function sesijaListe(ja) {
+    let sesija = sesijeListe.get(ja);
+    if (!sesija) {
+        const kljuc = crypto.randomBytes(32);
+        sesija = {
+            oznaka: id => crypto.createHmac('sha256',kljuc).update(id).digest('base64url').slice(0,22),
+            izbor: new Map(), veze: new Map()
+        };
+        sesijeListe.set(ja,sesija);
+    }
+    return sesija;
+}
+function javniProfili(ja) {
+    return jedinstveniOnlineIgraci(ja.playerId).filter(p => !p.sakrivenNaMrezi);
+}
+function osnovniPrikaz(p) {
+    return { ime:p.nadimak ?? p.ime, avatar:DOZVOLJENI_AVATARI.has(p.avatar) ? p.avatar : 'atlas' };
+}
+
+async function podaciPrijateljaZaKlijenta(igrac, ja) {
     const sada = Date.now(), id = igrac.playerId;
     const ids = [...new Set((igrac.prijatelji || []).filter(p => p && p !== id))];
     const ulaz = Veze.vazeci(igrac,sada);
@@ -5946,18 +5969,33 @@ async function podaciPrijateljaZaKlijenta(igrac) {
     ] }).select('playerId nadimak avatar prijatelji zahteviPrijateljstva svaVremenaPoeni svaVremenaPojmovi odigraniOnlineMecevi onlinePobede').lean();
     const mapa = new Map(profili.map(p => [p.playerId,p]));
     const prisustvo = pregledPrisustva();
-    const opis = p => ({ playerId:p.playerId, ime:p.nadimak, avatar:DOZVOLJENI_AVATARI.has(p.avatar) ? p.avatar : 'atlas', ...prisustvo(p.playerId) });
-    const prijatelji = ids.map(i => mapa.get(i)).filter(Boolean).map(p => ({
-        ...opis(p), ...izracunajOnlineUspeh(p), obostrano: (p.prijatelji || []).includes(id),
-        poeni:p.svaVremenaPoeni || 0, pojmovi:p.svaVremenaPojmovi || 0
-    }));
-    const zahtev = (p,z) => ({ ...opis(p), zahtevId:Veze.identitet(z), rok:+new Date(z.poslatoAt)+30*86400000 });
+    const sesija = sesijaListe(ja);
+    const veze = new Map();
+    const opis = p => {
+        const oznaka = sesija.oznaka(p.playerId);
+        veze.set(oznaka,p.playerId);
+        return { oznaka, ...osnovniPrikaz(p) };
+    };
+    const prijatelji = ids.map(i => mapa.get(i)).filter(Boolean).map(p => {
+        const obostrano = (p.prijatelji || []).includes(id);
+        const osnovno = { ...opis(p), obostrano };
+        if (!obostrano) return osnovno;
+        const {online,zauzet} = prisustvo(p.playerId);
+        return { ...osnovno, playerId:p.playerId, online,zauzet, ...izracunajOnlineUspeh(p),
+            poeni:p.svaVremenaPoeni || 0, pojmovi:p.svaVremenaPojmovi || 0 };
+    });
+    const zahtev = (p,z) => {
+        const zahtevId = z.zahtevId || sesija.oznaka(Veze.identitet(z));
+        if (!z.zahtevId) veze.set(zahtevId,Veze.identitet(z));
+        return { ...opis(p), zahtevId, rok:+new Date(z.poslatoAt)+30*86400000 };
+    };
     const zahtevi = ulaz.filter(z => mapa.has(z.playerId)).map(z => zahtev(mapa.get(z.playerId),z));
     const poslati = [];
     for (const p of profili) {
         const z = Veze.vazeci(p,sada).find(z => z.playerId === id);
         if (z) poslati.push(zahtev(p,z));
     }
+    sesija.veze = veze;
     return { playerId:id, prijatelji, zahtevi, poslati };
 }
 
@@ -5981,7 +6019,7 @@ async function osveziPrijateljeZaSocket(socketId, samoCitanje = false) {
                     const igrac = await Igrac.findOne({_id:p.bazaId,playerId:p.playerId,spojenUPlayerId:null})
                         .select('playerId prijatelji zahteviPrijateljstva').lean();
                     if (!igrac || onlineIgraci[socketId] !== p || red.ponovi) continue;
-                    const paket = await podaciPrijateljaZaKlijenta(igrac);
+                    const paket = await podaciPrijateljaZaKlijenta(igrac,p);
                     if (onlineIgraci[socketId] === p && !red.ponovi)
                         io.to(socketId).emit('sinhronizacijaPrijatelja', { ...paket, socketId });
                 } catch (err) {
@@ -6176,7 +6214,12 @@ function igracZaKvartalnuListu(igrac, polje) {
     };
 }
 
-async function napraviKvartalneListe() {
+// Filtriranje, spajanje istorije i obračun mesta prethode javnom prikazu.
+function javniRedRanga({playerId, ...red}, mojId) {
+    return playerId && playerId === mojId ? { ...red, playerId } : red;
+}
+
+async function napraviKvartalneListe(mojId) {
     const ciklus = await osigurajAktivniKvartal();
 
     const sezona = await Promise.all(KVARTALNI_NIVOI.map(async nivo => {
@@ -6188,7 +6231,7 @@ async function napraviKvartalneListe() {
             .collation(RANG_SR).sort(redosledRanga('sezonskiPojmovi'))
             .select('playerId nadimak avatar sezonskiPojmovi')
             .lean();
-        return igraci.map(igrac => igracZaKvartalnuListu(igrac, 'sezonskiPojmovi'));
+        return igraci.map(igrac => javniRedRanga(igracZaKvartalnuListu(igrac, 'sezonskiPojmovi'),mojId));
     }));
 
     const svaVremenaIgraci = await Igrac.find({
@@ -6200,8 +6243,10 @@ async function napraviKvartalneListe() {
         .select('playerId nadimak avatar svaVremenaPojmovi')
         .lean();
 
-    return { ciklus, sezona, svaVremena: svaVremenaIgraci.map(i => igracZaKvartalnuListu(i, 'svaVremenaPojmovi')),
-        ...await istorijaRanga() };
+    const {medalje,sampioni} = await istorijaRanga();
+    const prikaz = i => javniRedRanga(i,mojId);
+    return { ciklus, sezona, svaVremena: svaVremenaIgraci.map(i => prikaz(igracZaKvartalnuListu(i,'svaVremenaPojmovi'))),
+        medalje:medalje.map(prikaz), sampioni:sampioni.map(prikaz) };
 }
 
 async function istorijaRanga() {
@@ -6508,7 +6553,7 @@ async function stranicaRanga(profil, zahtev) {
     if (put && ['medalje','sampioni'].includes(lista)) {
         const svi = (await istorijaRanga())[lista];
         const moj = svi.findIndex(i => i.playerId === profil.playerId);
-        return { od, oznaka, redovi: svi.slice(od, od + VELICINA_LISTE), ukupno: svi.length,
+        return { od, oznaka, redovi: svi.slice(od, od + VELICINA_LISTE).map(i => javniRedRanga(i,profil.playerId)), ukupno: svi.length,
             mesto: lista === 'medalje' ? moj + 1 : 0 };
     }
     let polje;
@@ -6552,9 +6597,9 @@ async function stranicaRanga(profil, zahtev) {
         return upit.allowDiskUse(true);
     });
     return { od, oznaka, ukupno: rez.zbir[0]?.broj || 0, mesto: rez.ja[0]?.mesto || 0,
-        mojBroj: rez.ja[0]?.broj || 0, redovi: rez.redovi.map(i => put
+        mojBroj: rez.ja[0]?.broj || 0, redovi: rez.redovi.map(i => javniRedRanga(put
             ? igracZaKvartalnuListu(i, 'broj')
-            : { playerId: i.playerId, nadimak: i.nadimak, avatar: i.avatar, [lista + 'Poeni']: i.broj }) };
+            : { playerId: i.playerId, nadimak: i.nadimak, avatar: i.avatar, [lista + 'Poeni']: i.broj },profil.playerId)) };
 }
 
 async function ucitajTopListu(bazaId, igra) {
@@ -6577,11 +6622,12 @@ async function ucitajTopListu(bazaId, igra) {
             .collation(RANG_SR).sort(redosledRanga(putanja))
             .select('playerId nadimak avatar ' + putanja)
             .lean();
-        globalno[kljuc] = redovi.map(i => ({
+        const prikaz = i => javniRedRanga({
             playerId: i.playerId, nadimak: i.nadimak, avatar: i.avatar,
             [polje]: (prefiks ? i.kvizTopLista : i)[polje]
-        }));
-        grupaPrijatelja[kljuc] = globalno[kljuc].filter(i => prijatelji.has(i.playerId));
+        },profil.playerId);
+        globalno[kljuc] = redovi.map(prikaz);
+        grupaPrijatelja[kljuc] = redovi.filter(i => prijatelji.has(i.playerId)).map(prikaz);
     }));
     return { globalno, prijatelji: grupaPrijatelja };
 }
@@ -7275,10 +7321,7 @@ const privatnost = require('./privatnost').servis({
         slanja.has(id) || cekaonice.zauzima(id) ||
         Object.values(sobe).some(s=>s.status==='cekanje' && s.igraci.some(i=>i.playerId===id)) ||
         Object.values(onlineIgraci).some(p=>p.playerId===id && io.sockets.sockets.get(p.id)?.data.ponudaGoogle?.uToku),
-    vidljivost(p) {
-        for(const i of Object.values(onlineIgraci)) if(i.playerId===p.playerId) i.sakrivenNaMrezi=p.sakrivenNaMrezi;
-        najaviPromenuProfila();
-    },
+    vidljivost: osveziVidljivost,
     ukloniSesije(ids,uid) {
         if(uid) {
             for(const [k,p] of pristupiGoogleProfilu) if(p.uid===uid) pristupiGoogleProfilu.delete(k);
@@ -7317,6 +7360,14 @@ const privatnost = require('./privatnost').servis({
 
 
 let najavaProfila = false;
+function osveziVidljivost(p) {
+    for (const i of Object.values(onlineIgraci)) {
+        if (i.playerId === p.playerId) i.sakrivenNaMrezi = p.sakrivenNaMrezi === true;
+    }
+    // Bez identiteta igrača i bez podatka da li je sakriven ili otkriven.
+    io.emit('ponistiJavnuListu');
+}
+
 function najaviPromenuProfila() {
     if (najavaProfila) return;
     najavaProfila = true;
@@ -8443,7 +8494,7 @@ io.on('connection', (socket) => {
         try {
             const profil = onlineIgraci[socket.id];
             if (!profil) return callback({ uspeh: false });
-            const podaci = await napraviKvartalneListe();
+            const podaci = await napraviKvartalneListe(profil.playerId);
             if (onlineIgraci[socket.id] !== profil) return callback({ uspeh: false });
             socket.emit('kvartalnaTopListaServer', podaci);
             await osveziKvartalnePodatkeZaSocket(socket.id);
@@ -8982,17 +9033,15 @@ io.on('connection', (socket) => {
             if (novi) cb({ uspeh:false });
             return;
         }
-        const prisustvo = pregledPrisustva();
-        const igraci = jedinstveniOnlineIgraci(ja.playerId).filter(p => !p.sakrivenNaMrezi).map(p => ({
-            playerId:p.playerId, ime:p.ime, avatar:DOZVOLJENI_AVATARI.has(p.avatar) ? p.avatar : 'atlas',
-            ...prisustvo(p.playerId)
-        }));
-        if (!novi) return socket.emit('listaOnlineIgraca', igraci);
-        // Samo javni podaci ovog posmatrača. Bez keširanja tuđih lista na serveru.
-        const verzija = crypto.createHash('sha256').update(JSON.stringify([ja.playerId, igraci])).digest('base64url');
-        const odgovor = { uspeh:true, playerId:ja.playerId, redni:d.redni, verzija };
+        const {oznaka} = sesijaListe(ja);
+        const profili = javniProfili(ja);
+        const prikaz = () => profili.map(p => ({oznaka:oznaka(p.playerId), ...osnovniPrikaz(p)}));
+        if (!novi) return socket.emit('listaOnlineIgraca', prikaz());
+        // Promena zauzetosti ne utiče na javnu listu niti na njen otisak.
+        const verzija = oznaka(JSON.stringify(profili.map(p => [p.playerId,p.ime,p.avatar])));
+        const odgovor = { uspeh:true, redni:d.redni, verzija };
         if (d.verzija === verzija) odgovor.nepromenjeno = true;
-        else odgovor.igraci = igraci;
+        else odgovor.igraci = prikaz();
         cb(odgovor);
     });
     const osveziVeze = id => osveziPrijateljeZaSocket(id).catch(() => {});
@@ -9012,8 +9061,11 @@ io.on('connection', (socket) => {
             if (!vazi()) return cb({uspeh:false,kod:'PROFIL_NIJE_PRIJAVLJEN'});
             const tip = akcija === 'odgovor' ? (d?.prihvaceno === true ? 'prihvati' :
                 d?.prihvaceno === false ? 'odbij' : null) : akcija;
-            let cilj;
+            const sesija = sesijaListe(ja);
+            const osvezi = () => cb({uspeh:false,poruka:'Osveži listu igrača.'});
+            let cilj, javni;
             if (ime === 'posaljiOfflineZahtev') {
+                sesija.izbor.clear();
                 const nadimak = typeof d === 'string' && ocistiNadimak(d);
                 if (!nadimak || !nadimakJeIspravan(nadimak)) return cb({uspeh:false,poruka:'Unesi ispravan nadimak.'});
                 if (Date.now() < (socket.sledecaPretragaImena || 0)) return cb({uspeh:false,poruka:'Sačekaj trenutak.'});
@@ -9023,28 +9075,61 @@ io.on('connection', (socket) => {
                 catch { return cb({uspeh:false,poruka:'Pretraga nije uspela.'}); }
                 if (!vazi()) return;
                 if (!izbor.length) return cb({uspeh:false,poruka:'Igrač nije pronađen.'});
-                if (izbor.length > 1) return cb({uspeh:false,kod:'IZBOR_IMENA',izbor});
+                if (izbor.length > 1) {
+                    const kandidati = izbor.map(p => {
+                        const izborId = crypto.randomUUID();
+                        sesija.izbor.set(izborId,{id:p.playerId,rok:Date.now()+60000});
+                        return {ime:p.ime,izborId};
+                    });
+                    return cb({uspeh:false,kod:'IZBOR_IMENA',izbor:kandidati});
+                }
                 cilj = {playerId:izbor[0].playerId};
+            } else if (tip === 'posalji' && d?.izborId) {
+                const kandidat = sesija.izbor.get(d.izborId);
+                if (!kandidat || kandidat.rok <= Date.now()) return osvezi();
+                sesija.izbor.clear();
+                cilj = {playerId:kandidat.id};
+            } else if (tip === 'posalji') {
+                // Stari klijenti mogu poslati ranije poznat ID samo za vidljivog igrača.
+                javni = javniProfili(ja).find(p => d?.oznaka ? sesija.oznaka(p.playerId) === d.oznaka : p.playerId === d?.playerId);
+                if (!javni) return osvezi();
+                cilj = {playerId:javni.playerId};
             } else {
-                const id = d?.playerId || d?.playerIdPosiljaoca || d?.playerIdPrijatelja;
-                if (typeof id !== 'string' || !id || id.length > 128) return cb({uspeh:false,poruka:'Osveži listu igrača.'});
+                const potvrda = tip === 'potvrdi' && sesija.potvrda?.oznaka === d?.oznaka &&
+                    sesija.potvrda?.rok > Date.now() ? sesija.potvrda.id : null;
+                const id = d?.oznaka ? potvrda || sesija.veze.get(d.oznaka) :
+                    d?.playerId || d?.playerIdPosiljaoca || d?.playerIdPrijatelja;
+                if (typeof id !== 'string' || !id || id.length > 128) return osvezi();
                 cilj = {playerId:id};
             }
             let r;
-            try { r = await odnosi.promeni(ja,cilj,tip,d?.zahtevId,vazi); }
+            try {
+                const zahtevId = sesija.veze.get(d?.zahtevId) || d?.zahtevId;
+                r = await odnosi.promeni(ja,cilj,tip,zahtevId,() => vazi() &&
+                    (!javni || (onlineIgraci[javni.id] === javni && !javni.sakrivenNaMrezi)));
+            }
             catch { return cb({uspeh:false,kod:'GRESKA_SERVERA',poruka:'Promena nije potvrđena. Osveži listu.'}); }
             if (r.uspeh && tip === 'obrisi') {
                 cekaonice.razdvoji(ja.playerId,r.cilj);
                 const aktivan = aktivanMec(ja.playerId);
                 if (!aktivan || aktivan !== aktivanMec(r.cilj)) kvizPozivi.razdvoji(ja.playerId,r.cilj);
             }
-            if (vazi()) cb(r);
+            if (vazi()) {
+                const {cilj:id, imePrijatelja, ...odgovor} = r;
+                if (tip === 'obrisi') odgovor.imePrijatelja = imePrijatelja;
+                if (odgovor.kod === 'POTVRDI_VEZU') {
+                    odgovor.cilj = sesija.oznaka(id);
+                    sesija.potvrda = {oznaka:odgovor.cilj,id,rok:Date.now()+60000};
+                }
+                if (odgovor.zahtevId?.startsWith('stari-')) odgovor.zahtevId = sesija.oznaka(odgovor.zahtevId);
+                cb(odgovor);
+            }
             for (const p of Object.values(onlineIgraci)) {
                 if (p.playerId !== ja.playerId && p.playerId !== r.cilj) continue;
                 if (p.playerId === r.cilj && r.kod === 'ZAHTEV_POSLAT')
-                    io.to(p.id).emit('zahtevZaPrijateljstvo',{playerIdPosiljaoca:ja.playerId,imePosiljaoca:ja.ime,zahtevId:r.zahtevId});
+                    io.to(p.id).emit('zahtevZaPrijateljstvo',{zahtevId:r.zahtevId});
                 if (p.playerId === r.cilj && r.uspeh && akcija === 'odgovor')
-                    io.to(p.id).emit('odgovorPrijateljstvo',{prihvaceno:tip==='prihvati',playerIdPrijatelja:ja.playerId,imePrijatelja:ja.ime});
+                    io.to(p.id).emit('odgovorPrijateljstvo',{prihvaceno:tip==='prihvati',imePrijatelja:ja.ime});
                 void osveziVeze(p.id);
             }
         });

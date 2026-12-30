@@ -306,6 +306,14 @@ const Game = {
                     document.querySelector('#kvartalni-nivo-screen.active') && KvartalniNivoManager.aktivniTab === 'sezona')
                     KvartalniNivoManager.renderEkran();
             });
+            novaVeza.on('ponistiJavnuListu', () => {
+                if (novaVeza !== this.socket || typeof OnlineIgraciManager === 'undefined') return;
+                const lista = OnlineIgraciManager;
+                const otvorena = lista.otvaranjeUToku || document.querySelector('#online-igraci-screen.active');
+                if (!otvorena) return;
+                lista.ponisti('Učitavanje igrača…');
+                if (novaVeza.connected && !document.hidden) lista.ucitaj(true);
+            });
             this.socket.on('osveziPrikazeProfila', () => {
                 clearTimeout(this.osvezavanjeProfila);
                 const socket = this.socket;

@@ -63,6 +63,13 @@ assert.equal(slavna.medalje.length,1);
 assert.equal(slavna.medalje[0].zlato,1);
 assert.equal(slavna.medalje[0].srebro,1);
 assert.equal(slavna.sampioni[0].playerId,'a');
+for(const lista of ['medalje','sampioni']){
+    const zahtev={igra:'put',lista};
+    const tudj=await api.stranicaRanga({playerId:'b'},zahtev);
+    assert.ok(!('playerId' in tudj.redovi[0]));
+    const moj=await api.stranicaRanga(ja,zahtev);
+    assert.equal(moj.redovi[0].playerId,'a');
+}
 
 I.findById = () => upit({playerId:'a',prijatelji:['b','jednostran']});
 I.find = f => {
@@ -89,6 +96,7 @@ for (const igra of ['kviz','zemljopis']) for (const grupa of ['prijatelji','glob
         assert.equal(filter[polje].$gt,0);
         assert.deepEqual(filter.playerId?.$in,grupa==='prijatelji'?['a','b']:undefined);
         assert.equal(r.mesto,121);
+        assert.ok(!('playerId' in r.redovi[0]));
         assert.equal(r.redovi[0][lista+'Poeni'],8);
     }
 for(let etapa=0;etapa<6;etapa++) {
@@ -98,6 +106,7 @@ for(let etapa=0;etapa<6;etapa++) {
 const p = await api.stranicaRanga(ja,{igra:'put',lista:'svaVremena',od:100});
 assert.equal(p.mesto,121);
 assert.equal(p.redovi[0].pojmovi,8);
+assert.equal(p.redovi[0].playerId,ja.playerId);
 await assert.rejects(api.stranicaRanga(ja,{igra:'put',lista:'sezona',etapa:-1}));
 
 const zahtev = [], prikaz = [];

@@ -37,7 +37,7 @@ async function test() {
         assert.equal(await redovi.count(),1);
         await page.evaluate(()=>m.renderLista(igraci));
         await upit.fill(' ca ');
-        assert.deepEqual(await redovi.allTextContents(),['Ča','Čaplja','Čar','Čaj','Moča']);
+        assert.deepEqual(await redovi.allTextContents(),['Ča','Čaj','Čaplja','Čar','Moča']);
         assert.equal(await page.evaluate(()=>paketi.length),0);
         await upit.evaluate(el=>el.setSelectionRange(2,2));
         await page.evaluate(()=>{m.ucitaj();odgovor(igraci.slice(0,3))});

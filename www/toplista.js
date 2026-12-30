@@ -154,7 +154,7 @@ const TopListaManager = {
 
         const lokalniIndex = lista.findIndex(igrac => (
             (mojPlayerId && igrac.playerId === mojPlayerId)
-            || (!igrac.playerId && igrac.ime === mojNadimak)
+            || (!mojPlayerId && !igrac.playerId && igrac.ime === mojNadimak)
         ));
         const mojIndex = this.strana.mesto - 1;
         plasman.classList.remove('skok-na-vrh');

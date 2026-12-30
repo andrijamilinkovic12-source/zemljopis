@@ -95,7 +95,7 @@ try {
     const trenutniZahtev = sacekajDogadjaj(
         socketB,
         "zahtevZaPrijateljstvo",
-        podaci => podaci.playerIdPosiljaoca === registracijaA.profil.playerId
+        podaci => !!podaci.zahtevId && !podaci.playerIdPosiljaoca
     );
     const zahtev = await emitAck(socketA, "posaljiZahtevZaPrijateljstvo", {
         playerId: registracijaB.profil.playerId
@@ -117,12 +117,12 @@ try {
     const syncZahteva = sacekajDogadjaj(
         socketB,
         "sinhronizacijaPrijatelja",
-        podaci => Array.isArray(podaci.zahtevi) && podaci.zahtevi.some(z => z.playerId === registracijaA.profil.playerId)
+        podaci => Array.isArray(podaci.zahtevi) && podaci.zahtevi.some(z => z.zahtevId === zahtev.zahtevId)
     );
     const prijavaB = await emitAck(socketB, "prijavaProfila", { profilKljuc: profilB });
     proveri(prijavaB.uspeh, "Prijava primaoca posle restarta nije uspela.");
     const podaciZahteva = await syncZahteva;
-    const sacuvaniZahtev = podaciZahteva.zahtevi.find(z => z.playerId === registracijaA.profil.playerId);
+    const sacuvaniZahtev = podaciZahteva.zahtevi.find(z => z.zahtevId === zahtev.zahtevId);
     proveri(sacuvaniZahtev.ime === imeA, "Zahtev nije vraćen sa tačnim pošiljaocem.");
 
     const syncPoslePrihvatanja = sacekajDogadjaj(
@@ -131,7 +131,7 @@ try {
         podaci => Array.isArray(podaci.prijatelji) && podaci.prijatelji.some(p => p.playerId === registracijaA.profil.playerId)
     );
     const prihvatanje = await emitAck(socketB, "odgovorNaOfflineZahtev", {
-        playerIdPosiljaoca: registracijaA.profil.playerId, zahtevId: sacuvaniZahtev.zahtevId,
+        oznaka: sacuvaniZahtev.oznaka, zahtevId: sacuvaniZahtev.zahtevId,
         prihvaceno: true
     });
     proveri(prihvatanje.uspeh, "Zahtev nije prihvaćen.");

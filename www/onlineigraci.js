@@ -113,7 +113,7 @@ const OnlineIgraciManager = {
                 !socket.connected || playerId !== PodesavanjaManager.postavke.playerId) return;
             this.ceka = false;
             const isto = !!podaci.verzija && o?.nepromenjeno === true && podaci.verzija === o.verzija;
-            if (greska || !o?.uspeh || o.playerId !== playerId || o.redni !== redni || (!isto && !Array.isArray(o.igraci)))
+            if (greska || !o?.uspeh || (o.playerId != null && o.playerId !== playerId) || o.redni !== redni || (!isto && !Array.isArray(o.igraci)))
                 return this.ponisti('Lista nije učitana. Pokušavamo ponovo…');
             SobaPrijateljaManager.onlinePrimljeno = performance.now();
             if (isto) return;
@@ -161,12 +161,13 @@ const OnlineIgraciManager = {
 
     renderLista(igraci) {
         const moj = PodesavanjaManager.postavke.playerId;
-        this.igraci = igraci.filter(p => p.playerId && p.playerId !== moj && !p.sakrivenNaMrezi && p.online !== false)
+        // Lokalni ključ reda je privremena oznaka tekuće prijave.
+        this.igraci = igraci.filter(p => (p.oznaka || p.playerId) && p.playerId !== moj && !p.sakrivenNaMrezi && p.online !== false)
             .map(p => ({
-                ...p, kljucPretrage: PretragaNadimka.kljuc(p.ime),
-                imeZaRed: PravilaNadimka.kljuc(p.ime)
+                playerId:p.oznaka || p.playerId, oznaka:p.oznaka, ime:p.ime, avatar:p.avatar,
+                kljucPretrage: PretragaNadimka.kljuc(p.ime), imeZaRed: PravilaNadimka.kljuc(p.ime)
             }))
-            .sort((a,b) => Number(!!a.zauzet) - Number(!!b.zauzet) ||
+            .sort((a,b) =>
                 this.abeceda.compare(a.imeZaRed,b.imeZaRed) ||
                 (a.playerId < b.playerId ? -1 : a.playerId > b.playerId ? 1 : 0));
         this.osvezi(false, true);
@@ -177,9 +178,9 @@ const OnlineIgraciManager = {
         if (!lista) return;
         const soba = SobaPrijateljaManager;
         if (!noviUpit || !this.odnosi) this.odnosi = {
-            primljeni: new Map(soba.zahtevi.map(z => [z.playerId,z])),
-            poslati: new Set(soba.poslati.map(z => z.playerId)),
-            prijatelji: new Map(soba.prijatelji.map(p => [p.playerId,p]))
+            primljeni: new Map(soba.zahtevi.map(z => [z.oznaka || z.playerId,z])),
+            poslati: new Set(soba.poslati.map(z => z.oznaka || z.playerId)),
+            prijatelji: new Map(soba.prijatelji.map(p => [p.oznaka || p.playerId,p]))
         };
         if (!noviUpit && !novaLista && this.omot) return this.prikaziProzor(lista);
 
@@ -262,10 +263,10 @@ const OnlineIgraciManager = {
         el.className = 'online-igrac-red';
         el.setAttribute('role','listitem');
         el.innerHTML = '<div class="online-igrac-info"><div class="online-igrac-avatar"></div>' +
-            '<div class="online-ime"><bdi data-zadrzi-izvorno-pismo="true"></bdi><small></small></div></div>' +
+            '<div class="online-ime"><bdi data-zadrzi-izvorno-pismo="true"></bdi></div></div>' +
             '<button type="button" class="btn-prijatelj"><img width="28" height="28" alt=""></button>';
         const dugme = el.querySelector('button');
-        const red = {el, dugme, ime:el.querySelector('bdi'), status:el.querySelector('small'),
+        const red = {el, dugme, ime:el.querySelector('bdi'),
             avatar:el.querySelector('.online-igrac-avatar'), ikona:dugme.firstElementChild};
         dugme.onpointerdown = () => { this.dodir = red.akcija; };
         dugme.onkeydown = () => { this.dodir = null; };
@@ -278,13 +279,14 @@ const OnlineIgraciManager = {
             const z = this.odnosi.primljeni.get(red.id);
             if (z) soba.prikaziZahtev(z);
             else if (this.odnosi.prijatelji.get(red.id)?.obostrano === false) soba.potvrdiVezu(red.id);
-            else soba.posalji('posaljiZahtevZaPrijateljstvo',{playerId:red.id});
+            else soba.posalji('posaljiZahtevZaPrijateljstvo',red.oznaka ? {oznaka:red.oznaka} : {playerId:red.id});
         };
         return red;
     },
 
     azurirajRed(red,p,i) {
         const {el,dugme} = red;
+        red.oznaka = p.oznaka;
         if (red.id !== p.playerId) red.id = el.dataset.playerId = p.playerId;
         if (red.indeks !== i) {
             red.indeks = i;
@@ -298,8 +300,6 @@ const OnlineIgraciManager = {
             red.slika = avatar;
             red.avatar.innerHTML = SobaPrijateljaManager.napraviAvatar(avatar);
         }
-        const status = SobaPrijateljaManager.status(p);
-        if (red.status.textContent !== status) red.status.textContent = status;
         const z = this.odnosi.primljeni.get(red.id);
         const prijatelj = this.odnosi.prijatelji.get(red.id);
         const ceka = !z && this.odnosi.poslati.has(red.id);

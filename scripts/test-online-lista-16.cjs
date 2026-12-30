@@ -25,9 +25,9 @@ async function test(){
             let cb,upiti=[],izbor;
             window.PodesavanjaManager={postavke:{playerId:'self'},formatirajTekst:t=>t};
             window.Game={socket:{connected:true,id:'a',timeout(){return this},emit(k,d,f){upiti.push(d);cb=o=>f(null,{uspeh:true,...d,...o})}}};
-            s.posalji=(k,p)=>{izbor=p.playerId};
+            s.posalji=(k,p)=>{izbor=p.oznaka};
             m.init();
-            const profili=Array.from({length:5000},(_,i)=>({playerId:String(i),ime:(i%2?'Тест':'Test')+i,online:true,avatar:'atlas'}));
+            const profili=Array.from({length:5000},(_,i)=>({oznaka:String(i),ime:(i%2?'Тест':'Test')+i,avatar:'atlas'}));
             const mere=[];
             for(const n of [0,1,20,50,100,200,500,1000,5000]){
                 const t=performance.now();
@@ -38,13 +38,14 @@ async function test(){
                 proveri(m.rezultat.length===n && broj<=Math.ceil(lista.clientHeight/m.korak)+17,'veličina '+n);
             }
             proveri(m.rezultat.every((p,i)=>p.playerId===String(i)),'oba pisma i brojevi');
+            proveri(!lista.querySelector('small') && !lista.innerHTML.includes('Dostupan'),'bez statusa');
             const pocetak=redovi()[0],slika=pocetak.querySelector('.online-igrac-avatar img');
             const posmatrac=new MutationObserver(()=>{});
             posmatrac.observe(lista,{subtree:true,childList:true,attributes:true,characterData:true});
             m.ucitaj();cb({nepromenjeno:true});
-            s.prijatelji=[{playerId:'4000',obostrano:true}];m.osvezi();
+            s.prijatelji=[{oznaka:'4000',playerId:'privatni',obostrano:true}];m.osvezi();
             proveri(!posmatrac.takeRecords().length,'nepotrebne DOM promene');
-            s.poslati=[{playerId:'0'}];m.osvezi();
+            s.poslati=[{oznaka:'0'}];m.osvezi();
             proveri(pocetak.querySelector('button').disabled && slika===pocetak.querySelector('.online-igrac-avatar img'),'akcija ili avatar');
             posmatrac.disconnect();
             const pre=redovi()[2].querySelector('button');
@@ -79,6 +80,27 @@ async function test(){
             }
             m.izlaz();
             proveri(!m.posmatrac && !m.omot && !m.redovi.size && !m.igraci.length && !m.rezultat.length && !upit.value,'izlaz');
+            const deo=document.createElement('div');
+            deo.id='prijatelji-sadrzaj';
+            document.body.append(deo);
+            Game.escapeHtml=t=>t;
+            const test={ime:'Test',oznaka:'tmp',avatar:'atlas',playerId:'tmp',zahtevId:'z'};
+            s.stanjeListe='';
+            s.zahtevi=[test];
+            s.poslati=[test];
+            for(const tab of ['zahtevi','poslati']){
+                s.aktivniTab=tab;
+                s.osveziPrikaz();
+                proveri(deo.querySelector('.prijatelj-avatar img') && !deo.querySelector('small,.prijatelj-status') &&
+                    deo.querySelectorAll('button').length===(tab==='poslati'?1:2),'privatnost '+tab);
+            }
+            s.aktivniTab='lista';
+            for(const obostrano of [false,true]){
+                s.prijatelji=[{...test,obostrano,online:true}];
+                s.osveziPrikaz();
+                proveri(!!deo.querySelector('.prijatelj-stats')===obostrano &&
+                    !!deo.querySelector('.prijatelj-status-dot')===obostrano,'privatnost prijatelja');
+            }
             return mere;
         });
         console.log('OK 16/70 [profili, redovi, ms]',JSON.stringify(mere));

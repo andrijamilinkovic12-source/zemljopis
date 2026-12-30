@@ -82,7 +82,8 @@ const SobaPrijateljaManager = {
         this.obrada.clear();
         this.stanjeZahteva('');
         this.brisanjeUToku.clear();
-        for (const p of [...this.prijatelji,...this.zahtevi,...this.poslati]) {
+        for (const p of this.prijatelji) {
+            if (!p.obostrano) continue;
             p.online = p.zauzet = false;
             p.status = 'offline';
         }
@@ -228,8 +229,9 @@ const SobaPrijateljaManager = {
             } else {
                 this.prijatelji.forEach(p => {
                     const stanje = !p.online ? '' : p.zauzet ? 'zauzet' : 'online';
-                    const isOnline = '<span class="prijatelj-status '+stanje+'"><span class="prijatelj-status-dot"></span>'+this.status(p)+
-                        (p.obostrano === false ? ' · Veza nije potvrđena' : '')+'</span>';
+                    const isOnline = p.obostrano === true ?
+                        '<span class="prijatelj-status '+stanje+'"><span class="prijatelj-status-dot"></span>'+this.status(p)+'</span>' :
+                        '<span class="prijatelj-status">Veza nije potvrđena</span>';
                     const brisanje = this.brisanjeUToku.has(p.playerId);
                     html += `
                         <div class="prijatelj-kartica">
@@ -251,11 +253,11 @@ const SobaPrijateljaManager = {
                                         : '<img class="korpa-ikona" src="assets/korpa-clay-3d.png" alt="" decoding="async">'}
                                 </button>
                             </div>
-                            <div class="prijatelj-stats">
+                            ${p.obostrano === true ? `<div class="prijatelj-stats">
                                 <div class="stat-box"><span>Uspešnost</span><strong>${p.indeks || '0%'}</strong></div>
                                 <div class="stat-box"><span>Ukupno poena</span><strong>${p.poeni || 0}</strong></div>
                                 <div class="stat-box"><span>Tačni pojmovi</span><strong>${p.pojmovi || 0}</strong></div>
-                            </div>
+                            </div>` : ''}
                         </div>
                     `;
                 });
@@ -277,10 +279,11 @@ const SobaPrijateljaManager = {
                 const ime = document.createElement('bdi');
                 ime.dataset.zadrziIzvornoPismo = 'true';
                 ime.textContent = z.ime;
-                const opis = document.createElement('small');
-                opis.textContent = this.status(z);
-                podaci.append(ime,opis);
-                red.append(podaci);
+                const avatar = document.createElement('span');
+                avatar.className = 'prijatelj-avatar';
+                avatar.innerHTML = this.napraviAvatar(z.avatar);
+                podaci.append(ime);
+                red.append(avatar,podaci);
                 const dugme = (naziv,akcija,klasa) => {
                     const b = document.createElement('button');
                     b.type = 'button';
@@ -328,7 +331,7 @@ const SobaPrijateljaManager = {
         UIManager.prikaziPotvrdu('Potvrda prijateljstva',
             (ime ? '<b data-zadrzi-izvorno-pismo="true">' + Game.escapeHtml(ime) + '</b><br>' : '') +
             'Veza nije obostrana. Pošalji zahtev za potvrdu? Prijateljstvo će biti potvrđeno tek kada druga strana prihvati.',
-            () => { if (vazi()) this.posalji('potvrdiJednostranuVezu', {playerId}, input); },
+            () => { if (vazi()) this.posalji('potvrdiJednostranuVezu', {oznaka:playerId}, input); },
             'Pošalji zahtev', 'Odustani');
     },
 
@@ -387,7 +390,7 @@ const SobaPrijateljaManager = {
                     dugme.textContent = p.ime;
                     dugme.onclick = () => {
                         if (vazi() && input.value.trim() === paket)
-                            this.posalji('posaljiZahtevZaPrijateljstvo',{playerId:p.playerId},input);
+                            this.posalji('posaljiZahtevZaPrijateljstvo',p.izborId ? {izborId:p.izborId} : {playerId:p.playerId},input);
                     };
                     lista.append(dugme);
                 }
@@ -413,7 +416,7 @@ const SobaPrijateljaManager = {
         this.osveziPrikaz();
         const vazi = this.istaSesija();
         const dogadjaj = prihvaceno === null ? 'povuciZahtev' : 'odgovorNaZahtev';
-        Game.socket.timeout(10000).emit(dogadjaj,{ playerId:z.playerId, zahtevId:z.zahtevId, prihvaceno },(greska,o) => {
+        Game.socket.timeout(10000).emit(dogadjaj,{ oznaka:z.oznaka, zahtevId:z.zahtevId, prihvaceno },(greska,o) => {
             if (!vazi()) return;
             this.obrada.delete(z.zahtevId);
             if (greska || !o?.uspeh) {
@@ -459,7 +462,7 @@ const SobaPrijateljaManager = {
         const vazi = this.istaSesija();
         Game.socket.timeout(10000).emit(
             'obrisiPrijatelja',
-            { playerIdPrijatelja },
+            prijatelj.oznaka ? { oznaka:prijatelj.oznaka } : { playerIdPrijatelja },
             (greska, odgovor) => {
                 if (!vazi()) return;
                 this.brisanjeUToku.delete(playerIdPrijatelja);
@@ -499,9 +502,11 @@ const SobaPrijateljaManager = {
         this.stanjeListe = null;
         this.vezePrimljene = performance.now();
         this.potvrdaVeza = {veza:Game.socket, socketId:Game.socket?.id, profil:podaci.playerId};
-        this.prijatelji = podaci.prijatelji.sort(this.poredak);
-        this.zahtevi = podaci.zahtevi.sort(this.poredak);
-        this.poslati = podaci.poslati.sort(this.poredak);
+        // Trajni ID postoji samo za potvrđene prijatelje (pozivi i partije).
+        const saKljucem = p => ({...p, playerId:p.playerId || p.oznaka});
+        this.prijatelji = podaci.prijatelji.map(saKljucem).sort(this.poredak);
+        this.zahtevi = podaci.zahtevi.map(saKljucem).sort(this.poredak);
+        this.poslati = podaci.poslati.map(saKljucem).sort(this.poredak);
         const ids = new Set(this.zahtevi.map(z => z.zahtevId));
         this.red = [...new Set(this.red.filter(id => ids.has(id)))];
         if (this.otvoren && !ids.has(this.otvoren)) this.zatvoriZahtev();

@@ -35,7 +35,7 @@ function istekleOdluke(granica,aktivni) {
 
 function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastita,transakcija,
     zauzetProfil,ukloniSesije,opozoviSesije,google,webId,online,vidljivost}) {
-    const kodovi=new Map(), brisanje=new Set();
+    const kodovi=new Map(), brisanje=new Set(), izmeneVidljivosti=new Set();
     const blokiran = async (tip,v)=>!!v && !!await Zastita.exists({_id:oznaka(tip,v),do:{$gt:new Date()}});
     async function obrisanProfil(tip,v,id) {
         if (!['google','gost'].includes(tip) || typeof v!=='string' || !v ||
@@ -117,10 +117,18 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
                 if(d.radnja==='pregled' || d.radnja==='vidljivost') {
                     if(!ja || ja.playerId!==d.playerId) odbij();
                     const filter={_id:ja.bazaId,playerId:ja.playerId,spojenUPlayerId:null};
-                    const p=d.radnja==='pregled'? await Igrac.findOne(filter).lean():
-                        await Igrac.findOneAndUpdate(filter,{$set:{sakrivenNaMrezi:d.sakrij===true}},{returnDocument:'after'}).lean();
+                    let p;
+                    if(d.radnja==='pregled') p=await Igrac.findOne(filter).lean();
+                    else {
+                        if(typeof d.sakrij!=='boolean' || izmeneVidljivosti.has(ja.playerId)) odbij();
+                        izmeneVidljivosti.add(ja.playerId);
+                        try {
+                            p=await Igrac.findOneAndUpdate(filter,{$set:{sakrivenNaMrezi:d.sakrij}},{returnDocument:'after'}).lean();
+                            // Završeni upis važi za ostale uređaje i kad inicijator prekine vezu.
+                            if(p) vidljivost(p);
+                        } finally { izmeneVidljivosti.delete(ja.playerId); }
+                    }
                     if(!vazi() || !p) odbij();
-                    if(d.radnja==='vidljivost') vidljivost(p);
                     return cb({uspeh:true,podaci:pregled(p)});
                 }
                 if(d.radnja==='potvrdi' || d.radnja==='obrisi') {

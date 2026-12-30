@@ -146,11 +146,29 @@ function povezi(id,profil=id) {
 const pozovi=async(s,k,p)=>{let o; await s[k](p,r=>o=r); await new Promise(r=>setImmediate(r)); return o;};
 const zadnji=(s,k='sinhronizacijaPrijatelja')=>paketi.findLast(d=>d.id===s.id && d.ime===k)?.p;
 const a=povezi('aa'), b=povezi('bb'), b2=povezi('bb2','bb');
+let obavestenja=0;
+const emit=io.emit;
+io.emit=(k,...args)=>{if(k==='ponistiJavnuListu'){assert.equal(args.length,0);obavestenja++;}};
+I.findOneAndUpdate=(f,u)=>upit(()=>Object.assign(baza[f._id],u.$set));
+const sakrij=(s,sakrij)=>pozovi(s,'privatnost',{playerId:'bb',radnja:'vidljivost',sakrij});
+assert.ok((await sakrij(b,true)).uspeh);
+assert.ok(onlineIgraci[b.id].sakrivenNaMrezi && onlineIgraci[b2.id].sakrivenNaMrezi);
+assert.equal(obavestenja,1);
+assert.equal((await pozovi(a,'traziOnlineIgrace',{playerId:'aa',redni:1})).igraci.length,0);
 const r=await pozovi(a,'posaljiOfflineZahtev','bb');
+assert.ok(!('cilj' in r));
+for(const z of [zadnji(a).poslati[0],zadnji(b2).zahtevi[0]]) {
+    assert.deepEqual(Object.keys(z).sort(),['avatar','ime','oznaka','rok','zahtevId']);
+}
+assert.notEqual(zadnji(b2).zahtevi[0].oznaka,zadnji(b).zahtevi[0].oznaka);
+assert.ok((await sakrij(b2,false)).uspeh);
+assert.equal(obavestenja,2);
+assert.ok(!onlineIgraci[b.id].sakrivenNaMrezi && !onlineIgraci[b2.id].sakrivenNaMrezi);
+io.emit=emit;
 assert.ok(r.uspeh,r.poruka);
 assert.equal(zadnji(a).poslati[0].zahtevId,r.zahtevId);
 assert.equal(zadnji(b2).zahtevi[0].zahtevId,r.zahtevId);
-await pozovi(b,'odgovorNaZahtev',{playerId:'aa',prihvaceno:true,zahtevId:r.zahtevId});
+await pozovi(b,'odgovorNaZahtev',{oznaka:zadnji(b).zahtevi[0].oznaka,prihvaceno:true,zahtevId:r.zahtevId});
 assert.ok(zadnji(b2).prijatelji[0].obostrano);
 assert.equal(zadnji(a).poslati.length,0);
 a.traziOnlineIgrace();
@@ -161,8 +179,13 @@ const lista=await pozovi(a,'traziOnlineIgrace',upitListe);
 assert.equal(lista.igraci.length,1);
 assert.equal(lista.redni,7);
 assert.equal(lista.igraci[0].avatar,'atlas');
+assert.equal(lista.igraci[0].oznaka,zadnji(a).prijatelji[0].oznaka);
+assert.deepEqual(Object.keys(lista.igraci[0]).sort(),['avatar','ime','oznaka']);
+assert.deepEqual(Object.keys(zadnji(a).prijatelji[0]).sort(),
+    ['avatar','ime','indeks','obostrano','online','oznaka','playerId','poeni','pojmovi','zauzet']);
 for(const p of [b,b2]) onlineIgraci[p.id].sakrivenNaMrezi=true;
 assert.equal((await pozovi(a,'traziOnlineIgrace',upitListe)).igraci.length,0);
+assert.equal((await pozovi(a,'posaljiZahtevZaPrijateljstvo',{oznaka:lista.igraci[0].oznaka})).uspeh,false);
 assert.ok(zadnji(a).prijatelji[0].obostrano);
 for(const p of [b,b2]) onlineIgraci[p.id].sakrivenNaMrezi=false;
 for(const t of ['poziv','cekanje','igra','kviz']) {
@@ -185,9 +208,11 @@ for(const t of ['poziv','cekanje','igra','kviz']) {
         }
     }
     await x.traziOsvezenjePrijatelja();
-    assert.equal(zadnji(x).prijatelji[0].status,'zauzet');
+    assert.equal(zadnji(x).prijatelji[0].zauzet,true);
     const javni=await pozovi(x,'traziOnlineIgrace',{playerId:x.id,redni:1});
-    assert.equal(javni.igraci.find(p=>p.playerId===y.id).status,'zauzet');
+    const prikaz=javni.igraci.find(p=>p.oznaka===zadnji(x).prijatelji[0].oznaka);
+    assert.equal(prikaz.ime,y.id);
+    assert.ok(!('status' in prikaz || 'zauzet' in prikaz));
     assert.ok((await pozovi(y,'obrisiPrijatelja',{playerIdPrijatelja:x.id})).uspeh);
     assert.equal(zadnji(x).prijatelji.length,0);
     if(t==='kviz') assert.ok(zadnji(x,'kviz:krajPoziva'));
@@ -195,6 +220,29 @@ for(const t of ['poziv','cekanje','igra','kviz']) {
         assert.equal(sobe[soba.id].status,'u_igri');
         api.sobaTestApi.ocistiTajmereSobe(soba);
     } else assert.equal(sobe[soba.id],undefined);
+}
+const jedan=povezi('jedan'),drugiProfil=povezi('dva');
+baza.jedan.prijatelji=['dva'];
+await jedan.traziOsvezenjePrijatelja();
+const nepotvrdjen=zadnji(jedan).prijatelji[0];
+assert.deepEqual(Object.keys(nepotvrdjen).sort(),['avatar','ime','obostrano','oznaka']);
+assert.equal(nepotvrdjen.obostrano,false);
+const potvrda=await pozovi(jedan,'potvrdiJednostranuVezu',{oznaka:nepotvrdjen.oznaka});
+assert.ok(potvrda.uspeh);
+assert.equal(zadnji(drugiProfil).zahtevi[0].zahtevId,potvrda.zahtevId);
+const tri=povezi('tri'),cetiri=povezi('cetiri');
+const javna=(await pozovi(tri,'traziOnlineIgrace',{playerId:'tri',redni:1})).igraci.find(p=>p.ime==='cetiri');
+assert.ok(!(await pozovi(jedan,'posaljiZahtevZaPrijateljstvo',{oznaka:javna.oznaka})).uspeh);
+const javniZahtev=await pozovi(tri,'posaljiZahtevZaPrijateljstvo',{oznaka:javna.oznaka});
+assert.equal(javniZahtev.uspeh,true);
+assert.equal(zadnji(tri).poslati[0].oznaka,javna.oznaka);
+assert.equal(zadnji(cetiri).zahtevi[0].zahtevId,javniZahtev.zahtevId);
+assert.ok((await pozovi(tri,'povuciZahtev',{oznaka:javna.oznaka,zahtevId:javniZahtev.zahtevId})).uspeh);
+for(const sakrijCilj of [true,false]) for(const sakrijGost of [true,false]) {
+    const cilj=new I({playerId:'cilj',sakrivenNaMrezi:sakrijCilj});
+    const gost=new I({playerId:'gost',sakrivenNaMrezi:sakrijGost});
+    api.ekonomijaTestApi.objediniProfile(cilj,gost);
+    assert.equal(cilj.sakrivenNaMrezi,sakrijCilj||sakrijGost);
 }
 const ctx={document:{addEventListener(){},hidden:false,querySelector:q=>q.startsWith('#main-menu')?{}:null},
     Game:{},KvizManager:{}};

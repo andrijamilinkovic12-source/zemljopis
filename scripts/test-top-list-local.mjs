@@ -181,8 +181,10 @@ Igrac.collection.find = (filter, options) => {
 for (const igra of ['zemljopis', 'kviz']) {
     const rang = await api.ucitajTopListu(ucesniciMeca[0].bazaId, igra);
     for (const k of ['nedeljni','mesecni','svaVremena']) {
-        assert.deepEqual(rang.globalno[k].map(i => i.playerId), ['c','a','b']);
-        assert.deepEqual(rang.prijatelji[k].map(i => i.playerId), ['a','b']);
+        assert.deepEqual(rang.globalno[k].map(i => i.nadimak), ['c','a','b']);
+        assert.deepEqual(rang.globalno[k].map(i => i.playerId), [undefined,'a',undefined]);
+        assert.deepEqual(rang.prijatelji[k].map(i => i.nadimak), ['a','b']);
+        assert.deepEqual(rang.prijatelji[k].map(i => i.playerId), ['a',undefined]);
         assert.equal(rang.prijatelji[k][0][k+'Poeni'], igra === 'kviz' ? 74 : 149);
     }
 }

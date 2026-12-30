@@ -70,6 +70,11 @@ assert.equal(pregled.dukati,70);
 assert.ok(!('googleUid' in pregled) && !('prijatelji' in pregled));
 assert.ok(!(await profil('pregled',{playerId:'G'})).uspeh);
 assert.equal((await profil('vidljivost',{sakrij:true})).podaci.sakrivenNaMrezi,true);
+for (const sakrij of [undefined, null, 1, 0, 'false', 'true', {}]) {
+    assert.ok(!(await profil('vidljivost',{sakrij})).uspeh);
+    assert.equal((await profil('pregled')).podaci.sakrivenNaMrezi,true);
+}
+assert.equal((await profil('vidljivost',{sakrij:false})).podaci.sakrivenNaMrezi,false);
 assert.ok(!(await veza('A')('pocni',{kljuc:key})).uspeh);
 assert.ok(!(await veza('A')('pocni',{idToken:'wrong'})).uspeh);
 assert.ok(!(await veza()('pocni',{kljuc:key})).uspeh);

@@ -24,6 +24,9 @@ for(const n of [0,1,20,50,100,200,500,1000,5000]){
     prethodni=n;
     const pun=citaj();
     assert.equal(pun.igraci.length,n);
+    assert.ok(!('playerId' in pun));
+    assert.equal(new Set(pun.igraci.map(p=>p.oznaka)).size,n);
+    for (const p of pun.igraci) assert.deepEqual(Object.keys(p).sort(),['avatar','ime','oznaka']);
     socket.traziOnlineIgrace();
     assert.deepEqual(stari,pun.igraci);
     online.sakriven.ime='Test'+n;
@@ -41,7 +44,7 @@ for(const promena of [{ime:'Izmena'},{avatar:'luna'},{sakrivenNaMrezi:true}]){
 assert.equal(r.igraci.length,4999);
 sobe.proba={status:'cekanje',igraci:[online[2]]};
 r=citaj(r.verzija);
-assert.ok(r.igraci.find(p=>p.playerId==='p2').zauzet);
+assert.ok(r.nepromenjeno && !('igraci' in r));
 assert.equal(citaj(r.verzija,'drugi').uspeh,false);
 assert.equal(citaj().igraci.length,4999);
 console.log('OK 16/70 server');

@@ -8,19 +8,33 @@ android/.gradle/
 android/.idea/
 android/app/build/
 
-# Ignoriši konfiguracije koje se automatski prave
-package-lock.json
-
-# Ignoriši fajl sa tajnim lozinkama (OBAVEZNO!)
+# package-lock.json je deo projekta i obavezan za npm ci.
+/arhiva/**/package-lock.json
 .env
-
+.env.*
+!.env.example
+.envrc
+.npmrc
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jwk
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+*client_secret*.json
+application_default_credentials.json
+credentials.json
+secrets/
 
 # Android signing material and local test output
 /Zemljopis
-*.jks
-*.keystore
-*.p12
-*.pfx
 *.aab
 keystore.properties
 signing.properties

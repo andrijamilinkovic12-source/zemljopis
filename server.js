@@ -1,4 +1,8 @@
 // server.js - Backend za Zemljopis Multiplayer sa MongoDB Integracijom
+const { zapisnik, radServera } = require('./rad-servera');
+// Lokalni izlaz ovog modula. Ne menjamo globalni console niti biblioteke.
+const console = zapisnik(globalThis.console);
+const rad = radServera(console);
 const { pravila, pokretanje } = require('./rezimi');
 if (process.env.ZEMLJOPIS_TEST_MODE !== 'true' && !process.env.ZEMLJOPIS_INTEGRACIJA) {
     require('dotenv').config({ quiet: true });
@@ -29,10 +33,7 @@ const DOZVOLJENI_SOCKET_ORIGINI = new Set([
     ...(rezim.produkcija ? ["https://zemljopis.onrender.com"] : []),
     ...(rezim.razvoj ? ['http://localhost:3000','http://127.0.0.1:3000','https://localhost',
         'capacitor://localhost','ionic://localhost'] : []),
-    ...String(process.env.SOCKET_CORS_ORIGINS || process.env.CORS_ORIGINS || "")
-        .split(",")
-        .map(origin => origin.trim().replace(/\/$/, ""))
-        .filter(Boolean)
+    ...rezim.porekla
 ]);
 
 function socketOriginJeDozvoljen(origin) {
@@ -51,7 +52,7 @@ const io = new Server(server, {
         methods: ["GET", "POST"],
         credentials: false
     },
-    allowRequest: (req, callback) => callback(null, socketOriginJeDozvoljen(req.headers.origin))
+    allowRequest: (req, callback) => callback(null, !rad.gasenje && socketOriginJeDozvoljen(req.headers.origin))
 });
 
 app.disable('x-powered-by');
@@ -88,8 +89,12 @@ let googleJwksCache = {
 };
 
 const kesJavnihResursa = require('./kes-resursa').javniKes(WEB_ROOT);
+app.locals.rad = rad;
+app.get('/healthz', (_req, res) => {
+    res.set('Cache-Control','no-store').status(204).end();
+});
 app.get('/readyz', (_req, res) => {
-    res.set('Cache-Control','no-store').status(mongoose.connection.readyState === 1 ? 204 : 503).end();
+    res.set('Cache-Control','no-store').status(!_req.app?.locals?.rad?.gasenje && mongoose.connection.readyState === 1 ? 204 : 503).end();
 });
 app.use(express.static(WEB_ROOT, {
     index: 'index.html', redirect: false, dotfiles: 'ignore',
@@ -129,6 +134,7 @@ if (!rezim.izolovan && !MONGO_URI) {
 
 // Samo prvi neuspeh povezivanja ponavljamo sami. Kasniju obnovu vodi drajver.
 async function poveziBazu(pokusaj = 0) {
+    if (app.locals?.rad?.gasenje) return;
     try {
         await mongoose.connect(MONGO_URI);
     } catch {
@@ -388,14 +394,14 @@ async function obrisiIstekleChatPrijave(sada = Date.now()) {
             prijavljenoAt: { $lt: new Date(sada - CHAT_PRIJAVA_ZADRZAVANJE_MS) }
         });
     } catch (error) {
-        console.error('Greška pri brisanju isteklih prijava četa:', error);
+        console.error('Greška pri brisanju isteklih prijava četa');
     } finally {
         ciscenjePrijavaUToku = false;
     }
 }
 
 const ciscenjeChatPrijava = setInterval(() => {
-    void obrisiIstekleChatPrijave();
+    void rad.prati(obrisiIstekleChatPrijave());
 }, 6 * 60 * 60 * 1000);
 ciscenjeChatPrijava.unref();
 
@@ -3567,8 +3573,8 @@ function zakljuciKvizMec(soba, razlog = 'zavrseno', forsiraniPobednici = null) {
     soba.kvartalKraja = oznakaKvartala();
     evidentirajKraj(soba, razlog);
     const trening = jeKvizTrening(soba);
-    if (!trening && !soba.rezervacija) upisiKvizTopListu(soba, razlog).catch(error => {
-        console.error('Greška pri upisu kviz top liste', soba.partijaId, error);
+    if (!trening && !soba.rezervacija) rad.prati(upisiKvizTopListu(soba, razlog)).catch(error => {
+        console.error('Greška pri upisu kviz top liste');
     });
 
     io.to(soba.id).emit('kviz:krajMeca', {
@@ -3582,10 +3588,10 @@ function zakljuciKvizMec(soba, razlog = 'zavrseno', forsiraniPobednici = null) {
 
     // Trening ne pokreće ni upis koraka ni dodelu trofeja Puta.
     if (!trening) {
-        for (const igrac of soba.ucesniciMeca) void potvrdiPutZaKviz(soba, igrac);
+        for (const igrac of soba.ucesniciMeca) void rad.prati(potvrdiPutZaKviz(soba, igrac));
     }
-    if (!trening && !soba.rezervacija) upisiOdigranOnlineMec(soba, pobednikPlayerIds).catch(error => {
-        console.error(`Greška pri upisu kviz meča ${soba.partijaId}:`, error);
+    if (!trening && !soba.rezervacija) rad.prati(upisiOdigranOnlineMec(soba, pobednikPlayerIds)).catch(error => {
+        console.error('Greška pri upisu kviz meča');
     });
 
     soba.timeoutBrisanje = setTimeout(() => {
@@ -5690,10 +5696,10 @@ function prijaviOnlineIgraca(socket, igrac) {
     povratak.vrati(socket);
     if (igrac.povratMeca) socket.emit('povratMeca', { id: igrac.povratMeca, playerId: igrac.playerId });
     osveziPrijateljeZaSocket(socket.id).catch(error => {
-        console.error("Greška pri početnom učitavanju prijatelja:", error);
+        console.error('Greška pri početnom učitavanju prijatelja');
     });
     osveziKvartalnePodatkeZaSocket(socket.id).catch(error => {
-        console.error("Greška pri početnom učitavanju kvartalnih podataka:", error);
+        console.error('Greška pri početnom učitavanju kvartalnih podataka');
     });
 }
 
@@ -5839,7 +5845,7 @@ async function ucitajChatIgracaIliOdgovori(socket, callback) {
         if (igrac && profil === onlineIgraci[socket.id] && profil?.playerId === igrac.playerId) return igrac;
         callback({ uspeh: false, kod: "PROFIL_NIJE_PRIJAVLJEN", poruka: "Prvo sačekaj prijavu svog profila." });
     } catch (error) {
-        console.error("Greška pri proveri chat profila:", error);
+        console.error('Greška pri proveri chat profila');
         callback({ uspeh: false, kod: "GRESKA_SERVERA", poruka: "Globalni čet trenutno nije dostupan." });
     }
     return null;
@@ -6909,11 +6915,11 @@ function zavrsiRunduUSobi(soba, razlog = "svi_odgovorili") {
         soba.ciklusBonusa = oznakaKvartala(soba.krajBonusa);
         soba.pobednikPlayerIds = odrediPobednikeMeca(soba);
         evidentirajKraj(soba);
-        if (!soba.rezervacija) upisiOdigranOnlineMec(soba, soba.pobednikPlayerIds).catch(error => {
-            console.error(`Greška pri upisu završenog online meča ${soba.partijaId}:`, error);
+        if (!soba.rezervacija) rad.prati(upisiOdigranOnlineMec(soba, soba.pobednikPlayerIds)).catch(error => {
+            console.error('Greška pri upisu završenog online meča');
         });
-        if (!soba.rezervacija) upisiTopListuZavrseneSobe(soba).catch(error => {
-            console.error(`Greška pri upisu poena završenog meča ${soba.partijaId}:`, error);
+        if (!soba.rezervacija) rad.prati(upisiTopListuZavrseneSobe(soba)).catch(error => {
+            console.error('Greška pri upisu poena završenog meča');
         });
         io.to(soba.id).emit('sviOdgovoriPrikupjeni', soba.odgovoriOveRunde, {
             serverVreme: Date.now(),
@@ -6947,7 +6953,7 @@ function zavrsiRunduUSobi(soba, razlog = "svi_odgovorili") {
                 return;
             }
 
-            console.log(`⏭️ Serverski raspored pokreće sledeću rundu u sobi ${soba.id}.`);
+
             zapocniRunduUSobi(soba, io, soba.sledecaRundaPocinjeAt);
         }, Math.max(
             0,
@@ -6955,7 +6961,7 @@ function zavrsiRunduUSobi(soba, razlog = "svi_odgovorili") {
         ));
     }
 
-    console.log(`Runda ${soba.trenutnaRunda} u sobi ${soba.id} zaključena (${razlog}).`);
+
 }
 
 async function zapocniRunduUSobi(soba, io, planiraniPocetakAt = null) {
@@ -6963,7 +6969,7 @@ async function zapocniRunduUSobi(soba, io, planiraniPocetakAt = null) {
     clearTimeout(soba.timeoutCekanjaSledeceRunde);
     soba.timeoutCekanjaSledeceRunde = null;
     if (soba.trenutnaRunda !== 0) return objaviRundu(soba, io, planiraniPocetakAt);
-    if (soba.status !== 'cekanje' || soba.igraci.length < 2 || soba.naplataTokenaUToku ||
+    if (rad.gasenje || soba.status !== 'cekanje' || soba.igraci.length < 2 || soba.naplataTokenaUToku ||
         soba.igraci.length !== soba.maxIgraca || soba.pozivi?.size) return;
     soba.cekaDopunu = null;
     soba.naplataTokenaUToku = true;
@@ -6973,14 +6979,14 @@ async function zapocniRunduUSobi(soba, io, planiraniPocetakAt = null) {
             && onlineIgraci[p.id]?.playerId === p.playerId && io.sockets.sockets.has(p.id));
     if (soba.pozivi) cekaonice.osvezi(soba, 'Pripremamo meč…');
     try {
-        const naplata = await naplate.grupa(par, () => istiSastav() && (!soba.rokDopune || Date.now() < soba.rokDopune),
+        const naplata = await naplate.grupa(par, () => !rad.gasenje && istiSastav() && (!soba.rokDopune || Date.now() < soba.rokDopune),
             () => {
                 pripremiIdentitetOnlineMeca(soba);
                 objaviRundu(soba, io, planiraniPocetakAt);
                 cekaonice.pocela(soba);
                 return soba;
             });
-        if (!naplata.uspeh && istiSastav()) {
+        if (!rad.gasenje && !naplata.uspeh && istiSastav()) {
             soba.cekaDopunu = { id: naplata.bezTokena.id, igraci: par };
             if (!soba.javna) {
                 soba.rokDopune ??= Date.now() + 30000;
@@ -7055,11 +7061,11 @@ function objaviRundu(soba, io, planiraniPocetakAt) {
         io.to(soba.id).emit('sledecaRundaPocinje', podaciRunde);
     }
 
-    console.log(`Runda ${soba.trenutnaRunda} u sobi ${soba.id} zakazana za ${new Date(soba.pocetakRundeAt).toISOString()}. Slovo: ${zadatoSlovo}`);
+
 
     if (soba.timeoutRunde) clearTimeout(soba.timeoutRunde);
     soba.timeoutRunde = setTimeout(() => {
-        console.log(`⏳ Istekao autoritativni tajmer za sobu ${soba.id}. Zaključujem rundu.`);
+
         zavrsiRunduUSobi(soba, "istek_vremena");
     }, Math.max(0, soba.krajRundeAt - Date.now() + MREZNA_REZERVA_NAKON_RUNDE_MS));
 }
@@ -7068,7 +7074,7 @@ function proveriIPokreniSledecuRundu(soba) {
     if (soba.igraci.length === 0) return;
     const sviSpremni = soba.igraci.every(i => i.spremniZaSledecuRundu);
     if (sviSpremni && soba.status === 'u_igri' && soba.rundaZakljucena) {
-        console.log(`✅ Svi igrači u sobi ${soba.id} spremni su za već zakazani zajednički start.`);
+        console.log('Svi igrači spremni za zakazani početak.');
     }
 }
 
@@ -7180,7 +7186,7 @@ function dozvoliSlanje(id) {
 const cekaonice = require('./sobe')({
     slanja, dozvoliSlanje,
     io, sobe, online: onlineIgraci, igrac: igracZaSobu, prijatelji: obostraniPrijatelji,
-    pokreni: s => zapocniRunduUSobi(s, io),
+    pokreni: s => rad.prati(zapocniRunduUSobi(s, io)),
     zauzet: zauzetZaSobu
 });
 const kvizPozivi = require('./kviz-pozivi')({
@@ -7189,7 +7195,7 @@ const kvizPozivi = require('./kviz-pozivi')({
     zauzet: p => cekaonice.zauzima(p.playerId) || kvizRedCekanja.some(id => onlineIgraci[id]?.playerId === p.playerId) ||
         [kvizSobe, sobe].some(grupa => Object.values(grupa).some(s =>
             s.status !== 'zavrsena' && s.igraci.some(i => i.playerId === p.playerId))),
-    naplatiGrupu: naplate.grupa, pokreni: par => pokreniKvizPar(par, true)
+    naplatiGrupu: (par, proveri, start) => rad.prati(naplate.grupa(par, () => !rad.gasenje && proveri(), start)), pokreni: par => pokreniKvizPar(par, true)
 });
 
 const ZastitaBrisanja = mongoose.model('ZastitaBrisanja',new mongoose.Schema({
@@ -7265,12 +7271,13 @@ function najaviPromenuProfila() {
 }
 
 io.on('connection', (socket) => {
+    if (!rezim.izolovan) rad.povezi(socket);
     socket.data.zatvoriProfil=()=>zavrsiSesiju();
     usloviIgre.povezi(socket,Igrac,onlineIgraci);
     if(usloviIgre.verzija) socket.emit('verzijaUslova',usloviIgre.verzija);
     privatnost.povezi(socket);
     kvizPozivi.povezi(socket);
-    console.log(`🟢 Novi igrač se povezao: ${socket.id}`);
+
 
     // ID token se potvrđuje i potpisom i jednokratnim nonce-om vezanim za ovu sesiju.
     // Tako ukradeni ili snimljeni token ne može da se ponovo upotrebi za prijavu.
@@ -7347,7 +7354,7 @@ io.on('connection', (socket) => {
         let naplata;
         try {
             // Isti zahtev mora važiti i unutar transakcije i u trenutku početka.
-            naplata = await naplate.grupa(igraci, () => par.every(vazi),
+            naplata = await naplate.grupa(igraci, () => !rad.gasenje && par.every(vazi),
                 () => pokreniKvizPar(igraci, false, par));
         } catch {
             naplata = { uspeh: false };
@@ -7427,7 +7434,7 @@ io.on('connection', (socket) => {
             if (!stanje) return callback({ uspeh: false, kod: 'DNEVNI_PONOVI' });
             callback({ uspeh: true, ...napraviDnevniOdgovor(stanje) });
         } catch (error) {
-            console.error("Greška pri čitanju dnevnog izazova:", error);
+            console.error('Greška pri čitanju dnevnog izazova');
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
         }
     });
@@ -7518,7 +7525,7 @@ io.on('connection', (socket) => {
                 ? { duplikat: true, dukati: profil.dukati, revizija: profil.cloudRevizija, kvartal: stanjePuta(profil) }
                 : { nastavak: !upis }) });
         } catch (error) {
-            console.error("Greška pri pokretanju dnevnog izazova:", error);
+            console.error('Greška pri pokretanju dnevnog izazova');
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
         }
     });
@@ -7567,7 +7574,7 @@ io.on('connection', (socket) => {
             }
             callback({ uspeh: false, kod: 'DNEVNI_POTVRDA_NEVAZECA' });
         } catch (error) {
-            console.error('Greška pri potvrdi dnevne runde:', error);
+            console.error('Greška pri potvrdi dnevne runde');
             callback({ uspeh: false, kod: 'GRESKA_SERVERA' });
         }
     });
@@ -7721,7 +7728,7 @@ io.on('connection', (socket) => {
             });
             callback({ uspeh: true, ...odgovor });
         } catch (error) {
-            console.error("Greška pri završetku dnevnog izazova:", error);
+            console.error('Greška pri završetku dnevnog izazova');
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
         }
     }
@@ -7781,7 +7788,7 @@ io.on('connection', (socket) => {
             }
             return odbij('DNEVNI_X2_NIJE_UPISAN');
         } catch (error) {
-            console.error("Greška pri x2 dnevnoj nagradi:", error);
+            console.error('Greška pri x2 dnevnoj nagradi');
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
         }
     });
@@ -7890,7 +7897,7 @@ io.on('connection', (socket) => {
             callback({ uspeh: true, playerId: sacuvan.playerId,
                 sinhronizacija: podaciSinhronizacijeZaKlijenta(sacuvan) });
         } catch (error) {
-            console.error("Greška pri sinhronizaciji napretka:", error);
+            console.error('Greška pri sinhronizaciji napretka');
             callback({
                 uspeh: false,
                 kod: error && error.kod ? error.kod : "GRESKA_SERVERA",
@@ -8157,7 +8164,7 @@ io.on('connection', (socket) => {
                 osnovica: zapis.osnovica, mnozilac: zapis.mnozilac, samoUkupno: !!zapis.samoUkupno, statistika: upis.statistika
             });
         } catch (error) {
-            console.error('Greška pri upisu bonusa meča:', error);
+            console.error('Greška pri upisu bonusa meča');
             callback({ uspeh: false });
         }
     });
@@ -8210,7 +8217,7 @@ io.on('connection', (socket) => {
             socket.emit('osveziMojeKvartalnePodatke', statistika);
             callback({ uspeh: true, duplikat, statistika });
         } catch (error) {
-            console.error("Greška pri upisu kvartalnih pojmova:", error);
+            console.error('Greška pri upisu kvartalnih pojmova');
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
         }
     });
@@ -8238,7 +8245,7 @@ io.on('connection', (socket) => {
             }
             callback({ uspeh: true });
         } catch (error) {
-            console.error("Greška pri kompatibilnom upisu pobede:", error);
+            console.error('Greška pri kompatibilnom upisu pobede');
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
         }
     });
@@ -8264,7 +8271,7 @@ io.on('connection', (socket) => {
             const rezultat = await ucitajTopListu(profil.bazaId, igra);
             odgovori(onlineIgraci[socket.id] === profil ? rezultat : { greska: true });
         } catch (err) {
-            console.error("Greška pri povlačenju top liste:", err);
+            console.error('Greška pri povlačenju top liste');
             odgovori({ greska: true });
         }
     });
@@ -8278,7 +8285,7 @@ io.on('connection', (socket) => {
             const lista = await prijateljiNaPutu(profil.bazaId, id);
             callback(onlineIgraci[socket.id] === profil ? lista : []);
         } catch (error) {
-            console.error('Greška pri učitavanju prijatelja na putu', error);
+            console.error('Greška pri učitavanju prijatelja na putu');
             callback([]);
         }
     });
@@ -8331,7 +8338,7 @@ io.on('connection', (socket) => {
             await osveziKvartalnePodatkeZaSocket(socket.id);
             callback({ uspeh: true, ciklus: podaci.ciklus });
         } catch (error) {
-            console.error("Greška pri učitavanju kvartalnih lista:", error);
+            console.error('Greška pri učitavanju kvartalnih lista');
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
         }
     });
@@ -8439,7 +8446,7 @@ io.on('connection', (socket) => {
                 statusRanga: !rang ? 'van_ranga' : !vazi ? (n === 0 ? 'bez_poena' : 'nevazeci')
                     : !potvrdjen ? 'cekanje' : nov ? 'upisano' : 'vec_obradjeno' });
         } catch (error) {
-            console.error("Greška pri upisu ishoda online meča:", error);
+            console.error('Greška pri upisu ishoda online meča');
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
         }
     });
@@ -8519,7 +8526,7 @@ io.on('connection', (socket) => {
             let soba = sobe[kodSobe];
             if (soba.status === 'cekanje') continue;
             const index = soba.igraci.findIndex(i => i.id === socket.id);
-            
+
             if (index !== -1) {
                 const igracKojiIzlazi = soba.igraci[index];
                 if (soba.status === "u_igri") povratak.ukloni(igracKojiIzlazi);
@@ -8567,8 +8574,8 @@ io.on('connection', (socket) => {
                             razlogTekst: opisRazloga.tekst
                         });
                         evidentirajKraj(soba);
-                        if (!soba.rezervacija) upisiOdigranOnlineMec(soba, soba.pobednikPlayerIds).catch(error => {
-                            console.error(`Greška pri upisu automatske pobede ${soba.partijaId}:`, error);
+                        if (!soba.rezervacija) rad.prati(upisiOdigranOnlineMec(soba, soba.pobednikPlayerIds)).catch(error => {
+                            console.error('Greška pri upisu automatske pobede');
                         });
                         io.to(kodSobe).emit('pobedaZbogNapustanja', {
                             kodSobe,
@@ -8588,7 +8595,7 @@ io.on('connection', (socket) => {
                     soba.status = 'zavrsena';
                     soba.pobednikPlayerIds = [];
                     evidentirajKraj(soba,'bez_pobednika');
-                    if (!soba.rezervacija) void upisiOdigranOnlineMec(soba,[]).catch(() => {});
+                    if (!soba.rezervacija) void rad.prati(upisiOdigranOnlineMec(soba,[])).catch(() => {});
                     ocistiTajmereSobe(soba);
                     delete sobe[kodSobe]; 
                 } else {
@@ -8635,7 +8642,7 @@ io.on('connection', (socket) => {
             posaljiChatStatusIgracu(svez);
             callback({ uspeh: true, status });
         } catch (error) {
-            console.error("Greška pri prihvatanju pravila četa:", error);
+            console.error('Greška pri prihvatanju pravila četa');
             callback({ uspeh: false, kod: "GRESKA_SERVERA", poruka: "Pravila trenutno nije moguće sačuvati." });
         }
     });
@@ -8730,7 +8737,7 @@ io.on('connection', (socket) => {
                     const izmenjen = await Igrac.findOneAndUpdate({
                         _id: cilj._id, chatBanovanAt: null, chatUmutkanDo: cilj.chatUmutkanDo || null,
                         chatPrijaveOd: cilj.chatPrijaveOd || null
-                    }, { $set: { chatUmutkanDo: doKada, chatPrijaveOd: doKada } }, { new: true });
+                    }, { $set: { chatUmutkanDo: doKada, chatPrijaveOd: doKada } }, { returnDocument: 'after' });
                     if (izmenjen) {
                         automatskaMera = true;
                         posaljiChatStatusIgracu(izmenjen);
@@ -8742,7 +8749,7 @@ io.on('connection', (socket) => {
             if (error && error.code === 11000) {
                 return callback({ uspeh: false, kod: "CHAT_PRIJAVA_VEC_POSLATA", poruka: "Prijava za ovu poruku već je poslata." });
             }
-            console.error("Greška pri prijavi chat poruke:", error);
+            console.error('Greška pri prijavi chat poruke');
             callback({ uspeh: false, kod: "GRESKA_SERVERA", poruka: "Prijavu trenutno nije moguće poslati." });
         }
     });
@@ -8816,7 +8823,7 @@ io.on('connection', (socket) => {
                     chatUmutkanDo: doKada, chatPrijaveOd: doKada || sada,
                     chatBanovanAt: akcija === 'ban' ? sada : null,
                     chatBanovanRazlog: akcija === 'ban' ? razlog : ''
-                } }, { new: true });
+                } }, { returnDocument: 'after' });
                 if (!izmenjen) {
                     zapis.stanje = 'nije primenjeno';
                     await zapis.save();
@@ -8922,21 +8929,32 @@ function sacuvajNastavakVeze(dokaz, n) {
 
 const PORT = process.env.PORT || 3000;
 if (!rezim.izolovan) {
-    mongoose.connection.on('connected', oporaviEkonomiju);
-    mongoose.connection.on('connected', proveriPromenuKvartala);
+    const oporavi = () => rad.prati(oporaviEkonomiju());
+    const kvartal = () => rad.prati(proveriPromenuKvartala());
+    mongoose.connection.on('connected', oporavi);
+    mongoose.connection.on('connected', kvartal);
+    const tajmeri = [ciscenjeChatPrijava, setInterval(kvartal, 15000),
+        setInterval(ocistiOgranicenjaChata, 60000), setInterval(oporavi, 15000)];
+    for (const t of tajmeri) t.unref();
+    rad.signali({
+        proces: process, io, baza: mongoose,
+        upisi: () => [...upisiIshoda.values(), ...upisiPuta.values()],
+        zaustavi() {
+            for (const t of tajmeri) clearInterval(t);
+            mongoose.connection.off('connected', oporavi);
+            mongoose.connection.off('connected', kvartal);
+        }
+    });
     void poveziBazu();
-    void proveriPromenuKvartala();
-    setInterval(proveriPromenuKvartala, 15000).unref();
-    setInterval(ocistiOgranicenjaChata, 60000).unref();
-    void oporaviEkonomiju();
-    setInterval(oporaviEkonomiju, 15000).unref();
+    void kvartal();
+    void oporavi();
     server.listen(PORT, rezim.razvoj ? '127.0.0.1' : undefined, () => {
         if (process.env.ZEMLJOPIS_INTEGRACIJA) {
             const potvrdi = () => process.send?.({ spreman: true });
             if (mongoose.connection.readyState === 1) potvrdi();
             else mongoose.connection.once('connected', potvrdi);
         }
-        console.log(`🚀 Zemljopis Server uspešno pokrenut na portu ${PORT}`);
+        console.log('Server je pokrenut.');
     });
 }
 

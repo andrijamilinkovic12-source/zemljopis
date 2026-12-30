@@ -103,7 +103,7 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
                     if(!ja || ja.playerId!==d.playerId) odbij();
                     const filter={_id:ja.bazaId,playerId:ja.playerId,spojenUPlayerId:null};
                     const p=d.radnja==='pregled'? await Igrac.findOne(filter).lean():
-                        await Igrac.findOneAndUpdate(filter,{$set:{sakrivenNaMrezi:d.sakrij===true}},{new:true}).lean();
+                        await Igrac.findOneAndUpdate(filter,{$set:{sakrivenNaMrezi:d.sakrij===true}},{returnDocument:'after'}).lean();
                     if(!vazi() || !p) odbij();
                     if(d.radnja==='vidljivost') vidljivost(p);
                     return cb({uspeh:true,podaci:pregled(p)});

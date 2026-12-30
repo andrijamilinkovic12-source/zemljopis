@@ -33,6 +33,23 @@ function testBaza(id) {
     return 'mongodb://127.0.0.1:27017/zemljopis_test_' + id + '?directConnection=true';
 }
 
+function porekla(e, produkcija) {
+    const polje = e.SOCKET_CORS_ORIGINS ? 'SOCKET_CORS_ORIGINS' : 'CORS_ORIGINS';
+    const lista = String(e[polje] || '').split(',').map(s => s.trim()).filter(Boolean);
+    return [...new Set(lista.map(s => {
+        if (!/^(?:https?|capacitor|ionic):\/\/[^/?#@\\*\s%]+\/?$/i.test(s)) odbij(polje);
+        let u;
+        try { u = new URL(s); } catch { odbij(polje); }
+        if (produkcija && u.protocol === 'http:') odbij(polje);
+        if (!u.hostname || u.port === '0' || /:\/?$/.test(s)) odbij(polje);
+        if (u.protocol === 'capacitor:' || u.protocol === 'ionic:') {
+            if (u.hostname !== 'localhost' || u.port) odbij(polje);
+            return u.protocol + '//localhost';
+        }
+        return u.origin;
+    }))];
+}
+
 function pokretanje(e, glavni) {
     const r = pravila(e);
     if (e.NODE_ENV && !['production','development','test'].includes(e.NODE_ENV)) odbij('NODE_ENV');
@@ -43,6 +60,11 @@ function pokretanje(e, glavni) {
     if (e.NODE_ENV === 'test' && !r.izolovan) odbij('ZEMLJOPIS_TEST_MODE');
     const produkcija = !r.razvoj && !r.izolovan;
     if (produkcija) {
+        if (e.PORT !== undefined && (!/^[1-9]\d{0,4}$/.test(e.PORT) || +e.PORT > 65535)) odbij('PORT');
+        if (e.MONGO_URI !== undefined && !/^mongodb(?:\+srv)?:\/\/[^/?#\s]+(?:[/?][^\s#]*)?$/i.test(e.MONGO_URI))
+            odbij('MONGO_URI');
+        if (e.ZEMLJOPIS_DNEVNIK_PUTA && !path.isAbsolute(e.ZEMLJOPIS_DNEVNIK_PUTA)) odbij('ZEMLJOPIS_DNEVNIK_PUTA');
+        if (e.KVARTALNI_LIGA_KLJUC && !e.KVARTALNI_LIGA_KLJUC.trim()) odbij('KVARTALNI_LIGA_KLJUC');
         for (const k of zastavice) if (e[k] === 'true') odbij(k);
         for (const k of testPodaci) if (e[k] && !(k === 'ZEMLJOPIS_LOKALNA_INTEGRACIJA' && e[k] === 'false')) odbij(k);
         if (/\/zemljopis_(dev|test)(?:_|[?]|$)/i.test(e.MONGO_URI || '')) odbij('MONGO_URI');
@@ -67,6 +89,6 @@ function pokretanje(e, glavni) {
     } else {
         dnevnik = e.ZEMLJOPIS_DNEVNIK_PUTA || path.join(os.homedir(),'.zemljopis','put');
     }
-    return Object.freeze({...r, produkcija, dnevnik});
+    return Object.freeze({...r, produkcija, dnevnik, porekla:Object.freeze(porekla(e, produkcija))});
 }
 module.exports = { pravila, pokretanje, testBaza, zastavice, testPodaci };

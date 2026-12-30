@@ -8,6 +8,13 @@ function zastiti(req, res, next) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+    res.setHeader('X-DNS-Prefetch-Control', 'off');
+    // Render završava TLS. Kratak probni period samo za naš javni host.
+    if (req.hostname === 'zemljopis.onrender.com' &&
+        (req.secure || req.headers?.['x-forwarded-proto'] === 'https')) {
+        res.setHeader('Strict-Transport-Security', 'max-age=300');
+    }
     next();
 }
 

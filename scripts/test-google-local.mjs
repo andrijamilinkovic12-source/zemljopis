@@ -106,6 +106,41 @@ assert.equal(posle.potvrdjenaOdluka,true);
 assert.equal(posle.profil.playerId,a.profil.playerId);
 assert.equal(podaci.length,1);
 
+// Provera stvarnih Socket.IO rukovalaca i odjave, bez pokretanja baze.
+{
+    const S=mongoose.model('GoogleSesija');
+    const original=I.findOne;
+    I.findOne=q=>!q._id && q.playerId===p.playerId ? p : original(q);
+    const sift=(await import('sift')).default;
+    let red;
+    S.replaceOne=async(q,d)=>{red=structuredClone(d);};
+    S.findOne=q=>({lean:async()=>red && sift(q)(red) ? structuredClone(red) : null});
+    S.updateOne=async(q,u)=>{
+        if(!red || !sift(q)(red))return {matchedCount:0};
+        Object.assign(red,u.$set);
+        for(const k in u.$unset)delete red[k];
+        red.revizija+=u.$inc.revizija;
+        return {matchedCount:1};
+    };
+    S.deleteOne=async q=>{if(red && sift(q)(red))red=null;};
+    const d={installation:'z'.repeat(43),playerId:p.playerId};
+    assert.equal((await veza().zahtev('zapamtiGoogleSesiju',d)).uspeh,false);
+    const izdata=await zahtev('zapamtiGoogleSesiju',d);
+    assert.ok(izdata.uspeh && red);
+    s.emit('disconnect');
+    const nov=veza();
+    const obnovi=await nov.zahtev('pripremiGoogleSesiju',{...d,token:izdata.token});
+    assert.ok(obnovi.uspeh && !onlineIgraci[nov.s.id]);
+    const potvrda=await nov.zahtev('potvrdiGoogleSesiju',{...d,token:obnovi.token});
+    assert.equal(potvrda.profil.playerId,p.playerId);
+    assert.equal(onlineIgraci[nov.s.id].playerId,p.playerId);
+    assert.equal((await nov.zahtev('zapamtiGoogleSesiju',d)).uspeh,false);
+    assert.equal((await nov.zahtev('odjaviProfil')).uspeh,true);
+    assert.equal(red,null);
+    assert.equal((await veza().zahtev('pripremiGoogleSesiju',{...d,token:obnovi.token})).uspeh,false);
+    I.findOne=original;
+}
+
 // Bez OAuth nema Google prijave, ali gost i dalje može da se prijavi.
 process.env.GOOGLE_AUTH_DEV_MODE='false';
 const bezOAuth=veza();

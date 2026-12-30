@@ -270,6 +270,8 @@ const IgracSchema = new mongoose.Schema({
 
 IgracSchema.index({'zahteviPrijateljstva.playerId':1, 'zahteviPrijateljstva.poslatoAt':1});
 const Igrac = mongoose.model('Igrac', IgracSchema);
+const GoogleSesije = require('./google-sesije');
+const sesije = GoogleSesije.servis(GoogleSesije.model(mongoose), Igrac);
 const Veze = require('./prijateljstva');
 const odnosi = Veze.napravi({ Igrac, transakcija: fn => mongoose.connection.transaction(fn) });
 
@@ -7249,6 +7251,7 @@ const ZastitaBrisanja = mongoose.model('ZastitaBrisanja',new mongoose.Schema({
 }));
 const nedavnoObrisani = new Set();
 const privatnost = require('./privatnost').servis({
+    opozoviSesije:sesije.ukloni,
     Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Zastita:ZastitaBrisanja,
     Rezervacija:()=>mongoose.model('RezervacijaTokena'),
     transakcija:fn=>mongoose.connection.transaction(fn),online:onlineIgraci,
@@ -7849,11 +7852,18 @@ io.on('connection', (socket) => {
             && (!aktivan || String(aktivan.bazaId) === String(igrac._id));
     }
 
+    sesije.povezi(socket,onlineIgraci,dozvoljenaPrijava,igrac=>{
+        prijaviOnlineIgraca(socket,igrac);
+        return {uspeh:true,profil:podaciProfilaZaKlijenta(igrac)};
+    });
+
     socket.on('obnoviVezu', async (paket, potvrdi = () => {}) => {
         const dokaz = typeof paket === 'string' ? paket : paket?.dokaz;
         const n = nastavciVeze.get(dokaz);
         if (!n || n.istice <= Date.now()) return potvrdi({ istek: true });
         try {
+            const sesija=n.socket?.data.trajnaSesija || n.sesija;
+            if (sesija && !await sesije.postoji(sesija)) return potvrdi({istek:true});
             const igrac = await Igrac.findById(n.bazaId);
             if (!igrac || igrac.playerId !== n.id || igrac.spojenUPlayerId || n.google !== Boolean(igrac.googleUid) ||
                 !dozvoljenaPrijava(igrac) || nastavciVeze.get(dokaz) !== n)
@@ -7861,6 +7871,7 @@ io.on('connection', (socket) => {
             if (n.socket !== socket) n.socket?.prekiniVezu?.();
             clearTimeout(n.tajmer);
             nastavciVeze.delete(dokaz);
+            if (sesija) socket.data.trajnaSesija=sesija;
             socket.odustaoOffline = typeof paket?.odustaoOffline === 'string' ? paket.odustaoOffline : null;
             prijaviOnlineIgraca(socket, igrac);
             potvrdi({ uspeh: true });
@@ -8134,6 +8145,7 @@ io.on('connection', (socket) => {
             const cilj = await Igrac.findById(ulaz.id);
             if (socket.disconnected || socket.odjavljen || onlineIgraci[socket.id] || ulaz.istice <= Date.now() || !cilj || cilj.googleUid !== ulaz.uid || !dozvoljenaPrijava(cilj)) throw new Error('Profil promenjen');
             prijaviOnlineIgraca(socket, cilj);
+            sesije.potvrdiGoogle(socket,cilj);
             callback({ uspeh: true, profil: podaciProfilaZaKlijenta(cilj) });
         } catch {
             callback({ uspeh: false });
@@ -8167,6 +8179,7 @@ io.on('connection', (socket) => {
             if (!vazi() || igrac.spojenUPlayerId) return cb(istek);
             potrosiGoogleNonce(socket);
             prijaviOnlineIgraca(socket, igrac);
+            sesije.potvrdiGoogle(socket,igrac);
             cb({ uspeh:true, profil:podaciProfilaZaKlijenta(igrac) });
         } catch {
             cb({ uspeh:false, kod:'GRESKA_SERVERA', poruka:'Prijavi se ponovo preko Google naloga da proveriš registraciju.' });
@@ -8207,6 +8220,7 @@ io.on('connection', (socket) => {
                 return callback({ uspeh:false, kod:'GOOGLE_NONCE_NEISPRAVAN' });
             potrosiGoogleNonce(socket);
             prijaviOnlineIgraca(socket, igrac);
+            sesije.potvrdiGoogle(socket,igrac);
             const potvrdjenaOdluka = Boolean(podaci.odluka && igrac.poslednjaGoogleOdluka === podaci.odluka);
             callback({ uspeh:true, potvrdjenaOdluka, profil:podaciProfilaZaKlijenta(igrac) });
         } catch (error) {
@@ -8563,6 +8577,8 @@ io.on('connection', (socket) => {
         if (n?.socket === socket) {
             if (!prekid) nastavciVeze.delete(dokaz);
             else {
+                sesije.aktivnost(socket,true);
+                n.sesija=socket.data.trajnaSesija;
                 sacuvajNastavakVeze(dokaz, n);
             }
         }
@@ -8589,11 +8605,23 @@ io.on('connection', (socket) => {
     }
 
     socket.on('disconnect', () => zavrsiSesiju(true));
-    socket.on('odjaviProfil', (potvrdi = () => {}) => {
+    socket.on('odjaviProfil', async (potvrdi = () => {}) => {
+        const ref=socket.data.trajnaSesija;
         zavrsiSesiju();
-        if (typeof potvrdi === 'function') potvrdi({ uspeh: true });
+        let uspeh=true;
+        if (ref) {
+            try { await sesije.opozovi(ref); }
+            catch { uspeh=false; }
+        }
+        if (typeof potvrdi === 'function') potvrdi({ uspeh });
     });
     socket.use?.(([dogadjaj, ...args], dalje) => {
+        if (dogadjaj!=='odjaviProfil' && !socket.odjavljen && !sesije.aktivnost(socket)) {
+            zavrsiSesiju();
+            socket.emit('isteklaGoogleSesija');
+            if (typeof args.at(-1)==='function') args.at(-1)({uspeh:false,kod:'PONOVNA_PRIJAVA'});
+            return;
+        }
         if (['kviz:traziMec','kviz:trening','traziJavnuSobu','kreirajSobuIPozovi'].includes(dogadjaj)) {
             const id = onlineIgraci[socket.id]?.playerId;
             if (!id || slanja.has(id) || cekaonice.zauzima(id) || aktivanMec(id) || kvizPozivi.obicanDuel.has(id) || kvizPozivi.ima(id) || kvizRedCekanja.some(x => onlineIgraci[x]?.playerId === id) ||

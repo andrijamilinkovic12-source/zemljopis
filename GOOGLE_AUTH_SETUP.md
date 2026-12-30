@@ -27,6 +27,16 @@ Razvojni način zahteva izričito uključivanje i okruženje `development` sa lo
 Posle prekida tokom povezivanja ili spajanja, pri sledećoj Google prijavi klijent upoređuje poslednju lokalnu odluku sa poslednjom potvrdom na tom profilu. Ne ponavlja trajnu promenu automatski.
 
 
+## Obnova sesije na Androidu · 13/70
+
+Prvi deo je lokalna priprema. Stare instalacije i web zadržavaju ručnu Google prijavu. Posle ažuriranja potrebna je jedna potvrđena prijava na podržanoj instalaciji. Server ne može da napravi sesiju na osnovu nadimka, identifikatora profila ili ključa gosta.
+
+Pre aktiviranja u drugom delu proveriti nezavisnu rezervnu kopiju i oporavak. Model `GoogleSesija` u `google-sesije.js` namerno ima isključene `autoCreate` i `autoIndex`. Pripremiti kolekciju `google_sesije` i proveriti indeks za `playerId` i TTL indeks za `istice` sa `expireAfterSeconds: 0`. Postojeći profili ne zahtevaju prepisivanje. Pri vraćanju baze iz kopije isključiti stare sesije iz oporavka da se opozvani pristupi ne vrate.
+
+Obnova zahteva važeći dokaz za istu instalaciju i profil. Rok neaktivnosti je 30 dana, a krajnji rok 90 dana od prijave. Server proverava oba roka nezavisno od rada TTL indeksa. Novi dokaz se prvo upisuje na uređaj pa se njegova potvrda i zamena starog dokaza obavljaju jednom uslovnom izmenom baze. Ne beležiti sadržaj zahteva ili odgovora.
+
+Lokalna provera je `node -r ./scripts/izolacija-55.cjs scripts/provera-google-sesije-13.mjs`. Pre zaključenja fizički proveriti zatvaranje i otvaranje aplikacije, gubitak mreže, odjavu i izolaciju dva profila. Ako telefon nema podržan WebView ili skladište, ostaje ručna prijava.
+
 ## Lokalne provere i vraćanje
 
 U izolovanom procesu uz scripts/izolacija-55.cjs provereni su test-google-60.mjs, test-google-local.mjs sa podrazumevanim i simuliranim uslovima, test-spajanje-local.mjs, test-privatnost-local.mjs i test-platforma-59.cjs. GIS i odgovori su simulirani. test-cloud-sync.mjs zahteva zasebnu lokalnu integraciju i nije pokrenut. Nisu provereni stvarni Google odgovor, produkcija, Android kompilacija, potpis ili instalacija.

@@ -237,6 +237,10 @@ const Game = {
             const novaVeza=this.socket;
             novaVeza.on('verzijaUslova',v=>{novaVeza.verzijaUslova=v;});
             this.socket.on('dokazVeze', dokaz => { this.dokazVeze = dokaz; });
+            this.socket.on('isteklaGoogleSesija', () => {
+                if (PodesavanjaManager.postavke.profilTip === 'google')
+                    void PodesavanjaManager.zavrsiOdjavu(true);
+            });
             this.socket.on('disconnect', () => {
                 novaVeza.verzijaUslova=null;
                 if(typeof ZemljopisLegal!=='undefined') ZemljopisLegal.otkazi();
@@ -317,6 +321,8 @@ const Game = {
             });
             novaVeza.primeniPodatkeProfila = (podaci) => {
                 if (!podaci?.playerId || novaVeza !== this.socket) return;
+                if (this.obnovaGoogleZa && (podaci.playerId !== this.obnovaGoogleZa || !podaci.googlePovezan))
+                    throw Error('Pogrešan profil pri obnovi.');
                 const settings = PodesavanjaManager;
                 if (podaci.googlePovezan && settings.postavke.profilTip !== 'google' &&
                     settings.zapamtiGosta() === false) throw Error('Pristup gostu nije sačuvan.');
@@ -823,7 +829,7 @@ const Game = {
             const profil = PodesavanjaManager.postavke;
             if (profil.profilTip === 'google') {
                 this.profilPrijavljen = false;
-                void PodesavanjaManager.zavrsiOdjavu(true);
+                void GoogleAuthManager.obnoviSesiju(true);
             } else this.prijaviProfilKljuc(profil.profilKljuc);
         });
     },
@@ -975,9 +981,9 @@ const Game = {
         }
 
         if (PodesavanjaManager.postavke.profilTip === "google") {
-            // Google profil se nikada ne otvara samo na osnovu lokalnog ključa uređaja.
-            // Potvrda Google identiteta je obavezna posle instalacije, brisanja podataka i odjave.
-            this.profilPrijavljen = false;
+            // Lokalni profil sam po sebi ne daje pristup.
+            if (!this.profilPrijavljen && typeof GoogleAuthManager !== 'undefined')
+                void GoogleAuthManager.obnoviSesiju();
             return;
         }
 

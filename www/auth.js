@@ -465,6 +465,115 @@ const GoogleAuthManager = {
         Game.profilPrijavljen = true;
     },
 
+    skladisteSesije() {
+        const cap = globalThis.window?.Capacitor;
+        const plugin = cap?.Plugins?.GoogleAuth;
+        return cap?.getPlatform?.() === 'android' && plugin?.readSession &&
+            plugin.writeSession && plugin.clearSession ? plugin : null;
+    },
+
+    zahtevSesije(veza, ime, podaci) {
+        const id = veza.id;
+        return new Promise((resolve,reject) => {
+            if (!veza.connected || Game.socket !== veza) return reject(new Error());
+            veza.timeout(10000,true).emit(ime,podaci,(greska,odgovor) => {
+                if (greska || !veza.connected || veza !== Game.socket || id !== veza.id ||
+                    (!odgovor?.uspeh && odgovor?.kod !== 'PONOVNA_PRIJAVA')) return reject(new Error());
+                resolve(odgovor);
+            });
+        });
+    },
+
+    // Neuspešan upis ne poništava upravo potvrđenu interaktivnu prijavu.
+    async zapamtiSesiju(veza, profil, pokusaj) {
+        const plugin = this.skladisteSesije();
+        if (!plugin || !profil?.googlePovezan || profil.potrebniUslovi) return;
+        const id = veza.id;
+        const aktivan = () => pokusaj === this.aktivanPokusaj && !PodesavanjaManager.odjavaUToku &&
+            Game.socket === veza && veza.connected && veza.id === id &&
+            PodesavanjaManager.postavke.playerId === profil.playerId;
+        try {
+            const {installation,token} = await plugin.readSession();
+            if (!aktivan()) return;
+            const r = await this.zahtevSesije(veza,'zapamtiGoogleSesiju',{installation,playerId:profil.playerId});
+            if (!r.uspeh || !aktivan()) return;
+            await plugin.writeSession({token:r.token,previous:token});
+            this.faza(pokusaj,'sesija-sacuvana');
+        } catch {
+            this.faza(pokusaj,'sesija-nije-sacuvana');
+        }
+    },
+
+    async obnoviSesiju(poslePrekida = false) {
+        const pm = PodesavanjaManager, veza = Game.socket;
+        const playerId = pm.postavke.playerId, id = veza?.id;
+        if (!veza?.connected || pm.postavke.profilTip !== 'google' || !playerId ||
+            pm.proveraGosta || pm.odjavaUToku || this.povezivanjeUToku || Game.profilPrijavljen) return;
+        const plugin = this.skladisteSesije();
+        if (!plugin) {
+            if (poslePrekida) await pm.zavrsiOdjavu(true);
+            return;
+        }
+        const pokusaj = this.zapocniPokusaj();
+        const aktivan = () => pokusaj === this.aktivanPokusaj && !pm.odjavaUToku &&
+            Game.socket === veza && veza.connected && veza.id === id &&
+            pm.postavke.playerId === playerId && pm.postavke.profilTip === 'google';
+        let ishod = 'obnova-prekinuta';
+        Game.obnovaGoogleZa = playerId;
+        pm.postaviLoginDugmad(true);
+        pm.postaviSetupPoruku('Proveravamo prijavu…');
+        try {
+            const {installation,token} = await plugin.readSession();
+            if (!aktivan()) return;
+            if (!token || this.procitajOdluku()) {
+                ishod = 'potrebna-prijava';
+                if (poslePrekida) await pm.zavrsiOdjavu(true);
+                else pm.postaviSetupPoruku('Prijavi se preko Google naloga.');
+                return;
+            }
+            this.faza(pokusaj,'provera-sesije');
+            const priprema = await this.zahtevSesije(veza,'pripremiGoogleSesiju',{installation,token,playerId});
+            if (!aktivan()) return;
+            let odgovor = priprema;
+            if (priprema.uspeh) {
+                await plugin.writeSession({token:priprema.token,previous:token});
+                if (!aktivan()) return;
+                odgovor = await this.zahtevSesije(veza,'potvrdiGoogleSesiju',{
+                    installation,token:priprema.token,playerId
+                });
+                if (!aktivan()) return;
+            }
+            if (!odgovor.uspeh) {
+                ishod = 'sesija-nevazeca';
+                await plugin.clearSession({previous:priprema.token || token});
+                if (!aktivan()) return;
+                if (poslePrekida) await pm.zavrsiOdjavu(true);
+                else pm.postaviSetupPoruku('Prijavi se ponovo preko Google naloga.');
+                return;
+            }
+            if (odgovor.profil?.playerId !== playerId || !odgovor.profil.googlePovezan) throw new Error();
+            this.primeniProfil(odgovor);
+            ishod = 'sesija-obnovljena';
+            pm.postaviSetupPoruku('');
+            if (!Game.preuzmiOdlozenMec?.() && (!poslePrekida ||
+                document.getElementById('splash-screen')?.classList.contains('active')))
+                UIManager.prikaziEkran('main-menu');
+        } catch {
+            // Prekid mreže nije opoziv. Posle ponovnog povezivanja pokušaj sa sačuvanim dokazom.
+            if (aktivan()) {
+                if (poslePrekida) UIManager.prikaziEkran('splash-screen',true);
+                pm.postaviSetupPoruku('Obnova prijave nije potvrđena. Proveri vezu ili se prijavi ponovo.', 'error');
+            }
+        } finally {
+            if (Game.obnovaGoogleZa === playerId) Game.obnovaGoogleZa = null;
+            if (this.zavrsiPokusaj(pokusaj,ishod) && !pm.odjavaUToku && !pm.proveraGosta) {
+                pm.postaviLoginDugmad(false);
+                if (Game.socket === veza && veza.connected && veza.id !== id && !Game.dokazVeze)
+                    Game.prijaviSacuvanProfil();
+            }
+        }
+    },
+
     async odjaviNativniNalog() {
         const plugin = this.adapter || window.Capacitor?.Plugins?.GoogleAuth;
         this.adapter = this.googleZahtev = null;
@@ -555,6 +664,8 @@ const GoogleAuthManager = {
             const odgovor = await this.poveziUzIzbor(identitet, nova => veza = nova);
             if (Game.socket !== veza || !odgovor) return;
             this.primeniProfil(odgovor);
+            await this.zapamtiSesiju(veza,odgovor.profil,pokusaj);
+            if (Game.socket !== veza || this.aktivanPokusaj !== pokusaj) return;
             UIManager.prikaziEkran('main-menu');
         } catch (error) {
             if (Game.socket !== veza || error?.otkazano) return;
@@ -692,6 +803,8 @@ const GoogleAuthManager = {
             if (!odgovor.uspeh) throw new Error(this.poruka(odgovor.kod, odgovor.poruka));
             this.faza(pokusaj, 'potvrdjen-profil');
             this.primeniProfil(odgovor);
+            await this.zapamtiSesiju(veza,odgovor.profil,pokusaj);
+            if (Game.socket !== veza || this.aktivanPokusaj !== pokusaj) return;
             const odluka = this.procitajOdluku();
             let opis = odgovor.nov ? 'Tvoj Google profil je spreman.' : 'Tvoj profil i napredak su učitani.';
             if (odgovor.potvrdjenaOdluka && odluka && prethodna?.id === odluka.id) {

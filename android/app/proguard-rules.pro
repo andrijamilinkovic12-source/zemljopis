@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# GoogleAuthPlugin checks the installed WebView capability via reflection.
+-keep class androidx.webkit.WebViewFeature {
+    public static boolean isFeatureSupported(java.lang.String);
+}

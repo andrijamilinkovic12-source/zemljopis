@@ -2,6 +2,8 @@
 
 ## Drugi deo — odvojena šifrovana kopija iz Atlasa
 
+Od uvođenja obnove prijave (13/70), oba formata čuvaju sedam kolekcija podataka igre. Proveravaju strukturu opcione kolekcije `google_sesije`, ali izostavljaju njene privremene pristupe. Pri oporavku na novom serveru pripremiti praznu kolekciju sesija sa indeksima iz `google-sesije.js`. Zahteva se nova prijava. Za svaki drugi nepoznat skup podataka snimanje se zaustavlja.
+
 Ovaj postupak koristi format ZEM-SNAPSHOT-1 unutar ZEM-BSON-1. Sadrži sirove BSON dokumente u Base64, definicije indeksa i vreme preseka. Komprimovan je pre šifrovanja. Čitanje svih kolekcija koristi jednu snapshot sesiju. Skripta poredi i metapodatke pre i posle čitanja, a odbija nepoznate opcije kolekcija i odstupanja od plana indeksa. Obuhvata bazu igre, bez Atlas naloga, konfiguracije servisa, klijentskih redova i lokalnih dnevnika. Ograničenje je 64 MiB nekomprimovanog JSON sadržaja. Ovaj format se otvara skriptom oporavak-5.cjs, ne direktno alatom mongorestore.
 
 Za svaku odobrenu novu kopiju pokrenuti `node scripts/atlas-5.cjs --snimak`. Izlaz sadrži oznaku kopije, vreme, broj dokumenata i kontrolnu sumu. Oznaka je ime fajla bez nastavka. Sačuvati proverenu sumu nezavisno. Ništa iz sledećih foldera ne stavljati u Git, javni direktorijum ili poruke.

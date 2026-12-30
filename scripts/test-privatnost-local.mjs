@@ -17,6 +17,7 @@ let db={
     prijave:[{prijavljeniPlayerId:'C'},{prijaviteljPlayerId:'A'},{prijaviteljPlayerId:'B'}],
     odluke:[{playerId:'D'},{moderator:'A',playerId:'B'}],
     ciklusi:[{topTri:[{playerId:'C',ime:'Staro',pojmovi:42},{playerId:'B',ime:'Drugi'}]}],
+    sesije:[{playerId:'A'},{playerId:'A'},{playerId:'B'}],
     zastita:[],rez:[{igraci:['2']}]
 };
 let greska=false;
@@ -50,6 +51,7 @@ function model(k) {
 const online={},uklonjeni=[];
 let aktivan=false;
 const servis=privatnost.servis({Igrac:model('igraci'),ChatPrijava:model('prijave'),ChatOdluka:model('odluke'),
+    opozoviSesije:(playerId,opt)=>{assert.ok(opt.session);return model('sesije').deleteMany({playerId},opt);},
     KvartalniCiklus:model('ciklusi'),Zastita:model('zastita'),Rezervacija:()=>model('rez'),
     online,google:async(s,d)=>d.idToken==='fresh'?'synthetic':'other',vidljivost:()=>{},
     zauzetProfil:()=>aktivan,ukloniSesije:ids=>uklonjeni.push(...ids),
@@ -104,6 +106,7 @@ assert.equal(uklonjeni.length,0);
 greska=false;
 assert.equal(await google(),true);
 assert.deepEqual(uklonjeni,['A','C','D']);
+assert.deepEqual(db.sesije,[{playerId:'B'}]);
 assert.deepEqual(db.igraci.map(p=>p.playerId),['B','G']);
 assert.equal(db.igraci[0].dukati,700);
 assert.deepEqual(db.igraci[0].prijatelji,[]);

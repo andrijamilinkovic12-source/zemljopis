@@ -34,7 +34,7 @@ function istekleOdluke(granica,aktivni) {
 }
 
 function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastita,transakcija,
-    zauzetProfil,ukloniSesije,google,webId,online,vidljivost}) {
+    zauzetProfil,ukloniSesije,opozoviSesije,google,webId,online,vidljivost}) {
     const kodovi=new Map(), brisanje=new Set();
     const blokiran = async (tip,v)=>!!v && !!await Zastita.exists({_id:oznaka(tip,v),do:{$gt:new Date()}});
     async function obrisanProfil(tip,v,id) {
@@ -80,6 +80,7 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
                      $unset:{'topTri.$[i].playerId':1}}, {session,arrayFilters:[{'i.playerId':igraci}]});
                 await ChatPrijava.deleteMany({$or:[{prijaviteljPlayerId:igraci},{prijavljeniPlayerId:igraci}]},opt);
                 await ChatOdluka.deleteMany({playerId:igraci},opt);
+                if (opozoviSesije) await opozoviSesije(igraci,opt);
                 await ChatOdluka.updateMany({moderator:igraci},{$unset:{moderator:1}},opt);
                 for(const g of svi) {
                     const parovi=[['google',g.googleUid],['uredjaj',g.uredjajGosta],

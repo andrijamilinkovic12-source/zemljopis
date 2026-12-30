@@ -36,7 +36,21 @@ function putanje(id) {
     return {kopija:path.join(arhive,id+'.zmbak'),omot:path.join(kljucevi,id+'.zmkey')};
 }
 async function struktura(db) {
-    const lista = await db.listCollections().toArray();
+    const sve = await db.listCollections().toArray();
+    // Obnova stare kopije nikad ne sme ponovo aktivirati opozvane prijave.
+    // Jedini dodatak dozvoljen uz sedam kolekcija podataka je prolazna sesija.
+    const lista = sve.filter(c=>c.name!=='google_sesije');
+    if (lista.length!==sve.length) {
+        const c=sve.find(c=>c.name==='google_sesije');
+        assert(c.type==='collection' && Object.keys(c.options).length===0);
+        const ix=await db.collection(c.name).listIndexes().toArray();
+        assert.equal(ix.length,3);
+        for (const k of ['_id','playerId','istice']) {
+            const i=ix.find(x=>Object.keys(x.key).length===1 && x.key[k]===1);
+            assert(i && !i.unique && !i.sparse && !i.partialFilterExpression && !i.hidden && !i.collation);
+            assert.equal(i.expireAfterSeconds,k==='istice'?0:undefined);
+        }
+    }
     assert.deepEqual(lista.map(c=>c.name).sort(),imena);
     const indeksi = {}, identiteti = {};
     for(const ime of imena) {

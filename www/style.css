@@ -14788,6 +14788,46 @@ body[data-tema] #global-chat-screen .chat-msg-actions {
     margin-top: 0.48rem;
 }
 
+/* Privatne sobe, vidljive samo kada server uključi izolovani tok. */
+#cet-sobe {
+    width: min(92vw, 390px);
+    max-height: 92dvh;
+    padding: 16px;
+    box-sizing: border-box;
+    border: 1px solid #a3ceff88;
+    border-radius: var(--oblik-red, 16px);
+    background: linear-gradient(155deg, #103766, #071d43);
+    color: #fff;
+    font: inherit;
+    margin: auto;
+}
+#cet-sobe::backdrop { background: #021128b8; }
+#cet-sobe[open], #cs-sadrzaj { display: flex; flex-direction: column; gap: 9px; }
+#cet-sobe h2, #cs-poruka { margin: 0; text-align: center; }
+#cet-sobe h2 { font-size: 1.25rem; }
+#cs-sadrzaj { min-height: 0; overflow: auto; }
+#cet-sobe label, #cs-radnje, #cet-sobe .cs-red {
+    display: flex; gap: 8px; justify-content: space-between; align-items: center;
+}
+#cet-sobe .cs-lista { min-height: 50px; max-height: 42dvh; overflow-y: auto; }
+#cet-sobe input, #cet-sobe button, #cet-sobe .cs-red {
+    box-sizing: border-box; padding: 9px; min-height: 44px; width: 100%;
+    border-radius: var(--oblik-red, 12px); border: 1px solid #aad7ff77;
+    font: inherit; font-size: 16px; color: inherit; background: #ffffff10;
+}
+#cet-sobe .cs-red { text-align: left; margin-bottom: 5px; }
+#cet-sobe .cs-red bdi { min-width: 0; overflow-wrap: anywhere; }
+#cet-sobe small { white-space: nowrap; }
+#cet-sobe input::placeholder, #cs-poruka { color: #d6e4f3; font-size: 14px; }
+#cet-sobe [aria-pressed="true"], #cs-radnje button:nth-child(2) { background: #126555; }
+#cet-sobe button:disabled { opacity: .58; }
+#cet-sobe :focus-visible { outline: 2px solid #91e4ff; outline-offset: -3px; }
+@media (max-height: 480px) {
+    #cet-sobe[open] { display: block; overflow-y: auto; }
+    #cet-sobe .cs-lista { min-height: 84px; }
+    #cs-sadrzaj { margin-block: 6px; }
+}
+
 #prijatelji-pretraga {
     margin-bottom: 8px;
     border-radius: var(--oblik-red);
@@ -20980,6 +21020,44 @@ body[data-tema] :is(#soba-prijatelja-screen, #online-igraci-screen) :is(.online-
 #soba-prijatelja-screen .prijatelj-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
+}
+#soba-prijatelja-screen .prijatelj-pozivi {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+#soba-prijatelja-screen .prijatelj-pozivi button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 42px;
+    padding: 5px 3px;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    font-size: clamp(13px, 3.4vw, 16px);
+    line-height: 1.16;
+    border-radius: var(--oblik-red);
+    border: 1px solid #ffffff52;
+    background: linear-gradient(#206c94,#164563);
+    box-shadow: inset 0 -3px #001b354f;
+    cursor: pointer;
+}
+#soba-prijatelja-screen .prijatelj-pozivi button:first-child { flex-grow: 1.8; }
+#soba-prijatelja-screen .prijatelj-pozivi button:nth-child(3) { background: linear-gradient(#16715d,#114f49); }
+#soba-prijatelja-screen .prijatelj-pozivi button:disabled { opacity: .57; cursor: default; }
+#soba-prijatelja-screen .prijatelj-pozivi button:enabled:active { transform: translateY(1px); }
+#soba-prijatelja-screen .prijatelj-pozivi button:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+#meni-chat-pozivi:not([hidden]) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 2px 5px;
+    border-radius: 1em;
+    font-size: 13px;
+    line-height: 1.2;
+    color: white;
+    background: #ac2748;
+    border: 1px solid #ffc69d;
 }
 body[data-tema] #soba-prijatelja-screen .stat-box {
     justify-content: space-between;

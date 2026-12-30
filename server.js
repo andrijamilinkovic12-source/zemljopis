@@ -344,6 +344,8 @@ const MAX_PORUKA_ISTORIJA = 75;
 const CHAT_ISTORIJA_ZADRZAVANJE_MS = 24 * 60 * 60 * 1000;
 const CHAT_PRIJAVA_ZADRZAVANJE_MS = 90 * 24 * 60 * 60 * 1000;
 let istorijaChata = [];
+// Isključivo izolovani test može uključiti privatne sobe pre prve veze.
+let izolovaneCetSobe = null;
 const originalniTekstoviChatPoruka = new Map();
 const pristupiGoogleProfilu = new Map();
 const povezivanjeUToku = new Set();
@@ -5737,6 +5739,7 @@ function prijaviOnlineIgraca(socket, igrac) {
     osveziEfekatProfila(igrac);
     io.emit('azurirajBrojOnline', brojJedinstvenihOnlineIgraca());
     socket.emit('podaciProfila', podaciProfilaZaKlijenta(igrac));
+    if (izolovaneCetSobe) socket.emit('chat:promenaPoziva',{playerId:igrac.playerId});
     const dokaz = socket.dokazVeze ||= crypto.randomUUID();
     nastavciVeze.set(dokaz, { id: igrac.playerId, bazaId: igrac._id, google:Boolean(igrac.googleUid), socket });
     socket.emit('dokazVeze', dokaz);
@@ -5783,6 +5786,7 @@ function chatStatusZaIgraca(igrac, sada = Date.now(), socketId = null) {
 
     return {
         playerId: igrac.playerId, sada,
+        ...(izolovaneCetSobe ? {privatneSobe:true} : {}),
         pravilaPrihvacena: chatPravilaSuPrihvacenaZaSocket(igrac, socketId),
         banovan,
         umutan,
@@ -6048,7 +6052,7 @@ async function podaciPrijateljaZaKlijenta(igrac, ja) {
     }
     sesija.veze = veze;
     pratiStatuse(ja, prijatelji.filter(p => p.obostrano));
-    return { playerId:id, prijatelji, zahtevi, poslati };
+    return { playerId:id, prijatelji, zahtevi, poslati, ...(izolovaneCetSobe ? {privatneSobe:true} : {}) };
 }
 
 const osvezavanjaVeza = new WeakMap();
@@ -8846,6 +8850,7 @@ io.on('connection', (socket) => {
         }
     }
 
+    izolovaneCetSobe?.povezi(socket,onlineIgraci);
     // --- 7. GLOBALNI CHAT ---
     // Identitet, pravila i moderacija se proveravaju na serveru. Klijent nikada
     // ne bira nadimak ni playerId poruke.
@@ -9171,6 +9176,14 @@ io.on('connection', (socket) => {
             }
             catch { return cb({uspeh:false,kod:'GRESKA_SERVERA',poruka:'Promena nije potvrđena. Osveži listu.'}); }
             if (r.uspeh && tip === 'obrisi') {
+                if (izolovaneCetSobe) {
+                    try { await izolovaneCetSobe.razdvoji(ja.playerId,r.cilj); }
+                    catch {
+                        for(const p of Object.values(onlineIgraci)) if(p.playerId===ja.playerId || p.playerId===r.cilj)
+                            io.to(p.id).emit('chat:promenaPoziva',{playerId:p.playerId});
+                        console.warn('Osvežavanje privatnih soba nije potvrđeno.');
+                    }
+                }
                 cekaonice.razdvoji(ja.playerId,r.cilj);
                 const aktivan = aktivanMec(ja.playerId);
                 if (!aktivan || aktivan !== aktivanMec(r.cilj)) kvizPozivi.razdvoji(ja.playerId,r.cilj);
@@ -9282,6 +9295,18 @@ module.exports.topListaTestApi = {
 };
 
 if (rezim.izolovan) {
+    module.exports.ukljuciCetSobeZaTest = (transakcija,sat) => {
+        if (mongoose.connection.readyState !== 0 || typeof transakcija !== 'function') throw Error('Potrebna je izolovana simulacija.');
+        izolovaneCetSobe = require('./chat-sobe').servis({
+            transakcija,sat,status:chatStatusZaIgraca,dodatni:CHAT_BLOKIRANI_IZRAZI,
+            obavesti:ids=>{
+                // Obaveštenje ne sadrži naziv sobe, članove ni tuđe identifikatore.
+                for (const p of Object.values(onlineIgraci)) if (ids.has(p.playerId))
+                    io.to(p.id).emit('chat:promenaPoziva',{playerId:p.playerId});
+            }
+        });
+        return izolovaneCetSobe;
+    };
     module.exports.riznicaTestApi = { dozvoliTestRiznice, osveziEfekatProfila, potvrdiEfekatRunde,
         obracunajPromeneProfila, spojiCloudNapredak };
     module.exports.ekonomijaTestApi = { nagradaZaMec, nagradiPartiju, naplate, obradiPosaoPuta, sacuvajRezultatPuta, dodajKvartalnePojmoveZaIgraca,

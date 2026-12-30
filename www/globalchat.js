@@ -45,6 +45,8 @@ const GlobalChatManager = {
     },
 
     ocistiSesiju() {
+        this.pozvaniPrijatelj = null;
+        if (typeof CetSobe !== 'undefined') CetSobe.ocistiProfil();
         this.sesija++;
         this.istorijaUToku = null;
         clearTimeout(this.sat);
@@ -68,6 +70,10 @@ const GlobalChatManager = {
         if (!status || status.playerId !== this.mojPlayerId()) return;
         this.status = status;
         this.razlika = status.sada - Date.now();
+        if (typeof CetSobe !== 'undefined' && CetSobe.otvoreno()) {
+            if (status.banovan || !status.pravilaPrihvacena || !status.privatneSobe) CetSobe.zatvori();
+            else if (status.umutan) CetSobe.lista();
+        }
         if (status.banovan || !status.pravilaPrihvacena) {
             this.poruke = [];
             this.oznaciProcitano();
@@ -141,6 +147,7 @@ const GlobalChatManager = {
         if (!socket || this.socket === socket) return;
         if (this.socket) this.ocistiSesiju();
         this.socket = socket;
+        if (typeof CetSobe !== 'undefined') CetSobe.povezi(socket);
         socket.on('disconnect', () => {
             if (socket !== this.socket) return;
             this.ocistiSesiju();
@@ -205,17 +212,18 @@ const GlobalChatManager = {
         });
     },
 
-    proveriIPrikazi: function() {
+    proveriIPrikazi: function(prijateljId = null) {
         if (this.proveraUToku || this.otvaranjeUToku || this.prihvatanjeUToku) return;
         if (!Game.socket || !Game.socket.connected) {
             UIManager.prikaziObavestenje('Nema veze sa serverom', 'Povezujemo se sa serverom. Sačekaj nekoliko sekundi…', null, 'Zatvori');
             return;
         }
 
+        this.pozvaniPrijatelj = null;
         this.proveraUToku = true;
         this.zahtev('traziChatStatus', {}, (greska, odgovor) => {
             this.proveraUToku = false;
-            if (!this.mozeOtvaranje()) return;
+            if (!this.mozeOtvaranje(prijateljId)) return;
             if (greska || !odgovor || !odgovor.uspeh) {
                 UIManager.prikaziObavestenje('Globalni čet', odgovor?.poruka || 'Sačekaj da se tvoj profil prijavi, pa pokušaj ponovo.', null, 'U redu');
                 return;
@@ -229,17 +237,23 @@ const GlobalChatManager = {
                 UIManager.prikaziObavestenje('Globalni čet', this.status.poruka || 'Slanje poruka je trenutno onemogućeno.', null, 'U redu');
                 return;
             }
+            if (prijateljId && !this.status?.privatneSobe) return;
             if (this.status?.pravilaPrihvacena) {
-                this.otvoriChat();
+                this.otvoriChat(prijateljId);
             } else {
+                this.pozvaniPrijatelj = prijateljId;
                 const modal = document.getElementById('chat-rules-modal');
+                const uvod = modal?.querySelector?.('#chat-rules-message p');
+                if (uvod) uvod.textContent = PodesavanjaManager.formatirajTekst(this.status?.privatneSobe
+                    ? 'Privatne sobe vidiš samo kao član. Za kreiranje izaberi od jednog do četiri prijatelja.'
+                    : 'Ovo je Globalni čet. Razgovaraj pristojno i bezbedno.');
                 if (modal) modal.classList.add('active');
             }
         });
     },
 
-    mozeOtvaranje: function() {
-        return document.querySelector('#main-menu.active') && !document.querySelector(
+    mozeOtvaranje: function(prijateljId = null) {
+        return document.querySelector(prijateljId ? '#soba-prijatelja-screen.active' : '#main-menu.active') && !document.querySelector(
             '.door-overlay.active, .modal-overlay.active, #player-select-overlay.active, dialog[open]'
         );
     },
@@ -263,11 +277,22 @@ const GlobalChatManager = {
             const modal = document.getElementById('chat-rules-modal');
             if (modal) modal.classList.remove('active');
             if (this.status?.banovan) return UIManager.prikaziObavestenje('Globalni čet', this.status.poruka);
-            if (this.mozeOtvaranje()) this.otvoriChat();
+            const id = this.pozvaniPrijatelj;
+            this.pozvaniPrijatelj = null;
+            if (this.mozeOtvaranje(id)) this.otvoriChat(id);
         });
     },
 
-    otvoriChat: function() {
+    otvoriChat: function(prijateljId = null) {
+        if (prijateljId) {
+            const m = SobaPrijateljaManager;
+            const p = m.prijatelji.find(x => x.playerId === prijateljId && x.obostrano);
+            if (!this.status?.privatneSobe || !m.potvrdeneVeze() || !p || m.brisanjeUToku.has(prijateljId))
+                return UIManager.prikaziObavestenje('Čet', 'Lista prijatelja se promenila. Proveri izbor.');
+            if (this.status.umutan) return UIManager.prikaziObavestenje('Čet','Privremeno ne možeš slati pozivnice.');
+            return CetSobe.otvori({playerId:p.playerId,ime:p.ime});
+        }
+        if (this.status?.privatneSobe === true) return CetSobe.otvori();
         if (this.otvaranjeUToku || !Game.socket || !Game.socket.connected) return;
         this.otvaranjeUToku = true;
 

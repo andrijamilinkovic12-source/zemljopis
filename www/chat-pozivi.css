@@ -1,0 +1,22 @@
+/* Dodatne komande izolovanih privatnih soba. */
+#cet-sobe .cs-kartica {
+    display: grid;
+    gap: 6px;
+    padding: 10px;
+    border: 1px solid #cbe6ff55;
+    border-radius: var(--oblik-red, 12px);
+    background: #ffffff0c;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+#cet-sobe .cs-kartica bdi { font-weight: 700; }
+#cet-sobe .cs-kartica p { margin: 0; font-size: .9rem; }
+#cet-sobe .cs-kartica time { color: #bce2ff; font-size: .86rem; }
+#cet-sobe .cs-komande { display: flex; gap: 6px; }
+#cet-sobe .cs-komande button { min-width: 0; padding-inline: 4px; font-size: .92rem; }
+#cet-sobe .cs-komande [aria-pressed="true"], #cet-sobe .cs-prihvati { background: #126555; }
+#cet-sobe .cs-grupa { margin: 6px 0; font-size: .95rem; }
+#cet-sobe .cs-pozovi { font-size: .92rem; }
+#cet-sobe .cs-kartica small { white-space: normal; }
+#cet-sobe #cs-radnje button { min-width: 0; padding-inline: 4px; }
+#cet-sobe #cs-prijatelji button[aria-pressed="true"] { background: #126555; }

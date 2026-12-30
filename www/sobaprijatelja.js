@@ -77,6 +77,7 @@ const SobaPrijateljaManager = {
             if (!vazi()) return;
             if (greska || !o?.uspeh || !this.potvrdaVeza) {
                 this.stanjeListe = 'Lista nije učitana. Pokušavamo ponovo…';
+                if (typeof CetSobe !== 'undefined' && CetSobe.otvoreno()) CetSobe.osveziPrijatelje();
                 if (typeof proveriIzborPrijatelja === 'function') proveriIzborPrijatelja();
                 if (document.querySelector('#player-select-overlay.active #friends-dropdown:not([hidden])') &&
                     typeof pokaziPrijateljeZaPoziv === 'function') pokaziPrijateljeZaPoziv(currentSlotIndex,true);
@@ -393,6 +394,27 @@ const SobaPrijateljaManager = {
             kartica.querySelector('.btn-obrisi-prijatelja').onclick = () => {
                 if (aktuelna()) this.potvrdiBrisanjePrijatelja(p.playerId);
             };
+            if (p.obostrano === true) {
+                const red = document.createElement('div');
+                red.className = 'prijatelj-pozivi';
+                const dodaj = (tip, tekst) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = PodesavanjaManager.formatirajTekst(tekst);
+                    b.setAttribute('aria-label', b.textContent + ' · ' + p.ime);
+                    b.disabled = !this.potvrdeneVeze() || this.brisanjeUToku.has(p.playerId) ||
+                        (tip !== 'cet' && (!p.online || p.zauzet));
+                    b.onclick = () => {
+                        if (!b.disabled && aktuelna()) this.pozoviSaKartice(p.playerId,tip);
+                    };
+                    red.append(b);
+                };
+                dodaj('klasika','Klasična igra');
+                dodaj('kviz','Kviz');
+                if (this.potvrdaVeza?.privatneSobe) dodaj('cet','Čet');
+                kartica.append(red);
+                return;
+            }
             if (p.obostrano !== false) return;
             const b = document.createElement('button');
             b.type = 'button';
@@ -403,6 +425,43 @@ const SobaPrijateljaManager = {
             b.onclick = () => { if (aktuelna()) this.potvrdiVezu(p.playerId); };
             kartica.append(b);
         });
+    },
+
+    pozoviSaKartice(id, tip) {
+        if (!this.potvrdeneVeze() || !this.bezPrekida() ||
+            !document.querySelector('#soba-prijatelja-screen.active') ||
+            TokeniManager.proveraDopune || TokeniManager.nakonDopune) return;
+        const prijatelj = () => this.potvrdeneVeze() && !this.brisanjeUToku.has(id) &&
+            this.prijatelji.find(p => p.obostrano === true && p.playerId === id);
+        const osoba = prijatelj();
+        if (!osoba) return;
+        if (tip === 'cet') {
+            if (this.potvrdaVeza.privatneSobe) GlobalChatManager.proveriIPrikazi(id);
+            return;
+        }
+        if (!osoba.online || osoba.zauzet || !['klasika','kviz'].includes(tip)) return;
+        const vazi = this.istaSesija();
+        let poslato = false;
+        const posalji = () => {
+            if (poslato || !vazi() || document.hidden || !TokeniManager.imaTokena()) return;
+            if (document.querySelector('#tokeni-screen.active')) {
+                UIManager.prikaziEkran('soba-prijatelja-screen');
+                this.promeniTab('lista');
+            }
+            if (!document.querySelector('#soba-prijatelja-screen.active') || !this.bezPrekida()) return;
+            poslato = true;
+            const p = prijatelj();
+            if (!p || !p.online || p.zauzet) {
+                this.ucitajVeze();
+                return UIManager.prikaziObavestenje('Poziv','Prijatelj trenutno nije dostupan.');
+            }
+            // Oba postojeća toka proveravaju prijateljstvo i dostupnost i na serveru.
+            if (tip === 'kviz') KvizPoziv.posalji(p);
+            else Game.kreirajPrivatnuSobuIPozoviSaListom([id]);
+        };
+        if (TokeniManager.imaTokena()) return posalji();
+        TokeniManager.ponudiDopunu('Za igru ti je potreban 1 token. Posle dopune šaljemo poziv izabranom prijatelju.',
+            posalji, undefined, false, {vazi:()=>vazi() && !!document.querySelector('#soba-prijatelja-screen.active')});
     },
 
     potvrdiVezu(playerId, input) {
@@ -585,12 +644,14 @@ const SobaPrijateljaManager = {
         this.citanje = null;
         this.stanjeListe = null;
         this.vezePrimljene = performance.now();
-        this.potvrdaVeza = {veza:Game.socket, socketId:Game.socket?.id, profil:podaci.playerId};
+        this.potvrdaVeza = {veza:Game.socket, socketId:Game.socket?.id, profil:podaci.playerId,
+            privatneSobe:podaci.privatneSobe === true};
         // Trajni ID postoji samo za potvrđene prijatelje (pozivi i partije).
         const saKljucem = p => ({...p, playerId:p.playerId || p.oznaka});
         this.prijatelji = podaci.prijatelji.map(saKljucem).sort(this.poredak);
         this.zahtevi = podaci.zahtevi.map(saKljucem).sort(this.poredak);
         this.poslati = podaci.poslati.map(saKljucem).sort(this.poredak);
+        if (typeof CetSobe !== 'undefined' && CetSobe.otvoreno()) CetSobe.osveziPrijatelje();
         const ids = new Set(this.zahtevi.map(z => z.zahtevId));
         this.red = [...new Set(this.red.filter(id => ids.has(id)))];
         if (this.otvoren && !ids.has(this.otvoren)) this.zatvoriZahtev();

@@ -27,7 +27,7 @@ async function proveriIme(Igrac, ime, izuzetak, izrazi) {
     return null;
 }
 
-function povezi({ socket, Igrac, onlineIgraci, dozvoljenaPrijava, prijaviOnlineIgraca,
+function povezi({ socket, Igrac, onlineIgraci, dozvoljenaPrijava, prijaviOnlineIgraca, obrisanProfil,
     podaciProfilaZaKlijenta, osigurajIdentitetIgraca, avatari, izrazi, osveziProfil, blokiran, usloviIgre = require('./uslovi').pravila() }) {
     let zauzeto = false, sledecaIzmena = 0;
     function obradi(dogadjaj, rad) {
@@ -143,7 +143,11 @@ function povezi({ socket, Igrac, onlineIgraci, dozvoljenaPrijava, prijaviOnlineI
             if (kandidati.length > 1) return pogresan();
             igrac = kandidati[0];
         }
-        if (!igrac && blokiran && await blokiran('gost',otisak(k))) return odbij('OBRISAN','Profil je trajno obrisan.');
+        if (!igrac && blokiran && await blokiran('gost',otisak(k))) {
+            const rezultat = odbij('OBRISAN','Profil je trajno obrisan.');
+            if (await obrisanProfil?.('gost',otisak(k),p.lokalniId)) rezultat.obrisanId = p.lokalniId;
+            return rezultat;
+        }
         if (!igrac) return odbij('PROFIL_NIJE_PRONADJEN', 'Profil nije pronađen.');
         if (!dozvoljenaPrijava(igrac)) return pogresan();
         if (igrac.googleUid || igrac.spojenUPlayerId) return google();

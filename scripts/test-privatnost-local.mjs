@@ -86,7 +86,17 @@ const google=()=>brisi(veza(),{idToken:'fresh'});
 assert.equal(await google(),false);
 db.rez=[]; aktivan=true;
 assert.equal(await google(),false);
-aktivan=false; greska=true;
+aktivan=false;
+for(const [i,k,rok] of [[0,'dnevniIzazov',60000],[1,'dnevniTrening',60000],[0,'dnevniIzazov',-1000]]) {
+    db.igraci[i][k]={status:'u_toku',rokAt:Date.now()+rok};
+    const stanje=structuredClone(db);
+    assert.equal(await google(),false);
+    assert.deepEqual(db,stanje);
+    delete db.igraci[i][k];
+}
+db.igraci[0].dnevniIzazov={status:'u_toku',rokAt:Date.now()-20000};
+db.igraci[1].dnevniTrening={status:'odigrano',odigrano:true,rokAt:Date.now()+60000};
+greska=true;
 const pre=structuredClone(db);
 assert.equal(await google(),false);
 assert.deepEqual(db,pre);
@@ -103,12 +113,26 @@ assert.equal(db.prijave.length,1);
 assert.deepEqual(db.ciklusi[0].topTri[0],{ime:'Obrisan igrač',pojmovi:42,avatar:'atlas'});
 assert.equal(db.ciklusi[0].topTri[1].ime,'Drugi');
 assert.ok(await servis.blokiran('google','synthetic'));
+assert.equal(await servis.obrisanProfil('google','synthetic','A'),true);
+assert.equal(await servis.obrisanProfil('gost',hash,'C'),true);
+for(const id of ['B','',null,5,' '.repeat(2),'x'.repeat(101)]) {
+    assert.equal(await servis.obrisanProfil('google','synthetic',id),false);
+}
+assert.equal(await servis.obrisanProfil('google','other','A'),false);
+assert.ok(db.zastita.every(z=>/^[a-f0-9]{64}$/.test(z.profil)));
+const potvrda=db.zastita.find(z=>z.profil===createHash('sha256').update('A').digest('hex'));
+assert.ok(potvrda.do>Date.now() && potvrda.do<=Date.now()+86400000);
+potvrda.do=new Date(0);
+assert.equal(await servis.obrisanProfil('google','synthetic','A'),false);
 assert.ok(!(await veza('G')('kod',{kljuc:'wrong'})).uspeh);
 const {kod}=await veza('G')('kod',{kljuc:key});
 assert.ok(kod);
 assert.equal(await brisi(veza(),{kod}),true);
 assert.ok(!(await veza()('pocni',{kod})).uspeh);
 assert.ok(await servis.blokiran('uredjaj','device'));
+assert.equal(await servis.obrisanProfil('uredjaj','device','G'),false);
+assert.ok(db.zastita.some(z=>!Object.hasOwn(z,'profil')));
+assert.equal(await servis.obrisanProfil('gost',hash,'G'),true);
 assert.ok(await servis.blokiran('gost',hash));
 assert.equal(db.igraci.length,1);
 db.igraci.push({_id:'5',playerId:'G',nadimak:'Novi',dokazGosta:[hash]});
@@ -124,6 +148,71 @@ assert.ok(ui.ocisti(ls,['A','C'],{profilTip:'google'}));
 assert.equal(storage.size,3);
 assert.ok(ui.ocisti(ls,['G'],{profilKljuc:key}));
 assert.deepEqual([...storage.keys()],['zemljopis_uredjaj_v1']);
+{
+    const el=[];
+    function napravi(tag) {
+        const e={tag,append(){},setAttribute(){},replaceChildren(){},showModal(){},close(){}};
+        el.push(e);
+        return e;
+    }
+    const aktivni={playerId:'G',profilKljuc:key,profilTip:'lokalni'};
+    const pm={postavke:aktivni};
+    const t={nagrade:()=>[]}, d={}, s={kljucReda:()=>'',procitajRed:()=>({})};
+    const sesija=new Map(), game={socket:{}};
+    const ctx={document:{body:{hasAttribute:()=>false,append(){}},createElement:napravi},
+        localStorage:ls,sessionStorage:{getItem:k=>sesija.get(k),removeItem:k=>sesija.delete(k)},
+        window:{Capacitor:{getPlatform:()=>'android'}},PodesavanjaManager:pm,TokeniManager:t,
+        DnevniIzazovManager:d,Game:game,SinhronizacijaManager:s,KvartalniNivoManager:{},KvizManager:{},GoogleAuthManager:{}};
+    const a=runInNewContext(readFileSync(new URL('../www/privatnost.js',import.meta.url),'utf8')+'\nPrivatnost',ctx);
+    storage.set('zemljopis_gost_vlasnik','G');
+    storage.set('zemljopis_gost_kljuc',key);
+    storage.set('zemljopis_postavke',JSON.stringify(aktivni));
+    storage.set('zemljopis_izmene_v2_G','g');
+    const sacuvano=structuredClone(storage);
+    storage.set('zemljopis_izmene_v2_A','a');
+    sesija.set('zemljopis_ceka_oglas_A','x');
+    assert.equal(a.ocistiObrisaniProfil(null),false);
+    assert.equal(a.ocistiObrisaniProfil('A'),true);
+    assert.deepEqual(storage,sacuvano);
+    assert.equal(sesija.size,0);
+    assert.equal(pm.postavke,aktivni);
+    const klik=n=>el.findLast(e=>e.tag==='button' && e.textContent===n).onclick();
+    let odjave=0, ishod={}, kraj;
+    pm.zavrsiOdjavu=async(i,r,u,o)=>{odjave++;Object.assign(o,ishod);};
+    pm.postaviSetupPoruku=(tekst,tip)=>{kraj={tekst,tip};};
+    a.otvori();
+    await klik('Ukloni sa ovog uređaja');
+    assert.ok(el.some(e=>e.textContent?.includes('ne možeš napraviti ni novog gosta')));
+    for(const [obj,k,v] of [[d,'izazovUToku',true],[d,'potvrdaUToku',{}],
+        [d,'dnevniPodaci',{status:'u_toku',rokAt:Date.now()+10000}],
+        [game,'bonusMeca',{uToku:true}],[t,'oporavlja',true],[t,'nagrade',()=>[{}]],
+        [s,'procitajRed',()=>({nacrt:{operacije:[{}]}})],[s,'zahtev',{}]]) {
+        const pre=obj[k]; obj[k]=v;
+        await klik('Ukloni lokalne podatke');
+        assert.equal(odjave,0);
+        obj[k]=pre;
+    }
+    assert.deepEqual(storage,sacuvano);
+    pm.postavke={playerId:'B',profilTip:'google'};
+    for(const polje of ['server','android','lokalno',null]){
+        ishod={server:true,android:true,lokalno:true};
+        if(polje) ishod[polje]=false;
+        assert.equal(await a.ukloni(['B'],true),!polje);
+        assert.equal(kraj.tip,polje?'error':'success');
+        assert.match(kraj.tekst,/Server je potvrdio brisanje/);
+        if(polje==='android') assert.match(kraj.tekst,/Androidu nije potvrđena/);
+        if(polje==='server') assert.match(kraj.tekst,/servera nije potvrđena/);
+        if(polje==='lokalno') assert.match(kraj.tekst,/Lokalno uklanjanje nije/);
+    }
+    ishod={};
+    assert.equal(await a.ukloni(['B'],false),false);
+    assert.match(kraj.tekst,/Profil na serveru ostaje/);
+    assert.deepEqual(storage,sacuvano);
+    assert.ok(a.ocistiObrisaniProfil('G'));
+    assert.deepEqual([...storage.keys()],['zemljopis_uredjaj_v1']);
+    ctx.localStorage={...ls,removeItem(){throw Error();}};
+    assert.equal(a.ocistiObrisaniProfil('B'),false);
+}
 const isteklo=sift(privatnost.istekleOdluke(new Date(100),['A']));
 const stara={playerId:'A',vreme:new Date(1),akcija:'ban',stanje:'primenjeno'};
 assert.ok(!isteklo(stara));

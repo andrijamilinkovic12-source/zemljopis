@@ -438,7 +438,7 @@ const PodesavanjaManager = {
 
         this.azurirajAvatarPreview();
         this.zatvoriSetupAvatarPicker();
-        this.postaviSetupPoruku("Izaberi avatar. Ime mora imati od 2 do 20 znakova, uključujući bar jedno slovo. Možeš koristiti i brojeve, razmak, crticu i donju crtu.");
+        this.postaviSetupPoruku("Izaberi avatar i ime od 2 do 20 znakova sa bar jednim slovom. Za povratak posle promene telefona ili ponovne instalacije poveži gosta sa Google nalogom u podešavanjima.");
 
         if (typeof UIManager !== "undefined") {
             UIManager.prikaziEkran('profil-setup-screen', true);
@@ -541,7 +541,9 @@ const PodesavanjaManager = {
             if (dugme) dugme.disabled = false;
 
             if (!odgovor.uspeh || !odgovor.profil?.playerId) {
-                this.postaviSetupPoruku(odgovor.poruka || "Nadimak nije moguće sačuvati.", "error");
+                this.postaviSetupPoruku(odgovor.kod === 'GOST_POSTOJI'
+                    ? 'Ovaj uređaj već ima gosta. Vrati se na početak i izaberi „Igraj kao gost“. Ako je pristup izgubljen, koristi povezani Google nalog. Nadimak nije dovoljan za oporavak.'
+                    : odgovor.poruka || "Nadimak nije moguće sačuvati.", "error");
                 if (odgovor.kod === "NADIMAK_ZAUZET" && input) {
                     input.select();
                     input.focus();
@@ -560,12 +562,15 @@ const PodesavanjaManager = {
                 : this.postavke.playerId;
             this.postavke.profilTip = odgovor.profil && odgovor.profil.googlePovezan ? "google" : "lokalni";
             this.postavke.profilZavrsen = true;
-            this.snimiULokalnuMemoriju();
+            if (!this.snimiULokalnuMemoriju() || this.zapamtiGosta() === false) {
+                Game.prekiniNeuspeluPrijavu();
+                this.postaviSetupPoruku('Profil je napravljen. Oslobodi prostor i ponovo izaberi „Igraj kao gost“. Nemoj brisati podatke igre.', 'error');
+                return;
+            }
             this.primeniPostavkeGlobalno();
             this.postaviSetupPoruku("Profil je spreman.", "success");
 
             if (typeof Game !== "undefined") Game.profilPrijavljen = true;
-            this.zapamtiGosta();
             const veza = Game.socket;
             setTimeout(() => { if (veza === Game.socket) UIManager.prikaziEkran('main-menu'); }, 250);
         }, false, uslovi);
@@ -586,7 +591,7 @@ const PodesavanjaManager = {
         this.postavke.profilTip = profil.googlePovezan ? "google" : "lokalni";
         if (profil.googlePovezan) this.postavke.profilKljuc = null;
         this.postavke.profilZavrsen = true;
-        this.snimiULokalnuMemoriju();
+        if (this.snimiULokalnuMemoriju() === false) return false;
         this.primeniPostavkeGlobalno();
         this.azurirajAvatarPreview();
         this.azurirajProfilOpcije();
@@ -600,11 +605,27 @@ const PodesavanjaManager = {
             localStorage.removeItem('zemljopis_gost_vlasnik');
             localStorage.setItem('zemljopis_gost_kljuc', p.profilKljuc);
             localStorage.setItem('zemljopis_gost_vlasnik', p.playerId);
+            if (localStorage.getItem('zemljopis_gost_kljuc') !== p.profilKljuc ||
+                localStorage.getItem('zemljopis_gost_vlasnik') !== p.playerId) throw Error();
             if (localStorage.getItem('zemljopis_gost_ceka') === p.profilKljuc)
                 localStorage.removeItem('zemljopis_gost_ceka');
         } catch {
             this.postaviSetupPoruku('Nije moguće sačuvati pristup na uređaju.', 'error');
             return false;
+        }
+    },
+
+    ocistiPotvrdjenoBrisanje(odgovor, id) {
+        if (odgovor?.kod !== 'OBRISAN' || !id || odgovor.obrisanId !== id) return;
+        const isti = this.postavke.playerId === id;
+        if (isti) SinhronizacijaManager.zaustaviZaPromenuProfila();
+        if (typeof Privatnost === 'undefined' || !Privatnost.ocistiObrisaniProfil(id) ||
+            (isti && SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil(true) === false))
+            throw new Error('Brisanje je potvrđeno. Lokalno uklanjanje nije završeno.');
+        if (isti) {
+            this.postavke = this.napraviPocetnePostavke();
+            this.primeniPostavkeGlobalno();
+            this.azurirajProfilOpcije();
         }
     },
 
@@ -628,18 +649,21 @@ const PodesavanjaManager = {
             let zamena;
             try { zamena = stari ? this.pripremiPristup() : null; }
             catch { throw new Error('Novi pristup nije moguće sačuvati. Prethodni profil je zadržan.'); }
+            const lokalniId = kljuc === raniji ? localStorage.getItem('zemljopis_gost_vlasnik')
+                : kljuc === lokalni ? p.playerId : null;
             const odgovor = await new Promise(resolve => {
-                veza.timeout(9000).emit('prijavaProfila', { profilKljuc: kljuc, zamena, uredjaj: oznaka },
+                veza.timeout(9000).emit('prijavaProfila', { profilKljuc: kljuc, zamena, uredjaj: oznaka, lokalniId },
                     (greska, o) => resolve(greska ? null : o));
             });
             if (Game.socket !== veza) return false;
             if (odgovor?.uspeh && odgovor.profil?.playerId && !odgovor.profil.googlePovezan) {
-                this.primeniServerProfil(odgovor.profil, zamena || kljuc);
-                this.zapamtiGosta();
+                if (!this.primeniServerProfil(odgovor.profil, zamena || kljuc) || this.zapamtiGosta() === false)
+                    throw new Error('Pristup gostu nije sačuvan. Oslobodi prostor, pa pokušaj ponovo. Nemoj brisati podatke igre.');
                 Game.profilPrijavljen = true;
                 return true;
             }
             if (odgovor?.kod === 'OBRISAN' || odgovor?.kod === 'GOOGLE_PRIJAVA_OBAVEZNA') {
+                this.ocistiPotvrdjenoBrisanje(odgovor, lokalniId);
                 if (kljuc === raniji && localStorage.getItem('zemljopis_gost_kljuc') === kljuc) {
                     localStorage.removeItem('zemljopis_gost_kljuc');
                     localStorage.removeItem('zemljopis_gost_vlasnik');
@@ -669,7 +693,8 @@ const PodesavanjaManager = {
         try {
             if (this.postavke.profilTip === 'google') {
                 SinhronizacijaManager.zaustaviZaPromenuProfila();
-                SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil();
+                if (SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil() === false)
+                    throw new Error('Prelazak na gosta je zaustavljen. Proveri prostor na uređaju.');
                 this.postavke = this.napraviPocetnePostavke();
                 this.snimiULokalnuMemoriju();
             }
@@ -681,7 +706,8 @@ const PodesavanjaManager = {
                 if (this.postavke.playerId) {
                     this.postavke = this.napraviPocetnePostavke();
                     SinhronizacijaManager.zaustaviZaPromenuProfila();
-                    SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil(true);
+                    if (SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil(true) === false)
+                        throw new Error('Proveri lokalne podatke pre otvaranja novog profila.');
                 }
                 this.snimiULokalnuMemoriju();
                 this.prikaziObavezniProfil();
@@ -955,7 +981,7 @@ const PodesavanjaManager = {
         const profil = this.postavke;
         const opis = profil.profilTip === 'google'
             ? 'Neposlate izmene ostaju na uređaju do sledeće prijave na isti profil. Odvojeni gost ostaje sačuvan.'
-            : 'Gost ostaje sačuvan. Za povratak izaberi „Igraj kao gost“.';
+            : 'Na ovom uređaju izaberi „Igraj kao gost“. Pre promene telefona, brisanja podataka ili ponovne instalacije poveži gosta sa Google nalogom da ne izgubiš pristup.';
         UIManager.prikaziPotvrdu('Odjava', opis, () => {
             if (profil === this.postavke) return this.zavrsiOdjavu();
         }, 'Odjavi se', 'Odustani');
@@ -964,15 +990,20 @@ const PodesavanjaManager = {
     sacuvajPreOdjave() {
         try {
             if (this.zapamtiGosta() === false) return false;
-            SinhronizacijaManager.evidentiraj();
+            const sync = SinhronizacijaManager, id = this.postavke.playerId;
+            if (id && (sync.playerId !== id || !sync.spreman || sync.primenaUToku)) return false;
+            sync.evidentiraj();
+            if (sync.redOstecen?.(id)) return false;
             if (typeof KvartalniNivoManager !== 'undefined' && KvartalniNivoManager.vlasnikReda
-                && KvartalniNivoManager.vlasnikReda === this.postavke.playerId)
-                KvartalniNivoManager.sacuvajRedSlanja();
+                && (KvartalniNivoManager.vlasnikReda !== id || KvartalniNivoManager.redOstecen?.(id)
+                    || KvartalniNivoManager.sacuvajRedSlanja() === false)) return false;
+            if (typeof TokeniManager !== 'undefined' && (TokeniManager.upisNagrade || TokeniManager.reklamaUToku ||
+                TokeniManager.izmeneNagrada?.get(id)?.size)) return false;
             return true;
         } catch { return false; }
     },
 
-    async zavrsiOdjavu(istek = false, prihvacenRizik = false, uklanjanje = false) {
+    async zavrsiOdjavu(istek = false, prihvacenRizik = false, uklanjanje = false, ishod = {}) {
         if (this.odjavaUToku) return;
         const profil = this.postavke;
         const sacuvano = uklanjanje || this.sacuvajPreOdjave();
@@ -988,6 +1019,7 @@ const PodesavanjaManager = {
         const poruke = [];
         if (istek) poruke.push('Sesija je istekla. Prijavi se ponovo preko Google naloga.');
         if (!sacuvano) poruke.push('Čuvanje lokalnih izmena nije potvrđeno.');
+        ishod.lokalno = false;
         try {
             SinhronizacijaManager.zaustaviZaPromenuProfila();
             const potvrda = Game.zavrsiSesiju();
@@ -999,7 +1031,8 @@ const PodesavanjaManager = {
             this.otvaranjeUToku = false;
             this.postavke = this.napraviPocetnePostavke();
             try {
-                if (SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil(true) === false)
+                const ocisceno = SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil(true) !== false;
+                if (!ocisceno)
                     poruke.push('Nisu uklonjeni svi privremeni podaci.');
                 if (this.snimiULokalnuMemoriju() === false) {
                     localStorage.removeItem('zemljopis_postavke');
@@ -1007,10 +1040,13 @@ const PodesavanjaManager = {
                 this.primeniPostavkeGlobalno();
                 this.azurirajProfilOpcije();
                 this.azurirajAvatarPreview();
+                ishod.lokalno = ocisceno;
             } catch { poruke.push('Lokalno čišćenje nije potvrđeno.'); }
             this.postaviSetupPoruku('');
             UIManager.prikaziEkran('splash-screen', true);
             const [server, android] = await Promise.all([potvrda, nativna]);
+            ishod.server = server === true;
+            ishod.android = android === true;
             if (!server && !istek && !uklanjanje) poruke.push('Server nije potvrdio odjavu.');
             if (android === false) poruke.push('Google odjava na uređaju nije potvrđena. Proveri izbor naloga.');
         } finally {

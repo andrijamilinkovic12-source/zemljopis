@@ -39,10 +39,10 @@ const Igrac = {
         return r;
     }
 };
-function veza(usloviIgre) {
+function veza(usloviIgre,provera={}) {
     const socket = Object.assign(new EventEmitter(),{id:'test'});
     const onlineIgraci = {};
-    gost.povezi({socket,Igrac,onlineIgraci,usloviIgre,
+    gost.povezi({socket,Igrac,onlineIgraci,usloviIgre,...provera,
         dozvoljenaPrijava:p=>!socket.odjavljen && (!onlineIgraci.test || onlineIgraci.test.bazaId===p._id),
         prijaviOnlineIgraca:(_,p)=>onlineIgraci.test={bazaId:p._id,playerId:p.playerId},
         podaciProfilaZaKlijenta:({nadimak,playerId,avatar})=>({nadimak,playerId,avatar}),
@@ -52,6 +52,14 @@ function veza(usloviIgre) {
 const prijava=p=>veza()('prijavaProfila',p);
 const upis=p=>veza()('registrujProfil',p);
 const novi=nadimak=>({nadimak,avatar:'atlas',profilKljuc:pristup(),uredjaj:nasumicno()});
+const uklonjen=pristup();
+for (const lokalniId of ['G','drugi',undefined]) {
+    const v=veza(undefined,{blokiran:async(t,k)=>t==='gost' && k===hash(uklonjen),
+        obrisanProfil:async(t,k,id)=>t==='gost' && k===hash(uklonjen) && id==='G'});
+    const odgovor=await v('prijavaProfila',{profilKljuc:uklonjen,lokalniId});
+    assert.equal(odgovor.kod,'OBRISAN');
+    assert.equal(odgovor.obrisanId,lokalniId==='G'?'G':undefined);
+}
 for (const n of ['A','a'.repeat(21),'123','_-','A!','Gost','ГОСТ','Igrač','Играч','ADMIN','Админ',
     'Administrator','Администратор','Moderator','Модератор','Sistem','Систем','Zemljopis','Земљопис',
     'Atlas Bot','АТЛАС  БОТ','Testfilter','Тестфилтер']) {

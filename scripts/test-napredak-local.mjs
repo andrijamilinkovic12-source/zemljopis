@@ -38,12 +38,12 @@ const localStorage = {
     removeItem: k => skladiste.delete(k)
 };
 const ucitaj = ime => readFileSync(new URL('../www/' + ime + '.js', import.meta.url), 'utf8');
-function uredjaj() {
+function uredjaj(memorija = localStorage) {
     const paketi = [];
     const veza = { connected: false, timeout() { return this; },
         emit(ime, paket, potvrdi) { paketi.push({ ime, paket, potvrdi }); } };
     const postavke = { playerId: 'p', tema: 'drzava', pismo: 'latinica' };
-    const kontekst = { localStorage, UIManager: { prikaziObavestenje() {} }, Game: { socket: veza }, setTimeout() {}, clearTimeout() {},
+    const kontekst = { localStorage:memorija, UIManager: { prikaziObavestenje() {} }, Game: { socket: veza }, setTimeout() {}, clearTimeout() {},
         PodesavanjaManager: { postavke, avatari: [{id:'atlas'},{id:'luna'},{id:'tara'}],
             azurirajAvatarPreview() {}, azurirajProfilOpcije() {}, snimiULokalnuMemoriju() {}, primeniPostavkeGlobalno() {}, ucitajNivoeZvuka() {} },
         document: { addEventListener() {}, querySelector() { return null; }, getElementById() { return null; } } };
@@ -211,4 +211,33 @@ assert.deepEqual(profil.putZaProveru,stariPut);
 assert.equal(profil.sezonskiPojmovi,10);
 assert.equal(profil.svaVremenaPojmovi,25);
 assert.equal(profil.trofejiPuta,undefined);
+// Dva uređaja istog naloga. Stari izbor ne sme poništiti noviji, a napredak ostaje u redu.
+const odvojenaMemorija=()=>{
+    const m=new Map();
+    return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};
+};
+profil.avatar='atlas';
+const prviTelefon=odvojenaMemorija(), drugiTelefon=odvojenaMemorija();
+const pre=uredjaj(prviTelefon), posle=uredjaj(drugiTelefon);
+pre.sync.zatraziAvatar('luna');
+prviTelefon.setItem('zemljopis_trofeji',JSON.stringify([{id:'raniji',napredak:19}]));
+pre.sync.evidentiraj();
+posle.sync.zatraziAvatar('tara');
+posle.veza.connected=true;
+posle.sync.posaljiOdmah();
+const promena=posle.paketi.shift();
+promena.potvrdi(null,await sacuvaj(promena.paket));
+pre.veza.connected=true;
+pre.sync.posaljiOdmah();
+const stariIzbor=pre.paketi.shift();
+const konflikt=await sacuvaj(stariIzbor.paket);
+assert.equal(konflikt.kod,'SUKOB_REVIZIJE');
+stariIzbor.potvrdi(null,konflikt);
+pre.sync.posaljiOdmah();
+const ponovo=pre.paketi.shift();
+assert.equal(ponovo.paket.napredak.avatar,undefined);
+assert.equal(ponovo.paket.napredak.trofeji[0].napredak,19);
+ponovo.potvrdi(null,await sacuvaj(ponovo.paket));
+assert.equal(profil.avatar,'tara');
+assert.equal(pre.postavke.avatar,'tara');
 console.log('OK: oporavak, sukob, potvrde, kupovina, nagrada, red Puta.');

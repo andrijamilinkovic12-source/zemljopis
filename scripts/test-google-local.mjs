@@ -48,6 +48,18 @@ function veza(){
 }
 const {s,zahtev}=veza();
 const identitet={googleUid:'synthetic-google'};
+// Potvrda brisanja na drugom uređaju mora odgovarati tačno istom profilu.
+const zastita=mongoose.model('ZastitaBrisanja');
+const {createHash}=await import('node:crypto');
+zastita.exists=async q=>!q.profil || q.profil===createHash('sha256').update('stari').digest('hex');
+for (const lokalniId of ['stari','drugi',undefined]) {
+    const proba=veza();
+    await proba.zahtev('zatraziGoogleNonce');
+    const r=await proba.zahtev('prijavaGoogleNaloga',{...identitet,lokalniId});
+    assert.equal(r.kod,'OBRISAN');
+    assert.equal(r.obrisanId,lokalniId==='stari'?'stari':undefined);
+}
+zastita.exists=async()=>false;
 const kreiraj=p=>zahtev('registrujGoogleProfil',p);
 const forma={nadimak:'Oblak 12',avatar:'atlas'};
 const probna=process.argv.includes('--probni-uslovi');

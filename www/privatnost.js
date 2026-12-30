@@ -11,7 +11,7 @@ const Privatnost = (() => {
     kraj.textContent='Zatvori';
     okvir.append(naslov,opis,deo,poruka);
     if(!spoljna) okvir.append(kraj);
-    let veza, profil, verzija=0, aktivno=false, zavrsava=false;
+    let veza, profil, vlasnik, verzija=0, aktivno=false, zavrsava=false;
     // Čuvaj samo izvorne natpise tekućeg koraka. Promena pisma ne ponavlja zahtev.
     let cir = false, statusVerzija = 0;
     const natpisi = new Map();
@@ -32,13 +32,14 @@ const Privatnost = (() => {
         statusVerzija++;
         natpis(poruka, tekst);
     }
-    const aktivan=()=>spoljna || (profil && profil===PodesavanjaManager.postavke && veza===Game.socket);
+    const aktivan=()=>spoljna || (profil && profil.playerId===vlasnik &&
+        profil===PodesavanjaManager.postavke && veza===Game.socket);
     function reset() {
         verzija++;
         aktivno=kraj.disabled=deo.inert=false;
         deo.replaceChildren();
         opis.textContent=''; status('');
-        if(!spoljna) { okvir.close(); profil=null; veza=null; }
+        if(!spoljna) { okvir.close(); profil=null; vlasnik=null; veza=null; }
     }
     let podstranica=false;
     kraj.setAttribute('data-nazad-zvuk','');
@@ -94,7 +95,7 @@ const Privatnost = (() => {
             const timer=setTimeout(reject,25000);
             s.timeout(24000).emit('privatnost',{radnja,playerId:profil?.playerId,...p},(e,r)=>{
                 clearTimeout(timer);
-                if(e || v!==verzija || !aktivan() || !r?.uspeh) return reject(r);
+                if(e || v!==verzija || !aktivan() || r?.uspeh!==true) return reject(r);
                 resolve(r);
             });
         });
@@ -103,13 +104,32 @@ const Privatnost = (() => {
     function proveriRad() {
         if(spoljna) return;
         if (!aktivan()) throw Error();
-        const s=SinhronizacijaManager;
-        if(PodesavanjaManager.izmena || PodesavanjaManager.odjavaUToku || GoogleAuthManager.povezivanjeUToku ||
-           s.zahtev || s.primenaUToku || TokeniManager.reklamaUToku || TokeniManager.upisNagrade ||
-            KvizManager.mecUToku || KvizManager.cekanjeUToku || DnevniIzazovManager.izazovUToku ||
-           DnevniIzazovManager.zavrsavanjeUToku || DnevniIzazovManager.x2PreuzimanjeUToku ||
-           Game.rundaUToku || Game.onlineMec || Game.naplataSoloUToku || KvartalniNivoManager.slanjeUToku)
+        const s=SinhronizacijaManager, d=DnevniIzazovManager, t=TokeniManager, put=KvartalniNivoManager;
+        const id=profil.playerId;
+        if (!id || (s.playerId && s.playerId!==id) || PodesavanjaManager.proveraGosta ||
+           PodesavanjaManager.izmena || PodesavanjaManager.odjavaUToku || GoogleAuthManager.povezivanjeUToku ||
+           s.zahtev || s.primenaUToku || Game.prijavaProfilaUToku || Game.obnovaUToku ||
+           KvizManager.mecUToku || KvizManager.cekanjeUToku || Game.cekanje || Game.trazenjeSobe ||
+           Game.aktivniPozivSobe || Game.rundaUToku || Game.onlineMec || Game.naplataSoloUToku ||
+           put.slanjeUToku || (typeof SobaPrijateljaManager!=='undefined' &&
+               (SobaPrijateljaManager.obrada?.size || SobaPrijateljaManager.brisanjeUToku?.size)))
             throw {poruka:'Sačekaj završetak aktivne operacije.'};
+        if (d.ucitavanje || d.izazovUToku || d.zavrsavanjeUToku || d.potvrdaUToku ||
+            (d.dnevniPodaci?.status==='u_toku' && !d.dnevniPodaci.odigrano &&
+             Number(d.dnevniPodaci.rokAt)+10000 >= (d.sadaServer?.() ?? Date.now())))
+            throw {poruka:'Sačekaj završetak Dnevnog i potvrdu rezultata.'};
+        if (d.x2PreuzimanjeUToku || Game.bonusMeca?.uToku || t.reklamaUToku || t.upisNagrade ||
+            t.proveraReklame || t.oporavlja || t.nagrade(id).length || t.izmeneNagrada?.get(id)?.size ||
+            localStorage.getItem('zemljopis_nagrade_'+id+'_osteceno')!=null ||
+            (typeof sessionStorage!=='undefined' && sessionStorage.getItem('zemljopis_ceka_oglas_'+id)))
+            throw {poruka:'Prvo dovrši oglas i proveri da li su sve nagrade potvrđene.'};
+        const red=s.procitajRed(s.kljucReda(id));
+        const proveraPuta=localStorage.getItem('zemljopis_put_provera_'+id);
+        if (red.poslato?.napredak?.operacije?.length || red.nacrt?.operacije?.length ||
+            (proveraPuta && proveraPuta!=='[]') ||
+            localStorage.getItem('zemljopis_solo_'+id) || localStorage.getItem('zemljopis_solo_'+id+'_priprema') ||
+            put.dogadjajiNaCekanju?.length || put.redBlokiran || put.redOstecen?.(id) || s.redOstecen?.(id))
+            throw {poruka:'Prvo proveri nezavršenu partiju, kupovinu ili slanje napretka.'};
     }
     async function potvrde(dokaz) {
         proveriRad();
@@ -117,6 +137,7 @@ const Privatnost = (() => {
         ekran('Brisanje naloga · 1/2',['Profil „',r.ime,'“, spojeni profili gostiju, napredak, kupljeni predmeti i prijateljstva biće trajno obrisani. Zasebni profili i sam Google nalog ostaju. Arhivski rezultati ostaju bez imena.']);
         nazad();
         dugme('Želim da obrišem ovaj profil',async()=>{
+            proveriRad();
             const x=await zahtev('potvrdi',{id:r.id,potvrda:true});
             ekran('Poslednja potvrda · 2/2',['Profil „',r.ime,'“ biće odmah trajno obrisan. Brisanje ne možeš poništiti. Gube se i neposlate izmene. Ograničenje ponovne registracije traje 24 sata. Važi za isti Google nalog ili za registraciju gosta na istom uređaju. Radi zaštite od ponavljanja čuvaju se samo kontrolni otisci za ovu proveru (24 sata) i opozvani pristup profilu gosta (90 dana).']);
             nazad();
@@ -124,6 +145,8 @@ const Privatnost = (() => {
                 proveriRad();
                 const odgovor=await zahtev('obrisi',{id:x.id,potvrda:true});
                 if(spoljna) ekran('Nalog je obrisan','Ukloni lokalne kopije sa drugih uređaja koji su bili van mreže.');
+                else if (!Array.isArray(odgovor.ids) || !odgovor.ids.includes(profil.playerId))
+                    throw {poruka:'Brisanje ovog profila nije potvrđeno. Proveri prijavu.'};
                 else await ukloni(odgovor.ids,true);
             },true);
         },true);
@@ -131,7 +154,11 @@ const Privatnost = (() => {
     function ocisti(skladiste,ids,stari) {
         let uspeh=true;
         function brisi(k,uslov) {
-            try { if(!uslov || uslov(skladiste.getItem(k))) skladiste.removeItem(k); }
+            try {
+                if(uslov && !uslov(skladiste.getItem(k))) return;
+                skladiste.removeItem(k);
+                if(skladiste.getItem(k)!=null) uspeh=false;
+            }
             catch { uspeh=false; }
         }
         for(const id of ids) {
@@ -140,31 +167,64 @@ const Privatnost = (() => {
                 brisi('zemljopis_'+prefiks+'_'+id);
             for (const red of ['nagrade','izmene_v2','kvartal_cekanje','kvartal_poslato','put_provera'])
                 brisi('zemljopis_'+red+'_'+id+'_osteceno');
-            brisi('zemljopis_gost_vlasnik', v=>v===id);
             brisi('dnevni-odgovori_'+id);
-            try { if(typeof sessionStorage!=='undefined') sessionStorage.removeItem('dnevni-odgovori_'+id); }
+            try {
+                if(typeof TokeniManager!=='undefined') TokeniManager.zaboraviNagrade?.(id);
+                if(typeof sessionStorage!=='undefined') {
+                    sessionStorage.removeItem('dnevni-odgovori_'+id);
+                    sessionStorage.removeItem('zemljopis_ceka_oglas_'+id);
+                }
+            }
             catch { uspeh=false; }
             brisi('zemljopis_solo_'+id+'_priprema');
             brisi('zemljopis_chat_utisani_v1_'+id+'_imena');
         }
-        if(stari.profilKljuc && stari.profilTip!=='google')
-            for(const k of ['zemljopis_gost_kljuc','zemljopis_gost_ceka']) brisi(k,v=>v===stari.profilKljuc);
+        try {
+            const vlasnik=skladiste.getItem('zemljopis_gost_vlasnik');
+            const aktivni=typeof PodesavanjaManager!=='undefined' && PodesavanjaManager.postavke;
+            const zasticen=aktivni?.playerId && !ids.includes(aktivni.playerId) && aktivni.profilTip!=='google'
+                ? aktivni.profilKljuc : null;
+            const kljuc=vlasnik ? (ids.includes(vlasnik) && skladiste.getItem('zemljopis_gost_kljuc'))
+                : (stari.profilTip!=='google' && stari.profilKljuc);
+            if(kljuc && kljuc!==zasticen) {
+                for(const k of ['zemljopis_gost_ceka','zemljopis_gost_kljuc']) brisi(k,v=>v===kljuc);
+            }
+            if(uspeh) brisi('zemljopis_gost_vlasnik',v=>ids.includes(v));
+        } catch { uspeh=false; }
         brisi('zemljopis_google_odluka',v=>v && ids.includes(JSON.parse(v).playerId));
         brisi('zemljopis_postavke',v=>v && ids.includes(JSON.parse(v).playerId));
         return uspeh;
     }
+    // Pozivalac prethodno potvrđuje brisanje baš ovog profila na serveru.
+    function ocistiObrisaniProfil(id) {
+        if(typeof id!=='string' || !id.trim() || id.length>100) return false;
+        try {
+            const p=typeof PodesavanjaManager!=='undefined' && PodesavanjaManager.postavke;
+            const zapis=p?.playerId===id?p:JSON.parse(localStorage.getItem('zemljopis_postavke')||'null');
+            return ocisti(localStorage,[id],zapis?.playerId===id?zapis:{});
+        } catch { return false; }
+    }
     async function ukloni(ids,trajno) {
         const pm=PodesavanjaManager, stari=pm.postavke;
-        if(zavrsava || !stari.playerId || !ids?.includes(stari.playerId)) return;
+        if(zavrsava || !stari.playerId || !Array.isArray(ids) || !ids.includes(stari.playerId)) return false;
         zavrsava=true;
-        if (typeof TokeniManager !== 'undefined') for (const id of ids) TokeniManager.zaboraviNagrade?.(id);
         reset();
         try {
-            let ok=false, lokalno=false;
-            try { ok=await pm.zavrsiOdjavu(false,true,true); } catch { /* Ukloni i preostale zapise. */ }
+            const ishod={};
+            let lokalno=false;
+            try { await pm.zavrsiOdjavu(false,true,true,ishod); } catch { /* Ukloni i preostale zapise. */ }
             try { lokalno=ocisti(localStorage,ids,stari); } catch { /* Skladište je nedostupno. */ }
-            pm.postaviSetupPoruku((trajno?'Nalog je obrisan. ':'Nalog na serveru ostaje. ')+
-                (lokalno && ok?'Lokalni podaci su uklonjeni.':'Lokalno uklanjanje nije potpuno potvrđeno.'),lokalno && ok?'success':'error');
+            lokalno=lokalno && ishod.lokalno===true;
+            const android=stari.profilTip==='google' && (globalThis.window?.Capacitor?.getPlatform?.()==='android' ||
+                ishod.android===false);
+            const poruke=[trajno?'Server je potvrdio brisanje naloga.':'Profil na serveru ostaje.',
+                ishod.server===true?'Server je potvrdio odjavu.':'Odjava sa servera nije potvrđena.',
+                lokalno?'Lokalni podaci su uklonjeni.':'Lokalno uklanjanje nije potpuno potvrđeno.'];
+            if(android) poruke.push(ishod.android===true?'Android je potvrdio Google odjavu.':
+                'Google odjava na Androidu nije potvrđena. Proveri izbor naloga.');
+            const ok=lokalno && ishod.server===true && (stari.profilTip!=='google' || ishod.android===true);
+            pm.postaviSetupPoruku(poruke.join(' '),ok?'success':'error');
+            return ok;
         } finally { zavrsava=false; }
     }
     function meni() {
@@ -209,7 +269,7 @@ const Privatnost = (() => {
             dugme('Nazad',povratakUMeni);
         });
         dugme('Ukloni sa ovog uređaja',()=>{
-            ekran('Samo lokalno uklanjanje','Neposlate izmene će se izgubiti. Profil ostaje na serveru. '+(gost?'Bez povezivanja sa Google nalogom možeš trajno izgubiti pristup profilu gosta i mogućnost brisanja. Preporučujemo da ga prvo povežeš.':'Možeš se ponovo prijaviti preko Google naloga.'));
+            ekran('Samo lokalno uklanjanje','Neposlate izmene će se izgubiti. Profil ostaje na serveru. '+(gost?'Ako ukloniš ključ gosta, na ovom uređaju više nećeš moći da otvoriš tog gosta. Dok je vezan za uređaj, ne možeš napraviti ni novog gosta. Nadimak ne vraća pristup. Prvo poveži profil sa Google nalogom ili izaberi odjavu da sačuvaš pristup.':'Možeš se ponovo prijaviti preko Google naloga.'));
             nazad();
             dugme('Ukloni lokalne podatke',()=>{proveriRad();return ukloni([profil.playerId],false);},true);
         },true);
@@ -243,9 +303,10 @@ const Privatnost = (() => {
             ekran('Brisanje naloga','U igri otvori Profil → Nalog i privatnost → Obriši nalog. Pristup brisanju je dostupan i pre prihvatanja uslova. Za potvrdu vlasništva i slanje zahteva potrebna je mrežna veza. Van igre koristi samostalnu stranicu za brisanje kada bude objavljena.');
         } else { veza=io(); web(); }
     }
-    return {promeniPismo,ocisti,reset,ukloni,otvori(){
+    return {promeniPismo,ocisti,ocistiObrisaniProfil,reset,ukloni,otvori(){
         profil=PodesavanjaManager.postavke;
         if(!profil.playerId || zavrsava) return;
+        vlasnik=profil.playerId;
         veza=Game.socket; kraj.disabled=false; meni(); okvir.showModal();
     }};
 })();

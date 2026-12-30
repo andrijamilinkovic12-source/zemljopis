@@ -3,6 +3,11 @@ const crypto = require('node:crypto');
 const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 const oznaka = (tip, vrednost) => hash(tip + ':' + vrednost);
 const dan = 86400000;
+// Server prima završnu predaju još 10 s nakon isteka Dnevnog.
+function dnevniUToku(stanje) {
+    return stanje?.status === 'u_toku' && !stanje.odigrano &&
+        Number(stanje.rokAt) + 10000 >= Date.now();
+}
 const odbij = () => { throw Error('Nepotvrđeno'); };
 const zauzet = () => { throw Object.assign(Error(),{ceka:true}); };
 function pregled(p) {
@@ -32,6 +37,11 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
     zauzetProfil,ukloniSesije,google,webId,online,vidljivost}) {
     const kodovi=new Map(), brisanje=new Set();
     const blokiran = async (tip,v)=>!!v && !!await Zastita.exists({_id:oznaka(tip,v),do:{$gt:new Date()}});
+    async function obrisanProfil(tip,v,id) {
+        if (!['google','gost'].includes(tip) || typeof v!=='string' || !v ||
+            typeof id!=='string' || !id.trim() || id.length>100) return false;
+        return !!await Zastita.exists({_id:oznaka(tip,v),do:{$gt:new Date()},profil:hash(id)});
+    }
     async function obrisi(dokaz,vazi) {
         const id=dokaz.playerId;
         if (!id || !vazi() || brisanje.has(id)) odbij();
@@ -54,7 +64,9 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
                 }
                 const provera=()=> {
                     if (!vazi()) odbij();
-                    if (svi.some(g=>g.soloRezervacija || g.redPuta?.length || zauzetProfil(g.playerId))) zauzet();
+                    if (svi.some(g=>g.soloRezervacija || g.redPuta?.length ||
+                        dnevniUToku(g.dnevniIzazov) || dnevniUToku(g.dnevniTrening) ||
+                        zauzetProfil(g.playerId))) zauzet();
                 };
                 provera();
                 if (await Rezervacija().exists({igraci:{$in:svi.map(g=>String(g._id))}}).session(session)) zauzet();
@@ -74,7 +86,9 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
                         ...(g.dokazGosta||[]).map(v=>['gost',v])];
                     for (const [tip,v] of parovi) if(v) {
                         const doKada=new Date(Date.now()+(tip==='gost'?90:1)*dan);
-                        await Zastita.updateOne({_id:oznaka(tip,v)},{$set:{do:doKada}},{session,upsert:true});
+                        const zapis={do:doKada};
+                        if(tip==='google' || tip==='gost') zapis.profil=hash(g.playerId);
+                        await Zastita.updateOne({_id:oznaka(tip,v)},{$set:zapis},{session,upsert:true});
                     }
                 }
                 provera();
@@ -153,10 +167,10 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
                 ponuda={ja,dokaz,id:crypto.randomUUID(),rok:Date.now()+120000};
                 cb({uspeh:true,id:ponuda.id,ime:p.nadimak});
             } catch(e) {
-                cb({uspeh:false,poruka:e.ceka?'Sačekaj završetak partije i obrade napretka.':'Zahtev nije potvrđen. Proveri prijavu i pokušaj ponovo.'});
+                cb({uspeh:false,poruka:e.ceka?'Sačekaj završetak partije, Dnevnog i obrade napretka.':'Zahtev nije potvrđen. Proveri prijavu i pokušaj ponovo.'});
             } finally {radi=false;}
         });
     }
-    return {povezi,blokiran,brisanje};
+    return {povezi,blokiran,obrisanProfil,brisanje};
 }
 module.exports={servis,pregled,istekleOdluke};

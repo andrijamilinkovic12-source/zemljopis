@@ -222,6 +222,10 @@ const GoogleAuthManager = {
                 if (veza !== Game.socket || !veza.connected || sesija !== veza.id)
                     return reject(new Error(this.poruka('NEMA_KONEKCIJE')));
                 if (greska || !odgovor?.uspeh) {
+                    if (!greska && ime === 'pripremiGooglePovezivanje') {
+                        try { PodesavanjaManager.ocistiPotvrdjenoBrisanje?.(odgovor,podaci.lokalniId); }
+                        catch (error) { return reject(error); }
+                    }
                     const e = new Error(this.poruka(odgovor?.kod, odgovor?.poruka || 'Potvrda nije stigla. Prijavi se ponovo preko Google naloga.'));
                     e.odbijeno = !greska && odgovor?.uspeh === false && !!odgovor.kod;
                     reject(e);
@@ -443,10 +447,12 @@ const GoogleAuthManager = {
         if (!profil?.playerId || !profil.googlePovezan) throw new Error('Google profil nije potvrđen.');
         const obradjen = Game.obradjenGoogle;
         const vecPrimenjen = obradjen?.veza === Game.socket && obradjen?.id === profil.playerId
-            && obradjen?.revizija === profil.sinhronizacija?.revizija;
-        if (!vecPrimenjen) {
+            && (obradjen.revizija === profil.sinhronizacija?.revizija || obradjen.revizija > profil.sinhronizacija?.revizija);
+        if (!vecPrimenjen && Game.socket?.primeniPodatkeProfila) {
+            Game.socket.primeniPodatkeProfila(profil);
+        } else if (!vecPrimenjen) {
             const prethodniPlayerId = PodesavanjaManager.postavke.playerId;
-            PodesavanjaManager.primeniServerProfil(profil);
+            if (PodesavanjaManager.primeniServerProfil(profil) === false) throw Error('Lokalno čuvanje nije potvrđeno.');
             SinhronizacijaManager.obradiProfil(profil, { prethodniPlayerId });
             Game.obradjenGoogle = { veza:Game.socket, id:profil.playerId, revizija:profil.sinhronizacija?.revizija };
         }
@@ -569,6 +575,8 @@ const GoogleAuthManager = {
             if (PodesavanjaManager.zapamtiGosta() === false)
                 throw new Error('Pristup profilu gosta nije sačuvan. Proveri prostor na uređaju i pokušaj ponovo.');
             const prethodna = this.procitajOdluku();
+            if (PodesavanjaManager.postavke.profilTip === 'google')
+                identitet.lokalniId = PodesavanjaManager.postavke.playerId;
             const sacuvan = !prethodna && typeof localStorage !== 'undefined' &&
                 (localStorage.getItem('zemljopis_gost_kljuc') || localStorage.getItem('zemljopis_gost_ceka'));
             let gost = false;
@@ -597,6 +605,7 @@ const GoogleAuthManager = {
                 return;
             }
 
+            PodesavanjaManager.ocistiPotvrdjenoBrisanje?.(odgovor,identitet.lokalniId);
             if (prethodna && odgovor.kod === 'GOOGLE_PROFIL_NIJE_PRONADJEN')
                 throw new Error('Prethodna odluka nije potvrđena. Proveri izabrani Google nalog ili nastavi kao gost.');
             if (

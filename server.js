@@ -7245,7 +7245,7 @@ const kvizPozivi = require('./kviz-pozivi')({
 });
 
 const ZastitaBrisanja = mongoose.model('ZastitaBrisanja',new mongoose.Schema({
-    _id:String, do:{type:Date,expires:0}
+    _id:String, profil:String, do:{type:Date,expires:0}
 }));
 const nedavnoObrisani = new Set();
 const privatnost = require('./privatnost').servis({
@@ -7880,7 +7880,7 @@ io.on('connection', (socket) => {
         }
         najaviPromenuProfila();
     }
-    Gost.povezi({ usloviIgre, blokiran:privatnost.blokiran, osveziProfil, socket, Igrac, onlineIgraci, dozvoljenaPrijava, prijaviOnlineIgraca,
+    Gost.povezi({ usloviIgre, blokiran:privatnost.blokiran, obrisanProfil:privatnost.obrisanProfil, osveziProfil, socket, Igrac, onlineIgraci, dozvoljenaPrijava, prijaviOnlineIgraca,
         podaciProfilaZaKlijenta, osigurajIdentitetIgraca, avatari: DOZVOLJENI_AVATARI,
         izrazi: CHAT_BLOKIRANI_IZRAZI });
 
@@ -8015,6 +8015,13 @@ io.on('connection', (socket) => {
             throw greskaSaKodom('DRUGA_SESIJA', 'Aktivna Google sesija');
     }
 
+    async function proveraBrisanjaGoogle(uid, lokalniId) {
+        if (!await privatnost.blokiran('google',uid)) return null;
+        const poznat = await privatnost.obrisanProfil('google',uid,lokalniId);
+        return {uspeh:false,kod:'OBRISAN', ...(poznat ? {obrisanId:lokalniId} : {}),
+            poruka:'Nalog je obrisan. Nova registracija je dostupna 24 sata posle brisanja.'};
+    }
+
     socket.on('pripremiGooglePovezivanje', async (podaci = {}, callback = () => {}) => {
         try {
             const ja = onlineIgraci[socket.id];
@@ -8028,12 +8035,14 @@ io.on('connection', (socket) => {
             const uid = n ? n.uid : await potvrdiGoogleIdentitet(podaci, socket);
             const gost = await Igrac.findById(ja.bazaId);
             const cilj = await Igrac.findOne({ googleUid: uid });
+            const obrisan = !cilj && await proveraBrisanjaGoogle(uid, podaci.lokalniId);
             if (socket.disconnected || (n && (n !== socket.data.noviGoogle || n.istice <= Date.now())) ||
                 zahtev !== socket.data.googleNonce || zahtev?.isticeAt <= Date.now())
                 return callback({ uspeh:false, kod:'GOOGLE_NONCE_NEISPRAVAN' });
             if (!gost || gost.googleUid || gost.spojenUPlayerId || cilj?.spojenUPlayerId
                 || ja !== onlineIgraci[socket.id] || socket.data.ponudaGoogle?.uToku) throw new Error('Profil promenjen');
             potrosiGoogleNonce(socket);
+            if (obrisan) return callback(obrisan);
             const p = socket.data.ponudaGoogle = {
                 uid, gost: String(gost._id), cilj: cilj ? String(cilj._id) : null,
                 id: crypto.randomUUID(), istice: Date.now() + 180000
@@ -8174,13 +8183,13 @@ io.on('connection', (socket) => {
                 return callback({ uspeh:false, kod:'GOOGLE_NONCE_NEISPRAVAN' });
             if (!igrac) {
                 if (onlineIgraci[socket.id]) return callback({ uspeh:false, kod:'POGRESAN_PROFIL' });
-                const blokiran = await privatnost.blokiran('google',googleUid);
+                const blokiran = await proveraBrisanjaGoogle(googleUid,podaci.lokalniId);
                 if (zahtev !== socket.data.googleNonce || zahtev?.isticeAt <= Date.now() ||
                     socket.odjavljen || socket.disconnected || onlineIgraci[socket.id])
                     return callback({ uspeh:false, kod:'GOOGLE_NONCE_NEISPRAVAN' });
                 if (blokiran) {
                     potrosiGoogleNonce(socket);
-                    return callback({uspeh:false,kod:'OBRISAN',poruka:'Nalog je obrisan. Nova registracija je dostupna nakon 24 sata.'});
+                    return callback(blokiran);
                 }
                 const registracija = crypto.randomUUID();
                 delete socket.data.googleNonce;

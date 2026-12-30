@@ -1,5 +1,40 @@
 // toplista.js - Upravljanje podacima i prikazom Top liste sa MongoDB integracijom
 
+const RangListe = {
+    dan: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Belgrade' }),
+    ucitaj(vlasnik, kljuc, ekran, zahtev, prikazi) {
+        const sesija = vlasnik[kljuc] = {};
+        const id = PodesavanjaManager.postavke.playerId;
+        const dan = this.dan.format();
+        clearTimeout(vlasnik.tajmerListe);
+        const proveri = () => {
+            if (sesija !== vlasnik[kljuc] || !document.getElementById(ekran)?.classList.contains('active')) return;
+            if (dan !== this.dan.format()) return vlasnik.ucitajListu();
+            vlasnik.tajmerListe = setTimeout(proveri, 15000);
+        };
+        vlasnik.tajmerListe = setTimeout(proveri, 15000);
+        const odgovor = (greska, podaci) => {
+            if (sesija !== vlasnik[kljuc] || PodesavanjaManager.postavke.playerId !== id) return;
+            const ok = !greska && id && podaci?.playerId === id && Array.isArray(podaci.redovi);
+            if (ok && zahtev.od && (zahtev.od >= podaci.ukupno || zahtev.oznaka !== podaci.oznaka))
+                return vlasnik.ucitajListu();
+            prikazi(ok ? podaci : { greska: true });
+        };
+        if (!Game.socket?.connected) return odgovor(true);
+        Game.socket.timeout(10000).emit('rang:lista', zahtev, odgovor);
+    },
+    navigacija(p, cilj) {
+        if (!p || p.greska) return '';
+        const dugme = (od, tekst) => '<button type="button" class="menu-btn" onclick="' + cilj +
+            '.ucitajListu(' + od + ')">' + tekst + '</button>';
+        const kraj = p.od + p.redovi.length;
+        const nazad = p.od ? dugme(Math.max(0, p.od - 50), 'Prethodni') : '';
+        const dalje = kraj < p.ukupno ? dugme(kraj, 'Sledeći') : '';
+        return nazad || dalje ? '<div class="rang-strane">' + nazad + '<small>' + (p.od + 1) +
+            '–' + kraj + ' / ' + p.ukupno + '</small>' + dalje + '</div>' : '';
+    }
+};
+
 const TopListaManager = {
     medalje: [
         { src: 'assets/medalja-zlatna-clay-3d.png', alt: 'Prvo mesto' },
@@ -24,11 +59,16 @@ const TopListaManager = {
             if (!red || plasman.hidden) return;
             const vrh = red.offsetTop - lista.scrollTop;
             const vidljiv = vrh >= -1 && vrh + red.offsetHeight <= lista.clientHeight + 1;
-            plasman.disabled = vidljiv && lista.scrollTop <= 1;
+            plasman.disabled = !this.strana.od && vidljiv && lista.scrollTop <= 1;
             plasman.classList.toggle('skok-na-vrh', vidljiv);
         };
         plasman.addEventListener('click', () => {
-            if (!this.mojRed) return;
+            if (!this.mojRed) {
+                const mesto = this.strana?.mesto;
+                if (mesto) this.ucitajListu(Math.floor((mesto - 1) / 50) * 50, true);
+                return;
+            }
+            if (this.strana.od && plasman.classList.contains('skok-na-vrh')) return this.ucitajListu();
             const red = this.mojRed;
             lista.scrollTop = plasman.classList.contains('skok-na-vrh')
                 ? 0
@@ -67,45 +107,24 @@ const TopListaManager = {
     promeniIgru: function(igra) {
         if (igra !== 'zemljopis' && igra !== 'kviz') return;
         this.aktivnaIgra = igra;
-        const sesija = this.podaci;
-        if (sesija[igra] && !sesija[igra].greska) return this.osveziPrikaz();
-        sesija[igra] = { ucitavanje: true };
+        this.ucitajListu();
+    },
+
+    ucitajListu(od = 0, skok = false) {
+        const zahtev = { igra: this.aktivnaIgra, grupa: this.aktivnaGrupa,
+            lista: this.aktivnaKategorija, od, oznaka: this.strana?.oznaka };
+        this.strana = { ucitavanje: true };
         this.osveziPrikaz();
-        const prikazi = (greska, data) => {
-            if (sesija !== this.podaci) return;
-            sesija[igra] = greska || !data?.globalno || !data?.prijatelji ? { greska: true } : data;
-            if (this.aktivnaIgra === igra) this.osveziPrikaz();
-        };
-        if (typeof Game === 'undefined' || !Game.socket) return prikazi(true);
-        Game.socket.timeout(10000).emit('traziTopListu', igra, prikazi);
+        RangListe.ucitaj(this, 'podaci', 'toplista-screen', zahtev, p => {
+            this.strana = p;
+            this.osveziPrikaz();
+            if (skok) this.mojRed?.scrollIntoView({ block: 'center' });
+        });
     },
 
     prikaziIntro: function(callback) {
         const overlay = document.getElementById('toplista-intro-overlay');
-        const smanjeniPokret = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const trajanje = smanjeniPokret ? 420 : this.introTrajanjeMs;
-        const trajanjeZatvaranja = smanjeniPokret ? 160 : Math.min(420, trajanje);
-
-        if (!overlay) {
-            setTimeout(callback, trajanje);
-            return;
-        }
-
-        clearTimeout(this.introTajmer);
-        overlay.style.setProperty('--toplista-intro-ms', `${trajanje}ms`);
-        overlay.classList.remove('closing');
-        overlay.classList.add('active');
-        overlay.setAttribute('aria-hidden', 'false');
-
-        this.introTajmer = setTimeout(() => {
-            // Soba se priprema ispod završnog fade-a, bez vraćanja na glavni meni.
-            callback();
-            requestAnimationFrame(() => overlay.classList.add('closing'));
-            setTimeout(() => {
-                overlay.classList.remove('active', 'closing');
-                overlay.setAttribute('aria-hidden', 'true');
-            }, trajanjeZatvaranja);
-        }, Math.max(0, trajanje - trajanjeZatvaranja));
+        window.Animacije.soba(this, overlay, '--toplista-intro-ms', callback);
     },
 
     pokreniBlagiUlazakUSobu: function() {
@@ -121,22 +140,24 @@ const TopListaManager = {
 
     promeniGrupu: function(grupa) {
         this.aktivnaGrupa = grupa;
-        this.osveziPrikaz();
+        this.ucitajListu();
     },
 
     promeniKategoriju: function(period) {
         this.aktivnaKategorija = period;
-        this.osveziPrikaz();
+        this.ucitajListu();
     },
 
     prikaziMojPlasman: function(lista, mojPlayerId, mojNadimak) {
         const plasman = document.getElementById('toplista-moj-plasman');
         if (!plasman) return;
 
-        const mojIndex = lista.findIndex(igrac => (
+        const lokalniIndex = lista.findIndex(igrac => (
             (mojPlayerId && igrac.playerId === mojPlayerId)
             || (!igrac.playerId && igrac.ime === mojNadimak)
         ));
+        const mojIndex = this.strana.mesto - 1;
+        plasman.classList.remove('skok-na-vrh');
         const formatirajBroj = vrednost => new Intl.NumberFormat('sr-RS').format(vrednost);
 
         plasman.replaceChildren();
@@ -164,24 +185,23 @@ const TopListaManager = {
 
         if (mojIndex === -1) {
             const poruka = document.createElement('strong');
-            poruka.textContent = 'Još nemaš bodove na ovoj listi';
+            poruka.textContent = 'Još nemaš poene na ovoj listi';
             sadrzaj.append(poruka);
         } else {
             const opis = document.createElement('strong');
-            const mojiPoeni = Number.isFinite(Number(lista[mojIndex].poeni)) ? Number(lista[mojIndex].poeni) : 0;
-            opis.textContent = `#${mojIndex + 1} od ${formatirajBroj(lista.length)} · ${formatirajBroj(mojiPoeni)} poena`;
+            opis.textContent = `#${mojIndex + 1} od ${formatirajBroj(this.strana.ukupno)} · ${formatirajBroj(this.strana.mojBroj)} ${Termini.oblik(this.strana.mojBroj, 'poen')}`;
             sadrzaj.append(opis);
         }
 
         plasman.append(ikona, sadrzaj);
-        plasman.disabled = true;
+        plasman.disabled = mojIndex === -1;
         if (mojIndex !== -1) {
             const skok = document.createElement('span');
             skok.className = 'toplista-skok';
             skok.innerHTML = '<span class="toplista-skok-do-mene">Pronađi me</span><span class="toplista-skok-na-vrh">Na vrh ↑</span>';
             plasman.append(skok);
         }
-        return mojIndex;
+        return lokalniIndex;
     },
 
     osveziPrikaz: function() {
@@ -194,7 +214,7 @@ const TopListaManager = {
         });
         this.mojRed = null;
         kontejner.scrollTop = 0;
-        const podaci = this.podaci[this.aktivnaIgra];
+        const podaci = this.strana;
         if (!podaci || podaci.ucitavanje || podaci.greska) {
             document.getElementById('toplista-moj-plasman').hidden = true;
             kontejner.innerHTML = '<div class="toplista-empty"><p role="status"></p></div>';
@@ -213,7 +233,7 @@ const TopListaManager = {
             return;
         }
         const polje = { nedeljni: 'nedeljniPoeni', mesecni: 'mesecniPoeni', svaVremena: 'svaVremenaPoeni' }[this.aktivnaKategorija];
-        const lista = (podaci[this.aktivnaGrupa][this.aktivnaKategorija] || []).map(i => ({
+        const lista = podaci.redovi.map(i => ({
             playerId: i.playerId, ime: i.nadimak, avatar: i.avatar || 'atlas', poeni: i[polje]
         }));
 
@@ -229,8 +249,8 @@ const TopListaManager = {
         if (!lista.length) {
             kontejner.innerHTML = '<div class="toplista-empty"></div>';
             kontejner.firstChild.textContent = this.aktivnaIgra === 'kviz'
-                ? 'Za plasman završi svih sedam rundi protiv drugog igrača.'
-                : 'Za plasman završi partiju u Multiplayeru ili sa prijateljima.';
+                ? 'Završi svih sedam rundi javnog duela ili duela sa prijateljem i osvoji bar jedan poen. Trening se ne računa.'
+                : 'Završi javni meč ili meč sa prijateljima i osvoji bar jedan poen. Solo se ne računa.';
             return;
         }
 
@@ -253,7 +273,8 @@ const TopListaManager = {
         };
 
         let html = '';
-        lista.forEach((igrac, index) => {
+        lista.forEach((igrac, red) => {
+            const index = podaci.od + red;
             let medalja = "";
             if (index < this.medalje.length) {
                 const medaljaPodaci = this.medalje[index];
@@ -261,7 +282,7 @@ const TopListaManager = {
             }
             else medalja = `<span class="toplista-redni-broj">${index + 1}.</span>`;
 
-            const isMe = index === mojIndex;
+            const isMe = red === mojIndex;
             const poeni = Number.isFinite(Number(igrac.poeni)) ? Number(igrac.poeni) : 0;
             html += `
                 <article class="toplista-red${isMe ? ' ja' : ''}" style="--toplista-red-delay: ${Math.min(index, 10) * 55}ms;">
@@ -271,15 +292,15 @@ const TopListaManager = {
                         <span class="toplista-pozicija">${index + 1}. mesto${isMe ? ' · Ti' : ''}</span>
                         <span class="toplista-igrac" data-zadrzi-izvorno-pismo="true">${escapeHtml(igrac.ime)}</span>
                     </div>
-                    <span class="toplista-poeni" aria-label="${poeni} poena">
+                    <span class="toplista-poeni" aria-label="${Termini.broj(poeni, 'poen')}">
                         <b>${poeni}</b>
-                        <span class="toplista-poeni-oznaka">poena</span>
+                        <span class="toplista-poeni-oznaka">${Termini.oblik(poeni, 'poen')}</span>
                     </span>
                 </article>
             `;
         });
 
-        kontejner.innerHTML = html;
+        kontejner.innerHTML = RangListe.navigacija(podaci, 'TopListaManager') + html;
         this.mojRed = kontejner.querySelector('.toplista-red.ja');
         this.osveziSkok();
     }

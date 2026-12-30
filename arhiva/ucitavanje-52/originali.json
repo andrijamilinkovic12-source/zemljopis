@@ -1,0 +1,87 @@
+[
+  {
+    "path": "server.js",
+    "bytes": 468217,
+    "sha256": "385BF6CF43A93F93174BD1A82D949D28936A14839BB75B8494EFBEEC9A688066"
+  },
+  {
+    "path": "www/index.html",
+    "bytes": 110934,
+    "sha256": "115E0FD3ACC85DC8021517602743A4C30AF85BF98EBB290AFE481E4B22237063"
+  },
+  {
+    "path": "www/style.css",
+    "bytes": 709589,
+    "sha256": "6D62F3001AA1D266162B8A90DC12E24726CECCAC07EA2D09FDBBC7DE4F4EFD47"
+  },
+  {
+    "path": "www/asset-preloader.js",
+    "bytes": 6309,
+    "sha256": "A79E3BFD4CF3E815AA3EEE4EDE6B9D2A5A789DA2F6160C29DCBEA6DC403F1A35"
+  },
+  {
+    "path": "www/theme-live-png.js",
+    "bytes": 11061,
+    "sha256": "FD12C70E8F2A745582A406FC758D663CC68C07EDD0E1462B13ABD5E5EABA5928"
+  },
+  {
+    "path": "www/kvartalninivo.js",
+    "bytes": 67146,
+    "sha256": "36AA5E7594F9A412F312E125FDD3C7AB09126DD70A53470045C64E1F5DE9A6EF"
+  },
+  {
+    "path": "www/pikado.js",
+    "bytes": 5073,
+    "sha256": "B47C9141815EC65BD5AFD028F8A521B3657A8A9E23696EFF37DE7AF19DBE1FDD"
+  },
+  {
+    "path": "www/dnevniizazov.js",
+    "bytes": 54775,
+    "sha256": "6E4D0D9A66047D5978980B6F65B3462886AFBF05965D9BF78649903F33A62D86"
+  },
+  {
+    "path": "www/zemljopis-kviz.js",
+    "bytes": 78349,
+    "sha256": "3F5C3199E3F4E259C93BA75C1B2C6FB231A4E4AAF79CD72B433137DAC360F1D2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/index.html",
+    "bytes": 110934,
+    "sha256": "115E0FD3ACC85DC8021517602743A4C30AF85BF98EBB290AFE481E4B22237063"
+  },
+  {
+    "path": "android/app/src/main/assets/public/style.css",
+    "bytes": 709589,
+    "sha256": "6D62F3001AA1D266162B8A90DC12E24726CECCAC07EA2D09FDBBC7DE4F4EFD47"
+  },
+  {
+    "path": "android/app/src/main/assets/public/asset-preloader.js",
+    "bytes": 6309,
+    "sha256": "A79E3BFD4CF3E815AA3EEE4EDE6B9D2A5A789DA2F6160C29DCBEA6DC403F1A35"
+  },
+  {
+    "path": "android/app/src/main/assets/public/theme-live-png.js",
+    "bytes": 11061,
+    "sha256": "FD12C70E8F2A745582A406FC758D663CC68C07EDD0E1462B13ABD5E5EABA5928"
+  },
+  {
+    "path": "android/app/src/main/assets/public/kvartalninivo.js",
+    "bytes": 67146,
+    "sha256": "36AA5E7594F9A412F312E125FDD3C7AB09126DD70A53470045C64E1F5DE9A6EF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/pikado.js",
+    "bytes": 5073,
+    "sha256": "B47C9141815EC65BD5AFD028F8A521B3657A8A9E23696EFF37DE7AF19DBE1FDD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/dnevniizazov.js",
+    "bytes": 54775,
+    "sha256": "6E4D0D9A66047D5978980B6F65B3462886AFBF05965D9BF78649903F33A62D86"
+  },
+  {
+    "path": "android/app/src/main/assets/public/zemljopis-kviz.js",
+    "bytes": 78349,
+    "sha256": "3F5C3199E3F4E259C93BA75C1B2C6FB231A4E4AAF79CD72B433137DAC360F1D2"
+  }
+]

@@ -37,13 +37,15 @@
         scratch.height = img.height;
         const g = scratch.getContext('2d',{willReadFrequently:true});
         g.drawImage(img,0,0);
-        return g.getImageData(0,0,img.width,img.height);
+        try { return g.getImageData(0,0,img.width,img.height); }
+        finally { scratch.width = scratch.height = 1; }
     }
 
     async function globeRenderer() {
         const maps = await loadMaterial();
-        const [texture, material, shade, coverage, home] = await Promise.all(
-            ['texture','material','shade','coverage','home'].map(name=>pixels(maps[name])));
+        const slojevi = ['texture','material','shade','coverage','home'].map(name=>()=>pixels(maps[name]));
+        const [texture, material, shade, coverage, home] = await
+            (window.RitamUredjaja?.slike(slojevi, 1) ?? Promise.all(slojevi.map(fn=>fn())));
         const surface = texture.data;
         for (let i=0; i<surface.length; i+=4) surface[i+3] = material.data[i];
         const w = home.width, h = home.height, tw = texture.width, th = texture.height;
@@ -105,11 +107,13 @@
     }
 
     function load() {
-        if (!loading) loading = Promise.all([
-            loadImage('assets/theme-live-v2/predmet.png'),loadImage(root+'window.png'),
-            loadImage(root+'lamplight.png'),globeRenderer(),
-            loadImage(root+'shelf-smoke.png'),loadImage(root+'shelf-snow.png')
-        ]).then(([room,sky,lamp,globe,smoke,snow]) => {
+        if (loading) return loading;
+        const slojevi = [
+            ()=>loadImage('assets/theme-live-v2/predmet.png'),()=>loadImage(root+'window.png'),
+            ()=>loadImage(root+'lamplight.png'),globeRenderer,
+            ()=>loadImage(root+'shelf-smoke.png'),()=>loadImage(root+'shelf-snow.png')
+        ];
+        loading = (window.RitamUredjaja?.slike(slojevi) ?? Promise.all(slojevi.map(fn=>fn()))).then(([room,sky,lamp,globe,smoke,snow]) => {
             assets={room,sky,lamp,globe,smoke,snow};
             return true;
         }).catch(() => {loading=null; return false;});
@@ -171,7 +175,7 @@
     }
 
     function tick(now) {
-        if(previous===null || now-previous>=1000/30-1) {
+        if(previous===null || now-previous>=(window.RitamUredjaja?.korak(now) ?? 1000/30) - 1) {
             if(previous!==null) seconds=(seconds+(now-previous)/1000)%300;
             previous=now;
             render();
@@ -197,7 +201,8 @@
         }
         target.appendChild(canvas);
         load().then(ready=>{
-            if(!ready || current!==generation) return;
+            if (generation !== current) return;
+            if (!ready) { hide(); window.dispatchEvent(new Event('theme-live-failed')); return; }
             render(); canvas.hidden=false;
             if(animate) request=requestAnimationFrame(tick);
         });

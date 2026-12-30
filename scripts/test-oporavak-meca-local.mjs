@@ -48,11 +48,13 @@ if (!faza) {
     let povrati=0;
     I.findOneAndUpdate=async f=>({_id:f._id,playerId:f._id,tokeni:2});
     I.updateMany=async (f,u)=>{
-        assert.equal(f.tokeni.$lt,3);
-        assert.equal(u[0].$set.povratMeca,'nezavrsen');
+        assert.equal(f['povratiTokena.id'].$ne,'nezavrsen');
+        assert.equal(u[0].$set.povratMeca.$cond[1],'nezavrsen');
         povrati++;
     };
-    I.findById=async id=>({playerId:id,povratMeca:'nezavrsen',tokeni:3});
+    I.findById=id=>({playerId:id,povratMeca:'nezavrsen',tokeni:3,
+        select:()=>({lean:async()=>({topListaObradjeniMecevi:liste.has('multi'+id)?['multi']:[],
+            kvizTopLista:{topListaObradjeniMecevi:liste.has('kviz'+id)?['kviz']:[]}})})});
     io.to=id=>({emit:(ime,p)=>izvestaji.push([id,ime,p])});
     I.bulkWrite=async ops=>{
         for (const {updateOne:o} of ops) {
@@ -116,6 +118,7 @@ if (!faza) {
             lokalnaMigracijaZavrsena:true,prijatelji:[],zahteviPrijateljstva:[]};
         mongoose.model('LigaStanje').findOne=async()=>({aktivniCiklus:'2026-Q4'});
         I.updateMany=async()=>({});
+        I.findOne=()=>({select:()=>({lean:async()=>null})});
         I.findById=()=>Object.assign(Promise.resolve(profil),{select:()=>({lean:async()=>null})});
         const prvi=veza('s1'),drugi=veza('s2'),treci=veza('s3');
         let dokaz,novi,stanje;
@@ -141,9 +144,13 @@ if (!faza) {
         assert.equal(povratak.prekidi.size,0);
         const ceka=veza('ceka');
         onlineIgraci.ceka={...par[0],id:'ceka'};
-        sobe.C={id:'C',status:'cekanje',host:'ceka',igraci:[onlineIgraci.ceka],pozvaniSocketIds:[]};
+        ceka.connected=true;
+        io.sockets.sockets.set(ceka.id,ceka);
+        let idSobe;
+        ceka.emit('traziJavnuSobu',{brojIgraca:2,zahtevId:'test-cekanje'},o=>idSobe=o.kodSobe);
+        assert.ok(idSobe && sobe[idSobe]);
         ceka.emit('disconnect');
-        assert.equal(sobe.C,undefined);
+        assert.equal(sobe[idSobe],undefined);
         for (const kviz of [true,false]) {
             const grupa=kviz?kvizSobe:sobe;
             const s=veza('a');

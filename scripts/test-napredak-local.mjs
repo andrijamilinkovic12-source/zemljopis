@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+dotenv.config = () => ({});
 
 process.env.ZEMLJOPIS_TEST_MODE = 'true';
 process.env.MONGO_URI = 'mongodb://127.0.0.1/synthetic';
@@ -111,10 +113,16 @@ assert.equal(localStorage.getItem(u.sync.kljucReda()), null);
 await sacuvaj({ revizija: profil.cloudRevizija, napredak: { riznica: { dukati: 500 } } });
 assert.equal(profil.dukati, 600);
 
-// Stari saldo i lažna cena nisu merodavni. Kupovina i nagrada jednom.
+// Stara oznaka nikada nije zahtev za kupovinu.
 const paket = { revizija: profil.cloudRevizija, id: 'kupovina', napredak: {
     riznica: { dukati: 500, podaci: { efekti: [{ id: 'ef_konfete', cena: 1, kupljeno: true }] } },
     trofeji: [{ id: 'r1', preuzeto: true, nagrada: 9999 }] } };
+assert.equal((await sacuvaj(paket)).uspeh, true);
+assert.equal(profil.dukati, 600);
+assert.equal(profil.cloudNapredak.riznica.podaci.efekti.find(a=>a.id==='ef_konfete').kupljeno, false);
+paket.napredak.operacije = [{kat:'efekti',id:'ef_konfete'},{kat:'trofeji',id:'r1'}];
+paket.id = 'izricita-kupovina';
+paket.revizija = profil.cloudRevizija;
 assert.equal((await sacuvaj(paket)).uspeh, true);
 assert.equal(profil.dukati, 600 - 300 + 25);
 assert.equal((await sacuvaj(paket)).duplikat, true);
@@ -128,7 +136,9 @@ assert.equal(profil.dukati, 325);
 
 // 151 događaj, prekid, ponovno učitavanje i potvrda svih događaja redom.
 u.veza.connected = false;
+const preReda = u.put.statistika.sezonskiPojmovi;
 for (let i = 1; i <= 151; i++) u.put.dodajPojmove(1, 'r' + i);
+assert.equal(u.put.statistika.sezonskiPojmovi,preReda);
 u = uredjaj();
 assert.equal(u.put.dogadjajiNaCekanju.length, 151);
 u.veza.connected = true;
@@ -193,4 +203,12 @@ await sacuvaj({ revizija: profil.cloudRevizija, napredak: {avatar:'?', podesavan
 }}});
 assert.equal(profil.avatar,'tara');
 assert.deepEqual(profil.cloudNapredak.podesavanja,{tema:'drzava'});
+profil.lokalnaMigracijaZavrsena=false;
+profil.sezonskiCiklus='2026-Q4'; profil.sezonskiPojmovi=10; profil.svaVremenaPojmovi=25;
+const stariPut={ciklus:'2026-Q4',sezonskiPojmovi:12001,svaVremenaPojmovi:15000};
+assert.ok((await sacuvaj({revizija:profil.cloudRevizija,napredak:{kvartal:stariPut}})).uspeh);
+assert.deepEqual(profil.putZaProveru,stariPut);
+assert.equal(profil.sezonskiPojmovi,10);
+assert.equal(profil.svaVremenaPojmovi,25);
+assert.equal(profil.trofejiPuta,undefined);
 console.log('OK: oporavak, sukob, potvrde, kupovina, nagrada, red Puta.');

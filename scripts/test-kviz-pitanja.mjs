@@ -7,6 +7,7 @@ const baza = (await import('../www/bazapodataka.js')).default;
 const pisma = Object.fromEntries([...'АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ'].map(c => [baza.presloviULatinicu(c), c]));
 const cirilica = x => x.toUpperCase().replace(/DŽ|LJ|NJ|./gu, c => pisma[c] || c);
 const { KVIZ_RUNDE: runde, proceniKvizOdgovor: oceni, normalizujKvizTekst: norma } = kviz;
+const kategorije = { GRADOVI: 'grad', REKE: 'reka', DRŽAVE: 'drzava', PLANINE: 'planina', PREDMETI: 'predmet', BILJKE: 'biljka', ŽIVOTINJE: 'zivotinja' };
 const broj = { brzopotezne: 82, spojnice: 78, anagram: 82, uljez: 81, misterija: 82, emoji: 82, pikado: 78 };
 assert.deepEqual(runde.map(r => r.tip), Object.keys(broj));
 
@@ -63,9 +64,27 @@ for (const r of runde) {
             jedinstveni(kljucevi, p.prihvaceni.length, id);
             assert.equal(odgovor({ stavke: p.prihvaceni.slice(0, 3) }).poeni, 3, id);
             const prvi = p.prihvaceni[0];
+            const kat = p.ogranicenaKategorija || kategorije[p.kategorija];
+            for (const naziv of p.prihvaceni) {
+                const rec = baza.normalizujUnos(naziv);
+                assert.equal(baza.pocetnoSlovoPojma(rec), slovo, id);
+                if (kat) assert.ok(baza.indeksPojmova(kat).tacni.has(rec), id + ' ' + naziv);
+            }
+            for (const naziv of p.dodatniOdgovori || []) {
+                assert.equal(odgovor({ stavke: [naziv, cirilica(naziv)] }).poeni, 1, id);
+            }
+            assert.equal(odgovor({ stavke: ['X' + prvi] }).poeni, 0, id);
             assert.equal(odgovor({ stavke: [prvi, cirilica(prvi), prvi] }).poeni, 1, id);
             for (const [varijanta, naziv] of Object.entries(p.varijante || {})) {
-                assert.ok(p.prihvaceni.includes(naziv), id);
+                assert.equal(baza.pocetnoSlovoPojma(baza.normalizujUnos(varijanta)), slovo, id);
+                const kategorija = kategorije[p.kategorija];
+                assert.ok(p.prihvaceni.includes(naziv) || (kategorija && baza.indeksPojmova(kategorija).tacni.has(baza.normalizujUnos(naziv))), id);
+                assert.equal(odgovor({ stavke: [cirilica(varijanta)] }).poeni, 1, id + ' ' + varijanta);
+                if (baza.pocetnoSlovoPojma(baza.normalizujUnos(naziv)) !== slovo) {
+                    assert.equal(odgovor({ stavke: [naziv] }).poeni, 0, id);
+                    assert.deepEqual(odgovor({ stavke: [varijanta] }).tacniPojmovi, [naziv.toLowerCase()]);
+                    continue;
+                }
                 assert.deepEqual(odgovor({ stavke: [varijanta, naziv] }).tacniPojmovi,
                     odgovor({ stavke: [naziv] }).tacniPojmovi, id);
             }
@@ -90,7 +109,7 @@ for (const r of runde) {
             assert.ok(potpis && p.prihvaceni.length, id);
             if (tip === 'anagram') {
                 assert.deepEqual(p.prihvaceni, [p.resenje], id);
-                assert.deepEqual([...p.slova].sort(), [...p.resenje.toUpperCase().replaceAll(' ', '')].sort(), id);
+                assert.deepEqual([...p.slova].sort(), p.resenje.toUpperCase().match(/DŽ|LJ|NJ|[^\s]/gu).sort(), id);
             }
             if (tip === 'emoji') assert.ok(p.emoji.trim() && p.prihvaceni.includes(p.resenje), id);
             if (tip === 'misterija') {

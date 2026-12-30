@@ -1,4 +1,17 @@
-#kviz-prijatelj-btn[hidden], #kviz-poziv [hidden] { display: none; }
+#kviz-izbor {
+    width: min(90vw, var(--sirina-poruke));
+    padding: var(--razmak-prozor);
+    border: 2px solid #85d5ff;
+    border-radius: var(--oblik-prozor);
+    color: white;
+    background: #11375a;
+    text-align: center;
+    font: inherit;
+}
+#kviz-izbor::backdrop { background: #05192bc9; }
+#kviz-izbor button { width: 100%; margin-top: 10px; }
+#kviz-trening:not([hidden]) { margin-top: 8px; }
+#kviz-trening[hidden], #kviz-prijatelj-btn[hidden], #kviz-poziv [hidden] { display: none; }
 #kviz-prijatelj-btn:not([hidden]) {
     display: flex;
     align-items: center;
@@ -9,19 +22,23 @@
 }
 #kviz-prijatelj-btn > img { width: 35px; height: 35px; object-fit: contain; }
 #kviz-poziv {
-    width: min(90vw, 360px);
-    max-height: calc(100dvh - var(--vrh-ekrana) - var(--dno-ekrana) - 24px);
+    width: min(90vw, var(--sirina-poruke));
+    max-height: calc(var(--visina-ekrana) - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     inset-block: var(--vrh-ekrana) var(--dno-ekrana);
     margin: auto;
-    padding: 18px;
+    padding: var(--razmak-prozor);
     box-sizing: border-box;
     background: linear-gradient(#285987, #102744);
     color: white;
     border: 2px solid #ffdd87;
-    border-radius: 25px;
+    border-radius: var(--oblik-prozor);
     text-align: center;
 }
 #kviz-poziv[open] { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+#kviz-poziv > :not(#kviz-poziv-lista) { flex-shrink: 0; }
+#kviz-poziv-lista:not(:empty) { min-height: 52px; }
 #kviz-poziv::backdrop { background: #041429c9; }
 #kviz-poziv-slika { width: 84px; height: min(12dvh,84px); object-fit: contain; }
 #kviz-poziv h2 { font-size: 21px; margin: 0; }
@@ -34,20 +51,20 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    border-radius: 15px;
+    border-radius: var(--oblik-dugme);
     background: #113050;
     color: white;
     font: inherit;
     font-size: 14px;
-    font-weight: 800;
-    min-height: 44px;
+    font-weight: var(--tezina-jaka);
+    min-height: var(--dodir);
     border: 1px solid #ffffff40;
     cursor: pointer;
     padding: 6px 10px;
 }
 #kviz-poziv-lista button { gap: 8px; margin-bottom: 6px; }
-#kviz-poziv-lista img { width: 42px; height: 42px; object-fit: contain; }
-#kviz-poziv-lista bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#kviz-poziv-lista img { flex: none; width: 42px; height: 42px; object-fit: contain; }
+#kviz-poziv-lista bdi { min-width: 0; overflow-wrap: anywhere; white-space: normal; line-height: 1.25; }
 #kviz-poziv-lista span { margin-left: auto; font-size: 12px; white-space: nowrap; }
 #kviz-poziv-lista button:enabled span, #kviz-poziv #kviz-poziv-da { background: linear-gradient(#a3ffe2,#5bd3b5); color: #102c42; }
 #kviz-poziv-lista button:enabled span { border-radius: 18px; padding: 7px 12px; }

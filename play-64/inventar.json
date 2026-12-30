@@ -1,0 +1,351 @@
+{
+  "verzija": "1.0.16 (16)",
+  "spremno_za_objavu": false,
+  "slike": [
+    {
+      "putanja": "android/app/src/main/ic_launcher-playstore.png",
+      "sha256": "889a2752dbb0e243d7d6d76574d64705519dc5556330b488f67053443aea0fdc",
+      "format": "PNG",
+      "dimenzije": [
+        512,
+        512
+      ],
+      "bajtova": 581421,
+      "kanali": "RGBA",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "kandidat",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-screenshots/01-glavni-meni-1080x1920.png",
+      "sha256": "a8683166c5c8911bee57b94bfb234b0730891cd2c87bf503141e4d9f2b1579e6",
+      "format": "PNG",
+      "dimenzije": [
+        1080,
+        1920
+      ],
+      "bajtova": 2202396,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-screenshots/01-glavni-meni-432x768.png",
+      "sha256": "a74b4b96970aa9cacd348d2a16f89450fbf976394dceae1bacd6e9d4344da63b",
+      "format": "JPEG",
+      "dimenzije": [
+        432,
+        768
+      ],
+      "bajtova": 40064,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": false,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-screenshots/02-igra-solo-1080x1920.png",
+      "sha256": "98f0d15ea2c1b65e0f24f2348362e0ef004bfeecdae143c3c4d4ae7730b47607",
+      "format": "PNG",
+      "dimenzije": [
+        1080,
+        1920
+      ],
+      "bajtova": 1009672,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-screenshots/02-igra-solo-432x768.png",
+      "sha256": "f3bc894eaabfca98ceb7b0e37c96e098c1fb5a611a45b7d3dbfa431ef7cf5fe7",
+      "format": "JPEG",
+      "dimenzije": [
+        432,
+        768
+      ],
+      "bajtova": 33035,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": false,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-screenshots/03-dnevni-izazov-1080x1920.png",
+      "sha256": "7816627c64d96fcfcafcddb2f9d6eb4d35d26bdabb064f55c9055b803293b6b1",
+      "format": "PNG",
+      "dimenzije": [
+        1080,
+        1920
+      ],
+      "bajtova": 1417866,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-screenshots/03-dnevni-izazov-432x768.png",
+      "sha256": "6182e81f5c4cd302658d50dc3d8049e7ab5d5f974f774d4e70a55e020a348d3a",
+      "format": "JPEG",
+      "dimenzije": [
+        432,
+        768
+      ],
+      "bajtova": 41423,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": false,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-screenshots/04-riznica-1080x1920.png",
+      "sha256": "910c888356558940005deb77bc1d061027c02f9c18f526a87bfb6bb89b8c38d3",
+      "format": "PNG",
+      "dimenzije": [
+        1080,
+        1920
+      ],
+      "bajtova": 928873,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-screenshots/04-riznica-432x768.png",
+      "sha256": "b4f0decbb82ca43815eea1a60899656125c1d8f73770d6be7ab1798ea884ac7f",
+      "format": "JPEG",
+      "dimenzije": [
+        432,
+        768
+      ],
+      "bajtova": 30428,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": false,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-screenshots/05-top-lista-1080x1920.png",
+      "sha256": "7e981e18961acb2a22772a3a8d8ee67b6d02b1a366add47e85062e7015b70b79",
+      "format": "PNG",
+      "dimenzije": [
+        1080,
+        1920
+      ],
+      "bajtova": 818122,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-screenshots/05-top-lista-432x768.png",
+      "sha256": "04aaefc6555d605b5d373d4c8e090e7462604fec067e624cac1947942ee73b6a",
+      "format": "JPEG",
+      "dimenzije": [
+        432,
+        768
+      ],
+      "bajtova": 24851,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": false,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-tablet-10-screenshots/01-glavni-meni-10inch-tablet-1600x2560.png",
+      "sha256": "0d3d9b9d2bd52ab168f2c61ddaac0ee7a055a13010cf7b3afc27b285a2fa1e23",
+      "format": "PNG",
+      "dimenzije": [
+        1600,
+        2560
+      ],
+      "bajtova": 3764323,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-tablet-10-screenshots/02-igra-solo-10inch-tablet-1600x2560.png",
+      "sha256": "c2ddf2f10bdec2d1b802b156c064794ad0f243c04efe1613f3024266ad07db87",
+      "format": "PNG",
+      "dimenzije": [
+        1600,
+        2560
+      ],
+      "bajtova": 1826761,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-tablet-10-screenshots/03-dnevni-izazov-10inch-tablet-1600x2560.png",
+      "sha256": "4ddb7af312915662d402ff4faa1706e42843e46374246970a09e7d7dde26febf",
+      "format": "PNG",
+      "dimenzije": [
+        1600,
+        2560
+      ],
+      "bajtova": 2527472,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-tablet-10-screenshots/04-riznica-10inch-tablet-1600x2560.png",
+      "sha256": "6601028a0fe2445ef894f7cdb0039d0e05e5b784ae9c2d4b9e31b464cc2e067a",
+      "format": "PNG",
+      "dimenzije": [
+        1600,
+        2560
+      ],
+      "bajtova": 1620505,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-tablet-10-screenshots/05-top-lista-10inch-tablet-1600x2560.png",
+      "sha256": "45e213be170db99b3a9307ee716af58c3809b5fc01ecfdfe3762c9ba2b400b98",
+      "format": "PNG",
+      "dimenzije": [
+        1600,
+        2560
+      ],
+      "bajtova": 1412579,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-tablet-7-screenshots/01-glavni-meni-7inch-tablet-1200x1920.png",
+      "sha256": "cd8647aacfac183203755a857609bbb1410d862d13f97e123b7f09420d1c8573",
+      "format": "PNG",
+      "dimenzije": [
+        1200,
+        1920
+      ],
+      "bajtova": 2390374,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-tablet-7-screenshots/02-igra-solo-7inch-tablet-1200x1920.png",
+      "sha256": "06f8a8410b1d542705500ca9c6ad49fb8d77dfcb2c6f44892f026f31ccdd1997",
+      "format": "PNG",
+      "dimenzije": [
+        1200,
+        1920
+      ],
+      "bajtova": 1137346,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-tablet-7-screenshots/03-dnevni-izazov-7inch-tablet-1200x1920.png",
+      "sha256": "7c4ae5447e32dab3c71b95780453e51d88b05f60e8f051be652d0b7aadc39abf",
+      "format": "PNG",
+      "dimenzije": [
+        1200,
+        1920
+      ],
+      "bajtova": 1569304,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-tablet-7-screenshots/04-riznica-7inch-tablet-1200x1920.png",
+      "sha256": "ba9cc52489bc7055e1c0379c5947943c62b2def417d896ee0835181944ed76d5",
+      "format": "PNG",
+      "dimenzije": [
+        1200,
+        1920
+      ],
+      "bajtova": 1020428,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "play-store-tablet-7-screenshots/05-top-lista-7inch-tablet-1200x1920.png",
+      "sha256": "c5286695bc99a5d903a1fde42029a29ebb20b733d7d6757069cedb14e9d3aa52",
+      "format": "PNG",
+      "dimenzije": [
+        1200,
+        1920
+      ],
+      "bajtova": 891741,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "zamena-62",
+      "odobreno": false
+    },
+    {
+      "putanja": "www/assets/zemljopis-app-icon-512.png",
+      "sha256": "8260388a93eb1ba9ca8537fcfac78ec6b5d44a9fd95724a4338c36711dd9d95d",
+      "format": "PNG",
+      "dimenzije": [
+        512,
+        512
+      ],
+      "bajtova": 665018,
+      "kanali": "RGBA",
+      "providnost": true,
+      "ispravna_ekstenzija": true,
+      "status": "alternativa",
+      "odobreno": false
+    },
+    {
+      "putanja": "zemljopis-feature-graphic-1024x500.png",
+      "sha256": "9249c98ff683212d219783d11efee1a2a750e2605c7e12a4b272046c4762abc9",
+      "format": "PNG",
+      "dimenzije": [
+        1024,
+        500
+      ],
+      "bajtova": 817625,
+      "kanali": "RGB",
+      "providnost": false,
+      "ispravna_ekstenzija": true,
+      "status": "kandidat",
+      "odobreno": false
+    }
+  ]
+}

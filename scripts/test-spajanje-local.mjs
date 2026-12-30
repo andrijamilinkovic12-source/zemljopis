@@ -8,10 +8,12 @@ import dotenv from 'dotenv';
 dotenv.config = () => ({});
 process.env.ZEMLJOPIS_TEST_MODE = 'true';
 process.env.MONGO_URI = 'mongodb://127.0.0.1/synthetic';
+process.env.NODE_ENV = 'test';
 process.env.GOOGLE_AUTH_DEV_MODE = 'true';
 process.env.KVARTALNI_TEST_CIKLUS = '2026-Q4';
 const { duelTestApi: { io, onlineIgraci } } = (await import('../server.js')).default;
 assert.equal(mongoose.connection.readyState, 0);
+mongoose.model('ZastitaBrisanja').exists=async()=>false;
 const Igrac = mongoose.model('Igrac');
 mongoose.model('LigaStanje').findOne = async () => ({aktivniCiklus:'2026-Q4'});
 Igrac.updateMany = async () => {};
@@ -23,16 +25,22 @@ function podaci(p) {
     return new Igrac({nadimak:p.playerId+'Test',...p}).toObject();
 }
 function postavi(postoji=true) {
-    const gost = podaci({ playerId:'A', dukati:700, tokeni:3, pobede:2, svaVremenaPoeni:4,
-        sezonskiPojmovi:30, prijatelji:['C','B'], zahteviPrijateljstva:[{playerId:'C'},{playerId:'D'}],
+    const gost = podaci({ playerId:'A', uredjajGosta:'test', dukati:700, tokeni:3, soloNaplate:['solo_test_001'],nagradjeneReklame:['test_reklama'],datumDopuna:danas,brojDopuna:2, pobede:2, svaVremenaPoeni:4,
+        bonusiMeceva:[{partijaId:'stari',mnozilac:5,osnovica:2,runde:[1]},
+            {partijaId:'ceka',mnozilac:0,osnovica:4,runde:[3],ciklus:'2026-Q4'}],
+        kvartalniObradjeniDogadjaji:['ceka:r3'],
+        prveKartice:{'grad-2':'2026-Q3'},arhiva:{'2026-Q3':12000},dnevnikPuta:{'2026-Q3':{poeni:15730,kartice:['grad-2']}},
+        trofejiPuta:['2026-Q3'],proslavePuta:['2026-Q3'],sezonskiPojmovi:30, prijatelji:['C','B'], zahteviPrijateljstva:[{playerId:'C'},{playerId:'D'}],
         cloudNapredak:{podesavanja:{tema:'zivotinja',pismo:'cirilica'},riznica:{dukati:8000,podaci:{
             efekti:[{id:'ef_konfete',kupljeno:true,opremljeno:true}],
             tastature:[{id:'tastatura_led',kupljeno:true,opremljeno:true}]}},
             trofeji:[{id:'r1',napredak:2,preuzeto:true}]},
         dnevniIzazov:{datumId:danas,status:'odigrano',odigrano:true,rezultat:{x2Preuzet:true,x2BonusDukata:30}},
         dnevniNiz:{poslednjiDatum:danas,brojDana:5}});
-    const cilj = podaci({playerId:'B',avatar:'luna',googleUid:uid,dukati:900,tokeni:1,pobede:3,
-        svaVremenaPoeni:8, sezonskiPojmovi:12, prijatelji:['C','A'], zahteviPrijateljstva:[{playerId:'D'}],
+    const cilj = podaci({playerId:'B',avatar:'luna',googleUid:uid,dukati:900,tokeni:1,datumDopuna:danas,brojDopuna:2,pobede:3,
+        bonusiMeceva:[{partijaId:'stari',mnozilac:0,osnovica:2,runde:[1]}],
+        svaVremenaPoeni:8, prveKartice:{'grad-2':'2026-Q4'},dnevnikPuta:{'2026-Q3':{poeni:110,kartice:['grad-1']}},
+        sezonskiPojmovi:12, prijatelji:['C','A'], zahteviPrijateljstva:[{playerId:'D'}],
         dnevniIzazov:{datumId:danas,status:'u_toku'}, cloudNapredak:{
             podesavanja:{tema:'grad',nivoMuzike:1},
             riznica:{dukati:500,podaci:{teme:[{id:'tema_grad',kupljeno:true}],
@@ -63,6 +71,7 @@ Igrac.find = () => ({session:async s=>[dokument(s.C),dokument(s.D)]});
 Igrac.findOneAndUpdate = async (q,u) => {
     const gost=nadji(baza,q._id);
     if (gost.googleUid || gost.spojenUPlayerId) return null;
+    for (const polje of Object.keys(u.$unset || {})) delete gost[polje];
     return Object.assign(gost,u.$set);
 };
 mongoose.connection.transaction = async fn => {
@@ -94,6 +103,8 @@ assert.equal((await k.akcija(p.id,'povezi')).uspeh,false);
 p=await k.pripremi();
 assert.ok((await k.akcija(p.id,'povezi')).uspeh);
 assert.equal(baza.A.googleUid,uid);
+assert.equal(baza.A.poslednjaGoogleOdluka,p.id);
+assert.equal(baza.A.uredjajGosta,undefined);
 assert.equal(baza.A.dukati,700);
 assert.equal(baza.A.playerId,'A');
 assert.equal(baza.A.cloudNapredak.podesavanja.tema,'zivotinja');
@@ -104,6 +115,7 @@ p=await k.pripremi();
 assert.equal(p.cilj,'BTest');
 assert.ok((await k.akcija(p.id,'odvojeno')).uspeh);
 assert.ok(!baza.A.spojenUPlayerId);
+assert.equal(baza.A.uredjajGosta,'test');
 assert.equal(baza.B.pobede,3);
 k=klijent();
 p=await k.pripremi();
@@ -128,15 +140,28 @@ assert.equal((await izvrsi()).pristup,prvi.pristup);
 assert.equal(upisi,4);
 const {A,B,C,D}=baza;
 assert.equal(A.spojenUPlayerId,'B');
+assert.equal(B.poslednjaGoogleOdluka,p.id);
+assert.equal(A.uredjajGosta,undefined);
 assert.equal(B.nadimak,'BTest');
 assert.equal(B.avatar,'luna');
 assert.equal(B.dukati,900);
 assert.equal(B.cloudNapredak.riznica.dukati,900);
 assert.equal(B.tokeni,1);
+assert.equal(B.brojDopuna,3);
+assert.ok(B.soloNaplate.includes('solo_test_001') && B.nagradjeneReklame.includes('test_reklama'));
 assert.equal(B.pobede,5);
+assert.equal(B.bonusiMeceva.length,2);
+assert.equal(B.bonusiMeceva.find(b=>b.partijaId==='stari').mnozilac,5);
+assert.equal(B.bonusiMeceva.find(b=>b.partijaId==='ceka').vlasnik,'A');
+assert.ok(B.kvartalniObradjeniDogadjaji.includes('ceka:r3'));
 assert.equal(B.svaVremenaPoeni,12);
 assert.equal(B.sezonskiPojmovi,30);
+assert.equal(B.arhiva['2026-Q3'],15730);
+assert.equal(B.prveKartice['grad-2'],'2026-Q3');
+assert.equal(B.dnevnikPuta['2026-Q3'].kartice.length,2);
+assert.ok(B.proslavePuta.includes('2026-Q3') && B.trofejiPuta.includes('2026-Q3'));
 assert.equal(B.dnevniIzazov.rezultat.x2Preuzet,true);
+assert.equal(B.dnevneNagrade[danas].preuzeto,true);
 assert.equal(B.cloudNapredak.dnevniIzazov.odigrano,true);
 assert.equal(B.dnevniNiz.brojDana,5);
 assert.equal(B.cloudNapredak.trofeji[0].preuzeto,true);
@@ -162,7 +187,7 @@ p=await k.pripremi();
 assert.ok((await k.akcija(p.id,'potvrdi',(await k.akcija(p.id,'spoji')).potvrda)).uspeh);
 assert.equal(baza.B.dnevniIzazov.status,'u_toku');
 assert.equal(baza.B.dukati,1234);
-assert.equal(baza.B.tokeni,3);
+assert.equal(baza.B.tokeni,5);
 assert.equal(mongoose.connection.readyState,0);
 
 // Klijentski tok sa lažnim dijalogom, vezama i redovima.
@@ -192,9 +217,9 @@ async function izborKlijenta({postoji, izbori, pocetak=false, prekid=false}) {
         posaljiDogadjajeNaCekanju(){redosled.push('put'); if (prekid) veza.connected=false;
             else this.dogadjajiNaCekanju.shift();}};
     const PodesavanjaManager={postavke:{playerId:'A'}, zahtevajProfil:()=>true, zapamtiGosta:noop,
-        osigurajStabilniProfilKljuc:noop,azurirajProfilOpcije:noop,oporaviGostProfilAkoPostoji:async()=>true};
+        zaboraviGosta:()=>redosled.push('uklonjen'),azurirajProfilOpcije:noop,oporaviGostProfilAkoPostoji:async()=>true};
     const ctx={Game,PodesavanjaManager, SinhronizacijaManager:sync,KvartalniNivoManager:put,
-        localStorage:{getItem:()=>cloud,removeItem:()=>redosled.push('uklonjen')},
+        localStorage:{getItem(k){return k==='red'?cloud:this[k];},setItem(k,v){this[k]=v;},removeItem(k){delete this[k];}},
         setTimeout:fn=>fn(), document:{getElementById:()=>null,querySelectorAll:()=>[]},
         UIManager:{prikaziEkran:noop,prikaziObavestenje:n=>{if(n==='Google prijava') greska=true;}}};
     const auth=runInNewContext(readFileSync(new URL('../www/auth.js',import.meta.url),'utf8')+'\nGoogleAuthManager',ctx);

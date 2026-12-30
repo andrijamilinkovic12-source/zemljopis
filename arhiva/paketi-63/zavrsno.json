@@ -1,0 +1,21 @@
+{
+  "sume": {
+    "package.json": "0f57c07253cde36955bda7e15bd33ac04b784094d9e951c86a6bcbb477e50739",
+    "package-lock.json": "6395ed803c88032739609ee9edeb4705692e51a43bb6c4070aae5dbf7a5103de",
+    "scripts/paketi-63.py": "70d7066f102c1b3ed1c0537444f85ffe1043632de4a273ed47e9ab72ae9f34c4",
+    "scripts/Potpis63.java": "c24a0a126c8eed83aabecd543e099188395cd513aa0c5d4b4aa29ac615632482",
+    "scripts/provera-63.py": "7f8f0874a5d12d548c21b750bb7c0597963d12c3ceaf362f28135ab6e476ae5f",
+    "PAKETI-63.md": "650b351b7c8b03897a379d97012d653d20b51480beda73c24dd09be87077633e"
+  },
+  "arhiva": {
+    "inventar.json": "d2b4eeb0ec2680849a9891df605ac4876ee4a890b9723040e8ba418b468a2714",
+    "kontrole.json": "912099a7b6643e00aec7dd31e160166ceb1792caf5291012b10857b07485db15",
+    "package-lock.json": "82b366d1970abe95efaba1bb830e1315361ccb1f32d86a7aa75229de41767eaa",
+    "package.json": "678b90be6d932698a29cc61ea0623b44684d5fe4c53ccfd8cba15d9e9b0d1ec0",
+    "pocetno.json": "f4158c21e94563a68121a69a5f9a981d9a71960ff9ca8f7a543130588628d1fb"
+  },
+  "kontrole": 1114,
+  "promenjeno": 0,
+  "provere": 9,
+  "proslo": 9
+}

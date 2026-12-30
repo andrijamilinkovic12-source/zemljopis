@@ -19,7 +19,7 @@ const TrofejiManager = {
         d3: 'medalja-zlatna-clay-3d.png'
     },
 
-    // Nagrade su namerno manje od najjeftinijeg artikla u Riznici (300 dukata).
+    // Nagrade ne prelaze cenu najjeftinijeg artikla u Riznici (300 dukata).
     // Tako trofej ubrzava napredak, ali ne preskače sledeći cenovni nivo.
     podaci: [
         // KATEGORIJA: Riznica
@@ -36,7 +36,69 @@ const TrofejiManager = {
         { id: 'd3', tip: 'dukati', naziv: 'Tajkun', opis: 'Imaj 10.000 dukata na stanju.', uslov: 10000, napredak: 0, preuzeto: false, nagrada: 300 }
     ],
 
+    // Poredi samo serverske snimke. Prijava postavlja polazno stanje bez najave.
+    potvrdiTrofeje(profil, stanje, prijava = false) {
+        if (!profil) return;
+        if (!this.najava || this.najava.profil !== profil) {
+            this.otkaziNajavu();
+            this.najava = { profil, poznati: new Set(), cekaju: new Set() };
+        }
+        const red = this.najava;
+        // Stariji profil može već imati saldo i kupovine bez izračunatih trofeja.
+        if (prijava && stanje.riznica && typeof RiznicaManager !== 'undefined') {
+            const vrednosti = this.vrednostiRiznice();
+            for (const t of this.podaci) {
+                if (vrednosti[t.tip] >= t.uslov) red.poznati.add(t.id);
+            }
+        }
+        for (const t of this.podaci) {
+            const zapis = stanje.trofeji?.find?.(x => x?.id === t.id);
+            if (zapis?.preuzeto) red.cekaju.delete(t.id);
+            if (!zapis?.preuzeto && !(zapis?.napredak >= t.uslov)) continue;
+            if (!prijava && !zapis.preuzeto && !red.poznati.has(t.id)) {
+                red.cekaju.add(t.id);
+                red.osvezeno = false;
+            }
+            red.poznati.add(t.id);
+        }
+        if (red.cekaju.size && !red.tajmer) this.zakaziNajavu(red);
+    },
+
+    otkaziNajavu() {
+        if (this.najava) clearTimeout(this.najava.tajmer);
+        this.najava = null;
+    },
+
+    zakaziNajavu(red) {
+        red.tajmer = setTimeout(() => {
+            red.tajmer = null;
+            const aktivan = () => this.najava === red && SinhronizacijaManager.spreman
+                && SinhronizacijaManager.playerId === red.profil;
+            if (!aktivan() || !red.cekaju.size) return;
+            if (document.querySelector('#trofeji-main-screen.active') && !red.osvezeno) {
+                this.osveziPrikaz();
+                red.osvezeno = true;
+            }
+            if (document.hidden || this.otvaranjeUToku
+                || !document.querySelector('#main-menu.active, #riznica-screen.active')
+                || document.querySelector('dialog[open], [role="dialog"].active, .modal-overlay.active, .door-overlay.active, .circle-overlay.active, .final-ranking-overlay.active, .ad-preview-overlay.active')
+                || (typeof Game !== 'undefined' && Game.rundaUToku)
+                || (typeof DnevniIzazovManager !== 'undefined' && DnevniIzazovManager.izazovUToku)) {
+                this.zakaziNajavu(red);
+                return;
+            }
+            const nazivi = this.podaci.filter(t => red.cekaju.has(t.id)).map(t => t.naziv);
+            red.cekaju.clear();
+            UIManager.prikaziPotvrdu(nazivi.length === 1 ? 'Novi trofej!' : 'Novi trofeji!',
+                nazivi.join('<br>') + (nazivi.length === 1 ? '<br>Preuzmi nagradu' : '<br>Preuzmi nagrade') + ' u Sobi trofeja.',
+                () => { if (aktivan()) this.otvoriEkran(); },
+                'Pogledaj trofeje', 'Kasnije', { ikona: 'assets/pehar-clay-3d.png' });
+        }, 800);
+    },
+
     resetujProfil() {
+        this.otkaziNajavu();
+        this.stariZapisi = [];
         for (const trofej of this.podaci) {
             trofej.napredak = 0;
             trofej.preuzeto = false;
@@ -44,14 +106,19 @@ const TrofejiManager = {
     },
 
     init: function() {
+        this.stariZapisi = [];
         const sacuvano = localStorage.getItem('zemljopis_trofeji');
         if (sacuvano) {
             try {
                 const parsirano = JSON.parse(sacuvano);
                 if (Array.isArray(parsirano)) {
                     parsirano.forEach(sacuvanaStavka => {
+                        if (!sacuvanaStavka) return;
                         const orgStavka = this.podaci.find(s => s.id === sacuvanaStavka.id);
-                        if (!orgStavka) return;
+                        if (!orgStavka) {
+                            if (sacuvanaStavka.id) this.stariZapisi.push(sacuvanaStavka);
+                            return;
+                        }
                         if (Number.isFinite(sacuvanaStavka.napredak)) orgStavka.napredak = sacuvanaStavka.napredak;
                         if (typeof sacuvanaStavka.preuzeto === 'boolean') orgStavka.preuzeto = sacuvanaStavka.preuzeto;
                     });
@@ -60,64 +127,51 @@ const TrofejiManager = {
                 console.warn('Sačuvani trofeji nisu ispravni:', greska);
             }
         }
-        this.proveriRiznicu(false);
+        this.proveriRiznicu();
     },
 
     snimiStanje: function() {
-        localStorage.setItem('zemljopis_trofeji', JSON.stringify(this.podaci));
+        localStorage.setItem('zemljopis_trofeji', JSON.stringify([...this.podaci, ...(this.stariZapisi || [])]));
         if (typeof SinhronizacijaManager !== 'undefined') SinhronizacijaManager.zakaziSlanje();
     },
 
-    sinhronizujNagraduOdmah: function() {
-        if (typeof SinhronizacijaManager !== 'undefined') {
-            SinhronizacijaManager.sinhronizujOdmah();
-        }
-    },
-
-    azurirajNapredakNaVrednost: function(tip, vrednost, prikaziObavestenje = true) {
+    azurirajNapredakNaVrednost: function(tip, vrednost) {
         let promena = false;
         const bezbednaVrednost = Math.max(0, Number(vrednost) || 0);
 
         this.podaci.forEach(trofej => {
             if (trofej.tip !== tip || trofej.preuzeto || bezbednaVrednost <= trofej.napredak) return;
-            const bioOtkljucan = trofej.napredak >= trofej.uslov;
             trofej.napredak = Math.min(trofej.uslov, bezbednaVrednost);
             promena = true;
-            if (!bioOtkljucan && trofej.napredak >= trofej.uslov && prikaziObavestenje && typeof UIManager !== 'undefined') {
-                UIManager.prikaziObavestenje('<span class="pehar-ikona" aria-hidden="true"></span>Novi trofej!', `Otključao si trofej: <b>${trofej.naziv}</b>!<br>Poseti Sobu trofeja da preuzmeš nagradu.`, null, 'Sjajno');
-            }
         });
         return promena;
     },
 
-    proveriRiznicu: function(prikaziObavestenje = true) {
-        if (typeof RiznicaManager === 'undefined') return;
+    vrednostiRiznice() {
         const podaci = RiznicaManager.podaci || {};
         const brojKupljenih = kategorija => (podaci[kategorija] || []).filter(artikal => artikal.cena > 0 && artikal.kupljeno).length;
-        const ukupnoKupljenih = brojKupljenih('teme') + brojKupljenih('efekti') + brojKupljenih('tastature');
-        let promena = false;
-        [
-            ['kupljeni_artikli', ukupnoKupljenih],
-            ['kupljene_teme', brojKupljenih('teme')],
-            ['kupljeni_efekti', brojKupljenih('efekti')],
-            ['kupljene_tastature', brojKupljenih('tastature')],
-            ['dukati', RiznicaManager.dukati]
-        ].forEach(([tip, vrednost]) => {
-            promena = this.azurirajNapredakNaVrednost(tip, vrednost, prikaziObavestenje) || promena;
-        });
-        if (promena) this.snimiStanje();
-        if (promena && prikaziObavestenje) this.sinhronizujNagraduOdmah();
+        const teme = brojKupljenih('teme'), efekti = brojKupljenih('efekti'), tastature = brojKupljenih('tastature');
+        return {
+            kupljeni_artikli: teme + efekti + tastature,
+            kupljene_teme: teme, kupljeni_efekti: efekti, kupljene_tastature: tastature,
+            dukati: RiznicaManager.dukati
+        };
     },
 
-    // Pozivi iz starijih delova igre ostaju bezbedni, ali više ne stvaraju trofeje kviza.
-    azurirajNapredak: function() {},
-    proveriDukate: function() { this.proveriRiznicu(false); },
+    proveriRiznicu() {
+        if (typeof RiznicaManager === 'undefined') return;
+        let promena = false;
+        Object.entries(this.vrednostiRiznice()).forEach(([tip, vrednost]) => {
+            promena = this.azurirajNapredakNaVrednost(tip, vrednost) || promena;
+        });
+        if (promena) this.snimiStanje();
+    },
 
     otvoriEkran: function() {
         if (this.otvaranjeUToku) return;
         this.otvaranjeUToku = true;
         if (typeof KeyboardManager !== 'undefined') KeyboardManager.hideKeyboard();
-        this.proveriRiznicu(false);
+        this.proveriRiznicu();
         this.osveziPrikaz();
         this.prikaziIntro(() => {
             UIManager.prikaziEkran('trofeji-main-screen');
@@ -128,20 +182,7 @@ const TrofejiManager = {
 
     prikaziIntro: function(callback) {
         const overlay = document.getElementById('trofeji-intro-overlay');
-        const smanjeniPokret = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const trajanje = smanjeniPokret ? 420 : this.introTrajanjeMs;
-        const trajanjeZatvaranja = smanjeniPokret ? 160 : Math.min(420, trajanje);
-        if (!overlay) { setTimeout(callback, trajanje); return; }
-        clearTimeout(this.introTajmer);
-        overlay.style.setProperty('--trofeji-intro-ms', `${trajanje}ms`);
-        overlay.classList.remove('closing');
-        overlay.classList.add('active');
-        overlay.setAttribute('aria-hidden', 'false');
-        this.introTajmer = setTimeout(() => {
-            callback();
-            requestAnimationFrame(() => overlay.classList.add('closing'));
-            setTimeout(() => { overlay.classList.remove('active', 'closing'); overlay.setAttribute('aria-hidden', 'true'); }, trajanjeZatvaranja);
-        }, Math.max(0, trajanje - trajanjeZatvaranja));
+        window.Animacije.soba(this, overlay, '--trofeji-intro-ms', callback);
     },
 
     pokreniBlagiUlazakUSobu: function() {
@@ -161,10 +202,10 @@ const TrofejiManager = {
             const zavrsen = trofej.napredak >= trofej.uslov;
             const procenat = Math.min((trofej.napredak / trofej.uslov) * 100, 100);
             const akcija = zavrsen && !trofej.preuzeto
-                ? `<button type="button" class="trofej-preuzmi" onclick="TrofejiManager.preuzmiNagradu('${trofej.id}')">Pokupi +${trofej.nagrada} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></button>`
+                ? `<button type="button" class="trofej-preuzmi" onclick="TrofejiManager.preuzmiNagradu('${trofej.id}')">Preuzmi +${trofej.nagrada} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="${Termini.oblik(trofej.nagrada, 'dukat')}"></button>`
                 : trofej.preuzeto
                     ? '<span class="status-zavrseno trofej-status-zavrsen"><i class="potvrdi-ikona" aria-hidden="true"></i> Završeno</span>'
-                    : `<span class="trofej-nagrada">${trofej.nagrada} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="dukata"></span>`;
+                    : `<span class="trofej-nagrada">${trofej.nagrada} <img class="dukat-ikona" src="assets/dukat-clay-3d.png" alt="${Termini.oblik(trofej.nagrada, 'dukat')}"></span>`;
             return `<article class="trofej-kartica${zavrsen ? ' je-otkljucan' : ''}${trofej.preuzeto ? ' je-preuzet' : ''}">
                 <div class="trofej-kartica-zaglavlje">
                     <img class="trofej-ikona" src="assets/${this.ikone[trofej.id] || 'pehar-clay-3d.png'}" alt="" decoding="async" fetchpriority="low">

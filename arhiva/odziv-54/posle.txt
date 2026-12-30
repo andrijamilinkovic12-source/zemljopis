@@ -1,0 +1,3 @@
+{"60":{"count":300,"reads":1,"compass":150},"90":{"count":300,"reads":1,"compass":150},"120":{"count":300,"reads":1,"compass":150},"board":[0,0.2,0.05],"daily":[0,0.2,0.0557],"quiz":[0,0.1,0.0248],"chat":[0.1,0.3,0.1433],"scrollReads":660}
+{"60":{"count":300,"reads":1,"compass":150},"90":{"count":300,"reads":1,"compass":150},"120":{"count":300,"reads":1,"compass":150},"board":[0,0.1,0.0502],"daily":[0,0.2,0.0487],"quiz":[0,0.1,0.0238],"chat":[0.1,0.3,0.134],"scrollReads":660}
+{"60":{"count":300,"reads":1,"compass":150},"90":{"count":300,"reads":1,"compass":150},"120":{"count":300,"reads":1,"compass":150},"board":[0,0.1,0.0455],"daily":[0,0.1,0.049],"quiz":[0,0.1,0.0208],"chat":[0.1,0.3,0.1228],"scrollReads":660}

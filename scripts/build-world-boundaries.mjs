@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import union from '@turf/union';
 
-const input = JSON.parse(fs.readFileSync('www/assets/world-boundaries-source.geojson', 'utf8'));
+const input = JSON.parse(fs.readFileSync('background-concepts/izvori-51/assets/world-boundaries-source.geojson', 'utf8'));
 const serbia = input.features.find(feature => feature.properties.ISO_A3 === 'SRB');
 const kosovo = input.features.find(feature => feature.properties.ADMIN === 'Kosovo');
 

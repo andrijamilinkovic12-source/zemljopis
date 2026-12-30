@@ -20,26 +20,13 @@ const GoogleAuthManager = {
 
         const user = odgovor.user || odgovor.profile || {};
         const credential = odgovor.credential || odgovor.authentication || {};
-        const googleUid = odgovor.googleUid
-            || odgovor.uid
-            || odgovor.id
-            || user.googleUid
-            || user.uid
-            || user.id;
         const idToken = odgovor.idToken
             || odgovor.googleIdToken
             || credential.idToken
             || credential.id_token
             || user.idToken;
 
-        if (!googleUid && !idToken) return null;
-
-        return {
-            googleUid: googleUid ? String(googleUid) : undefined,
-            idToken: idToken ? String(idToken) : undefined,
-            email: odgovor.email || user.email || "",
-            ime: odgovor.name || odgovor.displayName || user.name || user.displayName || ""
-        };
+        return idToken ? { idToken:String(idToken) } : null;
     },
 
     pokusajPrilagodjeniAdapter: async function(nonce) {
@@ -47,6 +34,7 @@ const GoogleAuthManager = {
             window.ZemljopisGoogleAuth
             && typeof window.ZemljopisGoogleAuth.signIn === "function"
         ) {
+            this.adapter = window.ZemljopisGoogleAuth;
             return this.normalizujOdgovor(await window.ZemljopisGoogleAuth.signIn({ nonce }));
         }
         return null;
@@ -58,6 +46,7 @@ const GoogleAuthManager = {
             && window.Capacitor.Plugins.FirebaseAuthentication;
         if (!plugin || typeof plugin.signInWithGoogle !== "function") return null;
 
+        this.adapter = plugin;
         return this.normalizujOdgovor(await plugin.signInWithGoogle({ nonce }));
     },
 
@@ -67,28 +56,19 @@ const GoogleAuthManager = {
             && window.Capacitor.Plugins.GoogleAuth;
         if (!plugin || typeof plugin.signIn !== "function") return null;
 
+        this.adapter = plugin;
         return this.normalizujOdgovor(await plugin.signIn({ nonce }));
     },
 
-    dohvatiDevIdentitet: function() {
-        const host = window.location && window.location.hostname;
-        const lokalno = window.location.protocol === "file:"
-            || host === "localhost"
-            || host === "127.0.0.1"
-            || host === "";
-
-        if (!lokalno) return null;
-
-        const sacuvan = localStorage.getItem("zemljopis_dev_google_uid") || "dev-google-player";
-        const uid = window.prompt("Unesi test Google UID za lokalni razvoj:", sacuvan);
-        if (!uid) return null;
-
-        const ociscen = uid.trim();
-        localStorage.setItem("zemljopis_dev_google_uid", ociscen);
-        return { googleUid: ociscen };
-    },
-
     dohvatiGoogleIdentitet: async function(nonce) {
+        const zahtev = this.googleZahtev;
+        this.googleZahtev = null;
+        if (zahtev && (zahtev.nonce !== nonce || zahtev.veza !== Game.socket ||
+            !zahtev.veza.connected || zahtev.id !== zahtev.veza.id)) throw new Error('Veza je promenjena.');
+        if (zahtev && typeof GoogleWeb !== 'undefined' && GoogleWeb.dozvoljeno()) {
+            this.adapter = GoogleWeb;
+            return GoogleWeb.izbor(zahtev.veza, nonce, zahtev.webId);
+        }
         const pokusaji = [
             () => this.pokusajPrilagodjeniAdapter(nonce),
             () => this.pokusajCapacitorFirebase(nonce),
@@ -96,12 +76,22 @@ const GoogleAuthManager = {
         ];
 
         for (const pokusaj of pokusaji) {
-            const identitet = await pokusaj();
-            if (identitet) return identitet;
+            let identitet;
+            try { identitet = await pokusaj(); }
+            catch (error) {
+                if (error?.code === 'GOOGLE_ISTEK') throw new Error('Potvrda je istekla. Pokreni prijavu ponovo.');
+                if (error?.code === 'GOOGLE_CLIENT_ID_NIJE_PODESEN') throw new Error('Google prijava nije podešena za ovo izdanje.');
+                if (['GOOGLE_OTKAZANO','SIGN_IN_CANCELLED','auth/popup-closed-by-user'].includes(error?.code)
+                    || error?.name === 'AbortError') throw Object.assign(new Error(), { otkazano:true });
+                throw new Error('Google prijava trenutno nije dostupna. Proveri vezu i pokušaj ponovo.');
+            }
+            if (identitet) {
+                if (zahtev && (zahtev.veza !== Game.socket || !zahtev.veza.connected || zahtev.id !== zahtev.veza.id))
+                    throw new Error('Veza je promenjena.');
+                return identitet;
+            }
         }
 
-        const devIdentitet = this.dohvatiDevIdentitet();
-        if (devIdentitet) return devIdentitet;
 
         throw new Error("Google prijava nije dostupna na ovom uređaju.");
     },
@@ -113,14 +103,97 @@ const GoogleAuthManager = {
                 return;
             }
 
-            Game.socket.timeout(10000).emit("zatraziGoogleNonce", (greska, odgovor) => {
-                if (greska || !odgovor || !odgovor.uspeh || !odgovor.nonce) {
+            const veza = Game.socket, id = veza.id;
+            veza.timeout(10000).emit("zatraziGoogleNonce", (greska, odgovor) => {
+                if (greska || veza !== Game.socket || id !== veza.id || !veza.connected || !odgovor?.uspeh || !odgovor.nonce) {
+                    if (odgovor?.kod === 'GOOGLE_AUTH_NIJE_PODESEN')
+                        return reject(new Error('Google prijava nije podešena na serveru.'));
                     reject(new Error("Bezbedna potvrda Google prijave trenutno nije dostupna."));
                     return;
                 }
+                this.googleZahtev = {veza,id,nonce:String(odgovor.nonce),webId:odgovor.webId};
                 resolve(String(odgovor.nonce));
             });
         });
+    },
+
+    poruka(kod, rezervna) {
+        if (['GOOGLE_NONCE_NEISPRAVAN','GOOGLE_TOKEN_ISTEKAO','NEVAZECA_POTVRDA'].includes(kod))
+            return 'Potvrda je istekla. Pokreni Google prijavu ponovo.';
+        if (kod === 'NEMA_KONEKCIJE') return 'Proveri internet vezu i pokušaj ponovo.';
+        return rezervna || 'Google prijava trenutno nije dostupna.';
+    },
+
+    async noviProfil(veza, registracija) {
+        const dijalog = document.getElementById('google-povezivanje');
+        const forma = document.getElementById('google-novi-profil');
+        const ime = forma.querySelector('input');
+        const grid = forma.querySelector('div');
+        let avatar, poruka = 'Izaberi avatar i nadimak od 2 do 20 znakova sa bar jednim slovom.';
+        ime.value = '';
+        grid.replaceChildren();
+        for (const lik of PodesavanjaManager.avatari) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-label', lik.naziv);
+            btn.setAttribute('aria-pressed', 'false');
+            btn.innerHTML = PodesavanjaManager.napraviAvatarSvg(lik);
+            btn.onclick = () => {
+                grid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+                btn.setAttribute('aria-pressed','true');
+                avatar = lik.id;
+            };
+            grid.append(btn);
+        }
+        try {
+            while (veza === Game.socket) {
+                forma.hidden = false;
+                const izbor = await this.prikaziIzbor('Novi Google profil', poruka, { napravi:'Napravi profil' });
+                if (izbor === 'odustani' || veza !== Game.socket) return null;
+                const nadimak = PravilaNadimka.ocisti(ime.value);
+                poruka = PravilaNadimka.greska(nadimak) || (!avatar && 'Izaberi avatar.');
+                if (poruka) continue;
+                const uslovi=veza.verzijaUslova ? await ZemljopisLegal.pitaj(veza.verzijaUslova) : undefined;
+                if((veza.verzijaUslova && !uslovi) || veza!==Game.socket || !veza.connected) return null;
+                forma.hidden = true;
+                this.prikaziIzbor('Registracija', 'Sačekaj potvrdu servera.');
+                if (!veza.connected) throw new Error(this.poruka('NEMA_KONEKCIJE'));
+                const idVeze = veza.id;
+                const odgovor = await new Promise((resolve, reject) => {
+                    veza.timeout(15000).emit('registrujGoogleProfil', { registracija, nadimak, avatar, uslovi }, (err, o) => {
+                        if (err || !o || veza !== Game.socket || !veza.connected || idVeze !== veza.id) reject(new Error('Potvrda nije stigla. Prijavi se ponovo da proveriš profil.'));
+                        else resolve(o);
+                    });
+                });
+                if (odgovor.uspeh) return odgovor;
+                poruka = this.poruka(odgovor.kod, odgovor.poruka);
+                if (!['NADIMAK_ZAUZET','NEISPRAVAN_NADIMAK','NEISPRAVAN_AVATAR'].includes(odgovor.kod))
+                    throw new Error(poruka);
+            }
+        } finally {
+            ime.value = '';
+            grid.replaceChildren();
+            forma.hidden = true;
+            dijalog.close();
+        }
+    },
+
+    zapisiOdluku(id, izbor) {
+        const vrednost = JSON.stringify({ id, izbor, playerId:PodesavanjaManager.postavke.playerId });
+        try {
+            localStorage.setItem('zemljopis_google_odluka', vrednost);
+            if (localStorage.getItem('zemljopis_google_odluka') === vrednost) return;
+        } catch { /* Ne pokretati trajnu promenu bez lokalne potvrde. */ }
+        throw new Error('Nije moguće zabeležiti povezivanje. Pokušaj ponovo.');
+    },
+
+    procitajOdluku() {
+        try { return JSON.parse(localStorage.getItem('zemljopis_google_odluka')); }
+        catch { return null; }
+    },
+
+    obrisiOdluku() {
+        try { localStorage.removeItem('zemljopis_google_odluka'); } catch { /* Potvrda je na serveru. */ }
     },
 
     zahtevZaVezu(veza, ime, podaci) {
@@ -128,7 +201,7 @@ const GoogleAuthManager = {
             if (veza !== Game.socket || !veza?.connected) return reject(new Error('Proveri internet vezu.'));
             veza.timeout(25000).emit(ime, podaci, (greska, odgovor) => {
                 if (greska || !odgovor?.uspeh) {
-                    reject(new Error(odgovor?.poruka || 'Potvrda nije stigla. Prijavi se ponovo preko Google naloga.'));
+                    reject(new Error(this.poruka(odgovor?.kod, odgovor?.poruka || 'Potvrda nije stigla. Prijavi se ponovo preko Google naloga.')));
                 } else resolve(odgovor);
             });
         });
@@ -138,7 +211,16 @@ const GoogleAuthManager = {
         const dijalog = document.getElementById('google-povezivanje');
         const tekst = s => PodesavanjaManager.formatirajTekst(s);
         dijalog.querySelector('h2').textContent = tekst(naslov);
-        dijalog.querySelector('p').textContent = tekst(opis);
+        const poruka = dijalog.querySelector('p');
+        if (Array.isArray(opis)) {
+            poruka.replaceChildren(...opis.map((s, i) => {
+                if (!(i % 2)) return tekst(s);
+                const ime = document.createElement('bdi');
+                ime.dataset.zadrziIzvornoPismo = 'true';
+                ime.textContent = s;
+                return ime;
+            }));
+        } else poruka.textContent = tekst(opis);
         const dugmad = dijalog.querySelector('section');
         dugmad.replaceChildren();
         dijalog.oncancel = e => e.preventDefault();
@@ -192,17 +274,16 @@ const GoogleAuthManager = {
         try {
             let izbor = ponuda.cilj
                 ? await this.prikaziIzbor('Google profil već postoji',
-                    'Gost „' + ponuda.gost + '“ može ostati zaseban. Za spajanje sa profilom „' + ponuda.cilj + '“ tražićemo još jednu potvrdu.',
+                    ['Profil gosta „', ponuda.gost, '“ može ostati zaseban. Za spajanje sa profilom „', ponuda.cilj, '“ tražićemo još jednu potvrdu.'],
                     { odvojeno: 'Nastavi sa Google profilom', spoji: 'Spoji profile' })
                 : await this.prikaziIzbor('Poveži Google nalog',
-                    'Gost „' + ponuda.gost + '“ zadržava ime, avatar i napredak. Ubuduće se na taj profil prijavljuješ preko Google naloga.',
+                    ['Gost „', ponuda.gost, '“ zadržava ime, avatar i napredak. Ubuduće se na taj profil prijavljuješ preko Google naloga.'],
                     { povezi: 'Poveži' });
             let potvrda;
             if (izbor === 'spoji') {
                 ({ potvrda } = await odluka('spoji'));
                 izbor = await this.prikaziIzbor('Trajno spajanje',
-                    'Gost „' + ponuda.gost + '“ više neće biti zaseban. Ostaju ime, avatar i današnji tokeni profila „'
-                    + ponuda.cilj + '“. Zadržavaš veći saldo dukata, objedinjene kupovine i trofeje. Spajanje se ne može poništiti.',
+                    ['Gost „', ponuda.gost, '“ više neće biti zaseban. Ostaju ime, avatar i današnji tokeni profila „', ponuda.cilj, '“. Zadržavaš veći saldo dukata, objedinjene kupovine i trofeje. Spajanje se ne može poništiti.'],
                     { potvrdi: 'Potvrdi trajno spajanje' });
             }
             if (izbor === 'odustani') {
@@ -212,8 +293,10 @@ const GoogleAuthManager = {
             this.prikaziIzbor('Čuvanje napretka', 'Sačekaj potvrdu servera.');
             if (izbor !== 'odvojeno') await this.potvrdiRedove(veza, gost);
             if (Game.socket !== veza || PodesavanjaManager.postavke.playerId !== gost) return;
-            PodesavanjaManager.zapamtiGosta();
-            SinhronizacijaManager.evidentiraj();
+            if (PodesavanjaManager.zapamtiGosta() === false) throw new Error('Pristup profilu gosta nije sačuvan. Pokušaj ponovo.');
+            try { SinhronizacijaManager.evidentiraj(); }
+            catch { throw new Error('Napredak nije sačuvan. Proveri prostor na uređaju pa pokušaj ponovo.'); }
+            if (izbor !== 'odvojeno') this.zapisiOdluku(id, izbor);
             SinhronizacijaManager.zaustaviZaPromenuProfila();
             try {
                 const rezultat = await odluka(izbor, potvrda);
@@ -230,7 +313,10 @@ const GoogleAuthManager = {
                     });
                 });
                 if (Game.socket !== nova) return;
-                if (izbor !== 'odvojeno') localStorage.removeItem('zemljopis_gost_kljuc');
+                if (izbor !== 'odvojeno') {
+                    PodesavanjaManager.zaboraviGosta();
+                    this.obrisiOdluku();
+                }
                 return odgovor;
             } catch (error) {
                 // Posle izgubljene potvrde ne dozvoli nastavak na možda arhiviranom gostu.
@@ -251,14 +337,14 @@ const GoogleAuthManager = {
                 return;
             }
 
-            Game.socket.timeout(15000).emit(
+            const veza = Game.socket, id = veza.id;
+            veza.timeout(15000).emit(
                 "prijavaGoogleNaloga",
                 {
-                    ...identitet,
-                    profilKljuc: PodesavanjaManager.postavke.profilKljuc
+                    ...identitet, odluka:this.procitajOdluku()?.id
                 },
                 (greska, odgovor) => {
-                    if (greska) {
+                    if (greska || Game.socket !== veza || !veza.connected || veza.id !== id) {
                         reject(new Error("Server se nije javio. Pokušaj ponovo."));
                         return;
                     }
@@ -268,40 +354,37 @@ const GoogleAuthManager = {
         });
     },
 
-    primeniProfil: function(odgovor, identitet) {
-        const profil = odgovor && odgovor.profil;
-        if (!profil || typeof PodesavanjaManager === "undefined") return;
-        const prethodniPlayerId = PodesavanjaManager.postavke.playerId;
-
-        if (profil.nadimak) PodesavanjaManager.postavke.nadimak = profil.nadimak;
-        if (profil.avatar) PodesavanjaManager.postavke.avatar = profil.avatar;
-        if (profil.playerId) PodesavanjaManager.postavke.playerId = profil.playerId;
-        PodesavanjaManager.postavke.profilTip = "google";
-        PodesavanjaManager.postavke.googleUid = profil.googleUid || odgovor.googleUid || identitet.googleUid || null;
-        PodesavanjaManager.postavke.profilZavrsen = true;
-        PodesavanjaManager.snimiULokalnuMemoriju();
-        PodesavanjaManager.primeniPostavkeGlobalno();
-        PodesavanjaManager.azurirajProfilOpcije();
-
-        if (typeof SinhronizacijaManager !== "undefined") {
-            SinhronizacijaManager.obradiProfil(profil, { prisilno: true, prethodniPlayerId });
+    primeniProfil(odgovor) {
+        const profil = odgovor?.profil;
+        if (!profil?.playerId || !profil.googlePovezan) throw new Error('Google profil nije potvrđen.');
+        const obradjen = Game.obradjenGoogle;
+        const vecPrimenjen = obradjen?.veza === Game.socket && obradjen?.id === profil.playerId
+            && obradjen?.revizija === profil.sinhronizacija?.revizija;
+        if (!vecPrimenjen) {
+            const prethodniPlayerId = PodesavanjaManager.postavke.playerId;
+            PodesavanjaManager.primeniServerProfil(profil);
+            SinhronizacijaManager.obradiProfil(profil, { prethodniPlayerId });
+            Game.obradjenGoogle = { veza:Game.socket, id:profil.playerId, revizija:profil.sinhronizacija?.revizija };
         }
-        if (typeof Game !== "undefined") {
-            Game.profilPrijavljen = true;
-        }
+        Game.profilPrijavljen = true;
     },
 
-    odjaviNativniNalog: async function() {
-        const plugin = window.Capacitor
-            && window.Capacitor.Plugins
-            && window.Capacitor.Plugins.GoogleAuth;
-        if (!plugin || typeof plugin.signOut !== "function") return;
-
-        try {
-            await plugin.signOut();
-        } catch (error) {
-            console.warn("Native Google sesija nije očišćena.", error);
+    async odjaviNativniNalog() {
+        const plugin = this.adapter || window.Capacitor?.Plugins?.GoogleAuth;
+        this.adapter = this.googleZahtev = null;
+        if (typeof GoogleWeb !== 'undefined') {
+            GoogleWeb.odjava();
+            if (plugin === GoogleWeb) return true;
         }
+        if (!plugin?.signOut) return !plugin && window.Capacitor?.getPlatform?.() !== 'android';
+        let tajmer;
+        try {
+            return await Promise.race([
+                Promise.resolve(plugin.signOut()).then(r => r !== false),
+                new Promise(resolve => { tajmer = setTimeout(() => resolve(false), 5000); })
+            ]);
+        } catch { return false; }
+        finally { clearTimeout(tajmer); }
     },
 
     poveziTrenutniProfil: async function() {
@@ -312,11 +395,11 @@ const GoogleAuthManager = {
         if (this.povezivanjeUToku || PodesavanjaManager.odjavaUToku || PodesavanjaManager.proveraGosta) return;
         let veza = Game.socket;
         if (typeof PodesavanjaManager === "undefined" || !PodesavanjaManager.zahtevajProfil()) return;
-        if (PodesavanjaManager.postavke.googleUid) {
+        if (PodesavanjaManager.postavke.profilTip === 'google') {
             if (typeof UIManager !== "undefined") {
                 UIManager.prikaziObavestenje(
                     "Google nalog je već povezan",
-                    "Za promenu naloga prvo izaberi Odjavi se, pa se na uvodnom ekranu prijavi preko željenog Google naloga.",
+                    "Za promenu naloga prvo izaberi „Odjavi se“, pa se na uvodnom ekranu prijavi preko željenog Google naloga.",
                     null,
                     "U redu"
                 );
@@ -337,10 +420,10 @@ const GoogleAuthManager = {
             identitet.nonce = nonce;
             const odgovor = await this.poveziUzIzbor(identitet, nova => veza = nova);
             if (Game.socket !== veza || !odgovor) return;
-            this.primeniProfil(odgovor, identitet);
+            this.primeniProfil(odgovor);
             UIManager.prikaziEkran('main-menu');
         } catch (error) {
-            if (Game.socket !== veza) return;
+            if (Game.socket !== veza || error?.otkazano) return;
             if (typeof UIManager !== "undefined") {
                 UIManager.prikaziObavestenje(
                     "Google prijava",
@@ -349,7 +432,7 @@ const GoogleAuthManager = {
                     "U redu"
                 );
             } else {
-                console.warn("Google prijava nije uspela.", error);
+                console.warn("Google prijava nije uspela.");
             }
         } finally {
             if (Game.socket !== veza) return;
@@ -379,10 +462,6 @@ const GoogleAuthManager = {
         postaviDugmad(true);
 
         try {
-            if (typeof PodesavanjaManager !== 'undefined') {
-                await PodesavanjaManager.osigurajStabilniProfilKljuc();
-                if (Game.socket !== veza) return;
-            }
             if (typeof SinhronizacijaManager !== "undefined") {
                 SinhronizacijaManager.zaustaviZaPromenuProfila();
             }
@@ -392,6 +471,8 @@ const GoogleAuthManager = {
             const identitet = await this.dohvatiGoogleIdentitet(nonce);
             if (Game.socket !== veza) return;
             identitet.nonce = nonce;
+            if (PodesavanjaManager.zapamtiGosta() === false)
+                throw new Error('Pristup profilu gosta nije sačuvan. Proveri prostor na uređaju i pokušaj ponovo.');
             let odgovor = await this.posaljiPrijavuServeru(identitet);
             if (Game.socket !== veza) return;
 
@@ -402,7 +483,7 @@ const GoogleAuthManager = {
                 && await PodesavanjaManager.oporaviGostProfilAkoPostoji()
                 && Game.socket === veza
             ) {
-                odgovor = await this.poveziUzIzbor(identitet, nova => veza = nova);
+                odgovor = await this.poveziUzIzbor({registracija:odgovor.registracija}, nova => veza = nova);
                 if (Game.socket !== veza) return;
                 if (!odgovor) {
                     Game.prekiniNeuspeluPrijavu();
@@ -411,25 +492,37 @@ const GoogleAuthManager = {
                 }
             }
             if (Game.socket !== veza) return;
-            if (!odgovor.uspeh) {
-                const poruka = odgovor.kod === 'GOOGLE_PROFIL_NIJE_PRONADJEN'
-                    ? 'Ovaj Google nalog još nema Zemljopis profil. Napravi profil, pa ga zatim poveži sa Google nalogom u Podešavanjima.'
-                    : (odgovor.poruka || 'Google prijava nije uspela.');
-                throw new Error(poruka);
+            if (!odgovor.uspeh && odgovor.kod === 'GOOGLE_PROFIL_NIJE_PRONADJEN' && odgovor.registracija) {
+                odgovor = await this.noviProfil(veza, odgovor.registracija);
+                if (Game.socket !== veza) return;
+                if (!odgovor) {
+                    Game.prekiniNeuspeluPrijavu();
+                    veza = Game.socket;
+                    return;
+                }
+                odgovor.nov = true;
             }
-
-            this.primeniProfil(odgovor, identitet);
+            if (!odgovor.uspeh) throw new Error(this.poruka(odgovor.kod, odgovor.poruka));
+            this.primeniProfil(odgovor);
+            const odluka = this.procitajOdluku();
+            let opis = odgovor.nov ? 'Tvoj Google profil je spreman.' : 'Tvoj profil i napredak su učitani.';
+            if (odgovor.potvrdjenaOdluka && odluka) {
+                opis = odluka.izbor === 'potvrdi' ? 'Trajno spajanje je potvrđeno.' : 'Povezivanje profila gosta je potvrđeno.';
+                this.obrisiOdluku();
+            } else if (odluka) {
+                opis += ' Prethodno povezivanje nije potvrđeno za ovaj nalog. Proveri izbor naloga.';
+            }
             if (Game.preuzmiOdlozenMec?.()) return;
             if (typeof UIManager !== 'undefined') {
                 UIManager.prikaziObavestenje(
-                    'Profil je vraćen',
-                    'Nadimak, poeni i napredak uspešno su učitani sa Google naloga.',
+                    odgovor.nov ? 'Profil je napravljen' : 'Prijava je uspela',
+                    opis,
                     () => Game.socket === veza && UIManager.prikaziEkran('main-menu'),
                     'Nastavi'
                 );
             }
         } catch (error) {
-            if (Game.socket !== veza) return;
+            if (Game.socket !== veza || error?.otkazano) return;
             Game.prekiniNeuspeluPrijavu();
             veza = Game.socket;
             if (typeof UIManager !== 'undefined') {

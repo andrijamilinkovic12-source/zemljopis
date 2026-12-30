@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+import Veze from '../prijateljstva.js';
+
+dotenv.config = () => ({});
+process.env.ZEMLJOPIS_TEST_MODE='true';
+process.env.MONGO_URI='synthetic';
+delete process.env.ZEMLJOPIS_TEST_DNEVNIK;
+mongoose.connect = () => { throw Error('Bez mreže'); };
+const api = (await import('../server.js')).default;
+const I = mongoose.model('Igrac');
+const {io, onlineIgraci} = api.duelTestApi;
+const {sobe} = api.sobaTestApi;
+const dan=86400000;
+let sat=Date.now(), baza={}, kvar, niz=Promise.resolve();
+function dodaj(id, prijatelji=[]) {
+    return baza[id]={_id:id,playerId:id,nadimak:id,nadimakNormalizovan:id,prijatelji,zahteviPrijateljstva:[]};
+}
+function odgovara(p,f) {
+    return Object.entries(f).every(([k,v])=>{
+        if(k==='$or') return v.some(uslov=>odgovara(p,uslov));
+        if(typeof v?.$exists === 'boolean') return Object.hasOwn(p,k) === v.$exists;
+        if(k==='zahteviPrijateljstva') return p[k].some(z=>z.playerId===v.$elemMatch.playerId && z.poslatoAt>v.$elemMatch.poslatoAt.$gt);
+        if(v?.$in) return v.$in.includes(p[k]) && p[k]!==v.$ne;
+        if(k==='prijatelji') return p[k].includes(v);
+        return p[k]==v;
+    });
+}
+const upit = fn => ({
+    session(){return this;}, select(){return this;}, sort(){return this;},
+    lean(){return this;},
+    then(resolve,reject){return Promise.resolve().then(()=>structuredClone(fn())).then(resolve,reject);},
+    async *cursor(){yield* structuredClone(fn());}
+});
+I.findOne = f=>upit(()=>Object.values(baza).find(p=>odgovara(p,f)));
+I.findById = id=>upit(()=>baza[id]);
+I.find = f=>upit(()=>Object.values(baza).filter(p=>odgovara(p,f)));
+I.countDocuments = f=>({session:async()=>Object.values(baza).filter(p=>odgovara(p,f)).length});
+I.updateOne = async (f,u,{session})=>{
+    assert.ok(session);
+    if (kvar===f._id) throw Error('simulirana greška');
+    if (!odgovara(baza[f._id],f)) return {matchedCount:0};
+    Object.assign(baza[f._id],structuredClone(u.$set));
+    return {matchedCount:1};
+};
+// Serijalizovan sintetički upis sa vraćanjem oba zapisa pri grešci.
+mongoose.connection.transaction = fn=>{
+    const posao=niz.then(async()=>{
+        const kopija=structuredClone(baza);
+        try { return await fn({}); } catch(e){ baza=kopija; throw e; }
+    });
+    niz=posao.catch(()=>{});
+    return posao;
+};
+const odnosi=Veze.napravi({Igrac:I,transakcija:mongoose.connection.transaction,sat:()=>sat});
+const promeni=(a,b,akcija='posalji',id)=>odnosi.promeni({playerId:a,bazaId:a},{playerId:b},akcija,id,()=>true);
+for(const id of ['a','b','c']) dodaj(id);
+assert.equal((await promeni('a','a')).kod,'SOPSTVENI_PROFIL');
+const [prvi,drugi]=await Promise.all([promeni('a','b'),promeni('b','a')]);
+assert.equal(drugi.kod,'PRIMLJEN');
+assert.equal(drugi.zahtevId,prvi.zahtevId);
+assert.equal((await promeni('a','b')).kod,'ZAHTEV_VEC_POSLAT');
+sat+=2999;
+assert.equal((await promeni('a','c')).kod,'PREBRZO');
+sat++;
+const c=await promeni('a','c');
+assert.ok(c.uspeh);
+assert.ok((await promeni('a','c','povuci',c.zahtevId)).uspeh);
+kvar='b';
+await assert.rejects(promeni('b','a','prihvati',prvi.zahtevId));
+kvar=null;
+assert.deepEqual(baza.a.prijatelji,[]);
+assert.equal(baza.b.zahteviPrijateljstva.length,1);
+const dva=await Promise.all(['odbij','prihvati'].map(t=>promeni('b','a',t,prvi.zahtevId)));
+assert.deepEqual(dva.map(o=>o.uspeh),[true,false]);
+sat+=dan-1;
+for(const id of ['b','c']) assert.equal((await promeni('a',id)).kod,'PAUZA');
+sat++;
+const novi=await promeni('a','b');
+assert.ok(novi.uspeh);
+assert.equal((await promeni('b','a','prihvati',prvi.zahtevId)).uspeh,false);
+sat+=30*dan;
+assert.equal((await promeni('b','a','prihvati',novi.zahtevId)).uspeh,false);
+assert.ok((await promeni('a','b')).uspeh);
+const nizId=n=>Array.from({length:n},(_,i)=>'x'+i);
+const zahtev=id=>({playerId:id,poslatoAt:new Date(sat)});
+baza={}; dodaj('a',nizId(201));dodaj('b');
+assert.equal((await promeni('a','b')).kod,'LIMIT_PRIJATELJA');
+assert.equal(baza.a.prijatelji.length,201);
+dodaj('a',['b']);
+assert.equal((await promeni('b','a')).kod,'VEC_PRIJATELJI');
+assert.deepEqual(baza.a.prijatelji,['b']);
+dodaj('a',nizId(199));
+baza.b.zahteviPrijateljstva=nizId(100).map(zahtev);
+assert.equal((await promeni('a','b')).kod,'PUN');
+baza.b.zahteviPrijateljstva.pop();
+for(const id of nizId(50)) dodaj(id).zahteviPrijateljstva.push(zahtev('a'));
+assert.equal((await promeni('a','b')).kod,'LIMIT_POSLATIH');
+delete baza.x49;
+const granica=await promeni('a','b');
+assert.ok(granica.uspeh);
+assert.equal(baza.b.zahteviPrijateljstva.length,100);
+assert.ok((await promeni('b','a','prihvati',granica.zahtevId)).uspeh);
+assert.equal(baza.a.prijatelji.length,200);
+assert.deepEqual(baza.b.prijatelji,['a']);
+assert.ok((await promeni('b','a','obrisi')).uspeh);
+assert.equal(baza.a.prijatelji.length,199);
+
+baza={};
+const paketi=[];
+io.to=id=>({emit:(ime,p)=>paketi.push({id,ime,p})});
+function povezi(id,profil=id) {
+    if (!baza[profil]) dodaj(profil);
+    const s={id,data:{},connected:true,join(){},leave(){},on(k,f){this[k]=f;},emit:io.to(id).emit,use(){}};
+    onlineIgraci[id]={id,playerId:profil,bazaId:profil,ime:profil};
+    io.sockets.sockets.set(id,s);
+    io.of('/').listeners('connection').at(-1)(s);
+    return s;
+}
+const pozovi=async(s,k,p)=>{let o; await s[k](p,r=>o=r); await new Promise(r=>setImmediate(r)); return o;};
+const zadnji=(s,k='sinhronizacijaPrijatelja')=>paketi.findLast(d=>d.id===s.id && d.ime===k)?.p;
+const a=povezi('aa'), b=povezi('bb'), b2=povezi('bb2','bb');
+const r=await pozovi(a,'posaljiOfflineZahtev','bb');
+assert.ok(r.uspeh,r.poruka);
+assert.equal(zadnji(a).poslati[0].zahtevId,r.zahtevId);
+assert.equal(zadnji(b2).zahtevi[0].zahtevId,r.zahtevId);
+await pozovi(b,'odgovorNaZahtev',{playerId:'aa',prihvaceno:true,zahtevId:r.zahtevId});
+assert.ok(zadnji(b2).prijatelji[0].obostrano);
+assert.equal(zadnji(a).poslati.length,0);
+a.traziOnlineIgrace();
+assert.equal(zadnji(a,'listaOnlineIgraca').length,1);
+for(const t of ['poziv','cekanje','igra','kviz']) {
+    const x=povezi(t+'x'), y=povezi(t+'y');
+    baza[x.id].prijatelji=[y.id]; baza[y.id].prijatelji=[x.id];
+    let soba;
+    if(t==='kviz') {
+        assert.ok((await pozovi(x,'kviz:pozovi',{playerId:y.id,zahtevId:'kviz-sl-1'})).id);
+    } else {
+        const o=await pozovi(x,'kreirajSobuIPozovi',{pozvani:[y.id],zahtevId:'zahtev-1'});
+        soba=sobe[o.kodSobe];
+        assert.ok(soba);
+        if(t!=='poziv') {
+            const v=zadnji(y,'pozivUSobu');
+            assert.ok((await pozovi(y,'prihvatiPozivUSobu',{pozivId:v.pozivId,zahtevId:'prijem-1'})).uspeh);
+            if (t==='igra') {
+                api.ekonomijaTestApi.naplate.grupa=async(par,spremni,start)=>{assert.ok(spremni());start();return {uspeh:true};};
+                await x.pokreniIgru(soba.id);
+            }
+        }
+    }
+    await x.traziOsvezenjePrijatelja();
+    assert.equal(zadnji(x).prijatelji[0].status,'zauzet');
+    assert.ok((await pozovi(y,'obrisiPrijatelja',{playerIdPrijatelja:x.id})).uspeh);
+    assert.equal(zadnji(x).prijatelji.length,0);
+    if(t==='kviz') assert.ok(zadnji(x,'kviz:krajPoziva'));
+    else if(t==='igra') {
+        assert.equal(sobe[soba.id].status,'u_igri');
+        api.sobaTestApi.ocistiTajmereSobe(soba);
+    } else assert.equal(sobe[soba.id],undefined);
+}
+const ctx={document:{addEventListener(){},hidden:false,querySelector:q=>q.startsWith('#main-menu')?{}:null},
+    Game:{},KvizManager:{}};
+const klijent=vm.runInNewContext(readFileSync(new URL('../www/sobaprijatelja.js',import.meta.url),'utf8')+'\nSobaPrijateljaManager',ctx);
+assert.equal(klijent.bezPrekida(),true);
+ctx.Game.rundaUToku=true;
+assert.equal(klijent.bezPrekida(),false);
+ctx.Game.rundaUToku=false;
+ctx.document.querySelector=()=>({});
+assert.equal(klijent.bezPrekida(),false);
+const redovi=[{ime:'A'},{ime:'B',online:true,zauzet:true},{ime:'Z',online:true},{ime:'C',online:true}];
+assert.deepEqual(redovi.sort(klijent.poredak).map(p=>p.ime),['C','Z','B','A']);
+assert.equal(mongoose.connection.readyState,0);
+console.log('OK — prijateljstva, rokovi, ograničenja, pozivi, uređaji i redosled.');
+

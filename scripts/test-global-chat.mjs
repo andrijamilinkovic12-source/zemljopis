@@ -1,22 +1,19 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import izoluj from './izolacija-57.cjs';
 import mongoose from 'mongoose';
 
-dotenv.config();
+import { okruzenje, klijent, gost, promeni, prijavi } from './integracije-pomoc.mjs';
+const izolacija = izoluj();
+const lab = okruzenje(izolacija, mongoose, async () => { await izolacija.povezi(mongoose); });
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = String(3900 + Math.floor(Math.random() * 400));
 const url = `http://127.0.0.1:${port}`;
 const oznaka = Date.now().toString(36);
-const profili = [0, 1, 2, 3].map(indeks => ({
-    nadimak: `Chat${oznaka}${indeks}`.slice(0, 20),
-    profilKljuc: `chat_test_${oznaka}_${indeks}_${Math.random().toString(36).slice(2, 12)}`
-}));
+const profili = [0,1,2,3].map(i=>gost('Chat'+oznaka+i));
 const playerIds = [];
 let serverProces;
 let socketi = [];
@@ -29,21 +26,14 @@ function pokreniServer(moderatorPlayerId = '', testPravila = false) {
     return spawn(process.execPath, ['server.js'], {
         cwd: rootDir,
         env: {
-            ...process.env,
+            ...izolacija.env,
             PORT: port,
             CHAT_BLOKIRANI_IZRAZI: 'zabranjenatest',
             CHAT_MODERATOR_PLAYER_IDS: moderatorPlayerId,
             CHAT_TEST_UVEK_TRAZI_PRAVILA: testPravila ? 'true' : 'false'
         },
-        stdio: 'inherit'
+        stdio: ['ignore','ignore','ignore','ipc'], windowsHide: true
     });
-}
-
-async function ucitajSocketKlijent() {
-    const izvor = path.join(rootDir, 'node_modules', 'socket.io', 'client-dist', 'socket.io.esm.min.js');
-    const kopija = path.join(os.tmpdir(), `socket-io-chat-test-${Date.now()}.mjs`);
-    fs.copyFileSync(izvor, kopija);
-    return import(pathToFileURL(kopija).href);
 }
 
 function povezi(io) {
@@ -83,9 +73,10 @@ function sacekajDogadjaj(socket, dogadjaj) {
 }
 
 try {
-    serverProces = pokreniServer();
-    await sacekaj(3500);
-    const { io } = await ucitajSocketKlijent();
+    await lab.pocni();
+    serverProces = await lab.start(pokreniServer);
+    await izolacija.spreman(serverProces);
+    const io = lab.io((await klijent()).io);
 
     const neprijavljen = await povezi(io);
     socketi.push(neprijavljen);
@@ -104,11 +95,7 @@ try {
     for (const profil of profili) {
         const socket = await povezi(io);
         socketi.push(socket);
-        const registracija = await emitAck(socket, 'registrujProfil', {
-            nadimak: profil.nadimak,
-            avatar: 'atlas',
-            profilKljuc: profil.profilKljuc
-        });
+        const registracija = await emitAck(socket,'registrujProfil',profil);
         assert.equal(registracija.uspeh, true);
         playerIds.push(registracija.profil.playerId);
 
@@ -165,11 +152,7 @@ try {
     assert.equal(duplikat.kod, 'CHAT_DUPLIKAT');
 
     const promenjenNadimak = `${profili[0].nadimak}Novo`.slice(0, 20);
-    const promenaProfila = await emitAck(prvi, 'registrujProfil', {
-        nadimak: promenjenNadimak,
-        avatar: 'luna',
-        profilKljuc: profili[0].profilKljuc
-    });
+    const promenaProfila = await promeni(emitAck,prvi,playerIds[0],promenjenNadimak,'luna');
     assert.equal(promenaProfila.uspeh, true);
     assert.equal(promenaProfila.profil.playerId, playerIds[0]);
 
@@ -207,15 +190,11 @@ try {
     assert.equal(dupliranaPrijava.uspeh, false);
     assert.equal(dupliranaPrijava.kod, 'CHAT_PRIJAVA_VEC_POSLATA');
 
-    if (process.env.MONGO_URI) {
-        await mongoose.connect(process.env.MONGO_URI);
-        const sacuvanaPrijava = await mongoose.connection.collection('chatprijavas').findOne({
-            porukaId: maskiranSadrzaj.poruka.id,
-            prijaviteljPlayerId: playerIds[0]
-        });
-        assert.equal(sacuvanaPrijava.tekst, 'ovo je zabranjenatest izraz');
-        await mongoose.disconnect();
-    }
+    const sacuvanaPrijava = await mongoose.connection.collection('chatprijavas').findOne({
+        porukaId: maskiranSadrzaj.poruka.id,
+        prijaviteljPlayerId: playerIds[0]
+    });
+    assert.equal(sacuvanaPrijava.tekst, 'ovo je zabranjenatest izraz');
 
     const blokiranLink = await emitAck(drugi, 'posaljiGlobalnuPoruku', { tekst: 'Pogledaj https://primer.rs' });
     assert.equal(blokiranLink.uspeh, false);
@@ -223,7 +202,7 @@ try {
 
     const neovlascenaModeracija = await emitAck(drugi, 'moderirajChatIgraca', {
         playerId: playerIds[0],
-        akcija: 'ban'
+        akcija: 'ban', razlog: 'Provera pravila'
     });
     assert.equal(neovlascenaModeracija.uspeh, false);
     assert.equal(neovlascenaModeracija.kod, 'CHAT_NEMA_OVLASCENJE');
@@ -256,36 +235,29 @@ try {
 
     socketi.forEach(socket => socket.disconnect());
     socketi = [];
-    serverProces.kill();
-    await sacekaj(700);
+    await lab.stop();
 
-    serverProces = pokreniServer(playerIds[0]);
-    await sacekaj(3500);
+    serverProces = await lab.start(() => pokreniServer(playerIds[0]));
+    await izolacija.spreman(serverProces);
 
     const moderatorSocket = await povezi(io);
     socketi.push(moderatorSocket);
-    const prijavaModeratora = await emitAck(moderatorSocket, 'registrujProfil', {
-        nadimak: promenjenNadimak,
-        avatar: 'luna',
-        profilKljuc: profili[0].profilKljuc
-    });
+    const prijavaModeratora = await prijavi(emitAck,moderatorSocket,profili[0],playerIds[0]);
     assert.equal(prijavaModeratora.uspeh, true);
     assert.equal(prijavaModeratora.profil.playerId, playerIds[0]);
+    assert.equal(prijavaModeratora.profil.nadimak,promenjenNadimak);
+    assert.equal((await emitAck(moderatorSocket,'traziChatStatus')).status.umutan,true);
 
     const ciljaniIgracSocket = await povezi(io);
     socketi.push(ciljaniIgracSocket);
-    const prijavaCilja = await emitAck(ciljaniIgracSocket, 'registrujProfil', {
-        nadimak: profili[1].nadimak,
-        avatar: 'atlas',
-        profilKljuc: profili[1].profilKljuc
-    });
+    const prijavaCilja = await prijavi(emitAck,ciljaniIgracSocket,profili[1],playerIds[1]);
     assert.equal(prijavaCilja.uspeh, true);
     assert.equal(prijavaCilja.profil.playerId, playerIds[1]);
 
     const azuriranStatusCilja = sacekajDogadjaj(ciljaniIgracSocket, 'chatStatusAzuriran');
     const moderatorskiMute = await emitAck(moderatorSocket, 'moderirajChatIgraca', {
         playerId: playerIds[1],
-        akcija: 'mute24h'
+        akcija: 'mute24h', razlog: 'Provera pravila'
     });
     const primljenStatusCilja = await azuriranStatusCilja;
     assert.equal(moderatorskiMute.uspeh, true);
@@ -298,25 +270,21 @@ try {
 
     const samomoderacija = await emitAck(moderatorSocket, 'moderirajChatIgraca', {
         playerId: playerIds[0],
-        akcija: 'ban'
+        akcija: 'ban', razlog: 'Provera pravila'
     });
     assert.equal(samomoderacija.uspeh, false);
     assert.equal(samomoderacija.kod, 'CHAT_NEISPRAVNA_MODERACIJA');
 
     const banovaniIgracSocket = await povezi(io);
     socketi.push(banovaniIgracSocket);
-    const prijavaZaBan = await emitAck(banovaniIgracSocket, 'registrujProfil', {
-        nadimak: profili[2].nadimak,
-        avatar: 'atlas',
-        profilKljuc: profili[2].profilKljuc
-    });
+    const prijavaZaBan = await prijavi(emitAck,banovaniIgracSocket,profili[2],playerIds[2]);
     assert.equal(prijavaZaBan.uspeh, true);
     assert.equal(prijavaZaBan.profil.playerId, playerIds[2]);
 
     const azuriranStatusBanovanog = sacekajDogadjaj(banovaniIgracSocket, 'chatStatusAzuriran');
     const moderatorskiBan = await emitAck(moderatorSocket, 'moderirajChatIgraca', {
         playerId: playerIds[2],
-        akcija: 'ban'
+        akcija: 'ban', razlog: 'Provera pravila'
     });
     const primljenStatusBanovanog = await azuriranStatusBanovanog;
     assert.equal(moderatorskiBan.uspeh, true);
@@ -329,19 +297,22 @@ try {
 
     socketi.forEach(socket => socket.disconnect());
     socketi = [];
-    serverProces.kill();
-    await sacekaj(700);
+    await lab.stop();
 
-    serverProces = pokreniServer('', true);
-    await sacekaj(3500);
+    serverProces = await lab.start(() => pokreniServer('', true));
+    await izolacija.spreman(serverProces);
 
+    for(const [i,akcija] of [[1,'mute24h'],[2,'ban']]) {
+        assert.equal(await mongoose.connection.collection('chatodlukas').countDocuments({
+            playerId:playerIds[i],akcija,stanje:'primenjeno'}),1);
+    }
+    assert.ok((await lab.igrac(playerIds[2])).chatBanovanAt);
+    assert.ok((await lab.igrac(playerIds[1])).chatUmutkanDo > new Date());
+    assert.equal(await mongoose.connection.collection('chatprijavas').countDocuments({
+        porukaId:primljenoPoslePromene.id}),3);
     const testPravilaSocket = await povezi(io);
     socketi.push(testPravilaSocket);
-    const prijavaTestProfila = await emitAck(testPravilaSocket, 'registrujProfil', {
-        nadimak: profili[3].nadimak,
-        avatar: 'atlas',
-        profilKljuc: profili[3].profilKljuc
-    });
+    const prijavaTestProfila = await prijavi(emitAck,testPravilaSocket,profili[3],playerIds[3]);
     assert.equal(prijavaTestProfila.uspeh, true);
     assert.equal(prijavaTestProfila.profil.playerId, playerIds[3]);
 
@@ -364,24 +335,7 @@ try {
     assert.equal(porukaBezNovogPrihvatanja.uspeh, false);
     assert.equal(porukaBezNovogPrihvatanja.kod, 'CHAT_PRAVILA_NISU_PRIHVACENA');
 
-    console.log('Globalni chat: kompletna bezbednosna, moderatorska i funkcionalna provera je prošla.');
 } finally {
-    socketi.forEach(socket => socket.disconnect());
-    if (serverProces) serverProces.kill();
-
-    if (process.env.MONGO_URI && playerIds.length > 0) {
-        try {
-            await mongoose.connect(process.env.MONGO_URI);
-            await mongoose.connection.collection('chatprijavas').deleteMany({
-                $or: [
-                    { prijavljeniPlayerId: { $in: playerIds } },
-                    { prijaviteljPlayerId: { $in: playerIds } }
-                ]
-            });
-            await mongoose.connection.collection('igracs').deleteMany({ playerId: { $in: playerIds } });
-            await mongoose.disconnect();
-        } catch (error) {
-            console.error('Čišćenje test podataka globalnog četa nije uspelo:', error.message);
-        }
-    }
+    await lab.kraj();
 }
+console.log('OK_INTEGRACIJA');

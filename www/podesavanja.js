@@ -5,16 +5,14 @@ const PodesavanjaManager = {
         nadimak: "",
         avatar: null,
         profilTip: "lokalni",
-        googleUid: null,
         profilKljuc: null,
-        androidProfilKljuc: null,
-        stabilniProfilKljucPovezan: false,
         playerId: null,
         profilZavrsen: false,
         zvuk: true,
         nivoMuzike: 2,
         nivoEfekata: 2,
         haptika: true,
+        haptikaIgre: false,
         jacinaHaptike: 'srednja',
         tema: "drzava",
         pismo: "latinica" // Podrazumevano pismo
@@ -27,6 +25,7 @@ const PodesavanjaManager = {
         const nivoMuzike = nivo(p.nivoMuzike), nivoEfekata = nivo(p.nivoEfekata);
         return { nivoMuzike, nivoEfekata, zvuk: !!(nivoMuzike || nivoEfekata),
             haptika: p.haptika !== false,
+            haptikaIgre: p.haptikaIgre === true,
             jacinaHaptike: p.jacinaHaptike === 'blaga' ? 'blaga' : 'srednja',
             pismo: p.pismo === 'cirilica' ? 'cirilica' : 'latinica' };
     },
@@ -43,9 +42,11 @@ const PodesavanjaManager = {
         try {
             localStorage.setItem(this.kljucUredjaja, JSON.stringify(this.postavkeUredjaja(this.postavke)));
             this.uredjajSacuvan = true;
+            return true;
         } catch {
             this.uredjajSacuvan = false;
-            this.snimiULokalnuMemoriju();
+            UIManager.prikaziObavestenje('Podešavanja','Čuvanje na uređaju nije uspelo. Pokušaj ponovo.');
+            return false;
         }
     },
 
@@ -54,10 +55,7 @@ const PodesavanjaManager = {
             nadimak: "",
             avatar: null,
             profilTip: "lokalni",
-            googleUid: null,
             profilKljuc: this.generisiProfilKljuc(),
-            androidProfilKljuc: null,
-            stabilniProfilKljucPovezan: false,
             playerId: null,
             profilZavrsen: false,
             ...this.postavkeUredjaja(this.postavke),
@@ -115,8 +113,6 @@ const PodesavanjaManager = {
     aktivniAudio: 1,
     muzikaInterakcijaHandler: null,
     avatarPickerDokumentHandler: null,
-    androidProfilKljucPromise: null,
-    povezivanjeStabilnogKljuca: false,
     cirilicaObserver: null,
     avatari: [
         { id: "atlas", naziv: "Atlas", tip: "kartograf", kosa: "#273244", koza: "#ffd1a6", kozaSenka: "#d88b61", odelo: "#1fbf75", detalj: "#f6c453", pozadina: "#0d3b32", pozadina2: "#38ef7d" },
@@ -162,9 +158,8 @@ const PodesavanjaManager = {
             if (!this.postavke.pismo) this.postavke.pismo = "latinica";
             if (!this.avatari.some(a => a.id === this.postavke.avatar)) this.postavke.avatar = null;
             if (!this.postavke.profilTip) this.postavke.profilTip = "lokalni";
-            if (typeof this.postavke.googleUid === 'undefined') this.postavke.googleUid = null;
-            if (typeof this.postavke.androidProfilKljuc === 'undefined') this.postavke.androidProfilKljuc = null;
-            if (typeof this.postavke.stabilniProfilKljucPovezan !== 'boolean') this.postavke.stabilniProfilKljucPovezan = false;
+            if (this.postavke.googleUid) this.postavke.profilTip = 'google';
+            delete this.postavke.googleUid;
             if (typeof this.postavke.playerId === 'undefined') this.postavke.playerId = null;
             if (typeof this.postavke.profilZavrsen !== 'boolean') this.postavke.profilZavrsen = false;
             if (typeof this.postavke.zvuk !== 'boolean') this.postavke.zvuk = true;
@@ -175,13 +170,13 @@ const PodesavanjaManager = {
         this.ucitajUredjaj();
         if (typeof this.postavke.nadimak !== 'string') this.postavke.nadimak = '';
         if (typeof this.postavke.playerId !== 'string') this.postavke.playerId = null;
-        if (typeof this.postavke.profilKljuc !== 'string' || !this.postavke.profilKljuc) {
+        if (this.postavke.profilTip === 'google') this.postavke.profilKljuc = null;
+        else if (typeof this.postavke.profilKljuc !== 'string' || !this.postavke.profilKljuc) {
             this.postavke.profilKljuc = this.generisiProfilKljuc();
         }
-        if (this.postavke.nadimak === "Gost" || this.postavke.nadimak === "Igrač") {
-            this.postavke.nadimak = "";
-            this.postavke.profilZavrsen = false;
-        }
+        delete this.postavke.androidProfilKljuc;
+        delete this.postavke.stabilniProfilKljucPovezan;
+        delete this.postavke.odvojeniGost;
         this.snimiULokalnuMemoriju();
         this.azurirajDugmeZvuk();
         this.azurirajDugmePismo();
@@ -204,9 +199,11 @@ const PodesavanjaManager = {
         });
 
         const osvezi = () => {
+            window.Animacije?.osvezi();
             this.upravljajMuzikom();
-            if (!this.neaktivna() && this.postavke.nivoEfekata) window.Zvuci?.pripremi();
+            if (!this.zvukPauziran() && this.postavke.nivoEfekata) window.Zvuci?.pripremi();
         };
+        window.addEventListener?.('zemljopis-zvuk-stanje', osvezi);
         document.addEventListener('visibilitychange', osvezi);
         window.addEventListener?.('pagehide', () => { this.stranicaSkrivena = true; osvezi(); });
         window.addEventListener?.('pageshow', () => { this.stranicaSkrivena = false; osvezi(); });
@@ -218,7 +215,6 @@ const PodesavanjaManager = {
         if (typeof Game !== "undefined" && Game.socket && Game.socket.connected) {
             Game.prijaviSacuvanProfil();
         }
-        this.osigurajStabilniProfilKljuc();
     },
 
     osluskujPokretanjeMuzike: function() {
@@ -253,6 +249,10 @@ const PodesavanjaManager = {
         return !!(document.hidden || this.stranicaSkrivena || this.aplikacijaSkrivena);
     },
 
+    zvukPauziran() {
+        return !!(this.neaktivna() || this.oglasAktivan || window.zemljopisZvukPauza);
+    },
+
     jacinaMuzike() {
         return [0, .14, .30, .48][this.postavke.nivoMuzike] * (this.faktorMuzike ?? 1);
     },
@@ -267,7 +267,7 @@ const PodesavanjaManager = {
     },
 
     stisajZaPobedu(odlaganje = 0) {
-        if (!this.postavke.nivoMuzike || this.neaktivna()) return;
+        if (!this.postavke.nivoMuzike || this.zvukPauziran()) return;
         clearInterval(this.stisavanje);
         let korak = -Math.round(odlaganje * 20);
         const pocetak = this.faktorMuzike ?? 1;
@@ -285,9 +285,11 @@ const PodesavanjaManager = {
     },
 
     upravljajMuzikom() {
+        if (this.zvukPauziran()) window.Haptika?.pauza();
         this.primenjenZvuk = [this.postavke.nivoMuzike, this.postavke.nivoEfekata].join('/');
-        if (!this.postavke.nivoEfekata || this.neaktivna()) window.Zvuci?.utisaj();
-        if (!this.postavke.nivoMuzike || this.neaktivna()) {
+        if (!this.postavke.nivoEfekata || this.zvukPauziran()) window.Zvuci?.utisaj();
+        if (!this.postavke.nivoMuzike || this.zvukPauziran()) {
+            this.pripremaPrelaza = null;
             clearInterval(this.prelazMuzike);
             clearInterval(this.stisavanje);
             this.prelazMuzike = null;
@@ -307,12 +309,35 @@ const PodesavanjaManager = {
             this.audio1.addEventListener('playing', () => { this.audio2.preload = 'auto'; }, { once: true });
 
             const pripremiPrelaz = (broj, trenutni, sledeci) => {
-                trenutni.addEventListener('timeupdate', () => {
+                // Ako izostane timeupdate ili drugi plejer ne krene, ponovi aktivni.
+                trenutni.addEventListener('ended', () => {
+                    if (this.aktivniAudio !== broj || this.prelazMuzike ||
+                        !this.postavke.nivoMuzike || this.zvukPauziran()) return;
+                    this.pripremaPrelaza = null;
+                    sledeci.pause();
+                    trenutni.currentTime = 0;
+                    this.upravljajMuzikom();
+                });
+                trenutni.addEventListener('timeupdate', async () => {
+                    if (this.pripremaPrelaza) return;
                     if (this.aktivniAudio !== broj || this.prelazMuzike || trenutni.paused ||
                         !trenutni.duration || trenutni.currentTime < trenutni.duration - 2 ||
-                        !sledeci.paused || !this.postavke.nivoMuzike || this.neaktivna()) return;
+                        !sledeci.paused || !this.postavke.nivoMuzike || this.zvukPauziran()) return;
                     sledeci.currentTime = 0;
                     sledeci.volume = 0;
+                    const zahtev = this.pripremaPrelaza = {};
+                    try {
+                        await sledeci.play();
+                    } catch {
+                        if (this.pripremaPrelaza === zahtev) this.pripremaPrelaza = null;
+                        return;
+                    }
+                    if (this.pripremaPrelaza !== zahtev) return;
+                    this.pripremaPrelaza = null;
+                    if (this.zvukPauziran() || !this.postavke.nivoMuzike) {
+                        sledeci.pause();
+                        return;
+                    }
                     let korak = 0;
                     const prelaz = this.prelazMuzike = setInterval(() => {
                         this.udeoSledece = ++korak / 20;
@@ -325,13 +350,6 @@ const PodesavanjaManager = {
                         }
                         this.osveziJacinuMuzike();
                     }, 50);
-                    sledeci.play().catch(() => {
-                        if (this.prelazMuzike !== prelaz) return;
-                        clearInterval(prelaz);
-                        this.prelazMuzike = null;
-                        this.udeoSledece = 0;
-                        this.osveziJacinuMuzike();
-                    });
                 });
             };
             pripremiPrelaz(1, this.audio1, this.audio2);
@@ -341,130 +359,60 @@ const PodesavanjaManager = {
         const plejer = this.aktivniAudio === 1 ? this.audio1 : this.audio2;
         if (!plejer.paused) return Promise.resolve(true);
         return plejer.play().then(() => true).catch(() => {
-            if (this.postavke.nivoMuzike && !this.neaktivna()) this.osluskujPokretanjeMuzike();
+            if (this.postavke.nivoMuzike && !this.zvukPauziran()) this.osluskujPokretanjeMuzike();
             return false;
         });
     },
 
-    generisiProfilKljuc: function() {
-        if (window.crypto && typeof window.crypto.randomUUID === "function") {
-            return window.crypto.randomUUID().replace(/-/g, "");
+    generisiProfilKljuc() {
+        if (!window.crypto?.getRandomValues) return null;
+        const niz = window.crypto.getRandomValues(new Uint8Array(32));
+        return 'g2_' + Array.from(niz, b => b.toString(16).padStart(2, '0')).join('');
+    },
+
+    async dohvatiOznakuUredjaja() {
+        const plugin = window.Capacitor?.Plugins?.DeviceIdentity;
+        if (plugin?.getId) {
+            const { oznaka } = await plugin.getId();
+            if (/^[a-f0-9]{64}$/.test(oznaka)) return oznaka;
+            throw new Error('Uređaj nije potvrđen. Proveri verziju aplikacije.');
         }
-
-        const nasumicniDeo = Math.random().toString(36).slice(2);
-        return `profil_${Date.now().toString(36)}_${nasumicniDeo}_${Math.random().toString(36).slice(2)}`;
-    },
-
-    profilKljucIzAndroidId: function(androidId) {
-        const ociscen = String(androidId || "")
-            .trim()
-            .replace(/[^a-zA-Z0-9_-]/g, "")
-            .slice(0, 80);
-        if (ociscen.length < 8) return null;
-        return `android_${ociscen}`;
-    },
-
-    preuzmiAndroidProfilKljuc: async function() {
-        const plugin = window.Capacitor
-            && window.Capacitor.Plugins
-            && window.Capacitor.Plugins.DeviceIdentity;
-        if (!plugin || typeof plugin.getId !== "function") return null;
-
-        const odgovor = await plugin.getId();
-        return this.profilKljucIzAndroidId(odgovor && odgovor.id);
-    },
-
-    osigurajStabilniProfilKljuc: async function() {
-        if (this.androidProfilKljucPromise) return this.androidProfilKljucPromise;
-
-        const vlasnik = this.postavke;
-        this.androidProfilKljucPromise = (async () => {
-            try {
-                const stabilniKljuc = await this.preuzmiAndroidProfilKljuc();
-                if (this.postavke !== vlasnik || !stabilniKljuc) return null;
-
-                const stariAndroidKljuc = this.postavke.androidProfilKljuc;
-                const stariProfilKljuc = this.postavke.profilKljuc;
-                const lokalniProfil = this.postavke.profilTip !== "google" && !this.postavke.googleUid;
-                const noviProfil = !this.postavke.profilZavrsen || !this.postavke.playerId;
-
-                this.postavke.androidProfilKljuc = stabilniKljuc;
-                if (lokalniProfil && noviProfil && !this.postavke.odvojeniGost && this.postavke.profilKljuc !== stabilniKljuc) {
-                    this.postavke.profilKljuc = stabilniKljuc;
-                    this.postavke.stabilniProfilKljucPovezan = true;
-                } else if (this.postavke.profilKljuc === stabilniKljuc) {
-                    this.postavke.stabilniProfilKljucPovezan = true;
-                }
-
-                if (
-                    stariAndroidKljuc !== this.postavke.androidProfilKljuc
-                    || stariProfilKljuc !== this.postavke.profilKljuc
-                ) {
-                    this.snimiULokalnuMemoriju();
-                }
-
-                if (lokalniProfil && !noviProfil && this.postavke.profilKljuc !== stabilniKljuc) {
-                    this.poveziStabilniProfilKljuc();
-                }
-                return stabilniKljuc;
-            } catch (error) {
-                console.warn("Android stabilni profil ključ nije dostupan.", error);
-                return null;
-            } finally {
-                if (vlasnik === this.postavke) this.androidProfilKljucPromise = null;
-            }
-        })();
-
-        return this.androidProfilKljucPromise;
-    },
-
-    poveziStabilniProfilKljuc: function() {
-        const stabilniKljuc = this.postavke.androidProfilKljuc;
-        if (
-            this.povezivanjeStabilnogKljuca
-            || this.postavke.odvojeniGost
-            || !stabilniKljuc
-            || this.postavke.profilKljuc === stabilniKljuc
-            || this.postavke.profilTip === "google"
-            || this.postavke.googleUid
-            || !this.profilKompletan()
-            || typeof Game === "undefined"
-            || !Game.profilPrijavljen || !Game.socket
-            || !Game.socket.connected
-        ) {
-            return;
+        if (window.Capacitor?.getPlatform?.() === 'android')
+            throw new Error('Identitet uređaja nije dostupan. Pokušaj ponovo.');
+        const ime = 'zemljopis_oznaka_pregledaca';
+        let oznaka = localStorage.getItem(ime);
+        if (!oznaka) {
+            oznaka = this.generisiProfilKljuc()?.slice(3);
+            if (!oznaka) throw new Error('Bezbedna prijava nije dostupna.');
+            localStorage.setItem(ime, oznaka);
         }
+        return oznaka;
+    },
 
-        this.povezivanjeStabilnogKljuca = true;
-        Game.socket.timeout(12000).emit(
-            'poveziProfilKljuc',
-            { profilKljuc: stabilniKljuc },
-            (greska, odgovor) => {
-                this.povezivanjeStabilnogKljuca = false;
-                if (greska || !odgovor || !odgovor.uspeh) {
-                    console.warn("Stabilni profil ključ nije povezan.", odgovor || greska);
-                    return;
-                }
+    pripremiPristup() {
+        // Upis pre prvog zahteva omogućava ponavljanje i posle izgubljene potvrde.
+        const ime = 'zemljopis_gost_ceka';
+        const k = localStorage.getItem(ime) || this.generisiProfilKljuc();
+        if (!/^g2_[a-f0-9]{64}$/.test(k)) throw new Error('Pristup nije dostupan.');
+        localStorage.setItem(ime, k);
+        if (localStorage.getItem(ime) !== k) throw new Error('Čuvanje nije dostupno.');
+        return k;
+    },
 
-                this.postavke.profilKljuc = stabilniKljuc;
-                this.postavke.stabilniProfilKljucPovezan = true;
-                if (odgovor.profil) {
-                    this.postavke.playerId = odgovor.profil.playerId || this.postavke.playerId;
-                    this.postavke.profilTip = odgovor.profil.googlePovezan ? "google" : "lokalni";
-                    this.postavke.googleUid = odgovor.profil.googleUid || null;
-                }
-                this.snimiULokalnuMemoriju();
-            }
-        );
+    zaboraviGosta() {
+        try {
+            localStorage.removeItem('zemljopis_gost_ceka');
+            localStorage.removeItem('zemljopis_gost_kljuc');
+        } catch { /* Server odbija gostujuću prijavu na povezani profil. */ }
     },
 
     profilKompletan: function() {
         const nadimak = String(this.postavke.nadimak || "").trim();
         const avatarPostoji = this.avatari.some(avatar => avatar.id === this.postavke.avatar);
         return this.postavke.profilZavrsen === true
-            && nadimak.length >= 2
+            && Boolean(this.postavke.playerId) && nadimak.length > 0
             && avatarPostoji
-            && Boolean(this.postavke.profilKljuc);
+            && Boolean(this.postavke.profilTip === 'google' || this.postavke.profilKljuc);
     },
 
     zahtevajProfil: function() {
@@ -473,13 +421,21 @@ const PodesavanjaManager = {
         return false;
     },
 
+    nazadSaRegistracije() {
+        if (document.getElementById('profil-setup-submit')?.disabled) return;
+        this.zatvoriSetupAvatarPicker();
+        this.postaviSetupPoruku('');
+        UIManager.prikaziEkran('splash-screen', true);
+    },
+
     prikaziObavezniProfil: function() {
         const input = document.getElementById('profil-setup-nadimak');
+        input?.removeAttribute('aria-invalid');
         if (input) input.value = this.postavke.nadimak || "";
 
         this.azurirajAvatarPreview();
         this.zatvoriSetupAvatarPicker();
-        this.postaviSetupPoruku("Izaberi avatar i ime da uđeš kao gost.");
+        this.postaviSetupPoruku("Izaberi avatar. Ime mora imati od 2 do 20 znakova, uključujući bar jedno slovo. Možeš koristiti i brojeve, razmak, crticu i donju crtu.");
 
         if (typeof UIManager !== "undefined") {
             UIManager.prikaziEkran('profil-setup-screen', true);
@@ -496,7 +452,7 @@ const PodesavanjaManager = {
         });
     },
 
-    posaljiProfilServeru: function(nadimak, avatar, callback) {
+    posaljiProfilServeru: function(nadimak, avatar, callback, izmena = false, uslovi) {
         if (typeof Game === "undefined" || !Game.socket || !Game.socket.connected) {
             callback({
                 uspeh: false,
@@ -506,17 +462,17 @@ const PodesavanjaManager = {
             return;
         }
 
+        if (izmena && (!this.profilKompletan() || !Game.profilPrijavljen)) {
+            callback({ uspeh: false, poruka: 'Sačekaj potvrdu prijave.' });
+            return;
+        }
         Game.socket.timeout(12000).emit(
-            'registrujProfil',
-            {
-                nadimak,
-                avatar,
-                izmenaPlayerId: this.profilKompletan() ? this.postavke.playerId : null,
-                profilKljuc: this.postavke.profilKljuc
-            },
+            izmena ? 'izmeniNadimak' : 'registrujProfil',
+            izmena ? { nadimak, izmenaPlayerId: this.postavke.playerId } :
+                { nadimak, avatar, profilKljuc: this.postavke.profilKljuc, uredjaj: this.oznakaGosta, uslovi },
             (greska, odgovor) => {
                 if (greska) {
-                    if (!this.profilKompletan()) Game.prekiniNeuspeluPrijavu();
+                    if (!izmena) Game.prekiniNeuspeluPrijavu();
                     callback({
                         uspeh: false,
                         kod: "ISTEKLO_VREME",
@@ -536,12 +492,14 @@ const PodesavanjaManager = {
     registrujObavezniProfil: async function() {
         const input = document.getElementById('profil-setup-nadimak');
         const dugme = document.getElementById('profil-setup-submit');
-        if (dugme?.disabled) return;
-        const nadimak = input ? input.value.trim().replace(/\s+/g, " ") : "";
+        if (dugme?.disabled || Game.profilPrijavljen) return;
+        const nadimak = PravilaNadimka.ocisti(input?.value);
         const avatar = this.postavke.avatar;
 
-        if (nadimak.length < 2 || nadimak.length > 20 || !/^[\p{L}\p{N}_ -]+$/u.test(nadimak)) {
-            this.postaviSetupPoruku("Unesi nadimak od 2-20 slova ili brojeva.", "error");
+        input?.removeAttribute('aria-invalid');
+        if (PravilaNadimka.greska(nadimak)) {
+            input?.setAttribute('aria-invalid', 'true');
+            this.postaviSetupPoruku(PravilaNadimka.greska(nadimak), "error");
             if (input) input.focus();
             return;
         }
@@ -552,15 +510,34 @@ const PodesavanjaManager = {
         }
 
         if (dugme) dugme.disabled = true;
-        this.postaviSetupPoruku("Proveravamo da li je nadimak slobodan...");
+        this.postaviSetupPoruku("Proveravamo da li je nadimak slobodan…");
         const sesija = Game.socket;
-        await this.osigurajStabilniProfilKljuc();
-        if (sesija !== Game.socket) return;
+        let uslovi;
+        try {
+            if(sesija?.verzijaUslova) {
+                uslovi=await ZemljopisLegal.pitaj(sesija.verzijaUslova);
+                if(!uslovi || sesija!==Game.socket || !sesija.connected) {
+                    if(dugme) dugme.disabled=false;
+                    this.postaviSetupPoruku('Registracija nije završena.');
+                    return;
+                }
+            }
+            this.oznakaGosta = await this.dohvatiOznakuUredjaja();
+            if (sesija !== Game.socket) {
+                if (dugme) dugme.disabled = false;
+                return;
+            }
+            this.postavke.profilKljuc = this.pripremiPristup();
+        } catch {
+            if (dugme) dugme.disabled = false;
+            this.postaviSetupPoruku('Nije moguće sačuvati pristup ili potvrditi uređaj. Pokušaj ponovo.', 'error');
+            return;
+        }
 
         this.posaljiProfilServeru(nadimak, avatar, (odgovor) => {
             if (dugme) dugme.disabled = false;
 
-            if (!odgovor.uspeh) {
+            if (!odgovor.uspeh || !odgovor.profil?.playerId) {
                 this.postaviSetupPoruku(odgovor.poruka || "Nadimak nije moguće sačuvati.", "error");
                 if (odgovor.kod === "NADIMAK_ZAUZET" && input) {
                     input.select();
@@ -579,9 +556,6 @@ const PodesavanjaManager = {
                 ? odgovor.profil.playerId
                 : this.postavke.playerId;
             this.postavke.profilTip = odgovor.profil && odgovor.profil.googlePovezan ? "google" : "lokalni";
-            this.postavke.googleUid = odgovor.profil && odgovor.profil.googleUid
-                ? odgovor.profil.googleUid
-                : null;
             this.postavke.profilZavrsen = true;
             this.snimiULokalnuMemoriju();
             this.primeniPostavkeGlobalno();
@@ -591,7 +565,7 @@ const PodesavanjaManager = {
             this.zapamtiGosta();
             const veza = Game.socket;
             setTimeout(() => { if (veza === Game.socket) UIManager.prikaziEkran('main-menu'); }, 250);
-        });
+        }, false, uslovi);
     },
 
     generisiGostNadimak: function() {
@@ -607,7 +581,7 @@ const PodesavanjaManager = {
         if (profil.avatar) this.postavke.avatar = profil.avatar;
         if (profil.playerId) this.postavke.playerId = profil.playerId;
         this.postavke.profilTip = profil.googlePovezan ? "google" : "lokalni";
-        this.postavke.googleUid = profil.googleUid || null;
+        if (profil.googlePovezan) this.postavke.profilKljuc = null;
         this.postavke.profilZavrsen = true;
         this.snimiULokalnuMemoriju();
         this.primeniPostavkeGlobalno();
@@ -618,40 +592,56 @@ const PodesavanjaManager = {
 
     zapamtiGosta() {
         const p = this.postavke;
-        if (p.profilZavrsen && p.playerId && p.profilKljuc && !p.googleUid && p.profilTip !== 'google') {
+        if (!p.profilZavrsen || !p.playerId || !p.profilKljuc || p.profilTip === 'google') return;
+        try {
             localStorage.setItem('zemljopis_gost_kljuc', p.profilKljuc);
+            if (localStorage.getItem('zemljopis_gost_ceka') === p.profilKljuc)
+                localStorage.removeItem('zemljopis_gost_ceka');
+        } catch {
+            this.postaviSetupPoruku('Nije moguće sačuvati pristup na uređaju.', 'error');
+            return false;
         }
     },
 
     async oporaviGostProfilAkoPostoji() {
         const veza = Game.socket;
         if (!veza?.connected) throw new Error('Za prijavu je potrebna veza sa serverom.');
-        const stabilni = await this.osigurajStabilniProfilKljuc();
-        const raniji = localStorage.getItem('zemljopis_gost_kljuc');
-        const lokalni = this.postavke.profilTip !== 'google' && this.profilKompletan()
-            ? this.postavke.profilKljuc : null;
-        for (const kljuc of new Set([raniji, lokalni, stabilni].filter(Boolean))) {
+        const p = this.postavke;
+        let raniji, ceka;
+        try {
+            raniji = localStorage.getItem('zemljopis_gost_kljuc');
+            ceka = localStorage.getItem('zemljopis_gost_ceka');
+        } catch { throw new Error('Čuvanje pristupa na uređaju nije dostupno.'); }
+        const dovrsen = p.playerId || p.profilZavrsen;
+        const lokalni = p.profilTip !== 'google' &&
+            (dovrsen || (p.profilKljuc && !p.profilKljuc.startsWith('g2_'))) ? p.profilKljuc : null;
+        for (const kljuc of new Set([ceka, raniji, lokalni].filter(Boolean))) {
             if (Game.socket !== veza) return false;
+            const stari = !/^g2_[a-f0-9]{64}$/.test(kljuc);
+            const oznaka = stari ? await this.dohvatiOznakuUredjaja() : undefined;
+            if (Game.socket !== veza) return false;
+            let zamena;
+            try { zamena = stari ? this.pripremiPristup() : null; }
+            catch { throw new Error('Novi pristup nije moguće sačuvati. Prethodni profil je zadržan.'); }
             const odgovor = await new Promise(resolve => {
-                veza.timeout(9000).emit('prijavaProfila', { profilKljuc: kljuc },
+                veza.timeout(9000).emit('prijavaProfila', { profilKljuc: kljuc, zamena, uredjaj: oznaka },
                     (greska, o) => resolve(greska ? null : o));
             });
             if (Game.socket !== veza) return false;
-            if (odgovor?.uspeh && odgovor.profil && !odgovor.profil.googlePovezan) {
-                this.postavke.odvojeniGost = Boolean(stabilni && kljuc !== stabilni);
-                this.primeniServerProfil(odgovor.profil, kljuc);
+            if (odgovor?.uspeh && odgovor.profil?.playerId && !odgovor.profil.googlePovezan) {
+                this.primeniServerProfil(odgovor.profil, zamena || kljuc);
                 this.zapamtiGosta();
                 Game.profilPrijavljen = true;
                 return true;
             }
-            if (!['PROFIL_NIJE_PRONADJEN', 'GOOGLE_PRIJAVA_OBAVEZNA'].includes(odgovor?.kod))
-                throw new Error('Provera gosta nije uspela. Pokušaj ponovo.');
-            if (kljuc === raniji) localStorage.removeItem('zemljopis_gost_kljuc');
-            if ((kljuc === stabilni || kljuc === this.postavke.profilKljuc) && odgovor.kod === 'GOOGLE_PRIJAVA_OBAVEZNA') {
-                this.postavke.odvojeniGost = true;
-                this.postavke.profilKljuc = this.generisiProfilKljuc();
-                this.postavke.stabilniProfilKljucPovezan = false;
+            if (odgovor?.kod === 'OBRISAN' || odgovor?.kod === 'GOOGLE_PRIJAVA_OBAVEZNA') {
+                if (kljuc === raniji) localStorage.removeItem('zemljopis_gost_kljuc');
+                if (kljuc === ceka) localStorage.removeItem('zemljopis_gost_ceka');
+                continue;
             }
+            if (odgovor?.kod === 'PROFIL_NIJE_PRONADJEN' && kljuc !== raniji &&
+                (kljuc !== lokalni || !dovrsen)) continue;
+            throw new Error('Pristup profilu gosta nije potvrđen. Pokušaj ponovo ili se prijavi na povezani Google nalog.');
         }
         return false;
     },
@@ -667,12 +657,11 @@ const PodesavanjaManager = {
         const veza = Game.socket;
         this.proveraGosta = true;
         this.postaviLoginDugmad(true);
-        this.postaviSetupPoruku('Proveravamo da li gost profil već postoji...');
+        this.postaviSetupPoruku('Proveravamo da li profil gosta već postoji…');
         try {
-            if (this.postavke.googleUid || this.postavke.profilTip === 'google') {
+            if (this.postavke.profilTip === 'google') {
                 SinhronizacijaManager.zaustaviZaPromenuProfila();
                 SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil();
-                this.androidProfilKljucPromise = null;
                 this.postavke = this.napraviPocetnePostavke();
                 this.snimiULokalnuMemoriju();
             }
@@ -682,8 +671,7 @@ const PodesavanjaManager = {
                 UIManager.prikaziEkran('main-menu');
             } else {
                 if (this.postavke.playerId) {
-                    const { profilKljuc, odvojeniGost } = this.postavke;
-                    this.postavke = { ...this.napraviPocetnePostavke(), profilKljuc, odvojeniGost };
+                    this.postavke = this.napraviPocetnePostavke();
                     SinhronizacijaManager.zaustaviZaPromenuProfila();
                     SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil(true);
                 }
@@ -738,30 +726,7 @@ const PodesavanjaManager = {
 
     prikaziIntro: function(callback) {
         const overlay = document.getElementById('podesavanja-intro-overlay');
-        const smanjeniPokret = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const trajanje = smanjeniPokret ? 420 : this.introTrajanjeMs;
-        const trajanjeZatvaranja = smanjeniPokret ? 160 : Math.min(420, trajanje);
-
-        if (!overlay) {
-            setTimeout(callback, trajanje);
-            return;
-        }
-
-        clearTimeout(this.introTajmer);
-        overlay.style.setProperty('--podesavanja-intro-ms', `${trajanje}ms`);
-        overlay.classList.remove('closing');
-        overlay.classList.add('active');
-        overlay.setAttribute('aria-hidden', 'false');
-
-        this.introTajmer = setTimeout(() => {
-            // Prikaži pripremljenu sobu tek ispod završnog fade-a uvoda.
-            callback();
-            requestAnimationFrame(() => overlay.classList.add('closing'));
-            setTimeout(() => {
-                overlay.classList.remove('active', 'closing');
-                overlay.setAttribute('aria-hidden', 'true');
-            }, trajanjeZatvaranja);
-        }, Math.max(0, trajanje - trajanjeZatvaranja));
+        window.Animacije.soba(this, overlay, '--podesavanja-intro-ms', callback);
     },
 
     pokreniBlagiUlazakUSobu: function() {
@@ -778,6 +743,16 @@ const PodesavanjaManager = {
     poveziStranicePodesavanja: function() {
         const sadrzaj = document.querySelector('#podesavanja-screen .settings-content');
         if (!sadrzaj || sadrzaj.dataset.settingsPagerReady) return;
+
+        const kartice = document.querySelectorAll('[data-settings-page-dot]');
+        kartice.forEach((dugme, i) => dugme.addEventListener('keydown', e => {
+            const sledeca = { ArrowLeft: (i + kartice.length - 1) % kartice.length,
+                ArrowRight: (i + 1) % kartice.length, Home: 0, End: kartice.length - 1 }[e.key];
+            if (sledeca == null || e.altKey || e.ctrlKey || e.metaKey) return;
+            e.preventDefault();
+            this.idiNaStranicuPodesavanja(sledeca, false);
+            kartice[sledeca].focus({preventScroll:true});
+        }));
 
         let zakazanoAzuriranje = false;
         sadrzaj.addEventListener('scroll', () => {
@@ -814,21 +789,80 @@ const PodesavanjaManager = {
             const aktivno = indeks === stranica;
             dugme.classList.toggle('active', aktivno);
             dugme.setAttribute('aria-selected', aktivno ? 'true' : 'false');
+            dugme.tabIndex = aktivno ? 0 : -1;
+            const panel = document.getElementById(dugme.getAttribute('aria-controls'));
+            if (panel) panel.inert = !aktivno;
         });
     },
 
-    sacuvajNadimak: function() {
-        const unos = document.getElementById('postavke-nadimak').value.trim().replace(/\s+/g, " ");
-        const inputPolje = document.getElementById('postavke-nadimak');
+    prekiniUredjivanje() {
+        if(typeof Privatnost!=='undefined') Privatnost.reset();
+        if(typeof ZemljopisLegal!=='undefined') ZemljopisLegal.otkazi();
+        this.izmena = null;
+        const dugme = document.getElementById('sacuvaj-nadimak');
+        if (dugme) dugme.disabled = false;
+        const polje = document.getElementById('postavke-nadimak');
+        if (polje) {
+            polje.disabled = false;
+            polje.value = '';
+            polje.style.borderColor = '';
+            polje.removeAttribute('aria-invalid');
+            document.getElementById('greska-nadimka')?.replaceChildren();
+        }
+        document.getElementById('izbor-prijatelja')?.remove?.();
+        const status = document.getElementById('avatar-status');
+        if (status) status.textContent = '';
+    },
 
-        if (unos.length < 2 || unos.length > 20 || !/^[\p{L}\p{N}_ -]+$/u.test(unos)) {
+    primiIzmenu(p) {
+        if (!p || !p.playerId || p.playerId !== this.postavke.playerId || this.odjavaUToku) return;
+        const polje = document.getElementById('postavke-nadimak');
+        if (p.nadimak) {
+            if (polje && (!polje.value || polje.value === this.postavke.nadimak)) polje.value = p.nadimak;
+            this.postavke.nadimak = p.nadimak;
+        }
+        if (p.avatar && this.avatari.some(a=>a.id===p.avatar)) {
+            this.postavke.avatar = p.avatar;
+            this.azurirajAvatarPreview();
+            if (document.querySelector('#riznica-screen.active #riznica-avatar-lista')) RiznicaManager.prikaziPutnika();
+        }
+        this.primeniPostavkeGlobalno();
+        this.azurirajProfilOpcije();
+        return this.snimiULokalnuMemoriju();
+    },
+
+    sacuvajNadimak: function() {
+        if (this.izmena || this.odjavaUToku ||
+            (typeof GoogleAuthManager !== 'undefined' && GoogleAuthManager.povezivanjeUToku)) return;
+        const inputPolje = document.getElementById('postavke-nadimak');
+        const unos = PravilaNadimka.ocisti(inputPolje.value);
+        inputPolje.removeAttribute('aria-invalid');
+        const greska = document.getElementById('greska-nadimka');
+        if (greska) greska.textContent = '';
+        if (unos === this.postavke.nadimak || inputPolje.value === this.postavke.nadimak) {
+            inputPolje.value = this.postavke.nadimak;
+            return;
+        }
+        if (PravilaNadimka.greska(unos)) {
+            inputPolje.setAttribute('aria-invalid','true');
+            if (greska) greska.textContent = this.formatirajTekst(PravilaNadimka.greska(unos));
             inputPolje.style.borderColor = "#ff416c";
             setTimeout(() => inputPolje.style.borderColor = "rgba(255, 255, 255, 0.1)", 1500);
-            UIManager.prikaziObavestenje("Upozorenje", "Nadimak mora imati 2-20 slova ili brojeva.", null, "Pokušaj ponovo");
+            UIManager.prikaziObavestenje("Upozorenje", PravilaNadimka.greska(unos), null, "Pokušaj ponovo");
             return;
         }
 
+        const id = this.postavke.playerId;
+        const zahtev = this.izmena = {};
+        const dugme = document.getElementById('sacuvaj-nadimak');
+        if (dugme) dugme.disabled = true;
+        inputPolje.disabled = true;
         this.posaljiProfilServeru(unos, this.getAvatarId(), (odgovor) => {
+            if (zahtev !== this.izmena) return;
+            this.izmena = null;
+            inputPolje.disabled = false;
+            if (dugme) dugme.disabled = false;
+            if (id !== this.postavke.playerId || this.odjavaUToku || (odgovor.uspeh && odgovor.profil?.playerId !== id)) return;
             if (!odgovor.uspeh) {
                 inputPolje.style.borderColor = "#ff416c";
                 setTimeout(() => inputPolje.style.borderColor = "rgba(255, 255, 255, 0.1)", 1500);
@@ -841,27 +875,16 @@ const PodesavanjaManager = {
                 return;
             }
 
-            this.postavke.nadimak = odgovor.profil && odgovor.profil.nadimak
-                ? odgovor.profil.nadimak
-                : unos;
-            this.postavke.playerId = odgovor.profil && odgovor.profil.playerId
-                ? odgovor.profil.playerId
-                : this.postavke.playerId;
-            this.postavke.profilTip = odgovor.profil && odgovor.profil.googlePovezan ? "google" : "lokalni";
-            this.postavke.googleUid = odgovor.profil && odgovor.profil.googleUid
-                ? odgovor.profil.googleUid
-                : this.postavke.googleUid;
-            this.postavke.profilZavrsen = true;
-            this.snimiULokalnuMemoriju();
-            this.primeniPostavkeGlobalno();
-            this.azurirajProfilOpcije();
-
+            if (this.primiIzmenu(odgovor.profil) === false) {
+                UIManager.prikaziObavestenje('Nadimak promenjen','Server je potvrdio izmenu. Lokalno čuvanje nije uspelo.');
+                return;
+            }
             inputPolje.value = this.postavke.nadimak;
             inputPolje.style.borderColor = "#38ef7d";
             setTimeout(() => inputPolje.style.borderColor = "rgba(255, 255, 255, 0.1)", 1500);
 
             UIManager.prikaziObavestenje("Uspešno", "Tvoj nadimak je promenjen i rezervisan.", null, "U redu", "potvrda");
-        });
+        }, true);
     },
 
     renderujAvatare: function(listaId) {
@@ -898,8 +921,7 @@ const PodesavanjaManager = {
             return;
         }
 
-        if (this.postavke.googleUid) {
-            this.postavke.profilTip = "google";
+        if (this.postavke.profilTip === "google") {
             this.snimiULokalnuMemoriju();
             this.azurirajProfilOpcije();
             UIManager.prikaziObavestenje(
@@ -920,53 +942,76 @@ const PodesavanjaManager = {
         this.izaberiProfilTip("google");
     },
 
-    odjaviProfil: function() {
-        const izvrsiOdjavu = async () => {
-            if (this.odjavaUToku) return;
-            this.odjavaUToku = true;
-            this.postaviLoginDugmad(true);
-            const google = this.postavke.profilTip === 'google' || !!this.postavke.googleUid;
-            this.zapamtiGosta();
+    odjaviProfil() {
+        if (this.odjavaUToku || GoogleAuthManager.povezivanjeUToku) return;
+        const profil = this.postavke;
+        const opis = profil.profilTip === 'google'
+            ? 'Neposlate izmene ostaju na uređaju do sledeće prijave na isti profil. Odvojeni gost ostaje sačuvan.'
+            : 'Gost ostaje sačuvan. Za povratak izaberi „Igraj kao gost“.';
+        UIManager.prikaziPotvrdu('Odjava', opis, () => {
+            if (profil === this.postavke) return this.zavrsiOdjavu();
+        }, 'Odjavi se', 'Odustani');
+    },
+
+    sacuvajPreOdjave() {
+        try {
+            if (this.zapamtiGosta() === false) return false;
             SinhronizacijaManager.evidentiraj();
+            if (typeof KvartalniNivoManager !== 'undefined' && KvartalniNivoManager.vlasnikReda
+                && KvartalniNivoManager.vlasnikReda === this.postavke.playerId)
+                KvartalniNivoManager.sacuvajRedSlanja();
+            return true;
+        } catch { return false; }
+    },
+
+    async zavrsiOdjavu(istek = false, prihvacenRizik = false, uklanjanje = false) {
+        if (this.odjavaUToku) return;
+        const profil = this.postavke;
+        const sacuvano = uklanjanje || this.sacuvajPreOdjave();
+        if (!sacuvano && !prihvacenRizik && !istek) {
+            UIManager.prikaziPotvrdu('Čuvanje nije uspelo',
+                'Neposlate izmene ili pristup gostu mogu biti izgubljeni. Odustani da ostaneš na profilu i pokušaš ponovo.',
+                () => { if (profil === this.postavke) return this.zavrsiOdjavu(false, true); },
+                'Odjavi se ipak', 'Odustani', { oprez:true });
+            return;
+        }
+        this.odjavaUToku = true;
+        this.postaviLoginDugmad(true);
+        const poruke = [];
+        if (istek) poruke.push('Sesija je istekla. Prijavi se ponovo preko Google naloga.');
+        if (!sacuvano) poruke.push('Čuvanje lokalnih izmena nije potvrđeno.');
+        try {
             SinhronizacijaManager.zaustaviZaPromenuProfila();
             const potvrda = Game.zavrsiSesiju();
             GoogleAuthManager.povezivanjeUToku = false;
             this.proveraGosta = false;
-            const nativna = google ? GoogleAuthManager.odjaviNativniNalog() : null;
-            clearTimeout(this.introTajmer);
+            const nativna = profil.profilTip === 'google' ? GoogleAuthManager.odjaviNativniNalog() : true;
+            globalThis.window?.Animacije?.prekini(this);
             clearTimeout(this.ulazakTajmer);
             this.otvaranjeUToku = false;
-            this.androidProfilKljucPromise = null;
-            this.povezivanjeStabilnogKljuca = false;
             this.postavke = this.napraviPocetnePostavke();
-            SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil(true);
-            this.snimiULokalnuMemoriju();
-            this.primeniPostavkeGlobalno();
-            this.azurirajProfilOpcije();
-            this.azurirajAvatarPreview();
-            document.getElementById('splash-screen')?.classList.add('login-ready');
+            try {
+                if (SinhronizacijaManager.ocistiLokalniNapredakZaDrugiProfil(true) === false)
+                    poruke.push('Nisu uklonjeni svi privremeni podaci.');
+                if (this.snimiULokalnuMemoriju() === false) {
+                    localStorage.removeItem('zemljopis_postavke');
+                }
+                this.primeniPostavkeGlobalno();
+                this.azurirajProfilOpcije();
+                this.azurirajAvatarPreview();
+            } catch { poruke.push('Lokalno čišćenje nije potvrđeno.'); }
             this.postaviSetupPoruku('');
             UIManager.prikaziEkran('splash-screen', true);
-            const [potvrdjeno] = await Promise.all([potvrda, nativna]);
-            Game.poveziSeNaServer();
+            const [server, android] = await Promise.all([potvrda, nativna]);
+            if (!server && !istek && !uklanjanje) poruke.push('Server nije potvrdio odjavu.');
+            if (android === false) poruke.push('Google odjava na uređaju nije potvrđena. Proveri izbor naloga.');
+        } finally {
             this.odjavaUToku = false;
             this.postaviLoginDugmad(false);
-            if (!potvrdjeno) this.postaviSetupPoruku('Lokalna odjava je završena. Server nije potvrdio odjavu.');
-        };
-
-        if (typeof UIManager !== "undefined" && UIManager.prikaziObavestenje) {
-            UIManager.prikaziObavestenje(
-                "Odjava",
-                (this.postavke.profilTip === "google" || this.postavke.googleUid)
-                    ? "Bićeš odjavljen, a lokalna kopija zaštićenog Google profila biće uklonjena sa ovog uređaja. Neposlate izmene ostaju na uređaju do sledeće prijave na isti profil."
-                    : "Bićeš vraćen na uvodni ekran. Gost profil, ime i avatar ostaju sačuvani.",
-                izvrsiOdjavu,
-                "Odjavi se"
-            );
-            return;
+            if (poruke.length) this.postaviSetupPoruku(poruke.join(' '), 'error');
+            if (!Game.socket) Game.poveziSeNaServer();
         }
-
-        izvrsiOdjavu();
+        return poruke.length === 0;
     },
 
     izaberiAvatar: function(id) {
@@ -1058,17 +1103,30 @@ const PodesavanjaManager = {
         if (!picker) return;
         const otvoren = picker.classList.toggle('active');
         if (otvoren) this.renderujAvatare('profil-setup-avatar-lista');
+        document.getElementById('profil-setup-avatar-preview')?.setAttribute('aria-expanded', String(otvoren));
         picker.setAttribute('aria-hidden', otvoren ? 'false' : 'true');
     },
 
     zatvoriSetupAvatarPicker: function() {
+        document.getElementById('profil-setup-avatar-preview')?.setAttribute('aria-expanded', 'false');
         const picker = document.getElementById('profil-setup-avatar-picker');
         if (!picker) return;
         picker.classList.remove('active');
         picker.setAttribute('aria-hidden', 'true');
     },
 
+    statusAvatara() {
+        if (!this.postavke.playerId || typeof SinhronizacijaManager === 'undefined') return '';
+        const s = SinhronizacijaManager;
+        if (!s.procitajRed || !s.kljucReda) return '';
+        const red = s.procitajRed(s.kljucReda(this.postavke.playerId));
+        const izbor = this.avatari.find(a=>a.id === (red.nacrt?.avatar || red.poslato?.napredak?.avatar));
+        return izbor ? this.formatirajTekst('Aktivan: '+this.getAvatarPodaci().naziv+' · Čeka potvrdu: '+izbor.naziv) : '';
+    },
+
     azurirajAvatarPreview: function() {
+        const status = document.getElementById('avatar-status');
+        if (status) status.textContent = this.statusAvatara();
         const figura = document.getElementById('postavke-avatar-figura');
         if (figura) {
             figura.innerHTML = this.napraviAvatarSvg(this.getAvatarPodaci());
@@ -1098,7 +1156,7 @@ const PodesavanjaManager = {
         const profilInfoOpis = document.getElementById('profil-info-opis');
         const profilGoogleInfo = document.getElementById('profil-google-info');
         const odjavaDugme = document.getElementById('profil-odjava-dugme');
-        const googlePovezan = this.postavke.profilTip === "google" && Boolean(this.postavke.googleUid);
+        const googlePovezan = this.postavke.profilTip === "google";
         const povezivanjeUToku = typeof GoogleAuthManager !== "undefined" && GoogleAuthManager.povezivanjeUToku;
         const profilSpreman = this.profilKompletan();
 
@@ -1124,14 +1182,14 @@ const PodesavanjaManager = {
             if (googlePovezan) {
                 profilInfoTip.innerText = this.formatirajTekst("Google profil");
             } else if (profilSpreman) {
-                profilInfoTip.innerText = this.formatirajTekst("Gost profil");
+                profilInfoTip.innerText = this.formatirajTekst("Profil gosta");
             } else {
                 profilInfoTip.innerText = this.formatirajTekst("Profil nije napravljen");
             }
         }
         if (profilInfoOpis) {
             if (googlePovezan) {
-                profilInfoOpis.innerText = "Google profil čuva napredak preko naloga.";
+                profilInfoOpis.innerText = "Napredak se čuva na serveru igre uz Google profil.";
             } else if (profilSpreman) {
                 profilInfoOpis.textContent = 'Odjava čuva ime, avatar i napredak.';
             } else {
@@ -1158,13 +1216,16 @@ const PodesavanjaManager = {
         return this.avatari.find(a => a.id === this.getAvatarId()) || this.avatari[0];
     },
 
+    izvorAvatara(id, veliki = false) {
+        const kljuc = typeof id === 'string' && Object.hasOwn(this.avatarClaySlike, id) ? id : 'atlas';
+        return veliki ? this.avatarClaySlike[kljuc] : 'assets/avatars/mini/' + kljuc + '.png';
+    },
+
     napraviAvatarSvg: function(avatar, { veliki = false } = {}) {
         const a = avatar || this.avatari[0];
-        const claySlika = this.avatarClaySlike[a.id];
-        if (claySlika) {
-            const src = veliki ? claySlika : `assets/avatars/mini/${a.id}.png`;
-            const atributi = veliki ? 'loading="lazy"' : `data-portret="${claySlika}"`;
-            return `<img class="avatar-svg avatar-clay-portrait" ${atributi} src="${src}" alt="" aria-hidden="true" decoding="async">`;
+        if (Object.hasOwn(this.avatarClaySlike, a.id)) {
+            const src = this.izvorAvatara(a.id, veliki);
+            return `<img class="avatar-svg avatar-clay-portrait" ${veliki ? 'loading="lazy"' : ''} src="${src}" alt="" aria-hidden="true" decoding="async">`;
         }
         const kosa = a.kosa || "#243044";
         const koza = a.koza || "#ffd0a8";
@@ -1483,9 +1544,10 @@ const PodesavanjaManager = {
 
     promeniZvuk(kljuc) {
         const p = this.postavke;
+        const staro = this.postavkeUredjaja(p);
         p[kljuc] = (p[kljuc] + 1) % 4;
         p.zvuk = Boolean(p.nivoMuzike || p.nivoEfekata);
-        this.sacuvajUredjaj();
+        if (!this.sacuvajUredjaj()) { Object.assign(p, staro); return; }
         this.azurirajDugmeZvuk();
         this.upravljajMuzikom();
         if (kljuc === 'nivoEfekata' && p.nivoEfekata) window.Zvuci?.probaj();
@@ -1493,6 +1555,7 @@ const PodesavanjaManager = {
 
     toggleHaptika: function() {
         const p = this.postavke;
+        const prethodna = this.postavkeUredjaja(p);
         if (p.haptika === false) {
             p.haptika = true;
             p.jacinaHaptike = 'blaga';
@@ -1501,18 +1564,36 @@ const PodesavanjaManager = {
         } else {
             p.haptika = false;
         }
-        this.sacuvajUredjaj();
+        if (!this.sacuvajUredjaj()) { Object.assign(p, prethodna); return; }
         this.azurirajDugmeHaptika();
         if (this.postavke.haptika) KeyboardManager.vibracijaTastera();
     },
 
+    toggleHaptikaIgre() {
+        const p = this.postavke;
+        const prethodno = p.haptikaIgre;
+        p.haptikaIgre = !prethodno;
+        if (!this.sacuvajUredjaj()) { p.haptikaIgre = prethodno; return; }
+        if (!p.haptikaIgre) window.Haptika?.pauza();
+        this.azurirajDugmeHaptika();
+    },
+
     azurirajDugmeHaptika: function() {
+        const igra = document.getElementById('btn-haptika-igre');
+        if (igra) {
+            const uklj = this.postavke.haptikaIgre === true;
+            igra.setAttribute('aria-pressed', String(uklj));
+            igra.lastElementChild.textContent = this.formatirajTekst(uklj ? 'UKLJ' : 'ISKLJ');
+            igra.setAttribute('aria-label', this.formatirajTekst('Vibracije igre'));
+        }
         const dugme = document.getElementById('btn-haptika');
         if (!dugme) return;
         const aktivno = this.postavke.haptika !== false;
         dugme.setAttribute('aria-pressed', String(aktivno));
         const oznaka = this.postavke.jacinaHaptike === 'blaga' ? 'BLAGA' : 'SREDNJA';
         dugme.lastElementChild.textContent = this.formatirajTekst(aktivno ? oznaka : 'ISKLJ');
+        const nivo = aktivno ? oznaka.toLowerCase() : 'isključena';
+        dugme.setAttribute('aria-label', this.formatirajTekst('Vibracija tastature, ' + nivo));
     },
 
     azurirajDugmeZvuk: function() {
@@ -1528,14 +1609,37 @@ const PodesavanjaManager = {
     },
 
     togglePismo: function() {
-        this.postavke.pismo = this.postavke.pismo === "latinica" ? "cirilica" : "latinica";
-        this.sacuvajUredjaj();
-        
-        let poruka = this.formatirajTekst(
-            `Aplikacija će se ponovo učitati kako bi se primenila ${this.postavke.pismo === "cirilica" ? "ćirilica" : "latinica"}.`
-        );
-            
-        UIManager.prikaziObavestenje("Pismo promenjeno", poruka, () => location.reload(), "U redu", "potvrda");
+        const profil = this.postavke;
+        const generacija = SinhronizacijaManager.generacijaProfila;
+        const spremno = () => {
+            if (profil !== this.postavke || this.izmena || this.odjavaUToku || this.proveraGosta ||
+                SinhronizacijaManager.zahtev || SinhronizacijaManager.primenaUToku ||
+                (typeof GoogleAuthManager !== 'undefined' && GoogleAuthManager.povezivanjeUToku) ||
+                (typeof Game !== 'undefined' && (Game.prijavaProfilaUToku || Game.naplataSoloUToku ||
+                    Game.rundaUToku || Game.trazenjeSobe || Game.cekanje || Game.aktivniPozivSobe || Game.onlineMec)) ||
+                (typeof KvizManager !== 'undefined' && (KvizManager.cekanjeUToku || KvizManager.mecUToku)) ||
+                (typeof SobaPrijateljaManager !== 'undefined' && SobaPrijateljaManager.obrada?.size) ||
+                (typeof KvartalniNivoManager !== 'undefined' && KvartalniNivoManager.slanjeUToku) ||
+                (typeof TokeniManager !== 'undefined' && TokeniManager.reklamaUToku) ||
+                (typeof DnevniIzazovManager !== 'undefined' && (DnevniIzazovManager.izazovUToku ||
+                    DnevniIzazovManager.potvrdaUToku || DnevniIzazovManager.x2PreuzimanjeUToku))) {
+                UIManager.prikaziObavestenje('Pismo','Sačekaj završetak tekuće izmene.');
+                return false;
+            }
+            if (this.sacuvajPreOdjave() && this.snimiULokalnuMemoriju() !== false) return true;
+            UIManager.prikaziObavestenje('Pismo','Čuvanje nije uspelo. Pokušaj ponovo.');
+            return false;
+        };
+        if (!spremno()) return;
+        const staro = profil.pismo;
+        profil.pismo = staro === 'latinica' ? 'cirilica' : 'latinica';
+        if (!this.sacuvajUredjaj()) { profil.pismo = staro; return; }
+        UIManager.prikaziObavestenje('Pismo promenjeno',this.formatirajTekst('Aplikacija će se ponovo učitati.'),
+            () => {
+                if (profil !== this.postavke || generacija !== SinhronizacijaManager.generacijaProfila) return;
+                if (spremno()) location.reload();
+                else { profil.pismo = staro; this.sacuvajUredjaj(); }
+            }, 'U redu','potvrda');
     },
 
     azurirajDugmePismo: function() {
@@ -1548,25 +1652,8 @@ const PodesavanjaManager = {
         }
     },
 
-    cirilicnaMapa: {
-        "nj":"њ", "Nj":"Њ", "NJ":"Њ", "lj":"љ", "Lj":"Љ", "LJ":"Љ", "dž":"џ", "Dž":"Џ", "DŽ":"Џ",
-        "a":"а", "b":"б", "v":"в", "g":"г", "d":"д", "đ":"ђ", "e":"е", "ž":"ж", "z":"з", "i":"и",
-        "j":"ј", "k":"к", "l":"л", "m":"м", "n":"н", "o":"о", "p":"п", "r":"р", "s":"с", "t":"т",
-        "ć":"ћ", "u":"у", "f":"ф", "h":"х", "c":"ц", "č":"ч", "š":"ш", "q":"к", "w":"в", "x":"кс", "y":"и",
-        "A":"А", "B":"Б", "V":"В", "G":"Г", "D":"Д", "Đ":"Ђ", "E":"Е", "Ž":"Ж", "Z":"З", "I":"И",
-        "J":"Ј", "K":"К", "L":"Л", "M":"М", "N":"Н", "O":"О", "P":"П", "R":"Р", "S":"С", "T":"Т",
-        "Ć":"Ћ", "U":"У", "F":"Ф", "H":"Х", "C":"Ц", "Č":"Ч", "Š":"Ш", "Q":"К", "W":"В", "X":"КС", "Y":"И"
-    },
-
-    // Naziv Google ostaje u izvornom pismu i u dinamičkim porukama o prijavi.
-    cirilicniRegex: /\bGoogle\b|nj|Nj|NJ|lj|Lj|LJ|dž|Dž|DŽ|[a-zđžćčšA-ZĐŽĆČŠ]/g,
-
     presloviUCirilicu: function(tekst) {
-        let vrednost = tekst === null || typeof tekst === 'undefined' ? "" : String(tekst);
-        vrednost = vrednost.replace(/MULTIPLAYER/g, "МУЛТИПЛЕЈЕР");
-        vrednost = vrednost.replace(/Multiplayer/g, "Мултиплејер");
-        vrednost = vrednost.replace(/multiplayer/g, "мултиплејер");
-        return vrednost.replace(this.cirilicniRegex, m => this.cirilicnaMapa[m] || m);
+        return SrpskoPismo.prikaz(tekst);
     },
 
     formatirajTekst: function(tekst) {
@@ -1586,8 +1673,9 @@ const PodesavanjaManager = {
 
         const obradi = (cvor) => {
             const roditelj = cvor.nodeType === 3 ? cvor.parentElement : cvor;
-            if (roditelj?.closest?.('script,style,textarea,[contenteditable="true"],[data-zadrzi-latinicu="true"],[data-zadrzi-izvorno-pismo="true"]')) return;
+            if (roditelj?.closest?.('script,style,code,pre,[data-izvorno],[contenteditable="true"],[data-zadrzi-latinicu="true"],[data-zadrzi-izvorno-pismo="true"]')) return;
             if (cvor.nodeType === 3) {
+                if (roditelj?.closest?.("textarea")) return;
                 const prevedeno = this.presloviUCirilicu(cvor.nodeValue);
                 if (cvor.nodeValue !== prevedeno) {
                     cvor.nodeValue = prevedeno;
@@ -1596,12 +1684,11 @@ const PodesavanjaManager = {
                 if (
                     cvor.tagName === "SCRIPT"
                     || cvor.tagName === "STYLE"
-                    || cvor.id === "room-code-input"
                     || cvor.getAttribute('data-zadrzi-latinicu') === 'true'
                     || cvor.getAttribute('data-zadrzi-izvorno-pismo') === 'true'
                 ) return;
 
-                ["placeholder", "title", "aria-label"].forEach(atribut => {
+                ["placeholder", "title", "aria-label", "alt"].forEach(atribut => {
                     if (!cvor.hasAttribute(atribut)) return;
                     const trenutnaVrednost = cvor.getAttribute(atribut);
                     const prevedenaVrednost = this.presloviUCirilicu(trenutnaVrednost);
@@ -1652,12 +1739,12 @@ const PodesavanjaManager = {
             subtree: true,
             characterData: true,
             attributes: true,
-            attributeFilter: ["placeholder", "title", "aria-label"]
+            attributeFilter: ["placeholder", "title", "aria-label", "alt"]
         });
         this.cirilicaObserver = observer;
     },
 
-    promeniTemu: function(novaTema) {
+    promeniTemu: function(novaTema, potvrda = true) {
         if (!this.dozvoljeneTeme.includes(novaTema)) {
             novaTema = 'drzava';
         }
@@ -1685,21 +1772,26 @@ const PodesavanjaManager = {
             // Ako je sve u redu, ažuriramo i Riznicu da piše "Opremljeno"
             RiznicaManager.podaci.teme.forEach(t => t.opremljeno = false);
             if (temaPodaci) temaPodaci.opremljeno = true;
-            RiznicaManager.snimiStanje();
         }
 
         // PRIMENA TEME
         this.postavke.tema = novaTema;
-        this.snimiULokalnuMemoriju();
+        const riznica = typeof RiznicaManager === 'undefined' || RiznicaManager.snimiStanje() !== false;
+        const lokalno = this.snimiULokalnuMemoriju();
         document.body.setAttribute('data-tema', novaTema);
         this.azurirajDugmadTeme();
         this.azurirajDugmeZvuk();
         this.azurirajDugmePismo();
         const boje = this.tematskeBoje();
         
+        if (!riznica || lokalno === false) {
+            UIManager.prikaziObavestenje('Tema','Lokalno čuvanje nije potvrđeno. Pokušaj ponovo.');
+            return;
+        }
+        if (!potvrda) return;
         UIManager.prikaziObavestenje(
-            "Tema primenjena", 
-            `Uspešno ste aktivirali temu: <b style="color:${boje.primary}; text-transform:uppercase;">${prikazNazivaTeme}</b>.`,
+            "Tema primenjena na uređaju",
+            `Aktivna tema je <b style="color:${boje.primary}; text-transform:uppercase;">${prikazNazivaTeme}</b>.`,
             null, 
             "Super"
         );
@@ -1736,6 +1828,7 @@ const PodesavanjaManager = {
             this.azurirajDugmeZvuk();
             this.upravljajMuzikom();
         }
+        if (document.documentElement) document.documentElement.lang = this.postavke.pismo === 'cirilica' ? 'sr-Cyrl' : 'sr-Latn';
         document.body.setAttribute('data-pismo', this.postavke.pismo === "cirilica" ? "cirilica" : "latinica");
         if (this.postavke.pismo !== 'cirilica') {
             this.cirilicaObserver?.disconnect();
@@ -1766,31 +1859,82 @@ const PodesavanjaManager = {
         if (this.uredjajSacuvan)
             for (const k of Object.keys(this.postavkeUredjaja())) delete profil[k];
         try { localStorage.setItem('zemljopis_postavke', JSON.stringify(profil)); }
-        catch { console.warn('Lokalno čuvanje profila nije dostupno.'); return; }
+        catch { console.warn('Lokalno čuvanje profila nije dostupno.'); return false; }
         if (typeof SinhronizacijaManager !== "undefined") {
-            SinhronizacijaManager.zakaziSlanje();
+            try { SinhronizacijaManager.zakaziSlanje(); } catch { return false; }
         }
+        return true;
     },
 
     prikaziPravila: function() {
+        const { kategorije, runde, rezimi } = Termini;
+        const trening = typeof TokeniManager !== 'undefined' && TokeniManager.testKviz === true;
         const tekst = `
             <div class="pravila-tekst">
-                <b style="color:#38ef7d;">1. CILJ IGRE:</b> Upiši po jedan tačan pojam za svaku kategoriju koji počinje zadatim slovom.<br><br>
-                <b style="color:#38ef7d;">2. SOLO MOD:</b> U solo treningu skupljaš samo tačne odgovore. Poeni se ne računaju.<br><br>
-                <b style="color:#38ef7d;">3. BODOVANJE (Multiplayer):</b><br>
-                <span style="color:#38ef7d; font-weight:800;">15 poena</span> - Samo ti imaš tačan odgovor u toj kategoriji.<br>
-                <span style="color:#f5af19; font-weight:800;">10 poena</span> - Još neko ima tačan odgovor u toj kategoriji, ali niko drugi nije upisao tvoj tačan pojam.<br>
-                <span style="color:#a0aec0; font-weight:800;">5 poena</span> - Ti i još najmanje jedan igrač upisali ste isti tačan pojam.<br>
-                <b>Perfektna runda (7/7)</b> donosi dodatnih 10 poena u Multiplayer meču.<br>
-                Ako svi završe sa 0 poena, nema pobednika. Igrači koji dele prvo mesto sa više od 0 poena svi dobijaju pobedu.<br>
-                Bonusi ×5 i ×10 uvećavaju samo broj pojmova za Put oko sveta.<br><br>
-                <b style="color:#38ef7d;">4. RUNDA:</b> Traje tačno 2 minuta (120 sekundi).<br><br>
-                <b style="color:#38ef7d;">5. DNEVNI IZAZOV</b><br>
-                Jednom dnevno igraš za nagradu. Imaš 60 sekundi za sedam različitih zadataka iz kviza, po jedan iz svake runde. Potvrdi odgovor ili preskoči zadatak. Nema vraćanja. Svaka potpuno rešena runda od prve do šeste dodaje 3 sekunde, do ukupno 78 sekundi.<br><br>
-                Svaka potpuno rešena runda donosi 100 dukata i jedan korak za Put oko sveta. U Trojkama upiši tri različita pojma, a u Spojnicama poveži šest parova. Za deo tačnih odgovora dobijaš srazmeran broj dukata, zaokružen po zadatku. Tako i sa 0/7 možeš osvojiti dukate.<br><br>
-                Složi tačan anagram, izaberi uljeza i prepoznaj pojam iz emodžija ili tragova. Tragovi se otkrivaju najkasnije na svake 4 sekunde. Nema bonusa za brzinu. U Pikadu potvrdi pin na udaljenosti do 15 jedinica od cilja na skali 0–100.<br><br>
-                Za 7/7 dobijaš još 200 dukata. Za nastavak niza reši barem jednu celu rundu svakog dana. Svaki treći dan donosi 50, sedmi 150, a četrnaesti 300 dukata. Važi samo najveći bonus tog dana. Uz potvrđenu nagradu za reklamu možeš jednom udvostručiti sve osvojene dukate.<br><br>
-                Po isteku vremena unos se zaključava. Server još 10 sekundi prima završnu predaju, a zatim računa samo ranije potvrđene odgovore. Trening posle regularnog pokušaja ne donosi dukate, korake, niz ni 2×.
+                <b style="color:#38ef7d;">1. Zemljopis</b><br>
+                Igraš šest rundi. U svakoj dobijaš jedno slovo i najviše 120 sekundi da upišeš po jedan pojam za svaku od sedam kategorija.<br>
+                ${kategorije.map(k => k.naziv).join(' · ')}<br>
+                Odgovore možeš predati ranije. U meču se runda završava čim svi predaju odgovore ili kada vreme istekne.<br><br>
+                <b>Kako se prihvataju odgovori</b><br>
+                Možeš pisati latinicom ili ćirilicom. Prvo slovo mora biti upravo ono koje je zadato. <span data-zadrzi-izvorno-pismo="true">Lj, Nj, Dž (Љ, Њ, Џ)</span> su zasebna slova. U latinici <span data-zadrzi-izvorno-pismo="true">DJ</span> i <span data-zadrzi-izvorno-pismo="true">DZ</span> nisu zamene za <span data-zadrzi-izvorno-pismo="true">Đ</span> i <span data-zadrzi-izvorno-pismo="true">DŽ</span>.<br>
+                Igra prihvata nazive i varijante iz svoje baze. Kod pojmova od najmanje pet slova može prepoznati jednu grešku u kucanju ako je rešenje jednoznačno. Oznaka države uz naziv grada služi samo za prikaz.<br><br>
+                <b>${rezimi.solo.naziv}</b><br>
+                Broje se tačni odgovori i koraci za Put oko sveta. Nema takmičarskih poena ni plasmana na rang-listi mečeva. Ako završiš svih šest rundi i imaš bar jedan tačan odgovor u celoj igri, možeš dobiti 20 dukata.<br><br>
+                <b>${rezimi.multi.naziv}</b><br>
+                Izaberi broj igrača od 2 do 5. Meč počinje automatski kada se soba popuni. Posle 30 sekundi čekanja možeš zadržati mesto, promeniti broj igrača, pozvati prijatelje ili odustati.<br><br>
+                <b>${rezimi.prijatelji.naziv}</b><br>
+                Izaberi „Pozovi prijatelje“ i pozovi do četiri dostupna prijatelja. Kada svi odgovore ili pozivi isteknu, domaćin može pokrenuti meč ako su u sobi bar dva igrača. Dok čekaš, možeš napustiti sobu.<br><br>
+                <b style="color:#38ef7d;">2. Bodovanje u meču</b><br>
+                <b>15 poena</b> ako samo ti imaš tačan odgovor u kategoriji.<br>
+                <b>10 poena</b> ako još neko ima tačan odgovor, a tvoj pojam je jedinstven.<br>
+                <b>5 poena</b> ako još neko ima isti tačan pojam. Igra može računati različite prihvaćene zapise kao isti pojam.<br>
+                <b>${Termini.bonus} (7/7)</b> donosi dodatnih 10 poena.<br>
+                Ako svi završe sa 0 poena, nema pobednika. Svi koji dele prvo mesto sa više od 0 poena dobijaju pobedu.<br><br>
+                <b style="color:#38ef7d;">3. ${rezimi.kviz.naziv}</b><br>
+                <b>${rezimi.duel.naziv}</b> povezuje te sa slobodnim protivnikom. Za <b>duel sa prijateljem</b> izaberi „Pozovi prijatelja“. Pozivaš jednog prijatelja. Posle prihvatanja i provere tokena duel počinje automatski. Za revanš šalješ novi poziv.<br>
+                Oboje rešavate istih 28 zadataka u sedam rundi. Vreme je navedeno po zadatku. Odgovor mora stići serveru pre isteka vremena. Ako potvrda izostane, možeš ponovo poslati isti odgovor.<br><br>
+                <b>${runde.brzopotezne.naziv} (4 × 45 s)</b><br>
+                Svaki od najviše tri različita tačna pojma vredi 1 poen. Ako bar jedan tvoj tačan pojam protivnik nema, dobijaš još 1 poen po zadatku.<br>
+                <b>${runde.spojnice.naziv} (2 × 55 s)</b><br>
+                Poveži do šest parova. Svaki tačan par vredi 1 poen.<br>
+                <b>${runde.anagram.naziv} (4 × 30 s)</b><br>
+                Složi ceo anagram za 3 poena.<br>
+                <b>${runde.uljez.naziv} (4 × 25 s)</b><br>
+                Tačan izbor pojma koji ne pripada grupi vredi 2 poena.<br>
+                <b>${runde.misterija.naziv} (4 × 33 s)</b><br>
+                Tragovi se otkrivaju na početku, posle 11 i posle 22 sekunde. Za pogodak uz prvi trag dobijaš 3 poena, uz drugi 2, a uz treći 1 poen.<br>
+                <b>${runde.emoji.naziv} (4 × 28 s)</b><br>
+                Prepoznaj pojam iz emodžija za 3 poena.<br>
+                <b>${runde.pikado.naziv} (6 × 40 s)</b><br>
+                Postavi pin što bliže cilju. Udaljenost do 3 jedinice donosi 8 poena, do 6 donosi 6, do 10 donosi 4, a do 15 donosi 2 poena. Dalji pogoci vrede 0 poena.<br><br>
+                U rundama „Mutna voda“, „Pronađi uljeza“ i „Emodži geografija“ prvi tačan odgovor donosi još 1 poen. Ako oba tačna odgovora stignu u istoj milisekundi, nema bonusa.<br>
+                Posle svih sedam rundi pobeđuje igrač sa više poena. Ako je zbir jednak, rezultat je nerešen.<br>
+                ${trening ? '<b>Trening sa Atlas Botom</b> je besplatan i ne donosi statistiku, nagrade, korake, trofeje ni plasman.<br>' : ''}<br>
+                <b style="color:#38ef7d;">4. Prijateljstva i pozivi</b><br>
+                Dodavanje je besplatno. Možeš imati do 200 prijatelja, 50 poslatih i 100 primljenih zahteva. Zahtev traje 30 dana. Između novih zahteva sačekaj 3 sekunde. Posle odbijanja ili povlačenja možeš ponovo poslati zahtev tom igraču nakon 24 sata. U kartici Poslati možeš povući zahtev. Brisanje prijatelja otkazuje vaše pozive pre početka meča i čuva odigrane i započete partije.<br><br>
+                <b>Pozivi za meč i duel</b><br>
+                Poziv važi 30 sekundi. Dugmetom „Nazad“ odbijaš dolazni poziv. Između dva slanja sačekaj 3 sekunde. Za dopunu tokena posle prihvatanja imaš najviše 30 sekundi.<br><br>
+                <b style="color:#38ef7d;">5. Rang-lista i fer igra</b><br>
+                Za plasman u Zemljopisu završi svih šest rundi javnog meča ili meča sa prijateljima i osvoji bar jedan poen. Za plasman u kvizu završi svih sedam rundi javnog duela ili duela sa prijateljem i osvoji bar jedan poen. Dnevni izazov nema takmičarsku rang-listu.<br><br>
+                <b>Prekidi i fer igra</b><br>
+                U javnom meču, meču sa prijateljima i duelu protiv igrača imaš 20 sekundi za povratak ako izgubiš vezu. Vreme teče dalje. Dok odgovaraš, izlazak iz aplikacije kraći od 2 sekunde prolazi bez kazne. Prvi izlazak od 2 do manje od 7 sekundi donosi upozorenje za ceo meč ili duel. Drugi takav izlazak ili odsustvo od najmanje 7 sekundi znači isključenje. Čekanje, pregledi i vreme posle potvrđene predaje odgovora su izuzeti.<br>
+                Posle predaje meča ili duela, isključenja ili isteka roka za povratak token se ne vraća. Ako ostanu najmanje dva igrača, igra se nastavlja. Poslednji prisutan igrač dobija pobedu. Ako su svi izgubili vezu i niko se ne vrati na vreme, nema pobednika. Prevremeni kraj čuva potvrđeni napredak Puta i statistiku, bez poena za takmičarsku rang-listu, redovnih dukata ili završnih bonusa.<br><br>
+                <b style="color:#38ef7d;">6. ${rezimi.dnevni.naziv}</b><br>
+                Jednom dnevno igraš za nagradu. Dan se menja u ponoć po vremenu u Beogradu. Ponovnim otvaranjem nastavljaš započeti izazov ili pregledaš rezultat. Imaš 60 sekundi za sedam različitih zadataka iz kviza, po jedan iz svake runde. Potvrdi odgovor ili preskoči zadatak. Nema vraćanja. Svaka potpuno rešena runda od prve do šeste dodaje 3 sekunde, do ukupno 78 sekundi.<br><br>
+                Svaka potpuno rešena runda donosi 35 dukata i jedan korak za Put oko sveta. U Trojkama upiši tri različita pojma, a u Spojnicama poveži šest parova. Za deo tačnih odgovora dobijaš srazmeran broj dukata, zaokružen po zadatku. Tako i sa 0/7 možeš osvojiti dukate.<br><br>
+                Složi tačan anagram, izaberi uljeza i prepoznaj pojam iz emodžija ili tragova. Tragovi se otkrivaju najkasnije na svake 4 sekunde. Nema bonusa za brzinu. U Pikadu potvrdi pin u krugu do 15 jedinica od cilja.<br><br>
+                Za 7/7 dobijaš još 55 dukata, ukupno 300 pre bonusa za niz. Za nastavak niza reši barem jednu celu rundu svakog dana. Bonus se ponavlja svakog trećeg dana niza (30 dukata), svakog sedmog (75 dukata) i svakog četrnaestog (150 dukata). Ako se bonusi poklope, dobijaš samo najveći. Tako 14. dan donosi 150 dukata, a 21. dan 75 dukata.<br>
+                Kada je reklama dostupna i nagrada potvrđena, možeš jednom udvostručiti dukate iz izazova, uključujući bonus za niz.<br><br>
+                Po isteku vremena unos se zaključava. Server još 10 sekundi prima završnu predaju, a zatim računa samo ranije potvrđene odgovore. Preskočen dan ili dan bez cele rešene runde prekida niz. Nagrada ×2 ne udvostručuje korake ni nagrade Puta. Ako se upis prekine posle potvrđene reklame, pokušaj ponovo bez nove reklame.<br><br>
+                <b style="color:#38ef7d;">7. Tokeni i nagrade</b><br>
+                U ponoć po vremenu u Beogradu stanje se obnavlja na 5 tokena. Solo igra, javni meč, meč sa prijateljima, javni duel i duel sa prijateljem koštaju po 1 token po igraču. Čekanje, pozivi, nastavak partije i Dnevni izazov su besplatni. Kada je reklama dostupna, potvrđena dopuna donosi 1 token do tri puta dnevno, najviše do 5 na stanju. Dopuna važi samo za dan kada je pokrenuta.<br><br>
+                Ako meč ne počne ili ga tehnički kvar prekine bez rezultata, token se vraća jednom, do 5 na stanju. Nepotvrđen početak solo igre oslobađa rezervaciju nakon dva minuta. Posle ponoći prethodni dan je pokriven obnovom. Odustajanje, istek vremena za povratak i završen meč ne donose povraćaj.<br><br>
+                <b>Dukati za završene partije</b><br>
+                Završi svih šest rundi sa bar jednim tačnim odgovorom u celoj partiji. Solo igra donosi 20 dukata, a javni meč ili meč sa prijateljima 30 i još 10 za pobedu. Ako završiš svih sedam rundi duela protiv drugog igrača i osvojiš bar jedan poen, dobijaš 30 dukata. Za sve te partije zajedno možeš dobiti najviše 100 dukata dnevno po vremenu u Beogradu. Nagrade Dnevnog izazova i Puta obračunavaju se zasebno.<br><br>
+                <b style="color:#38ef7d;">8. Put oko sveta</b><br>
+                U Zemljopisu svaki tačan pojam donosi korak. U kvizu se konačan broj poena sa bonusima deli sa dva i zaokružuje naviše.<br>
+                Posle svih šest rundi javnog meča ili meča sa prijateljima, ako imaš bar jedan tačan pojam, možeš izabrati jedan dostupan bonus za korake iz tog meča (×2 ili ×3). Potrebna je potvrda nagrade za reklamu. Dodatni koraci utiču na plasman na Putu, ali ne menjaju takmičarske poene ni rezultat meča. Bonus potvrđen posle zatvaranja kvartala važi samo za sva vremena.<br>
+                Za novu lokaciju dobijaš karticu, a za poznatu 10 dukata jednom u kvartalu, osim na startu. Svaka završena etapa donosi 50 dukata. Na 12.000 koraka dobijaš još 500 i trofej. Koraci preko cilja računaju se za plasman. Kvartal se menja 1. januara, aprila, jula i oktobra u ponoć po vremenu u Beogradu. Kartice, trofeji i koraci za sva vremena ostaju. Zakašnjeli upisi iz zatvorenog kvartala važe samo za sva vremena.
             </div>
         `;
         const naslov = '<span class="pravila-naslov"><img src="assets/knjiga-clay-3d.png" width="192" height="144" alt="" decoding="async"> Pravila igre</span>';
@@ -1799,31 +1943,39 @@ const PodesavanjaManager = {
 
     prikaziObavestenja: function() {
         const tekst = `
-            <div style="text-align: left; font-size: 0.9rem; line-height: 1.6;">
-                <b style="color:#38ef7d; font-size: 1.1rem;">Verzija 1.0 (Trenutna)</b><br>
-                <span class="novosti-stavka"><i class="potvrdi-ikona" aria-hidden="true"></i> Lansirana je osnovna igra!</span>
-                <span class="novosti-stavka"><i class="potvrdi-ikona" aria-hidden="true"></i> Dostupan Solo i Multiplayer mod.</span><br>
-                
-                <b style="color:#f5af19; font-size: 1.1rem;">Šta sledi? (Uskoro)</b><br>
-                <span class="novosti-stavka"><i class="sat-ikona" aria-hidden="true"></i> Dnevni izazovi sa nagradama.</span>
-                <span class="novosti-stavka"><i class="sat-ikona" aria-hidden="true"></i> Proširenje baze reči.</span>
-                <span class="novosti-stavka"><i class="sat-ikona" aria-hidden="true"></i> Nova soft matte tematska proširenja.</span>
+            <div class="pravila-tekst">
+                <b style="color:#38ef7d;">Igre i izazovi</b><br>
+                <span class="novosti-stavka"><i class="potvrdi-ikona" aria-hidden="true"></i> Solo igra, javni meč i meč sa prijateljima.</span>
+                <span class="novosti-stavka"><i class="potvrdi-ikona" aria-hidden="true"></i> ${Termini.rezimi.kviz.naziv} sa sedam različitih rundi.</span>
+                <span class="novosti-stavka"><i class="potvrdi-ikona" aria-hidden="true"></i> ${Termini.rezimi.dnevni.naziv} sa nagradama i bonusima za niz.</span><br>
+                <b style="color:#f5af19;">Napredovanje i druženje</b><br>
+                <span class="novosti-stavka"><i class="potvrdi-ikona" aria-hidden="true"></i> Put oko sveta, kolekcije i trofeji.</span>
+                <span class="novosti-stavka"><i class="potvrdi-ikona" aria-hidden="true"></i> Rang-liste, prijateljstva i Globalni čet.</span>
+                <span class="novosti-stavka"><i class="potvrdi-ikona" aria-hidden="true"></i> Izbor latinice i ćirilice.</span>
             </div>
         `;
-        const naslov = '<span class="novosti-naslov"><i class="zvono-ikona" aria-hidden="true"></i> Najnovija</span> Obaveštenja';
+        const naslov = '<span class="novosti-naslov"><i class="zvono-ikona" aria-hidden="true"></i> Novosti</span>';
         UIManager.prikaziObavestenje(naslov, tekst, null, "Zatvori");
     }
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    for (const id of ['profil-setup-nadimak','postavke-nadimak']) {
+        document.getElementById(id)?.addEventListener('input', e => {
+            e.target.removeAttribute('aria-invalid');
+            if (id === 'postavke-nadimak') document.getElementById('greska-nadimka').textContent = '';
+        });
+    }
     // Pre rezervne ikone sobe probaj original ako minijatura nije dostupna.
     document.addEventListener('error', dogadjaj => {
         const slika = dogadjaj.target;
-        if (!slika.matches?.('img.avatar-clay-portrait')) return;
-        if (slika.dataset.portret) {
+        // Isti lanac za HTML portrete i dinamičke slike duela i poziva.
+        if (!slika.matches?.('img[src^="assets/avatars/"]')) return;
+        const src = slika.getAttribute('src');
+        const mini = src.match(/^assets\/avatars\/mini\/([a-z]+)\.png$/);
+        if (mini) {
             dogadjaj.stopPropagation();
-            slika.src = slika.dataset.portret;
-            delete slika.dataset.portret;
+            slika.src = PodesavanjaManager.izvorAvatara(mini[1], true);
         } else if (!slika.closest('.kvartal-avatar, #riznica-sadrzaj')) {
             slika.classList.remove('avatar-clay-portrait');
             slika.src = 'assets/profil-clay-3d.png';

@@ -16,8 +16,8 @@
 
     function load() {
         if (!loading) {
-            loading = Promise.all(['square', 'clouds', 'water', 'flag', 'lights', 'night-sky', 'moon',
-                'star', 'paving-moonlight', 'river-moonlight'].map(name =>
+            const slojevi = ['square', 'clouds', 'water', 'flag', 'lights', 'night-sky', 'moon',
+                'star', 'paving-moonlight', 'river-moonlight'].map(name => () =>
                 new Promise((resolve, reject) => {
                     const img = new Image();
                     img.onload = async () => {
@@ -31,7 +31,9 @@
                     const version = name === 'night-sky' ? '?v=4' : (name === 'moon' ? '?v=3' : '');
                     img.src = 'assets/grad-clay/' + name + '.png' + version;
                 })
-            )).then(() => true, () => false);
+            );
+            const posao = window.RitamUredjaja?.slike(slojevi) ?? Promise.all(slojevi.map(fn => fn()));
+            loading = posao.then(() => true, () => { loading = null; return false; });
         }
         return loading;
     }
@@ -55,7 +57,7 @@
         clouds.forEach(([x,y,w,h,drift,phase], i) => {
             const wind = seconds*2*Math.PI/48 + phase;
             target.drawImage(images.clouds, (i%2)*256, Math.floor(i/2)*128, 256, 128,
-                x-w/2 + drift*Math.sin(wind), y-h/2 + 3*Math.sin(wind*2), w, h);
+                x-w/2 + drift*.85*Math.sin(wind), y-h/2 + 3*Math.sin(wind*2), w, h);
         });
     }
 
@@ -134,8 +136,12 @@
         }
     }
 
-    let lastLight = -1;
+    let lastLight = -1, generation = 0;
     function tick(now) {
+        if (previous !== null && now - previous < (window.RitamUredjaja?.korak(now) ?? 1000/30) - 1) {
+            request = requestAnimationFrame(tick);
+            return;
+        }
         if (previous === null) previous = now;
         elapsed += now-previous;
         previous = now;
@@ -144,6 +150,7 @@
     }
 
     function hide() {
+        generation++;
         screen?.style.removeProperty('--city-sky');
         screen?.style.removeProperty('--city-tint');
         lastLight = -1;
@@ -159,13 +166,15 @@
         if (!ctx || !skyCtx || screen === target) return;
         hide();
         screen = target;
+        const current = generation;
         if (canvas.width === 1) {
             canvas.width = 588;
             canvas.height = 1045;
         }
         target.appendChild(canvas);
         load().then(ready => {
-            if (!ready || screen !== target || request) return;
+            if (generation !== current || screen !== target || request) return;
+            if (!ready) { hide(); window.dispatchEvent(new Event("theme-live-failed")); return; }
             render(elapsed/1000);
             canvas.hidden = false;
             request = requestAnimationFrame(tick);

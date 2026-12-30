@@ -133,7 +133,7 @@ const Ekspedicije = (() => {
         return set;
     }
 
-    const dukataZaPonavljanje = 5;
+    const dukataZaPonavljanje = 10;
     function dodaj(s, brojKoraka) {
         const karticeIgraca = kartice(s);
         const noveKartice = [], ponovljene = [];
@@ -143,8 +143,10 @@ const Ekspedicije = (() => {
             else noveKartice.push(id);
             karticeIgraca.add(id);
         }
-        return { kartice: [...karticeIgraca], noveKartice, ponovljene,
-            nagrada: ponovljene.length * dukataZaPonavljanje };
+        const prelazi = prag => s.sezonskiPojmovi < prag && s.sezonskiPojmovi + brojKoraka >= prag;
+        const etape = ruta(s.ciklus).nivoi.filter(n => prelazi(n.cilj || n.max + 1)).length;
+        const nagrada = ponovljene.length * dukataZaPonavljanje + etape * 50 + (prelazi(cilj) ? 500 : 0);
+        return { kartice: [...karticeIgraca], noveKartice, ponovljene, nagrada };
     }
 
     function istorijaLokacija(ciklus) {

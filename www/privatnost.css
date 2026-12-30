@@ -1,0 +1,16 @@
+#privatnost-panel{box-sizing:border-box;width:min(92vw,28rem);max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#11243a;color:#f4f7ff;padding:1.2rem;border:1px solid #59738a;border-radius:1.25rem;margin:auto;font:var(--tezina-obicna,400) 1rem/1.45 var(--font-igre,system-ui);text-align:left;touch-action:pan-y;user-select:text}
+#privatnost-panel::backdrop{background:#040b18cf}
+#privatnost-panel h2{font-size:1.25rem;margin:0}
+#privatnost-panel button,#privatnost-panel input,#privatnost-panel textarea,.nalog-privatnost{box-sizing:border-box;display:block;width:100%;color:white;background:#254565;border:1px solid #59738a;border-radius:.75rem;padding:.75rem;font:var(--tezina-srednja,600) .93rem var(--font-igre,system-ui);margin:.45rem 0;user-select:text;touch-action:manipulation}
+#privatnost-panel input,#privatnost-panel textarea{background:#0b1829;font:1rem monospace;-webkit-user-select:text}
+#privatnost-panel .oprez{background:#60283b;border-color:#e98296}
+#privatnost-panel [role=status]{color:#ffdb9a}
+#privatnost-panel button:focus-visible{outline:3px solid #7df3dc}
+button.nalog-privatnost{font-family:system-ui;font-size:.82rem;padding:.38rem;margin:.25rem 0}
+body[data-brisanje]{background:#08172b;display:grid;min-height:100dvh;margin:0}
+body[data-brisanje] button{cursor:pointer}
+body[data-brisanje]{align-content:center;gap:1rem}
+body[data-brisanje] #pismo-dokumenta{justify-self:center;padding:.6rem 1rem;margin-top:1rem;border-radius:.75rem;border:1px solid #7df3dc;background:#11243a;color:white;font:600 1rem system-ui}
+body[data-brisanje] aside{width:min(88vw,26rem);margin:0 auto 1rem;color:#f4f7ff;font:1rem/1.5 system-ui}
+body[data-brisanje] summary{cursor:pointer;padding:.5rem 0}
+body[data-brisanje] a{color:#7df3dc}

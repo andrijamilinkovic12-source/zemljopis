@@ -4,11 +4,12 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 process.env.ZEMLJOPIS_TEST_MODE = 'true';
-const { duelTestApi: { io, kvizSobe }, kvizTestApi: kviz } = (await import('../server.js')).default;
+const { duelTestApi: { io, kvizSobe }, kvizTestApi: kviz, prikazKviza } = (await import('../server.js')).default;
 const runde = kviz.pripremiKvizRunde();
 const pikado = runde.find(r => r.tip === 'pikado');
 const marsej = kviz.KVIZ_RUNDE.find(r => r.tip === 'pikado').pitanja.find(p => p.grad === 'Marsej');
-for (const [x, poeni] of [[63.9,8], [66.9,6], [70.9,4], [75.9,2], [75.90001,0]]) {
+for (const [r, poeni] of [[3,8], [6,6], [10,4], [15,2], [15.00001,0]]) {
+    const x = marsej.cilj.x + r * Math.sqrt(0.62);
     assert.equal(kviz.proceniKvizOdgovor('pikado', {
         ...marsej, pragoviPoena: pikado.pitanja[0].pragoviPoena
     }, { x, y: 72.9 }).poeni, poeni);
@@ -28,7 +29,7 @@ const pitanje = runde[0].pitanja[0];
 const poslate = [];
 function pocetak() {
     Object.assign(client, {
-        sobaId: soba.id, aktivnaRunda: { id: runde[0].id + ':' + pitanje.id },
+        sobaId: soba.id, aktivnaRunda: prikazKviza.napraviJavniPrikazKvizRunde(runde[0], pitanje),
         mecUToku: true, indeksRunde: 0, indeksPitanja: 0, odgovorPoslat: false,
         onemoguciUnosRunde() {}, krajRundeAt: soba.krajRundeAt,
         socket: { timeout: () => ({ emit(event, payload, ack) {
@@ -48,6 +49,8 @@ const unos = { grupe: [pitanje.prihvaceni.slice(0, 3)] };
 client.posaljiOdgovor(unos);
 assert.match(status.textContent, /Šaljem/);
 const prvi = poslate[0];
+assert.equal(primi({ ...prvi.payload, pitanjeId: runde[0].id + ':' + pitanje.id }).uspeh, false);
+assert.equal(prvi.payload.pitanjeId, prikazKviza.napraviJavniPrikazKvizRunde(runde[0], pitanje).id);
 assert.equal(primi({ ...prvi.payload, pitanjeId: 'drugo' }).uspeh, false);
 assert.equal(primi({ ...prvi.payload, indeksPitanja: 1 }).uspeh, false);
 assert.equal(primi(prvi.payload).uspeh, true);
@@ -89,13 +92,13 @@ assert.equal(primi(prvi.payload).uspeh, false);
 delete kvizSobe.test;
 
 const skladiste = new Map();
-const ctx = { document, PodesavanjaManager: { postavke: { playerId: 'A' } }, localStorage: { getItem: k => skladiste.get(k), setItem: (k,v) => skladiste.set(k,v) } };
+const ctx = { setTimeout() {}, clearTimeout() {}, document, Game: { socket: { connected: true } }, PodesavanjaManager: { postavke: { playerId: 'A' } }, localStorage: { getItem: k => skladiste.get(k), setItem: (k,v) => skladiste.set(k,v) } };
 const tokeni = vm.runInNewContext(read('tokeni') + '\nTokeniManager', ctx);
-const dnevni = vm.runInNewContext(read('dnevniizazov') + '\nDnevniIzazovManager', ctx);
+const dnevni = vm.runInNewContext(read('termini') + '\n' + read('dnevniizazov') + '\nDnevniIzazovManager', ctx);
 Object.assign(tokeni, { azurirajPrikaz() {}, zakaziOporavak() {}, reklameDostupne: true });
 let zahtev;
 Object.assign(dnevni, {
-    dnevniPodaci: { datumId: 'dan' }, poslednjiRezultat: { osvojenoDukata: 100 },
+    datumRezimea: 'dan', osveziDnevniRezultatModal() {}, dnevniPodaci: { datumId: 'dan' }, poslednjiRezultat: { osvojenoDukata: 100 },
     postaviDnevniX2Status() {}, pozoviServer: async (ime, podaci) => {
         zahtev = podaci;
         return { uspeh: false };
@@ -103,7 +106,7 @@ Object.assign(dnevni, {
 });
 for (const rezultat of [null, undefined, {}, { nagradaDodeljena: false }, { nagradaDodeljena: true },
     { nagradaDodeljena: true, potvrda: { id: 'synthetic', potpis: 'synthetic' } }]) {
-    tokeni.adapterReklama = rezultat === null ? null : { prikaziRewarded: () => rezultat };
+    tokeni.adapterReklama = rezultat === null ? null : { privatnostSpremna: () => true, prikaziRewarded: () => rezultat };
     dnevni.duplirajDnevnuNagradu();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(!!zahtev, !!rezultat?.potvrda);

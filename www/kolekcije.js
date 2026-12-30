@@ -122,11 +122,11 @@ const Kolekcije = (() => {
         el('album-serija').textContent = tekst(izbor ? album.ime + ' · ' + izbor.zemlja : (vrsta || 'Put oko sveta') + ' · ' + broj(mesta));
         el('album-nazad').textContent = tekst(izbor ? 'Nazad u album' : album ? 'Svi kontinenti' : 'Soba trofeja');
         if (izbor) {
-            lista.innerHTML = `<article><img src="${slika(izbor.id)}" alt="${tekst(izbor.ime)}">
+            lista.innerHTML = `<article><img decoding="async" src="${slika(izbor.id)}" alt="${tekst(izbor.ime)}">
                 <p>${tekst(izbor.opis)}</p></article>`;
         } else {
             const info = !album ? 'Kartice osvajaš na aktivnoj mapi. Ponovni dolazak do poznate lokacije donosi dukate.'
-                : sledeca ? mesta.find(k => k.kljuc === sledeca[0]).ime + ' · Još koraka do kartice: ' + preostalo
+                : sledeca ? mesta.find(k => k.kljuc === sledeca[0]).ime + ' · Broj koraka do kartice: ' + preostalo
                 : mesta.every(osvojena) ? 'Sve kartice su osvojene!' : 'Preostale kartice možeš osvojiti kada se lokacije ponovo pojave.';
             const elementi = album ? mesta : albumi;
             const filteri = dostupne.length > 1 ? dostupne.map(v =>
@@ -136,13 +136,23 @@ const Kolekcije = (() => {
                     const zakljucano = album && !osvojena(item);
                     const naslovna = album ? item : item.mesta[Math.floor(item.mesta.length / 2)];
                     return `<button data-izbor="${album ? album.mesta.indexOf(item) : i}" ${zakljucano ? 'disabled' : ''}>
-                        <img alt="" src="${slika(zakljucano ? 'brava' : naslovna.id + '-m')}">
+                        <img alt="" decoding="async" loading="lazy" src="${slika(zakljucano ? 'brava' : naslovna.id + '-m')}">
                         <strong>${tekst(item.ime)}</strong>
                         ${album ? '' : '<span>' + broj(item.mesta) + '</span>'}</button>`;
                 }).join('') + '</div>';
         }
         lista.scrollTop = y;
     }
+
+    // Jedan pokušaj druge veličine iste kartice. Brava nikad ne traži grad.
+    el('album-lista').addEventListener('error', ({ target: img }) => {
+        if (!img.matches?.('img')) return;
+        const par = img.getAttribute('src')?.match(/^assets\/kolekcije\/(\d+)(-m)?\.png/);
+        if (par && !img.dataset.rezerva) {
+            img.dataset.rezerva = '1';
+            img.src = slika(par[1] + (par[2] ? '' : '-m'));
+        } else img.style.visibility = 'hidden';
+    }, true);
 
     el('album-lista').addEventListener('click', e => {
         const tip = e.target.closest('button[data-vrsta]');

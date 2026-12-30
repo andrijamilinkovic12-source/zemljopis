@@ -1,0 +1,82 @@
+{
+  "www/animal-eyes-gsap.js": {
+    "bytes": 3882,
+    "sha256": "37436b6311d19fa93086589fd8428c5be8f7fede01aa3cbbcd8e6c05aa601197"
+  },
+  "www/drzava-flags-gsap.js": {
+    "bytes": 3608,
+    "sha256": "bf49e7e5dd216f26136e7f629937230496328bb6a1adc9c9b3dc05b9fb641cec"
+  },
+  "www/fox-tail-gsap.js": {
+    "bytes": 2528,
+    "sha256": "54d446a2f1c3a58b685cdef3277056c4471b6b1b7099958bf61ef511402c6006"
+  },
+  "www/owl-wings-gsap.js": {
+    "bytes": 2849,
+    "sha256": "b8a3a7ee37812bd590b1763eeeddebcef18fcf5c70a99d125055b8b4063945e4"
+  },
+  "www/clay-theme-3d.js": {
+    "bytes": 62227,
+    "sha256": "0506cb555e51f351988e3123f718968fee1345a49939bf9ef91de4af9ee71c00"
+  },
+  "www/vendor/gsap.min.js": {
+    "bytes": 72927,
+    "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+  },
+  "www/assets/zivotinja-owl-gsap/zivotinja-bg-fox-tail-owl-wings-isolated-v3.png": {
+    "bytes": 2505864,
+    "sha256": "2b488d4477f57d2f988d40284ec318f6c0ca6e6cdf762899c74cac207ab28e8f"
+  },
+  "www/index.html": {
+    "bytes": 110934,
+    "sha256": "5904f84498726e9bcdad9deeadb5b3fd76321596199a638e1b20ded5cafc6d01"
+  },
+  "www/style.css": {
+    "bytes": 717661,
+    "sha256": "534c1d9cfecd63cd679ce93300339b035df06cfccc00fcf6a658b7517a311570"
+  },
+  "android/app/src/main/assets/public/animal-eyes-gsap.js": {
+    "bytes": 3882,
+    "sha256": "37436b6311d19fa93086589fd8428c5be8f7fede01aa3cbbcd8e6c05aa601197"
+  },
+  "android/app/src/main/assets/public/drzava-flags-gsap.js": {
+    "bytes": 3608,
+    "sha256": "bf49e7e5dd216f26136e7f629937230496328bb6a1adc9c9b3dc05b9fb641cec"
+  },
+  "android/app/src/main/assets/public/fox-tail-gsap.js": {
+    "bytes": 2528,
+    "sha256": "54d446a2f1c3a58b685cdef3277056c4471b6b1b7099958bf61ef511402c6006"
+  },
+  "android/app/src/main/assets/public/owl-wings-gsap.js": {
+    "bytes": 2849,
+    "sha256": "b8a3a7ee37812bd590b1763eeeddebcef18fcf5c70a99d125055b8b4063945e4"
+  },
+  "android/app/src/main/assets/public/clay-theme-3d.js": {
+    "bytes": 62227,
+    "sha256": "0506cb555e51f351988e3123f718968fee1345a49939bf9ef91de4af9ee71c00"
+  },
+  "android/app/src/main/assets/public/vendor/gsap.min.js": {
+    "bytes": 72927,
+    "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+  },
+  "android/app/src/main/assets/public/assets/zivotinja-owl-gsap/zivotinja-bg-fox-tail-owl-wings-isolated-v3.png": {
+    "bytes": 2505864,
+    "sha256": "2b488d4477f57d2f988d40284ec318f6c0ca6e6cdf762899c74cac207ab28e8f"
+  },
+  "android/app/src/main/assets/public/index.html": {
+    "bytes": 110934,
+    "sha256": "5904f84498726e9bcdad9deeadb5b3fd76321596199a638e1b20ded5cafc6d01"
+  },
+  "android/app/src/main/assets/public/style.css": {
+    "bytes": 717661,
+    "sha256": "534c1d9cfecd63cd679ce93300339b035df06cfccc00fcf6a658b7517a311570"
+  },
+  "package.json": {
+    "bytes": 2250,
+    "sha256": "f3dc91b42cb1fcde8dfca3ba44f1abf88e6b7e23d364631f877e49ef916570f3"
+  },
+  "package-lock.json": {
+    "bytes": 98275,
+    "sha256": "f9088fa68fab4bc85f59df877d6ea3a9a209a355a9a942f8684c4f86028bf669"
+  }
+}

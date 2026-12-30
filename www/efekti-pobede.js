@@ -651,9 +651,26 @@ window.EfektiPobede = (() => {
         const slojevi = napraviSlojeve();
         overlay.prepend(canvas);
         const mirno = matchMedia('(prefers-reduced-motion: reduce)');
-        let frame, vreme = 0, prethodno = 0;
+        let frame, vreme = 0, prethodno = null, sledeci = 0, kraj = false;
+        const korak = 1000 / 60;
+        let w, h;
+        const velicina = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { w = undefined; }) : null;
+        velicina?.observe(canvas);
+        const pauza = () => document.hidden || window.Animacije?.neaktivna ||
+            (klasa !== 'antarktik-pahulje' && window.Animacije?.pauza);
         function crtaj(sada) {
-            const w = canvas.clientWidth, h = canvas.clientHeight;
+            if (kraj || pauza()) return;
+            if (!canvas.isConnected) return ukloni();
+            if (sada + 0.5 < sledeci) {
+                frame = requestAnimationFrame(crtaj);
+                return;
+            }
+            // Zadrzi ritam i na 90 Hz. Posle zastoja preskoci propustene kadrove.
+            sledeci = (prethodno === null || sada - sledeci >= korak ? sada : sledeci) + korak;
+            if (!velicina || w === undefined) {
+                w = canvas.clientWidth;
+                h = canvas.clientHeight;
+            }
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
                 canvas.width = Math.round(w * dpr);
@@ -661,7 +678,7 @@ window.EfektiPobede = (() => {
             }
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, w, h);
-            if (prethodno) vreme += Math.min(0.05, (sada - prethodno) / 1000);
+            if (prethodno !== null) vreme += Math.min(0.05, (sada - prethodno) / 1000);
             prethodno = sada;
             const mera = Math.min(1.5, Math.max(0.8, Math.min(w, h) / 390));
             for (const sloj of slojevi) sloj(ctx, vreme, w, h, mera);
@@ -669,19 +686,27 @@ window.EfektiPobede = (() => {
         }
         function osvezi() {
             cancelAnimationFrame(frame);
-            prethodno = 0;
+            prethodno = null;
+            sledeci = 0;
+            w = undefined;
             canvas.hidden = mirno.matches;
-            if (!document.hidden && !mirno.matches) frame = requestAnimationFrame(crtaj);
+            if (!kraj && !pauza() && !mirno.matches) frame = requestAnimationFrame(crtaj);
         }
+        window.addEventListener('zemljopis-animacije', osvezi);
         document.addEventListener('visibilitychange', osvezi);
         mirno.addEventListener('change', osvezi);
         osvezi();
-        return () => {
+        return ukloni;
+        function ukloni() {
+            if (kraj) return;
+            kraj = true;
+            window.removeEventListener('zemljopis-animacije', osvezi);
             cancelAnimationFrame(frame);
             document.removeEventListener('visibilitychange', osvezi);
             mirno.removeEventListener('change', osvezi);
+            velicina?.disconnect();
             canvas.remove();
-        };
+        }
     }
     return { pokreni, pokreniAntarktik };
 })();

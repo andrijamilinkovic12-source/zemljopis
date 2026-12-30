@@ -147,8 +147,7 @@ const KosovoPorukaManager = {
         kontejner.querySelectorAll('.kosovo-rezime-vrednost[data-kategorija="drzava"]').forEach(vrednost => {
             if (vrednost.querySelector('.kosovo-poruka-rezime')) return;
 
-            const odgovor = vrednost.querySelector('.kosovo-rezime-odgovor')?.textContent || '';
-            if (!this.jeKosovoOdgovor(odgovor)) return;
+            if (vrednost.dataset.kosovo !== 'true') return;
 
             const poruka = document.createElement('span');
             poruka.className = 'kosovo-poruka-rezime';

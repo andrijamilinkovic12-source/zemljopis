@@ -63,7 +63,10 @@
         const worker = async () => {
             while (next < names.length) await loadImage(names[next++]);
         };
-        loading = Promise.all(Array.from({ length: 4 }, worker)).then(() => true).catch(() => false);
+        const posao = window.RitamUredjaja?.stednja
+            ? window.RitamUredjaja.slike(names.map(name => () => loadImage(name)))
+            : Promise.all(Array.from({ length: 4 }, worker));
+        loading = posao.then(() => true).catch(() => { loading = null; return false; });
         return loading;
     }
 
@@ -175,7 +178,11 @@
 
     function tick(now) {
         if (!activeScreen) return;
-        if (lastTime) elapsed = (elapsed + Math.min(now - lastTime, 50)) % LOOP_MS;
+        if (lastTime && now - lastTime < (window.RitamUredjaja?.korak(now) ?? 1000/30) - 1) {
+            requestId = requestAnimationFrame(tick);
+            return;
+        }
+        if (lastTime) elapsed = (elapsed + Math.min(now - lastTime, window.RitamUredjaja?.korak(now) === 50 ? 100 : 50)) % LOOP_MS;
         lastTime = now;
         render();
         requestId = requestAnimationFrame(tick);

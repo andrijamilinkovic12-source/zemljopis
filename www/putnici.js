@@ -1,6 +1,8 @@
 // Jedna providna PNG tabla po avataru. Prvih 16 polja su koraci, ostala su okret.
 window.Putnici = (() => {
     const mirno = matchMedia('(prefers-reduced-motion: reduce)');
+    const predjeno = new Map();
+    const pauzirano = () => document.hidden || window.Animacije?.pauza;
     const kolone = 5;
     const ciklus = 16;
     const lice = 16;
@@ -8,7 +10,12 @@ window.Putnici = (() => {
 
     function pripremi(canvas, id, spreman) {
         const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        const zamena = () => {
+            if (!canvas.isConnected) return;
+            canvas.style.background = 'url("assets/profil-clay-3d.png") center bottom / contain no-repeat';
+            spreman(() => {}, true);
+        };
+        if (!ctx) return zamena();
         const slika = new Image();
         const w = canvas.width, h = canvas.height;
         let prethodni, smer;
@@ -27,29 +34,50 @@ window.Putnici = (() => {
             });
         };
         slika.onerror = () => {
-            if (canvas.slikaPutnika === slika) canvas.style.backgroundImage = 'url("assets/profil-clay-3d.png")';
+            if (canvas.slikaPutnika === slika) zamena();
         };
-        canvas.style.backgroundImage = '';
+        canvas.style.background = '';
         slika.src = 'assets/putnici/' + id + '.png?v=3';
     }
 
-    let pregledFrame;
+    let prekiniPregled;
     function pregled(canvas, id) {
-        cancelAnimationFrame(pregledFrame);
-        pripremi(canvas, id, crtaj => {
-            const pocetak = performance.now();
-            function korak(sada) {
-                if (!canvas.isConnected || canvas.dataset.putnik !== id) return;
-                const t = sada - pocetak;
-                if (mirno.matches || document.hidden || !canvas.closest('.screen.active') || t >= 1920) {
+        prekiniPregled?.();
+        let frame, vreme = 0, pre, gotovo = false;
+        const kraj = () => {
+            if (prekiniPregled === kraj) prekiniPregled = null;
+            gotovo = true;
+            cancelAnimationFrame(frame);
+            window.removeEventListener('zemljopis-animacije', osvezi);
+            document.removeEventListener('visibilitychange', osvezi);
+        };
+        let korak;
+        function osvezi() {
+            cancelAnimationFrame(frame);
+            if (!canvas.isConnected || gotovo) return kraj();
+            pre = performance.now();
+            if (!pauzirano()) frame = requestAnimationFrame(korak);
+        }
+        prekiniPregled = kraj;
+        pripremi(canvas, id, (crtaj, zamena) => {
+            if (gotovo || zamena) return;
+            korak = sada => {
+                if (!canvas.isConnected || canvas.dataset.putnik !== id) return kraj();
+                if (pauzirano()) return;
+                vreme += sada - pre;
+                pre = sada;
+                if (mirno.matches || !canvas.closest('.screen.active') || vreme >= 1920) {
                     crtaj(lice);
-                    return;
+                    return kraj();
                 }
-                if (t < 160 || t >= 1760) crtaj(lice + Math.floor(Math.min(t, 1920 - t) / 40));
-                else crtaj(Math.floor((t - 160) / 50) % ciklus);
-                pregledFrame = requestAnimationFrame(korak);
-            }
-            korak(pocetak);
+                if (vreme < 160 || vreme >= 1760)
+                    crtaj(lice + Math.min(okret, Math.floor(Math.min(vreme, 1920 - vreme) / 40)));
+                else crtaj(Math.floor((vreme - 160) / 50) % ciklus);
+                frame = requestAnimationFrame(korak);
+            };
+            window.addEventListener('zemljopis-animacije', osvezi);
+            document.addEventListener('visibilitychange', osvezi);
+            osvezi();
         });
     }
 
@@ -71,7 +99,9 @@ window.Putnici = (() => {
         pripremi(napraviFiguru(okvir), avatar, crtaj => crtaj(lice));
     }
 
-    function naMapi(mapa, put, avatar, ponovi, osveziOznake) {
+    function naMapi(mapa, put, avatar, ponovi, osveziOznake, ruta) {
+        const ista = ruta && predjeno.get(ruta.id) === ruta.koraci;
+        let rezerva = false;
         const okvir = mapa.getContainer();
         const canvas = napraviFiguru(okvir);
 
@@ -101,6 +131,7 @@ window.Putnici = (() => {
         }
         function korak(sada) {
             if (!canvas.isConnected || !okvir.closest('.screen.active') || mirno.matches) return stani();
+            if (pauzirano()) return;
             const dt = Math.max(0, Math.min(50, sada - vreme));
             vreme = sada;
             const a = tacke[indeks], b = tacke[Math.min(indeks + 1, kraj)];
@@ -133,7 +164,7 @@ window.Putnici = (() => {
         }
         function kreni(odPocetka) {
             cancelAnimationFrame(frame);
-            if (mirno.matches || !kraj) return stani();
+            if (rezerva || mirno.matches || !kraj || (ista && !odPocetka)) return stani();
             indeks = odPocetka ? 0 : Math.max(0, kraj - 3);
             u = 0;
             pauza = 160;
@@ -142,11 +173,11 @@ window.Putnici = (() => {
             korak(vreme);
         }
         function vidljivost() {
-            ponovi.disabled = mirno.matches || !kraj;
+            if (ponovi) ponovi.disabled = rezerva || mirno.matches || !kraj;
             if (!crtaj || zavrsen) return;
             cancelAnimationFrame(frame);
             if (mirno.matches || !okvir.closest('.screen.active')) return stani();
-            if (!document.hidden) {
+            if (!pauzirano()) {
                 vreme = performance.now();
                 frame = requestAnimationFrame(korak);
             }
@@ -158,21 +189,33 @@ window.Putnici = (() => {
         vidljivost();
         mapa.on('move', projekcija);
         mapa.on('resize', projekcija);
+        window.addEventListener('zemljopis-animacije', vidljivost);
         document.addEventListener('visibilitychange', vidljivost);
         mirno.addEventListener('change', vidljivost);
         ponovi?.addEventListener('click', ponoviHod);
         mapa.once('remove', () => {
             cancelAnimationFrame(frame);
+            window.removeEventListener('zemljopis-animacije', vidljivost);
             document.removeEventListener('visibilitychange', vidljivost);
             mirno.removeEventListener('change', vidljivost);
             ponovi?.removeEventListener('click', ponoviHod);
+            const slika = canvas.slikaPutnika;
+            if (slika) slika.onload = slika.onerror = null;
+            canvas.slikaPutnika = null;
+            canvas.width = canvas.height = 1;
             canvas.remove();
         });
-        pripremi(canvas, avatar, prikaz => {
+        pripremi(canvas, avatar, (prikaz, zamena) => {
+            rezerva = !!zamena;
+            if (ruta && !rezerva) predjeno.set(ruta.id, ruta.koraci);
+            if (ponovi && rezerva) ponovi.disabled = true;
             crtaj = prikaz;
             kreni(false);
         });
     }
 
-    return {pregled, naMapi, prijatelj, visinaNaMapi};
+    return {pregled, naMapi, prijatelj, visinaNaMapi, resetuj() {
+        predjeno.clear();
+        prekiniPregled?.();
+    }};
 })();

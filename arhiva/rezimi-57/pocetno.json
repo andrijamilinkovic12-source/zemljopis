@@ -1,0 +1,23 @@
+{
+  "server.js": "17727b31ea9d4b24232846a7ec0fad11e61865e1892dcc908ab673c2c753a581",
+  "ekonomija.js": "6b0dbe086f8f5805e967ef1752ec4e87503576ee3ad002147bf0ec7b6693078c",
+  "www/game.js": "3d3126651071cc5134413832b12e1bc4b4e00fe47bc0e37978e32e2370a28f8c",
+  "www/index.html": "6cc71c61cb0bb13a1be0228eb9682eeb0818aa30dd5a475370d5e792b56bf7b2",
+  "android/app/src/main/assets/public/game.js": "3d3126651071cc5134413832b12e1bc4b4e00fe47bc0e37978e32e2370a28f8c",
+  "android/app/src/main/assets/public/index.html": "6cc71c61cb0bb13a1be0228eb9682eeb0818aa30dd5a475370d5e792b56bf7b2",
+  "scripts/test-ekonomija-local.mjs": "53c5ff35444c05604c4ac2a4f3fe42ad57cff0a60c4a156d3aa0a2b4fe48cab5",
+  "CHAT_MODERATION_SETUP.md": "79905f3bb8fc05de0afbb728c0f4d2f3833850b2db06750f2b5670cf1c6dfa6c",
+  "scripts/test-cloud-sync.mjs": "7178d3c37836f449b077cd3fc418a606ea05ca82400a0da9be0d752692dfd235",
+  "scripts/test-friends-persistence.mjs": "847ac7780f34ce5d84f73cea3ddb4e1e6ff56cc5530a7f098f95440a5e647216",
+  "scripts/test-global-chat.mjs": "c838262240c3f41d99d7a42abe8444423ceead8f46efb6b186805326cba317cf",
+  "scripts/test-quarterly-level.mjs": "04566dbb091bacd795829156b6605107c69aaaa19d128775a3e4e44a078f308a",
+  "scripts/test-room-notifications.mjs": "6ad736cbdf006f6a1f748475d8ac64e76fc62ff9ca5bb0c2fbdf2b8fdf76c2b6",
+  "scripts/test-token-room.mjs": "fbd404aa1781636ae937aba90b0d549e60001c254ef272a955405d0aa93c7817",
+  "rezimi.js": null,
+  "scripts/izolacija-57.cjs": null,
+  "scripts/test-rezimi-57.cjs": null,
+  "android/app/src/debug/assets/capacitor.config.json": null,
+  "REZIMI-57.md": null,
+  "scripts/test-sesije-local.mjs": "6c41900cef1018b2f3c4491fb8ea40a5ff62edec5205fce6e70ea2ff71622247",
+  "scripts/test-dnevni-socket.mjs": "43c53b37914d623e43f10f3102265b17ec5e21fe4b8807e45b1762c448821a8a"
+}

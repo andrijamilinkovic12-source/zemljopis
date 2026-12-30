@@ -1,0 +1,24 @@
+{
+  "verzija": "1.0.16 (16)",
+  "sume": {
+    "SPREMNOST-65.md": "9702753c4aeea19f5532b372d3e0b48fa37ee0da374cf221926d6e8dfda9e988",
+    "scripts/spremnost-65.py": "ef8371980abff0574e9d9682ead88fb37bd8bab3060c727552d05500117ee98d",
+    "scripts/provera-65.py": "63c557d33938332f75bb97961f4cb602d83ee3f7bd7452ff6009282a1c14b5b6",
+    "arhiva/spremnost-65/pocetno.json": "506a108f1272f409884f6815ccde3c60b6633863d85ff53980dfff8edb9af7b5"
+  },
+  "kontrole": 1306,
+  "promenjeno": 0,
+  "popis": 1245,
+  "izlazni_kodovi": {
+    "samoprovera": 0,
+    "lokalno": 0,
+    "interni": 2,
+    "zatvoreni": 2,
+    "produkcija": 2
+  },
+  "negativne_provere": 19,
+  "odluke": 10,
+  "integracije_neizvrsene": 6,
+  "zadatak_62": "otvoren",
+  "regresija_61": "istorijski dokaz bez novog pokretanja u 65"
+}

@@ -85,8 +85,8 @@ for (const [kategorija, pojam, osnovnoSlovo, slozenoSlovo] of [
 
 const dupliOdgovor = kviz.proceniKvizOdgovor(
     'brzopotezne',
-    { trazeno: 3, prihvaceni: ['DŽIBUTI', 'LJUBLJANA', 'NJUKASL NA TAJNU'] },
-    { grupe: [['ЏИБУТИ', 'ДЖИБУТИ', 'ЛЈУБЛЈАНА']] }
+    { kategorija: 'DRŽAVE', pitanje: 'Navedi države na slovo DŽ.', trazeno: 3, prihvaceni: ['DŽIBUTI'] },
+    { grupe: [['ЏИБУТИ', 'ДЖИБУТИ', 'DŽIBUTI']] }
 );
 assert.equal(dupliOdgovor.tacnih, 1, 'Rastavljeni ćirilični oblici ne smeju doneti bod.');
 

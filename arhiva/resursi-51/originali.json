@@ -1,0 +1,252 @@
+[
+  {
+    "path": "www/New Text Document.txt",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "www/assets/lupa-clay-3d.png",
+    "bytes": 11246,
+    "sha256": "4D5E40BBFC9EB8358DC8227D9671D30A6C6B600C34C9EAB9607167E847347813"
+  },
+  {
+    "path": "www/assets/meni-status-chat-clay.png",
+    "bytes": 77118,
+    "sha256": "15AB71F2E96CE1FBBC56124DB04D9AEDB8E823E79620CC5DF06E5BF837555CD0"
+  },
+  {
+    "path": "www/assets/meni-status-clay.png",
+    "bytes": 79656,
+    "sha256": "764900BB56AF51E448F7A1FF19CDE8F4E350F3978DE7510040DAD2B8B6A30F48"
+  },
+  {
+    "path": "www/assets/meni-status-desno.png",
+    "bytes": 41117,
+    "sha256": "53030EA19BA373AFEBBA0E224606E69EA0B5A496834886F1F0363FB0B75EE1D2"
+  },
+  {
+    "path": "www/assets/meni-status-levo.png",
+    "bytes": 42440,
+    "sha256": "6E12FD91BF848BE8E603DBC7BCCA7A56B20715C9E9BA1797D597F6BAB1398ECB"
+  },
+  {
+    "path": "www/assets/mode-kviz-clay-3d-navy-v2.png",
+    "bytes": 308346,
+    "sha256": "621F67E224E2B723506148AEE9C1F1D8473B956BC71AAFD947F5837CC20848E7"
+  },
+  {
+    "path": "www/assets/mode-multiplayer-clay-3d-navy-v3.png",
+    "bytes": 329693,
+    "sha256": "EE705E172D3754562F49183E82168EEC86D56B85BCAE3C1B514EE4881909CAFF"
+  },
+  {
+    "path": "www/assets/mode-pozovi-prijatelje-clay-3d-navy-v3.png",
+    "bytes": 295697,
+    "sha256": "C44A6281F0ED46D14F2936CE453C09375DA643F9EDAC4F6F9B09B3666865987C"
+  },
+  {
+    "path": "www/assets/mode-solo-clay-3d-navy-v3.png",
+    "bytes": 302436,
+    "sha256": "B53CF40CA4341054248B510E9AD374DBCF84F72B9F9C4B004069DC1A1B762BB6"
+  },
+  {
+    "path": "www/assets/put-moj-kompas-clay-3d.png",
+    "bytes": 41455,
+    "sha256": "AC7F31E4BBDDB01E99C56FCE8960E21A20755D16CAF743ADF14AF51441CFD81E"
+  },
+  {
+    "path": "www/assets/status-dukati-clay-3d-v2.png",
+    "bytes": 60719,
+    "sha256": "818416CF057EEC003BDE4A72E99713FF4B09E8D20EA6908656BBEC250C12D5F6"
+  },
+  {
+    "path": "www/assets/status-igraci-uzivo-clay-3d-v2.png",
+    "bytes": 282569,
+    "sha256": "542F416903DA0CF34D6D66837DE770A06A4483A7894CF9A1CA7FFFA330EFC35C"
+  },
+  {
+    "path": "www/assets/world-boundaries-source.geojson",
+    "bytes": 3083490,
+    "sha256": "3E458FC036AD0A66411F2C1E6CAC49C5D7BFB81CB1123BC513B22511A2B7FDEB"
+  },
+  {
+    "path": "www/assets/zvezda-dostignuca-clay-3d.png",
+    "bytes": 1011667,
+    "sha256": "CC3CF06F0A8B09182F41445CA86D3F516DDCFB5C7B575D0EBB4033EDC9045A15"
+  },
+  {
+    "path": "www/assets/theme-live-v2/drzava.png",
+    "bytes": 2348427,
+    "sha256": "3453DF2CB84CCE32F148C6604F0B9C2CA744CE40F717FC5DDB41F1D61E40DF9A"
+  },
+  {
+    "path": "www/assets/theme-live-v2/grad.png",
+    "bytes": 2116408,
+    "sha256": "628C7802A90440D35619F8E82E43E9F147A6C14AC172C81EF657C548DBE433D8"
+  },
+  {
+    "path": "www/assets/theme-live-v2/okean.png",
+    "bytes": 2048399,
+    "sha256": "85B0532423FF4D566CBCD5C7A76835AE9F4CF0FE3DBA2025EE25B1FE0A1D511A"
+  },
+  {
+    "path": "www/assets/theme-live-v2/planina.png",
+    "bytes": 2283026,
+    "sha256": "AB331B533A52686F887658200E84024ABB62293993D32E09D70233294611B484"
+  },
+  {
+    "path": "www/assets/theme-live-v3/compass-background.png",
+    "bytes": 406939,
+    "sha256": "EA2CFD51D8F50C3C335E7161688CB7F869761285057EEA178FBAF54236F6B6DA"
+  },
+  {
+    "path": "www/assets/theme-live-v3/compass-dial.png",
+    "bytes": 8604,
+    "sha256": "52B0EF9E2C2D30F062C98CB574E80985713066C98BC65D0A1FF4B246A6D39F44"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-base-v4.png",
+    "bytes": 2220324,
+    "sha256": "A088C237FCFD20EF5CD6B30348A4199442782FE9860FF7EF41AA1039FA561070"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-base.png",
+    "bytes": 3544791,
+    "sha256": "1150FD815A31109EF6A8DEEE0C68BF2098E3F5C07EA29DE7FB6D21ACC7A0124C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/New Text Document.txt",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/lupa-clay-3d.png",
+    "bytes": 11246,
+    "sha256": "4D5E40BBFC9EB8358DC8227D9671D30A6C6B600C34C9EAB9607167E847347813"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/meni-status-chat-clay.png",
+    "bytes": 77118,
+    "sha256": "15AB71F2E96CE1FBBC56124DB04D9AEDB8E823E79620CC5DF06E5BF837555CD0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/meni-status-clay.png",
+    "bytes": 79656,
+    "sha256": "764900BB56AF51E448F7A1FF19CDE8F4E350F3978DE7510040DAD2B8B6A30F48"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/meni-status-desno.png",
+    "bytes": 41117,
+    "sha256": "53030EA19BA373AFEBBA0E224606E69EA0B5A496834886F1F0363FB0B75EE1D2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/meni-status-levo.png",
+    "bytes": 42440,
+    "sha256": "6E12FD91BF848BE8E603DBC7BCCA7A56B20715C9E9BA1797D597F6BAB1398ECB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/mode-kviz-clay-3d-navy-v2.png",
+    "bytes": 308346,
+    "sha256": "621F67E224E2B723506148AEE9C1F1D8473B956BC71AAFD947F5837CC20848E7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/mode-multiplayer-clay-3d-navy-v3.png",
+    "bytes": 329693,
+    "sha256": "EE705E172D3754562F49183E82168EEC86D56B85BCAE3C1B514EE4881909CAFF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/mode-pozovi-prijatelje-clay-3d-navy-v3.png",
+    "bytes": 295697,
+    "sha256": "C44A6281F0ED46D14F2936CE453C09375DA643F9EDAC4F6F9B09B3666865987C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/mode-solo-clay-3d-navy-v3.png",
+    "bytes": 302436,
+    "sha256": "B53CF40CA4341054248B510E9AD374DBCF84F72B9F9C4B004069DC1A1B762BB6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/put-moj-kompas-clay-3d.png",
+    "bytes": 41455,
+    "sha256": "AC7F31E4BBDDB01E99C56FCE8960E21A20755D16CAF743ADF14AF51441CFD81E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/status-dukati-clay-3d-v2.png",
+    "bytes": 60719,
+    "sha256": "818416CF057EEC003BDE4A72E99713FF4B09E8D20EA6908656BBEC250C12D5F6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/status-igraci-uzivo-clay-3d-v2.png",
+    "bytes": 282569,
+    "sha256": "542F416903DA0CF34D6D66837DE770A06A4483A7894CF9A1CA7FFFA330EFC35C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/world-boundaries-source.geojson",
+    "bytes": 3083490,
+    "sha256": "3E458FC036AD0A66411F2C1E6CAC49C5D7BFB81CB1123BC513B22511A2B7FDEB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zvezda-dostignuca-clay-3d.png",
+    "bytes": 1011667,
+    "sha256": "CC3CF06F0A8B09182F41445CA86D3F516DDCFB5C7B575D0EBB4033EDC9045A15"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v2/drzava.png",
+    "bytes": 2348427,
+    "sha256": "3453DF2CB84CCE32F148C6604F0B9C2CA744CE40F717FC5DDB41F1D61E40DF9A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v2/grad.png",
+    "bytes": 2116408,
+    "sha256": "628C7802A90440D35619F8E82E43E9F147A6C14AC172C81EF657C548DBE433D8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v2/okean.png",
+    "bytes": 2048399,
+    "sha256": "85B0532423FF4D566CBCD5C7A76835AE9F4CF0FE3DBA2025EE25B1FE0A1D511A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v2/planina.png",
+    "bytes": 2283026,
+    "sha256": "AB331B533A52686F887658200E84024ABB62293993D32E09D70233294611B484"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/compass-background.png",
+    "bytes": 406939,
+    "sha256": "EA2CFD51D8F50C3C335E7161688CB7F869761285057EEA178FBAF54236F6B6DA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/compass-dial.png",
+    "bytes": 8604,
+    "sha256": "52B0EF9E2C2D30F062C98CB574E80985713066C98BC65D0A1FF4B246A6D39F44"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-base-v4.png",
+    "bytes": 2220324,
+    "sha256": "A088C237FCFD20EF5CD6B30348A4199442782FE9860FF7EF41AA1039FA561070"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-base.png",
+    "bytes": 3544791,
+    "sha256": "1150FD815A31109EF6A8DEEE0C68BF2098E3F5C07EA29DE7FB6D21ACC7A0124C"
+  },
+  {
+    "path": "scripts/build-drzava-v3-compass-dial.ps1",
+    "bytes": 5967,
+    "sha256": "37EA1C1597B71DF97688351813D9892080C69AE5C481B428CD49849E8F3AF18D"
+  },
+  {
+    "path": "scripts/build-theme-live-frames.ps1",
+    "bytes": 14175,
+    "sha256": "104F01BAD47D8BB79CB92569E0FEFA79267DCCBC0A83572EEF6A708D16C1AC59"
+  },
+  {
+    "path": "scripts/build-world-boundaries.mjs",
+    "bytes": 1324,
+    "sha256": "E67EED39081E8820D06534898CE2C6A376DE67FFA64505AEBFFBC6C4DF7EBC65"
+  },
+  {
+    "path": "scripts/render-predmet-clay.py",
+    "bytes": 10677,
+    "sha256": "FB04F31A7C9E629FD8E02B2BCEC284702A38FE2837E451E4A62AAADFEF66F02F"
+  }
+]

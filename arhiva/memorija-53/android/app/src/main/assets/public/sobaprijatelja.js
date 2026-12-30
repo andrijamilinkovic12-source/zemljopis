@@ -1,0 +1,417 @@
+// sobaprijatelja.js - Upravljanje prijateljima, zahtevima i oflajn dodavanjem
+
+const SobaPrijateljaManager = {
+    aktivniTab: 'lista',
+    prijatelji: [], 
+    zahtevi: [],
+    poslati: [],
+    red: [],
+    obrada: new Set(),
+    otvoren: null,
+    poredak(a,b) {
+        const rang = p => !p.online ? 2 : p.zauzet ? 1 : 0;
+        return rang(a)-rang(b) || a.ime.localeCompare(b.ime,'sr-Latn');
+    },
+    status(p) {
+        const t = !p.online ? 'Van mreže' : p.zauzet ? 'Zauzet' : 'Dostupan';
+        return PodesavanjaManager.formatirajTekst(t);
+    },
+    bezPrekida() {
+        return !document.hidden && !Game.rundaUToku && !Game.onlineMec && !Game.cekanje &&
+            !Game.obnovaUToku && !KvizManager.mecUToku && !KvizManager.cekanjeUToku &&
+            !!document.querySelector('#main-menu.active,#online-igraci-screen.active,#soba-prijatelja-screen.active') &&
+            !document.querySelector('#final-ranking-overlay.active,.door-overlay.active,#player-select-overlay.active,dialog[open],.modal-overlay.active,.ad-preview-overlay.active');
+    },
+    sledeci() {
+        if (!this.red.length || this.otvoren || !this.bezPrekida()) return;
+        const z = this.zahtevi.find(p => p.zahtevId === this.red[0]);
+        if (!z) return;
+        this.red.shift();
+        this.prikaziZahtev(z);
+    },
+    prikaziZahtev(z) {
+        if (!z || this.otvoren || !this.bezPrekida()) return;
+        this.otvoren = z.zahtevId;
+        document.getElementById('friend-request-name').textContent = z.ime;
+        document.getElementById('btn-prihvati-zahtev').onclick = () => this.odgovoriNaZahtev(z,true);
+        document.getElementById('btn-odbij-zahtev').onclick = () => this.odgovoriNaZahtev(z,false);
+        document.getElementById('friend-request-modal').classList.add('active');
+    },
+    zatvoriZahtev() {
+        this.otvoren = null;
+        document.getElementById('friend-request-modal')?.classList.remove('active');
+    },
+    brisanjeUToku: new Set(),
+    introTrajanjeMs: 5200,
+    introTajmer: null,
+    ulazakTajmer: null,
+    otvaranjeUToku: false,
+
+    prekidVeze() {
+        this.red = [];
+        this.zatvoriZahtev();
+        this.obrada.clear();
+        this.stanjeZahteva('');
+        this.brisanjeUToku.clear();
+        for (const p of [...this.prijatelji,...this.zahtevi,...this.poslati]) {
+            p.online = p.zauzet = false;
+            p.status = 'offline';
+        }
+        for (const id of ['online-igraci-lista','prijatelji-sadrzaj']) {
+            const lista = document.getElementById(id);
+            if (lista) lista.textContent = PodesavanjaManager.formatirajTekst('Čekamo vezu sa serverom.');
+        }
+    },
+
+    init: function() {
+        // Samo potvrđeni podaci tekućeg profila određuju raspoloživost i radnje.
+        setInterval(() => {
+            if (document.hidden || !Game.socket?.connected) return;
+            if (document.querySelector('#online-igraci-screen.active')) Game.socket.emit('traziOnlineIgrace');
+            if (document.querySelector('#soba-prijatelja-screen.active,#online-igraci-screen.active,#player-select-overlay.overlay-private.active,#friend-request-modal.active') ||
+                [...this.zahtevi,...this.poslati].some(z => z.rok <= Game.serverSada()))
+                Game.socket.emit('traziOsvezenjePrijatelja');
+            this.sledeci();
+        }, 5000);
+    },
+
+    napraviAvatar: function(avatarId) {
+        if (typeof PodesavanjaManager !== 'undefined'
+            && Array.isArray(PodesavanjaManager.avatari)
+            && typeof PodesavanjaManager.napraviAvatarSvg === 'function') {
+            const avatar = PodesavanjaManager.avatari.find(stavka => stavka.id === avatarId)
+                || PodesavanjaManager.avatari[0];
+            if (avatar) return PodesavanjaManager.napraviAvatarSvg(avatar);
+        }
+
+        return '<img src="assets/profil-clay-3d.png" width="192" height="192" alt="" aria-hidden="true">';
+    },
+
+    otvoriEkran: function() {
+        if (!Game.socket || !Game.socket.connected) {
+            UIManager.prikaziObavestenje("Nema veze sa serverom", "Potrebna je veza sa serverom.", null, "U redu");
+            return;
+        }
+        if (this.otvaranjeUToku) return;
+        this.otvaranjeUToku = true;
+
+        if (typeof KeyboardManager !== 'undefined') {
+            KeyboardManager.hideKeyboard();
+        }
+
+        // Podaci se učitavaju dok traje uvod, da ekran bude spreman pri ulasku.
+        Game.socket.emit('traziOsvezenjePrijatelja');
+        this.prikaziIntro(() => {
+            UIManager.prikaziEkran('soba-prijatelja-screen');
+            this.promeniTab('lista');
+            this.pokreniBlagiUlazakUSobu();
+            this.otvaranjeUToku = false;
+        });
+    },
+
+    prikaziIntro: function(callback) {
+        const overlay = document.getElementById('soba-prijatelja-intro-overlay');
+        window.Animacije.soba(this, overlay, '--soba-prijatelja-intro-ms', callback);
+    },
+
+    pokreniBlagiUlazakUSobu: function() {
+        const ekran = document.getElementById('soba-prijatelja-screen');
+        if (!ekran) return;
+
+        clearTimeout(this.ulazakTajmer);
+        ekran.classList.remove('soba-prijatelja-entering');
+        void ekran.offsetWidth;
+        ekran.classList.add('soba-prijatelja-entering');
+        this.ulazakTajmer = setTimeout(() => ekran.classList.remove('soba-prijatelja-entering'), 720);
+    },
+
+    promeniTab: function(tab) {
+        this.aktivniTab = tab;
+        for (const vrsta of ['lista', 'zahtevi', 'poslati']) {
+            const dugme = document.getElementById('tab-' + vrsta + '-prijatelja');
+            dugme?.classList.toggle('active', tab === vrsta);
+            dugme?.setAttribute('aria-pressed', String(tab === vrsta));
+        }
+        
+        this.osveziPrikaz();
+    },
+
+    osveziPrikaz: function() {
+        const kontejner = document.getElementById('prijatelji-sadrzaj');
+        if (!kontejner) return;
+        
+        // Ažuriraj bedž na tabu
+        const badge = document.getElementById('broj-zahteva');
+        if (badge) {
+            badge.innerText = this.zahtevi.length;
+            badge.style.display = this.zahtevi.length > 0 ? 'inline-block' : 'none';
+        }
+
+        let html = '';
+
+        if (this.aktivniTab === 'lista') {
+            if (this.prijatelji.length === 0) {
+                html = '<p class="soba-prijatelja-empty">Još uvek nemaš dodatih prijatelja. Potraži ih po nadimku!</p>';
+            } else {
+                this.prijatelji.forEach(p => {
+                    const stanje = !p.online ? '' : p.zauzet ? 'zauzet' : 'online';
+                    const isOnline = '<span class="prijatelj-status '+stanje+'"><span class="prijatelj-status-dot"></span>'+this.status(p)+
+                        (p.obostrano === false ? ' · Veza nije potvrđena' : '')+'</span>';
+                    const brisanje = this.brisanjeUToku.has(p.playerId);
+                    html += `
+                        <div class="prijatelj-kartica">
+                            <div class="prijatelj-header">
+                                <div class="prijatelj-avatar">${this.napraviAvatar(p.avatar)}</div>
+                                <div class="prijatelj-podaci">
+                                     <div class="prijatelj-ime" data-zadrzi-izvorno-pismo="true">${p.ime}</div>
+                                     ${isOnline}
+                                 </div>
+                                <button
+                                    class="btn-prijatelj btn-obrisi-prijatelja"
+                                    onclick="SobaPrijateljaManager.potvrdiBrisanjePrijatelja('${p.playerId}')"
+                                    data-zadrzi-izvorno-pismo="true"
+                                    title="${PodesavanjaManager.formatirajTekst('Izbriši prijatelja')}"
+                                    aria-label="${PodesavanjaManager.formatirajTekst('Izbriši prijatelja')} ${p.ime}"
+                                    ${brisanje ? 'disabled aria-busy="true"' : ''}
+                                >
+                                    ${brisanje
+                                        ? '<img class="pescani-sat-ikona" src="assets/pescani-sat-clay-3d.png" alt="" decoding="async">'
+                                        : '<img class="korpa-ikona" src="assets/korpa-clay-3d.png" alt="" decoding="async">'}
+                                </button>
+                            </div>
+                            <div class="prijatelj-stats">
+                                <div class="stat-box"><span>Uspešnost</span><strong>${p.indeks || '0%'}</strong></div>
+                                <div class="stat-box"><span>Ukupno poena</span><strong>${p.poeni || 0}</strong></div>
+                                <div class="stat-box"><span>Tačni pojmovi</span><strong>${p.pojmovi || 0}</strong></div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        } else {
+            const izlaz = this.aktivniTab === 'poslati';
+            const lista = izlaz ? this.poslati : this.zahtevi;
+            kontejner.replaceChildren();
+            if (!lista.length) {
+                const opis = document.createElement('p');
+                opis.className = 'soba-prijatelja-empty';
+                opis.textContent = PodesavanjaManager.formatirajTekst(izlaz ? 'Nemaš poslatih zahteva na čekanju.' : 'Nemaš novih zahteva na čekanju.');
+                kontejner.append(opis);
+            }
+            for (const z of lista) {
+                const red = document.createElement('div');
+                red.className = 'online-igrac-red soba-prijatelja-zahtev-kartica';
+                const podaci = document.createElement('div');
+                const ime = document.createElement('bdi');
+                ime.dataset.zadrziIzvornoPismo = 'true';
+                ime.textContent = z.ime;
+                const opis = document.createElement('small');
+                opis.textContent = this.status(z);
+                podaci.append(ime,opis);
+                red.append(podaci);
+                const dugme = (naziv,akcija,klasa) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'btn-prijatelj '+klasa;
+                    b.title = PodesavanjaManager.formatirajTekst(naziv);
+                    b.setAttribute('aria-label',b.title);
+                    b.disabled = this.obrada.has(z.zahtevId);
+                    if (izlaz) b.textContent = b.title;
+                    else b.innerHTML = akcija ? '<i class="potvrdi-ikona"></i>' : '<i class="otkazi-ikona"></i>';
+                    b.onclick = () => this.odgovoriNaZahtev(z,akcija);
+                    red.append(b);
+                };
+                if (izlaz) dugme('Povuci',null,'povuci-zahtev');
+                else {
+                    dugme('Odbij',false,'btn-odbij-zahtev');
+                    dugme('Prihvati',true,'btn-prihvati-zahtev');
+                }
+                kontejner.append(red);
+            }
+            return;
+        }
+        kontejner.innerHTML = html;
+    },
+
+    stanjeZahteva(tekst, greskaUnosa = false) {
+        const poruka = document.getElementById('stanje-zahteva');
+        if (!poruka) return;
+        poruka.textContent = PodesavanjaManager.formatirajTekst(tekst);
+        const polje = document.getElementById('unos-novog-prijatelja');
+        if (greskaUnosa) {
+            polje.setAttribute('aria-invalid','true');
+            polje.addEventListener('input', () => this.stanjeZahteva(''), {once:true});
+        } else polje.removeAttribute('aria-invalid');
+    },
+    posaljiZahtevPoImenu() {
+        const input = document.getElementById('unos-novog-prijatelja');
+        const ime = input.value.trim();
+        if (this.obrada.has('slanje')) return;
+        if (!ime) return this.stanjeZahteva('Unesi nadimak igrača.', true);
+        this.posalji('posaljiOfflineZahtev',ime,input);
+    },
+    posalji(dogadjaj,paket,input) {
+        if (!Game.socket?.connected) {
+            if (input) this.stanjeZahteva('Nema veze. Pokušaj ponovo kada se veza vrati.');
+            return;
+        }
+        if (this.obrada.has('slanje')) return;
+        if (input) this.stanjeZahteva('Šaljemo zahtev…');
+        document.getElementById('izbor-prijatelja')?.remove();
+        const generacija = SinhronizacijaManager.generacijaProfila;
+        this.obrada.add('slanje');
+        Game.socket.timeout(10000).emit(dogadjaj,paket,(greska,o) => {
+            if (generacija !== SinhronizacijaManager.generacijaProfila) return;
+            this.obrada.delete('slanje');
+            if (input) this.stanjeZahteva('');
+            if (greska) Game.socket.emit('traziOsvezenjePrijatelja');
+            if (!this.bezPrekida()) return;
+            if (o?.kod === 'IZBOR_IMENA' && input && input.value.trim() === paket) {
+                const lista = document.createElement('div');
+                lista.id = 'izbor-prijatelja';
+                lista.setAttribute('role','group');
+                lista.setAttribute('aria-label',PodesavanjaManager.formatirajTekst('Izbor igrača'));
+                lista.textContent = PodesavanjaManager.formatirajTekst('Izaberi kome šalješ zahtev: ');
+                for (const p of o.izbor) {
+                    const dugme = document.createElement('button');
+                    dugme.type = 'button';
+                    dugme.className = 'btn-prijatelj';
+                    dugme.dataset.zadrziIzvornoPismo = 'true';
+                    dugme.textContent = p.ime;
+                    dugme.onclick = () => {
+                        if (generacija === SinhronizacijaManager.generacijaProfila && input.value.trim() === paket)
+                            this.posalji('posaljiZahtevZaPrijateljstvo',{playerId:p.playerId},input);
+                    };
+                    lista.append(dugme);
+                }
+                input.parentElement.after(lista);
+                input.addEventListener('input',()=>lista.remove(),{once:true});
+                return;
+            }
+            if (o?.uspeh && input) input.value = '';
+            if (o?.kod === 'PRIMLJEN') {
+                const z = this.zahtevi.find(p => p.zahtevId === o.zahtevId);
+                if (z) this.prikaziZahtev(z);
+                else this.red.unshift(o.zahtevId);
+                return;
+            }
+            UIManager.prikaziObavestenje(o?.uspeh ? 'Zahtev za prijateljstvo' : 'Slanje nije potvrđeno',
+                o?.poruka || (o?.uspeh ? 'Zahtev je poslat.' : 'Proveri vezu i listu poslatih zahteva.'),null,'U redu');
+        });
+    },
+    odgovoriNaZahtev(z,prihvaceno) {
+        if (this.otvoren === z.zahtevId) this.zatvoriZahtev();
+        if (!Game.socket?.connected || !z.zahtevId || this.obrada.has(z.zahtevId)) return;
+        this.obrada.add(z.zahtevId);
+        this.osveziPrikaz();
+        const dogadjaj = prihvaceno === null ? 'povuciZahtev' : 'odgovorNaZahtev';
+        Game.socket.timeout(10000).emit(dogadjaj,{ playerId:z.playerId, zahtevId:z.zahtevId, prihvaceno },(greska,o) => {
+            this.obrada.delete(z.zahtevId);
+            if (greska || !o?.uspeh) {
+                Game.socket.emit('traziOsvezenjePrijatelja');
+                if (this.bezPrekida()) UIManager.prikaziObavestenje('Promena nije potvrđena',o?.poruka || 'Proveri vezu.',null,'U redu');
+            } else {
+                const kljuc = prihvaceno === null ? 'poslati' : 'zahtevi';
+                this[kljuc] = this[kljuc].filter(p => p.zahtevId !== z.zahtevId);
+            }
+            this.osveziPrikaz();
+            this.sledeci();
+        });
+    },
+
+    potvrdiBrisanjePrijatelja: function(playerIdPrijatelja) {
+        const prijatelj = this.prijatelji.find(p => p.playerId === playerIdPrijatelja);
+        if (!prijatelj || this.brisanjeUToku.has(playerIdPrijatelja)) return;
+
+        UIManager.prikaziPotvrdu(
+            "IZBRIŠI PRIJATELJA?",
+            `Želiš li da ukloniš igrača <b data-zadrzi-izvorno-pismo="true">${prijatelj.ime}</b> sa liste prijatelja?<br><br>Uklanjanje važi za obe liste prijatelja.`,
+            () => this.obrisiPrijatelja(playerIdPrijatelja),
+            "Izbriši",
+            "Odustani",
+            { oprez: true }
+        );
+    },
+
+    obrisiPrijatelja: function(playerIdPrijatelja) {
+        const prijatelj = this.prijatelji.find(p => p.playerId === playerIdPrijatelja);
+        if (!prijatelj || this.brisanjeUToku.has(playerIdPrijatelja)) return;
+
+        this.brisanjeUToku.add(playerIdPrijatelja);
+        this.osveziPrikaz();
+        UIManager.prikaziObavestenje(
+            "Brisanje…",
+            `Uklanjamo igrača <b data-zadrzi-izvorno-pismo="true">${prijatelj.ime}</b> sa tvoje liste prijatelja.`,
+            null,
+            "…"
+        );
+
+        Game.socket.timeout(10000).emit(
+            'obrisiPrijatelja',
+            { playerIdPrijatelja },
+            (greska, odgovor) => {
+                this.brisanjeUToku.delete(playerIdPrijatelja);
+
+                if (greska || !odgovor || !odgovor.uspeh) {
+                    this.osveziPrikaz();
+                    UIManager.prikaziObavestenje(
+                        "Nije izbrisano",
+                        (odgovor && odgovor.poruka)
+                            || "Prijatelja trenutno nije moguće izbrisati. Pokušaj ponovo.",
+                        null,
+                        "U redu"
+                    );
+                    return;
+                }
+
+                this.prijatelji = this.prijatelji.filter(
+                    p => p.playerId !== playerIdPrijatelja
+                );
+                this.osveziPrikaz();
+                Game.socket.emit('traziOsvezenjePrijatelja');
+
+                UIManager.prikaziObavestenje(
+                    "Prijatelj je izbrisan",
+                    `<b data-zadrzi-izvorno-pismo="true">${odgovor.imePrijatelja || prijatelj.ime}</b> više nije na tvojoj listi prijatelja.`,
+                    null,
+                    "U redu"
+                );
+            }
+        );
+    },
+    
+    primiSinhronizaciju: function(podaci) {
+        if (podaci.playerId !== PodesavanjaManager.postavke.playerId) return;
+        this.prijatelji = podaci.prijatelji.sort(this.poredak);
+        this.zahtevi = podaci.zahtevi.sort(this.poredak);
+        this.poslati = podaci.poslati.sort(this.poredak);
+        const ids = new Set(this.zahtevi.map(z => z.zahtevId));
+        this.red = [...new Set(this.red.filter(id => ids.has(id)))];
+        if (this.otvoren && !ids.has(this.otvoren)) this.zatvoriZahtev();
+        this.sledeci();
+        if (document.querySelector('#online-igraci-screen.active')) OnlineIgraciManager.osvezi();
+        const izbor = document.querySelector('#player-select-overlay.active #friends-dropdown:not([hidden])');
+        if (izbor) {
+            const vrh = izbor.scrollTop;
+            pokaziPrijateljeZaPoziv(currentSlotIndex, true);
+            izbor.scrollTop = vrh;
+        }
+        if (document.querySelector('#soba-prijatelja-screen.active')) {
+            const kontejner = document.getElementById('prijatelji-sadrzaj');
+            const vrh = kontejner.scrollTop;
+            this.osveziPrikaz();
+            kontejner.scrollTop = vrh;
+        }
+        
+        // Ažuriranje obaveštenja na glavnom meniju
+        const mainBadge = document.getElementById('main-badge-zahtevi');
+        if (mainBadge) {
+            mainBadge.innerText = this.zahtevi.length;
+            mainBadge.style.display = this.zahtevi.length > 0 ? 'inline-block' : 'none';
+        }
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    SobaPrijateljaManager.init();
+});

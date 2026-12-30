@@ -2,9 +2,11 @@
 
 Referentni prikaz valute je [zlatni dukat sa kartom sveta](www/assets/dukat-clay-3d.png).
 
-## Redovan plan za nastavak
+Pravila aktivnih resursa, istorijske verzije i provere opisuje [Grafički dizajn 44](GRAFIKA-44.md).
 
-- [x] Upoređeni su predmeti u meniju, temama, ikonama i sobama. Predlozi ispod odnose se na naredne izmene.
+## Ranije usklađivanje
+
+- [x] Upoređeni su predmeti u meniju, temama, ikonama i sobama. Aktuelni status panela je u odeljku o medaljonima.
 - [x] Usklađena munja uz bonus za brzinu. Proveren prikaz od 320 × 568 do 430 × 932 na oba pisma.
 - [x] Usklađen pehar na medaljonu Sobe trofeja. Sačuvani su ljubičasti obod i obe kartice.
 - [x] Usklađeni su zupčanici u uvodu Podešavanja i na karticama Profil i Sistem.
@@ -33,7 +35,7 @@ Ikone prate stil **3D Soft Clay Mat**. Zadržavamo siluetu i prepoznatljivu akce
 
 ## Veličina PNG ikona glavnog menija
 
-U [sobe-mat](www/assets/sobe-mat) nalaze se 13 medaljona veličine 256 × 256 px. Jedanaest je u meniju, a dva u gornjem panelu (Igrači uživo i Globalni čet). Tokeni koriste zaseban PNG. Dukati su ucrtani u [celi panel](www/assets/meni-status-chat-clay.png) i [levi deo podeljenog panela](www/assets/meni-status-levo.png).
+U [sobe-mat](www/assets/sobe-mat) nalaze se 13 medaljona veličine 256 × 256 px. Jedanaest je u meniju, a dva u gornjem panelu (Igrači uživo i Globalni čet). Tokeni koriste zaseban PNG. CSS crta tamnoplavu podlogu, koralni obod, senke i pregrade punog i podeljenog panela. Dukat, tokeni, igrači i čet su četiri zasebne ikone.
 
 Medaljoni se prikazuju direktno kao PNG slike. U glavnom meniju nema dodatnog WebGL prikaza preko medaljona.
 
@@ -41,9 +43,9 @@ Uvodima Dnevnog izazova, Globalnog četa, Sobe trofeja, Tokena, Igrača uživo, 
 
 ## Sedam kategorija u igri
 
-[CategoryIcons](www/category-icons.js) prikazuje Državu, Grad, Reku, Planinu, Biljku, Životinju i Predmet iz sedam providnih PNG fajlova od 512 × 512 px. Iste slike koristimo uz polja za unos, u dnevnom izazovu, u rezultatima, na vratima igre i kao rezervu za teme u Riznici. Verzije od 1254 × 1254 px dostupne su pod istim nazivima u Git commitu `134aef4`.
+[CategoryIcons](www/category-icons.js) prikazuje Državu, Grad, Reku, Planinu, Biljku, Životinju i Predmet iz sedam providnih PNG fajlova od 512 × 512 px. Iste slike koristimo uz polja za unos, u dnevnom izazovu, u rezultatima i kao rezervu za teme u Riznici. Verzije od 1254 × 1254 px dostupne su pod istim nazivima u Git commitu `134aef4`.
 
-Ikone već sadrže obod, svetlo i senku. Prikazujemo ih direktno bez dodatne WebGL obrade. Grad ima nešto širi obod, pa ga prikazujemo na 90% veličine ostalih ikona. Ako se PNG uz naziv kategorije ne učita, prikazujemo odgovarajući lokalni SVG.
+Ikone već sadrže obod, svetlo i senku. Prikazujemo ih direktno bez dodatne WebGL obrade. Veličinu usklađujemo prema vidljivom obodu. Grad koristi faktor 0,86 za PNG i 0,95 za SVG. Na vratima igre je medaljon odgovarajućeg režima. Ako se PNG uz naziv kategorije ne učita, prikazujemo odgovarajući lokalni SVG.
 
 ## Logotip Zemljopis
 
@@ -97,7 +99,7 @@ Svih sedam tema koristi svoje PNG pozadine i žive detalje. Meni više ne učita
 
 Obe samostalne ikone koristimo kao providne PNG slike u punoj boji od 192 × 192 px. U uvodu Riznice i uz iznose prikazuju se do približno 42 CSS piksela, pa imaju dovoljno detalja i pri četvorostrukoj gustini ekrana. Za buduće izmene koristimo izvorne fajlove od 1254 × 1254 px iz commita `9a22bd4`.
 
-[Dukat](www/assets/dukat-clay-3d.png) je zlatnik sa zaobljenim obodom i izdignutom zlatnom kartom sveta. Pojedinačni PNG koristimo uz iznose, cene i nagrade. Na vrhu menija gomila dukata je deo slike panela. Na svim vidljivim licima novčića ponavljamo isti raspored kontinenata, prilagođen uglu gledanja.
+[Dukat](www/assets/dukat-clay-3d.png) je zlatnik sa zaobljenim obodom i izdignutom zlatnom kartom sveta. Pojedinačni PNG koristimo uz iznose, cene i nagrade. Na vrhu menija isti PNG stoji u prvoj koloni punog panela ili levog krila. Na svim vidljivim licima novčića ponavljamo isti raspored kontinenata, prilagođen uglu gledanja.
 
 [Dijamant](www/assets/dijamant-clay-3d.png) je brušen mint kamen sa širokom gornjom plohom, jasnim fasetama i suženim donjim delom. Zadržava istu boju i oblik u svim veličinama. U uvodu Riznice vrh je okrenut nadole.
 
@@ -289,9 +291,9 @@ Na karti Geografskog pikada izbor igrača označava [koralni pin](www/assets/the
 
 ## Profil
 
-Svih 24 portreta u [kolekciji avatara](www/assets/avatars) su providne PNG slike od 432 × 432 px. Originali od 512 × 512 px dostupni su u Git reviziji `aa69360`. Veliki portret se učitava pri otvaranju profila. U duelu koristimo portrete iz podataka o meču.
+Svih 24 portreta u [kolekciji avatara](www/assets/avatars) su providne PNG slike od 432 × 432 px. Originali od 512 × 512 px dostupni su u Git reviziji `aa69360`. Veliki portret bira se za pregled pri kreiranju profila i kao zamena za minijaturu. U duelu identifikator iz meča prolazi kroz isti katalog kao u profilu.
 
-Na početku učitavamo samo [minijaturu](www/assets/avatars/mini) izabranog lika ili Atlasa. Iste PNG slike od 216 × 216 px koristimo u listama igrača i pri izboru avatara u profilu, podešavanjima i Riznici. Lista se otvara na izabranom liku sa mint okvirom. Ako minijatura nije dostupna, prikazuje se veći portret, a ako ni on nije dostupan, koristi se ikona profila. Posle izmene portreta pokreni `node scripts/render-avatar-mini.cjs` uz dostupan paket Sharp.
+Za male prikaze biramo [minijaturu](www/assets/avatars/mini) izabranog lika ili Atlasa. Iste PNG slike od 216 × 216 px koristimo u listama igrača i pri izboru avatara u profilu, podešavanjima i Riznici, u duelu i pozivima. U duelu se menja kadar slike unutar fiksnog okvira od 30 ili 35 px. Lista se otvara na izabranom liku sa mint okvirom. Ako minijatura nije dostupna, prikazuje se veći portret, a ako ni on nije dostupan, koristi se ikona profila. Posle izmene portreta pokreni `node scripts/render-avatar-mini.cjs` uz dostupan paket Sharp.
 
 Za prijavu i povezivanje profila koristimo [zvanični Google PNG](www/assets/google-signin.png) iz [Google paketa za prijavu](https://developers.google.com/identity/branding-guidelines). Okrugla svetla varijanta za Android i veb prikazuje se u originalnim bojama na 30 × 30 px. Dok je prijava u toku, dugme prikazuje [peščani sat](www/assets/pescani-sat-clay-3d.png) iz igre.
 
@@ -331,7 +333,7 @@ Dok traje provera nadimka, dugme „Uđi kao gost” prikazuje „Provera imena.
 
 Kartice „Teme”, „Efekti”, „Tastature” i „Avatari” koriste iste lokalne PNG ikone kao uvod u Riznicu. U uvodu svaka ikona ima naziv ispod nje. Sedam slika tema učitava se tokom uvoda. Slike efekata i kolekciju avatara pripremamo tek pri otvaranju njihovih kartica.
 
-Ako slika teme nedostaje, prikazujemo odgovarajuću PNG ikonu kategorije iz igre. Za nedostupnu sliku efekta koristimo ikonu kartice „Efekti”. Pregledi tastatura prikazuju slova na aktivnom pismu i koriste iste PNG ikone za [brisanje](www/assets/brisanje-clay-3d.png) i [razmak](www/assets/levo-desno-clay-3d.png) kao tastatura u igri.
+Ako slika teme nedostaje, prikazujemo odgovarajuću PNG ikonu kategorije iz igre, a zatim njen lokalni SVG ako PNG nije dostupan. Za nedostupnu sliku efekta koristimo ikonu kartice „Efekti”. Pregledi tastatura prikazuju slova na aktivnom pismu i koriste iste PNG ikone za [brisanje](www/assets/brisanje-clay-3d.png) i [razmak](www/assets/levo-desno-clay-3d.png) kao tastatura u igri.
 
 ## Teme u podešavanjima i Riznici
 
@@ -379,12 +381,12 @@ U Riznici su četiri reda sa po dve jednake kartice. Uvodna kartica sa [paletom]
 
 ## Pokretanje reklame
 
-[Play](www/assets/play-clay-3d.png) je zaobljeni krem trougao sa zlatnim obodom, okrenut udesno. Providni PNG od 152 × 192 px prikazuje se na dugmetu „Gledaj reklamu (+1)” u Tokenima. Dok reklama traje, dugme prikazuje peščani sat. Kada igrač ima sva tri tokena, prikazuje kvačicu.
+[Play](www/assets/play-clay-3d.png) je zaobljeni krem trougao sa zlatnim obodom, okrenut udesno. Providni PNG od 152 × 192 px prikazuje se na dugmetu „Gledaj reklamu (+1)” u Tokenima. Dok reklama traje, dugme prikazuje peščani sat. Maksimum je 5 tokena. Tri žetona na ilustraciji predstavljaju simbol. Broj dozvoljenih dnevnih dopuna je 3.
 
 ## Filmska klapa
 
-[Filmska klapa](www/assets/filmska-klapa-clay-3d.png) ima tamnoplavu osnovu, krem pruge i krem-zlatni znak Play. Isti providni PNG od 192 × 192 px koristimo na dugmetu „2× nagrada” u Dnevnom izazovu, na dugmetu „5x Intersticijalna” na ekranu konačnog plasmana i u većem formatu tokom testnog prikaza reklame.
+[Filmska klapa](www/assets/filmska-klapa-clay-3d.png) ima tamnoplavu osnovu, krem pruge i krem-zlatni znak Play. Isti providni PNG od 192 × 192 px koristimo na dugmetu „Nagrada ×2” u Dnevnom izazovu, na dugmetu „×2 Reklama” na ekranu konačnog plasmana i u većem formatu tokom testnog prikaza reklame.
 
 ## Poklon
 
-[Poklon](www/assets/poklon-clay-3d.png) je koralna kutija sa zlatnom trakom i mašnom. Providni PNG od 192 × 192 px stoji na dugmetu „10x Nagrađena” na ekranu konačnog plasmana. Prikazujemo ga u istoj veličini kao filmsku klapu na susednom dugmetu.
+[Poklon](www/assets/poklon-clay-3d.png) je koralna kutija sa zlatnom trakom i mašnom. Providni PNG od 192 × 192 px stoji na dugmetu „×3 Video” na ekranu konačnog plasmana. Prikazujemo ga u istoj veličini kao filmsku klapu na susednom dugmetu.

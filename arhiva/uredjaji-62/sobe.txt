@@ -1,0 +1,8 @@
+javna 2 OK
+javna 3 OK
+javna 4 OK
+javna 5 OK
+poziv 2 OK
+poziv 3 OK
+poziv 4 OK
+poziv 5 OK

@@ -1,0 +1,35 @@
+{
+  "skripte": [
+    "scripts/build-drzava-v3-compass-dial.ps1",
+    "scripts/build-theme-live-frames.ps1",
+    "scripts/build-world-boundaries.mjs",
+    "scripts/render-predmet-clay.py"
+  ],
+  "arhiva": [
+    "assets/lupa-clay-3d.png",
+    "assets/meni-status-chat-clay.png",
+    "assets/meni-status-clay.png",
+    "assets/meni-status-desno.png",
+    "assets/meni-status-levo.png",
+    "assets/mode-kviz-clay-3d-navy-v2.png",
+    "assets/mode-multiplayer-clay-3d-navy-v3.png",
+    "assets/mode-pozovi-prijatelje-clay-3d-navy-v3.png",
+    "assets/mode-solo-clay-3d-navy-v3.png",
+    "assets/put-moj-kompas-clay-3d.png",
+    "assets/status-dukati-clay-3d-v2.png",
+    "assets/status-igraci-uzivo-clay-3d-v2.png",
+    "assets/zvezda-dostignuca-clay-3d.png",
+    "New Text Document.txt",
+    "assets/theme-live-v3/drzava-base.png",
+    "assets/theme-live-v3/drzava-base-v4.png",
+    "assets/theme-live-v3/compass-background.png",
+    "assets/theme-live-v3/compass-dial.png"
+  ],
+  "izvori": [
+    "assets/world-boundaries-source.geojson",
+    "assets/theme-live-v2/grad.png",
+    "assets/theme-live-v2/okean.png",
+    "assets/theme-live-v2/drzava.png",
+    "assets/theme-live-v2/planina.png"
+  ]
+}

@@ -39,7 +39,7 @@ def basis(tilt,lat):
 def atlas_mask():
     result=Image.new('L',(W*2,H*2))
     draw=ImageDraw.Draw(result)
-    features=json.loads((ROOT/'www/assets/world-boundaries-source.geojson').read_text(encoding='utf8'))['features']
+    features=json.loads((ROOT/'background-concepts/izvori-51/assets/world-boundaries-source.geojson').read_text(encoding='utf8'))['features']
     for feature in features:
         geom=feature['geometry']
         polygons=geom['coordinates'] if geom['type']=='MultiPolygon' else [geom['coordinates']]

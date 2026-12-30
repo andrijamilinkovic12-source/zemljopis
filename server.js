@@ -1,5 +1,10 @@
 // server.js - Backend za Zemljopis Multiplayer sa MongoDB Integracijom
-require('dotenv').config();
+const { pravila, pokretanje } = require('./rezimi');
+if (process.env.ZEMLJOPIS_TEST_MODE !== 'true' && !process.env.ZEMLJOPIS_INTEGRACIJA) {
+    require('dotenv').config({ quiet: true });
+}
+const rezim = pokretanje(process.env, require.main === module);
+const GOOGLE_CLIENT_IDS = require('./google-konfiguracija')(process.env, rezim);
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -8,19 +13,22 @@ const crypto = require('crypto');
 const https = require('https');
 const path = require('path');
 const BazaPodataka = require('./www/bazapodataka.js');
+const Pikado = require('./www/pikado.js');
+const ranijeVarijanteKviza = require('./KVIZ-33-arhiva.json');
 const Ekspedicije = require('./www/ekspedicije.js');
 const artikliRiznice = require('./www/riznica.js');
 const katalogTrofeja = require('./www/trofeji.js');
+const Gost = require('./gost.js');
+const usloviIgre = require('./uslovi').pravila();
 const ChatFilter = require('./www/chat-filter.js');
 
 const app = express();
 const server = http.createServer(app);
 const WEB_ROOT = path.join(__dirname, 'www');
 const DOZVOLJENI_SOCKET_ORIGINI = new Set([
-    "http://localhost:3000",
-    "https://zemljopis.onrender.com",
-    "capacitor://localhost",
-    "ionic://localhost",
+    ...(rezim.produkcija ? ["https://zemljopis.onrender.com"] : []),
+    ...(rezim.razvoj ? ['http://localhost:3000','http://127.0.0.1:3000','https://localhost',
+        'capacitor://localhost','ionic://localhost'] : []),
     ...String(process.env.SOCKET_CORS_ORIGINS || process.env.CORS_ORIGINS || "")
         .split(",")
         .map(origin => origin.trim().replace(/\/$/, ""))
@@ -47,13 +55,8 @@ const io = new Server(server, {
 });
 
 app.disable('x-powered-by');
-app.use((req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    next();
-});
+const isporuka = require('./web-isporuka');
+app.use(isporuka.zastiti);
 
 const DOZVOLJENI_EFEKTI_RUNDE = new Set([
     'ef_nista',
@@ -68,33 +71,36 @@ const DNEVNI_TRAJANJE_MS = 60 * 1000;
 const DNEVNI_BONUS_MS = 3000;
 const DNEVNI_INTRO_MS = 5200;
 const DNEVNI_GRACE_MS = 10 * 1000;
-// Za javno izdanje na serveru postaviti DNEVNI_TEST_PONAVLJANJE=false.
-const DNEVNI_TEST_PONAVLJANJE = (process.env.DNEVNI_TEST_PONAVLJANJE ?? 'true') === 'true';
-const DNEVNI_KATEGORIJE = [
-    { id: 'drzava', ikona: '🌍', naziv: 'Država' },
-    { id: 'grad', ikona: '🏙️', naziv: 'Grad' },
-    { id: 'reka', ikona: '🏞️', naziv: 'Reka' },
-    { id: 'planina', ikona: '⛰️', naziv: 'Planina' },
-    { id: 'biljka', ikona: '🌿', naziv: 'Biljka' },
-    { id: 'zivotinja', ikona: '🦁', naziv: 'Životinja' },
-    { id: 'predmet', ikona: '📦', naziv: 'Predmet' }
-];
-const GOOGLE_CLIENT_IDS = String(process.env.GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_IDS || "")
-    .split(",")
-    .map(id => id.trim())
-    .filter(Boolean);
-const GOOGLE_AUTH_DEV_MODE = process.env.GOOGLE_AUTH_DEV_MODE === "true";
+function dozvoliDnevniTrening(env) {
+    return pravila(env).dnevni;
+}
+const DNEVNI_TEST_PONAVLJANJE = dozvoliDnevniTrening(process.env);
+
+const Termini = require('./www/termini.js');
+const DNEVNI_KATEGORIJE = Termini.kategorije;
+
+function dozvoliTestGoogle(socket, env = process.env) {
+    return pravila(env).google(socket);
+}
 let googleJwksCache = {
     keys: null,
     expiresAt: 0
 };
 
+const kesJavnihResursa = require('./kes-resursa').javniKes(WEB_ROOT);
+app.get('/readyz', (_req, res) => {
+    res.set('Cache-Control','no-store').status(mongoose.connection.readyState === 1 ? 204 : 503).end();
+});
 app.use(express.static(WEB_ROOT, {
+    index: 'index.html', redirect: false, dotfiles: 'ignore',
     etag: true,
     lastModified: true,
     maxAge: 0,
     setHeaders: (res, filePath) => {
-        if (filePath.endsWith('index.html')) {
+        const kes = kesJavnihResursa(res.req.originalUrl, filePath);
+        if (kes) {
+            res.setHeader('Cache-Control', kes);
+        } else if (filePath.endsWith('.html')) {
             res.setHeader('Cache-Control', 'no-store');
         } else if (/\.(png|jpe?g|webp|svg|gif|ico)$/i.test(filePath)) {
             // Vizuelni fajlovi se ne menjaju između svakog otvaranja: koristi lokalni keš
@@ -116,24 +122,32 @@ function normalizujEfekatRunde(efekatId) {
 // ==========================================
 const MONGO_URI = process.env.MONGO_URI;
 
-if (!MONGO_URI) {
+if (!rezim.izolovan && !MONGO_URI) {
     console.error('❌ Kriticna greska: MONGO_URI nije definisan u .env fajlu!');
     process.exit(1); 
 }
 
-if (process.env.ZEMLJOPIS_TEST_MODE !== "true") {
-    mongoose.connect(MONGO_URI)
-        .then(() => {
-            console.log('✅ Uspesno povezan na MongoDB bazu: zemljopis_db!');
-            void obrisiIstekleChatPrijave();
-        })
-        .catch((err) => console.error('❌ Greska pri povezivanju na MongoDB:', err));
+// Samo prvi neuspeh povezivanja ponavljamo sami. Kasniju obnovu vodi drajver.
+async function poveziBazu(pokusaj = 0) {
+    try {
+        await mongoose.connect(MONGO_URI);
+    } catch {
+        console.warn('Baza nije dostupna. Sledi ponovni pokusaj.');
+        const ms = Math.min(30000, 1000 * 2 ** Math.min(pokusaj, 5));
+        setTimeout(() => poveziBazu(pokusaj + 1), ms).unref();
+        return;
+    }
+    void obrisiIstekleChatPrijave();
 }
 
-function oznakaKvartala(datum = new Date()) {
-    if (process.env.KVARTALNI_TEST_CIKLUS) return process.env.KVARTALNI_TEST_CIKLUS;
-    const kvartal = Math.floor(datum.getUTCMonth() / 3) + 1;
-    return `${datum.getUTCFullYear()}-Q${kvartal}`;
+function testKvartala(env = process.env) {
+    return pravila(env).kvartal;
+}
+
+function oznakaKvartala(datum = new Date(), env = process.env) {
+    if (testKvartala(env) && /^\d{4}-Q[1-4]$/.test(env.KVARTALNI_TEST_CIKLUS)) return env.KVARTALNI_TEST_CIKLUS;
+    const [godina, mesec] = datumIdBeograd(new Date(datum)).split('-');
+    return godina + '-Q' + Math.ceil(Number(mesec) / 3);
 }
 
 function nazivKvartala(oznaka) {
@@ -157,16 +171,26 @@ const poljaTopListe = {
 const IgracSchema = new mongoose.Schema({
     playerId: { type: String, unique: true, sparse: true, default: () => crypto.randomUUID() },
     nadimak: { type: String, required: true, unique: true },
+    // Samo nove rezervacije. Stare kolizije ostaju netaknute.
+    sakrivenNaMrezi: {type:Boolean,default:false},
+    rezervacijaImena: { type: String, unique: true, sparse: true },
+    dokazGosta: { type: [String], default: undefined, unique: true, sparse: true },
+    uredjajGosta: { type: String, unique: true, sparse: true },
     nadimakNormalizovan: { type: String, unique: true, sparse: true },
     profilKljuc: { type: String, unique: true, sparse: true },
     povezaniProfilKljucevi: { type: [String], default: [] },
     googleUid: { type: String, unique: true, sparse: true },
+    poslednjaGoogleOdluka: String,
     spojenUPlayerId: { type: String, default: null },
     spojeniPlayerIds: { type: [String], default: [] },
     avatar: { type: String, default: "atlas" },
     prijatelji: { type: [String], default: [] },
+    revizijaVeza: {type:Number,default:0},
+    poslednjiZahtevAt: Date,
+    pauzeZahteva: [{ _id:false, playerId:String, doAt:Date }],
     zahteviPrijateljstva: {
         type: [{
+            zahtevId: String,
             _id: false,
             playerId: { type: String, required: true },
             poslatoAt: { type: Date, default: Date.now }
@@ -174,11 +198,21 @@ const IgracSchema = new mongoose.Schema({
         default: []
     },
     dukati: { type: Number, default: 500 },
-    tokeni: { type: Number, default: 3 },
+    tokeni: { type: Number, default: 5 },
     revizijaTokena: { type: Number, default: 0 },
     soloNaplate: [String],
+    soloRezervacija: { type: mongoose.Schema.Types.Mixed, default: null },
+    povratiTokena: [mongoose.Schema.Types.Mixed],
     nagradjeneReklame: [String],
-    redPuta: [{ _id: false, id: String, broj: Number }],
+    datumDopuna: String,
+    brojDopuna: { type: Number, default: 0 },
+    zaradaPartija: { type: mongoose.Schema.Types.Mixed, default: {} },
+    nagradjenePartije: [String],
+    prazneSoloRunde: [String],
+    redPuta: [{ _id: false, id: String, broj: Number, ciklus: String }],
+    soloKvartali: [{ _id: false, id: String, ciklus: String }],
+    prveKartice: { type: mongoose.Schema.Types.Mixed, default: {} },
+    putZaProveru: { type: mongoose.Schema.Types.Mixed },
     // Tokeni su potrošna, serverska valuta. Datum je u vremenskoj zoni igre,
     // nikada datum koji šalje uređaj.
     povratMeca: String,
@@ -188,11 +222,14 @@ const IgracSchema = new mongoose.Schema({
     arhiva: { type: mongoose.Schema.Types.Mixed, default: {} },
     dnevnikPuta: { type: mongoose.Schema.Types.Mixed, default: {} },
     trofejiPuta: { type: [String], default: [] },
+    proslavePuta: { type: [String], default: [] },
+    rezervacijaProslave: { zahtev: String, ciklus: String, do: Number },
     rekordGradova: { type: Number, default: 0 },
     sezonskiCiklus: { type: String, default: () => oznakaKvartala() },
     svaVremenaPojmovi: { type: Number, default: 0 },
     kvartalniObradjeniDogadjaji: { type: [String], default: [] },
-    bonusiMeceva: [{ _id: false, partijaId: String, osnovica: Number, mnozilac: Number, runde: [Number] }],
+    bonusiMeceva: [{ _id: false, partijaId: String, osnovica: Number, mnozilac: Number, runde: [Number],
+        ciklus: String, zavrsenAt: Date, vlasnik: String, samoUkupno: Boolean }],
     pobede: { type: Number, default: 0 },
     odigraniOnlineMecevi: { type: Number, default: 0 },
     onlinePobede: { type: Number, default: 0 },
@@ -209,14 +246,20 @@ const IgracSchema = new mongoose.Schema({
     cloudPotvrde: { type: [String], default: [] },
     lokalnaMigracijaZavrsena: { type: Boolean, default: false },
     cloudAzuriranAt: { type: Date, default: null },
+    usloviVerzija: String,
+    usloviPrihvaceniAt: Date,
     chatPravilaPrihvacenaAt: { type: Date, default: null },
     chatUmutkanDo: { type: Date, default: null },
+    chatPrijaveOd: { type: Date, default: null },
     chatBanovanAt: { type: Date, default: null },
     chatBanovanRazlog: { type: String, default: "" },
     poslednjaPrijava: { type: Date, default: Date.now }
 }, { minimize: false });
 
+IgracSchema.index({'zahteviPrijateljstva.playerId':1, 'zahteviPrijateljstva.poslatoAt':1});
 const Igrac = mongoose.model('Igrac', IgracSchema);
+const Veze = require('./prijateljstva');
+const odnosi = Veze.napravi({ Igrac, transakcija: fn => mongoose.connection.transaction(fn) });
 
 const ChatPrijavaSchema = new mongoose.Schema({
     porukaId: { type: String, required: true, index: true },
@@ -225,10 +268,17 @@ const ChatPrijavaSchema = new mongoose.Schema({
     prijaviteljPlayerId: { type: String, required: true },
     razlog: { type: String, enum: ['uvrede', 'mrznja', 'spam', 'drugo'], default: 'drugo' },
     tekst: { type: String, required: true, maxlength: 180 },
+    resenoAt: Date,
+    odluka: String,
     prijavljenoAt: { type: Date, default: Date.now, index: true }
 }, { minimize: false });
 ChatPrijavaSchema.index({ porukaId: 1, prijaviteljPlayerId: 1 }, { unique: true });
 const ChatPrijava = mongoose.model('ChatPrijava', ChatPrijavaSchema);
+const ChatOdluka = mongoose.model('ChatOdluka', new mongoose.Schema({
+    resenoAt: Date, moderator: String, playerId: String, nadimak: String, porukaId: String, akcija: String,
+    razlog: String, vreme: { type: Date, default: Date.now, index: true },
+    stanje: { type: String, default: 'u toku' }
+}));
 
 const KvartalniCiklusSchema = new mongoose.Schema({
     ciklus: { type: String, required: true, unique: true },
@@ -250,7 +300,8 @@ const KvartalniCiklusSchema = new mongoose.Schema({
 
 const LigaStanjeSchema = new mongoose.Schema({
     kljuc: { type: String, required: true, unique: true },
-    aktivniCiklus: { type: String, required: true }
+    aktivniCiklus: { type: String, required: true },
+    prelazNa: String, fazaPrelaza: String
 });
 
 const KvartalniCiklus = mongoose.model('KvartalniCiklus', KvartalniCiklusSchema);
@@ -262,6 +313,7 @@ const LigaStanje = mongoose.model('LigaStanje', LigaStanjeSchema);
 const sobe = {}; 
 const kvizSobe = {};
 const kvizRedCekanja = [];
+const kvizPretrage = new Map();
 const svaSlova = BazaPodataka.azbuka;
 const DNEVNI_DOSTUPNA_SLOVA = Object.fromEntries(DNEVNI_KATEGORIJE.map(kategorija => {
     const reci = [
@@ -301,7 +353,7 @@ const CHAT_BLOKIRANI_IZRAZI = String(process.env.CHAT_BLOKIRANI_IZRAZI || "")
     .map(izraz => izraz.normalize("NFKC").trim().toLocaleLowerCase("sr"))
     .filter(izraz => izraz.length >= 2 && izraz.length <= 80);
 // Isključivo za interno testiranje prikaza pristanka. Ne uključivati u produkciji.
-const CHAT_TEST_UVEK_TRAZI_PRAVILA = process.env.CHAT_TEST_UVEK_TRAZI_PRAVILA === "true";
+const CHAT_TEST_UVEK_TRAZI_PRAVILA = rezim.chat;
 const chatOgranicenjaPoIgracu = new Map();
 const chatPravilaPrihvacenaUTestSesiji = new Map();
 
@@ -317,15 +369,28 @@ function ocistiIstekleChatPoruke(sada = Date.now()) {
     }
 }
 
+function ocistiOgranicenjaChata(sada = Date.now()) {
+    for (const [id, stanje] of chatOgranicenjaPoIgracu) {
+        if (sada - stanje.poslednjeVreme >= 60000) chatOgranicenjaPoIgracu.delete(id);
+    }
+}
+
+let ciscenjePrijavaUToku = false;
 async function obrisiIstekleChatPrijave(sada = Date.now()) {
-    if (mongoose.connection.readyState !== 1) return;
+    if (ciscenjePrijavaUToku || mongoose.connection.readyState !== 1) return;
+    ciscenjePrijavaUToku = true;
 
     try {
+        const granica = new Date(sada - CHAT_PRIJAVA_ZADRZAVANJE_MS);
+        const aktivni = await Igrac.distinct('playerId', {chatBanovanAt:{$ne:null}});
+        await ChatOdluka.deleteMany(require('./privatnost').istekleOdluke(granica,aktivni));
         await ChatPrijava.deleteMany({
             prijavljenoAt: { $lt: new Date(sada - CHAT_PRIJAVA_ZADRZAVANJE_MS) }
         });
     } catch (error) {
         console.error('Greška pri brisanju isteklih prijava četa:', error);
+    } finally {
+        ciscenjePrijavaUToku = false;
     }
 }
 
@@ -347,9 +412,11 @@ const KVIZ_PAUZA_IZMEDJU_OBLASTI_BRZOPOTEZNE_MS = 6000;
 const KVIZ_PAUZA_IZMEDJU_SPOJNICA_MS = 10000;
 const KVIZ_ODBROJAVANJE_POCETKA_MS = 3200;
 const KVIZ_TIPOVI_SA_BONUSOM_BRZINE = new Set(['anagram', 'uljez', 'emoji']);
-// Privremeno za interno testiranje: svaki kviz se odmah pokreće protiv Atlas Bota.
-// Za povratak na javno uparivanje dovoljno je na serveru postaviti KVIZ_TEST_BOT=false.
-const KVIZ_TEST_BOT_OMOGUCEN = process.env.KVIZ_TEST_BOT !== 'false';
+// Samo poseban razvojni zahtev sme da pokrene trening.
+function dozvoliKvizBota(env) {
+    return pravila(env).bot;
+}
+const KVIZ_TEST_BOT_OMOGUCEN = dozvoliKvizBota(process.env);
 const KVIZ_TEST_BOT = Object.freeze({
     playerId: '__zemljopis_test_bot__',
     ime: 'Atlas Bot'
@@ -360,7 +427,7 @@ const KVIZ_RUNDE = [
     {
         id: 'brzopotezne-trojke',
         tip: 'brzopotezne',
-        naziv: 'Brzopotezne trojke',
+        naziv: Termini.runde.brzopotezne.naziv,
         kategorija: 'BRZINA I SNALAŽENJE',
         brojPitanja: 4,
         pitanja: [
@@ -368,7 +435,7 @@ const KVIZ_RUNDE = [
                 id: 'gradovi-p',
                 kategorija: 'GRADOVI',
                 pitanje: 'Napiši tačno tri grada na slovo P.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.',
                 trajanjeMs: 45000,
                 trazeno: 3,
                 prihvaceni: ['Pariz', 'Prag', 'Podgorica', 'Peking', 'Porto', 'Pančevo', 'Pirot', 'Pula']
@@ -377,7 +444,7 @@ const KVIZ_RUNDE = [
                 id: 'reke-d',
                 kategorija: 'REKE',
                 pitanje: 'Napiši tačno tri reke na slovo D.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.',
                 trajanjeMs: 45000,
                 trazeno: 3,
                 prihvaceni: ['Dunav', 'Drina', 'Drava']
@@ -386,7 +453,7 @@ const KVIZ_RUNDE = [
                 id: 'biljke-s',
                 kategorija: 'BILJKE',
                 pitanje: 'Napiši tačno tri biljke na slovo S.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.',
                 trajanjeMs: 45000,
                 trazeno: 3,
                 prihvaceni: ['Suncokret', 'Smokva', 'Spanać', 'Sremuš']
@@ -395,7 +462,7 @@ const KVIZ_RUNDE = [
                 id: 'drzave-m',
                 kategorija: 'DRŽAVE',
                 pitanje: 'Napiši tačno tri države na slovo M.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.',
                 trajanjeMs: 45000,
                 trazeno: 3,
                 prihvaceni: ['Mali', 'Malta', 'Maroko', 'Meksiko', 'Moldavija', 'Mongolija', 'Mozambik', 'Madagaskar', 'Mauritanija', 'Mjanmar', 'Mikronezija']
@@ -403,17 +470,17 @@ const KVIZ_RUNDE = [
             {
                 id: 'planine-k',
                 kategorija: 'PLANINE',
-                pitanje: 'Napiši tačno tri planine ili planinska masiva na slovo K.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.',
+                pitanje: 'Navedi tri pojma na slovo K. To mogu biti planine ili planinski masivi.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.',
                 trajanjeMs: 45000,
                 trazeno: 3,
-                prihvaceni: ['Kopaonik', 'Kilimandžaro', 'Karpati', 'Kavkaz', 'Kordiljeri']
+                prihvaceni: ['Kopaonik', 'Kilimandžaro', 'Karpati', 'Kavkaz', 'Kablar'], dodatniOdgovori: ['Kordiljeri']
             },
             {
                 id: 'zivotinje-l',
                 kategorija: 'ŽIVOTINJE',
                 pitanje: 'Napiši tačno tri životinje na slovo L.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.',
                 trajanjeMs: 45000,
                 trazeno: 3,
                 prihvaceni: ['Lav', 'Lisica', 'Lemur', 'Leopard', 'Lasica', 'Lama']
@@ -422,7 +489,7 @@ const KVIZ_RUNDE = [
                 id: 'predmeti-k',
                 kategorija: 'PREDMETI',
                 pitanje: 'Napiši tačno tri predmeta na slovo K.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.',
                 trajanjeMs: 45000,
                 trazeno: 3,
                 prihvaceni: ['Kompas', 'Knjiga', 'Kašika', 'Kocka', 'Kamera', 'Kalkulator']
@@ -430,181 +497,184 @@ const KVIZ_RUNDE = [
             {
                 id: 'gradovi-n', kategorija: 'GRADOVI',
                 pitanje: 'Napiši tačno tri grada na slovo N.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Niš', 'Novi Sad', 'Napulj', 'Nica', 'Najrobi', 'Novi Pazar', 'Nikšić', 'Novi Vinodolski']
             },
             {
                 id: 'drzave-b', kategorija: 'DRŽAVE',
                 pitanje: 'Napiši tačno tri države na slovo B.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Bahrein', 'Bangladeš', 'Belgija', 'Belorusija', 'Bocvana', 'Bolivija', 'Bosna i Hercegovina', 'Brazil', 'Brunej', 'Bugarska', 'Burkina Faso', 'Burundi', 'Butan']
             },
             {
                 id: 'planine-a', kategorija: 'PLANINE',
-                pitanje: 'Napiši tačno tri planine ili planinska masiva na slovo A.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                pitanje: 'Navedi tri pojma na slovo A. To mogu biti planine ili planinski masivi.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Alpi', 'Andi', 'Atlas', 'Apenini', 'Ararat', 'Avala']
             },
             {
                 id: 'reke-m', kategorija: 'REKE',
                 pitanje: 'Napiši tačno tri reke na slovo M.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Morava', 'Mura', 'Marica', 'Mekong', 'Misisipi', 'Misuri', 'Madeira', 'Makenzi']
             },
             {
                 id: 'biljke-r', kategorija: 'BILJKE',
                 pitanje: 'Napiši tačno tri biljke na slovo R.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Ruža', 'Rotkva', 'Ruzmarin', 'Ren', 'Rabarbara', 'Rukola', 'Rogač']
             },
             {
                 id: 'zivotinje-p', kategorija: 'ŽIVOTINJE',
                 pitanje: 'Napiši tačno tri životinje na slovo P.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Pas', 'Panda', 'Pingvin', 'Pčela', 'Puma', 'Papagaj', 'Pauk', 'Pelikan']
             },
             {
                 id: 'predmeti-s', kategorija: 'PREDMETI',
                 pitanje: 'Napiši tačno tri predmeta na slovo S.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Sat', 'Sto', 'Stolica', 'Sveska', 'Saksija', 'Slušalice', 'Spajalica']
             },
             {
                 id: 'gradovi-s', kategorija: 'GRADOVI',
                 pitanje: 'Napiši tačno tri grada na slovo S.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Sarajevo', 'Skoplje', 'Sofija', 'Split', 'Subotica', 'Sombor', 'Sidnej', 'Sremska Mitrovica']
             },
             {
                 id: 'drzave-k', kategorija: 'DRŽAVE',
                 pitanje: 'Napiši tačno tri države na slovo K.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Kambodža', 'Kanada', 'Katar', 'Kazahstan', 'Kenija', 'Kina', 'Kipar', 'Kirgistan', 'Kostarika', 'Kuba']
             },
             {
                 id: 'reke-t', kategorija: 'REKE',
                 pitanje: 'Napiši tačno tri reke na slovo T.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Tara', 'Tisa', 'Tajo', 'Tamnava', 'Temza', 'Tibar', 'Trent']
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                prihvaceni: ['Tara', 'Tisa', 'Težo', 'Tamnava', 'Temza', 'Tibar', 'Trent'], varijante: { Tajo: 'Težo', Taho: 'Težo' }
             },
             {
                 id: 'gradovi-b', kategorija: 'GRADOVI',
                 pitanje: 'Napiši tačno tri grada na slovo B.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Beograd', 'Berlin', 'Beč', 'Budimpešta', 'Barselona', 'Brisel', 'Bukurešt', 'Budva', 'Banja Luka']
             },
             {
                 id: 'drzave-a', kategorija: 'DRŽAVE',
                 pitanje: 'Napiši tačno tri države na slovo A.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Albanija', 'Alžir', 'Angola', 'Argentina', 'Andora', 'Australija', 'Austrija', 'Avganistan', 'Azerbejdžan']
             },
             {
                 id: 'planine-d', kategorija: 'PLANINE',
-                pitanje: 'Napiši tačno tri planine ili planinska masiva na slovo D.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Dinara', 'Dinaridi', 'Dolomiti', 'Durmitor', 'Deli Jovan']
+                pitanje: 'Navedi tri pojma na slovo D. To mogu biti planine ili planinski masivi.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                prihvaceni: ['Dinara', 'Dinaridi', 'Devica', 'Durmitor', 'Deli Jovan'], dodatniOdgovori: ['Dolomiti']
             },
             {
                 id: 'reke-n', kategorija: 'REKE',
                 pitanje: 'Napiši tačno tri reke na slovo N.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Neretva', 'Nišava', 'Niger', 'Nil', 'Nera', 'Neva']
             },
             {
                 id: 'biljke-m', kategorija: 'BILJKE',
                 pitanje: 'Napiši tačno tri biljke na slovo M.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Mak', 'Malina', 'Maslina', 'Menta', 'Mango', 'Magnolija']
             },
             {
                 id: 'zivotinje-s', kategorija: 'ŽIVOTINJE',
                 pitanje: 'Napiši tačno tri životinje na slovo S.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Slon', 'Sova', 'Srna', 'Soko', 'Svinja', 'Skakavac', 'Som']
             },
             {
                 id: 'predmeti-t', kategorija: 'PREDMETI',
                 pitanje: 'Napiši tačno tri predmeta na slovo T.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Telefon', 'Televizor', 'Tanjir', 'Torba', 'Tastatura', 'Trotinet']
             },
             {
                 id: 'gradovi-z', kategorija: 'GRADOVI',
                 pitanje: 'Napiši tačno tri grada na slovo Z.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Zagreb', 'Zadar', 'Zaječar', 'Zenica', 'Zrenjanin', 'Zurih']
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                prihvaceni: ['Zagreb', 'Zadar', 'Zaječar', 'Zenica', 'Zrenjanin', 'Zvornik']
             },
             {
                 id: 'drzave-s', kategorija: 'DRŽAVE',
                 pitanje: 'Napiši tačno tri države na slovo S.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Senegal', 'Sejšeli', 'Singapur', 'Sirija', 'Slovačka', 'Slovenija', 'Srbija', 'Sudan', 'Surinam']
             },
             {
                 id: 'planine-t', kategorija: 'PLANINE',
-                pitanje: 'Napiši tačno tri planine ili planinska masiva na slovo T.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Tara', 'Tatre', 'Tian Šan', 'Toros', 'Triglav']
+                pitanje: 'Navedi tri pojma na slovo T. To mogu biti planine ili planinski masivi.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                prihvaceni: ['Tara', 'Tatre', 'Tjan Šan', 'Trebević', 'Triglav'], varijante: { 'Tian Šan': 'Tjan Šan' }, dodatniOdgovori: ['Toros']
             },
             {
                 id: 'gradovi-a', kategorija: 'GRADOVI',
                 pitanje: 'Napiši tačno tri grada na slovo A.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Amsterdam', 'Ankara', 'Atina', 'Adis Abeba', 'Aleksandrija', 'Ankona', 'Asunsion']
             },
             {
                 id: 'drzave-j', kategorija: 'DRŽAVE',
                 pitanje: 'Napiši tačno tri države na slovo J.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Jamajka', 'Japan', 'Jemen', 'Jordan', 'Južnoafrička Republika', 'Južna Koreja', 'Južni Sudan']
             },
             {
                 id: 'planine-s', kategorija: 'PLANINE',
-                pitanje: 'Napiši tačno tri planine ili planinska masiva na slovo S.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Sijera Nevada', 'Stara planina', 'Stenovite planine', 'Srednji Atlas', 'Sveta Gora']
+                pitanje: 'Navedi tri pojma na slovo S. To mogu biti planine ili planinski masivi.',
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                prihvaceni: ['Sinjajevina', 'Stara planina', 'Stenovite planine', 'Suva planina', 'Sveta Gora'],
+                dodatniOdgovori: ['Sijera Nevada', 'Srednji Atlas']
             },
             {
                 id: 'reke-a', kategorija: 'REKE',
                 pitanje: 'Napiši tačno tri reke na slovo A.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Amazon', 'Amur', 'Arno', 'Arkansas', 'Araguaja']
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                prihvaceni: ['Amazon', 'Amur', 'Arno', 'Arkanzas', 'Amu Darja'],
+                varijante: { Arkansas: 'Arkanzas', Araguaja: 'Araguaia' }
             },
             {
                 id: 'biljke-b', kategorija: 'BILJKE',
                 pitanje: 'Napiši tačno tri biljke na slovo B.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Badem', 'Bambus', 'Banana', 'Begonija', 'Bosiljak', 'Borovnica']
             },
             {
                 id: 'zivotinje-k', kategorija: 'ŽIVOTINJE',
                 pitanje: 'Napiši tačno tri životinje na slovo K.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Kameleon', 'Kengur', 'Koala', 'Kobra', 'Kornjača', 'Krokodil', 'Kos']
             },
             {
                 id: 'predmeti-m', kategorija: 'PREDMETI',
                 pitanje: 'Napiši tačno tri predmeta na slovo M.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
-                prihvaceni: ['Makaze', 'Mapa', 'Mikroskop', 'Mobilni telefon', 'Monitor', 'Merdevine']
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                prihvaceni: ['Makaze', 'Mapa', 'Mikroskop', 'Magnet', 'Monitor', 'Majica'],
+                varijante: { 'Mobilni telefon': 'Telefon', Merdevine: 'Lestve' }
             },
             {
                 id: 'gradovi-k', kategorija: 'GRADOVI',
                 pitanje: 'Napiši tačno tri grada na slovo K.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Kairo', 'Kijev', 'Kopenhagen', 'Kotor', 'Kragujevac', 'Kuala Lumpur', 'Kišinjev']
             },
             {
                 id: 'drzave-p', kategorija: 'DRŽAVE',
                 pitanje: 'Napiši tačno tri države na slovo P.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Pakistan', 'Panama', 'Papua Nova Gvineja', 'Paragvaj', 'Peru', 'Poljska', 'Portugal', 'Palau']
             },
             {
                 id: 'reke-o', kategorija: 'REKE',
                 pitanje: 'Napiši tačno tri reke na slovo O.',
-                uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.', trajanjeMs: 45000, trazeno: 3,
+                uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.', trajanjeMs: 45000, trazeno: 3,
                 prihvaceni: ['Ob', 'Odra', 'Oka', 'Omo', 'Orinoko']
             }
         ]
@@ -612,7 +682,7 @@ const KVIZ_RUNDE = [
     {
         id: 'geografske-spojnice',
         tip: 'spojnice',
-        naziv: 'Geografske spojnice',
+        naziv: Termini.runde.spojnice.naziv,
         kategorija: 'POVEZIVANJE POJMOVA',
         brojPitanja: 2,
         pitanja: [
@@ -620,7 +690,7 @@ const KVIZ_RUNDE = [
                 id: 'grad-reka-i-planina',
                 kategorija: 'GRADOVI, REKE, DRŽAVE I PLANINE',
                 pitanje: 'Spoji gradove sa rekama, a države sa poznatim planinama.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.',
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.',
                 trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Beč', desno: 'Dunav' },
@@ -634,8 +704,8 @@ const KVIZ_RUNDE = [
             {
                 id: 'zivotinje-i-biljke',
                 kategorija: 'ŽIVOTINJE, BILJKE I DRŽAVE',
-                pitanje: 'Spoji životinje i biljne simbole sa državama za koje su prepoznatljivi.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.',
+                pitanje: 'Spoji životinje i biljne simbole sa državama koje su po njima prepoznatljive.',
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.',
                 trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Kengur', desno: 'Australija' },
@@ -650,7 +720,7 @@ const KVIZ_RUNDE = [
                 id: 'gradovi-i-znamenitosti',
                 kategorija: 'GRADOVI, DRŽAVE I PREDMETI',
                 pitanje: 'Spoji glavne gradove sa državama, a znamenitosti sa gradovima.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.',
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.',
                 trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Beograd', desno: 'Srbija' },
@@ -664,7 +734,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'prestonice-i-drzave', kategorija: 'GRADOVI I DRŽAVE',
                 pitanje: 'Spoji glavne gradove sa odgovarajućim državama.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Oslo', desno: 'Norveška' }, { levo: 'Helsinki', desno: 'Finska' },
                     { levo: 'Riga', desno: 'Letonija' }, { levo: 'Vilnjus', desno: 'Litvanija' },
@@ -674,7 +744,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'gradovi-i-reke-balkan', kategorija: 'GRADOVI I REKE',
                 pitanje: 'Spoji svaki grad sa rekom na kojoj leži.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Novi Sad', desno: 'Dunav' }, { levo: 'Niš', desno: 'Nišava' },
                     { levo: 'Sarajevo', desno: 'Miljacka' }, { levo: 'Skoplje', desno: 'Vardar' },
@@ -684,7 +754,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'planine-i-drzave-svet', kategorija: 'PLANINE I DRŽAVE',
                 pitanje: 'Spoji poznate planine i vulkane sa državama u kojima se nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Kilimandžaro', desno: 'Tanzanija' }, { levo: 'Triglav', desno: 'Slovenija' },
                     { levo: 'Musala', desno: 'Bugarska' }, { levo: 'Durmitor', desno: 'Crna Gora' },
@@ -694,7 +764,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'znamenitosti-i-gradovi-svet', kategorija: 'GRADOVI I PREDMETI',
                 pitanje: 'Spoji znamenitosti sa gradovima u kojima se nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Sagrada Familija', desno: 'Barselona' }, { levo: 'Opera sa krovom u obliku jedara', desno: 'Sidnej' },
                     { levo: 'Akropolj', desno: 'Atina' }, { levo: 'Kremlj', desno: 'Moskva' },
@@ -704,7 +774,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'drzave-i-valute', kategorija: 'DRŽAVE',
                 pitanje: 'Spoji države sa njihovim zvaničnim valutama.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Japan', desno: 'Jen' }, { levo: 'Ujedinjeno Kraljevstvo', desno: 'Funta' },
                     { levo: 'Sjedinjene Američke Države', desno: 'Dolar' }, { levo: 'Švajcarska', desno: 'Franak' },
@@ -714,7 +784,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'drzave-i-kontinenti', kategorija: 'DRŽAVE',
                 pitanje: 'Spoji države sa kontinentima na kojima se nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Peru', desno: 'Južna Amerika' }, { levo: 'Tajland', desno: 'Azija' },
                     { levo: 'Kenija', desno: 'Afrika' }, { levo: 'Kanada', desno: 'Severna Amerika' },
@@ -724,7 +794,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'reke-i-usca', kategorija: 'REKE',
                 pitanje: 'Spoji svaku reku sa vodom u koju se uliva.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Dunav', desno: 'Crno more' }, { levo: 'Nil', desno: 'Sredozemno more' },
                     { levo: 'Volga', desno: 'Kaspijsko jezero' }, { levo: 'Amazon', desno: 'Atlantski okean' },
@@ -733,8 +803,8 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'zivotinje-i-stanista', kategorija: 'ŽIVOTINJE I DRŽAVE',
-                pitanje: 'Spoji životinje sa područjima za koja su naročito prepoznatljive.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                pitanje: 'Spoji životinje sa područjima za koja su karakteristične.',
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Koala', desno: 'Australija' }, { levo: 'Panda', desno: 'Kina' },
                     { levo: 'Lemur', desno: 'Madagaskar' }, { levo: 'Kivi', desno: 'Novi Zeland' },
@@ -743,8 +813,8 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'biljke-i-drzave', kategorija: 'BILJKE I DRŽAVE',
-                pitanje: 'Spoji biljne simbole sa državama za koje su poznati.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                pitanje: 'Spoji biljne simbole sa državama koje su po njima poznate.',
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Maslina', desno: 'Grčka' }, { levo: 'Sakura', desno: 'Japan' },
                     { levo: 'Baobab', desno: 'Madagaskar' }, { levo: 'Javor', desno: 'Kanada' },
@@ -754,7 +824,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'ostrva-i-drzave', kategorija: 'DRŽAVE I PLANINE',
                 pitanje: 'Spoji svako ostrvo i planinu sa jednom od država na čijoj se teritoriji nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Sicilija', desno: 'Italija' }, { levo: 'Krit', desno: 'Grčka' },
                     { levo: 'Hvar', desno: 'Hrvatska' }, { levo: 'Korzika', desno: 'Francuska' },
@@ -764,7 +834,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'prestonice-balkan', kategorija: 'GRADOVI I DRŽAVE',
                 pitanje: 'Spoji balkanske prestonice sa državama.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Tirana', desno: 'Albanija' }, { levo: 'Podgorica', desno: 'Crna Gora' },
                     { levo: 'Sarajevo', desno: 'Bosna i Hercegovina' }, { levo: 'Skoplje', desno: 'Severna Makedonija' },
@@ -774,17 +844,17 @@ const KVIZ_RUNDE = [
             {
                 id: 'gradovi-i-reke-svet', kategorija: 'GRADOVI I REKE',
                 pitanje: 'Spoji svaki grad sa rekom na kojoj leži.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Kairo', desno: 'Nil' }, { levo: 'Budimpešta', desno: 'Dunav' },
-                    { levo: 'Rim', desno: 'Tibar' }, { levo: 'Lisabon', desno: 'Tajo' },
+                    { levo: 'Rim', desno: 'Tibar' }, { levo: 'Lisabon', desno: 'Težo' },
                     { levo: 'Prag', desno: 'Vltava' }, { levo: 'Bagdad', desno: 'Tigar' }
                 ]
             },
             {
                 id: 'vrhovi-i-kontinenti', kategorija: 'PLANINE',
                 pitanje: 'Spoji poznate vrhove sa kontinentima na kojima se nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Mont Everest', desno: 'Azija' }, { levo: 'Akonkagva', desno: 'Južna Amerika' },
                     { levo: 'Kilimandžaro', desno: 'Afrika' }, { levo: 'Denali', desno: 'Severna Amerika' },
@@ -794,7 +864,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'znamenitosti-i-gradovi-nove', kategorija: 'GRADOVI I PREDMETI',
                 pitanje: 'Spoji svaku znamenitost sa gradom u kojem se nalazi ili sa obližnjim gradom.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Alhambra', desno: 'Granada' }, { levo: 'Hrist Spasitelj', desno: 'Rio de Žaneiro' },
                     { levo: 'Angkor Vat', desno: 'Siem Reap' }, { levo: 'Maču Pikču', desno: 'Kusko' },
@@ -804,7 +874,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'ostrva-i-drzave-nove', kategorija: 'DRŽAVE',
                 pitanje: 'Spoji ostrva sa državama kojima pripadaju.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Malta', desno: 'Malta' }, { levo: 'Island', desno: 'Island' },
                     { levo: 'Tasmanija', desno: 'Australija' }, { levo: 'Bali', desno: 'Indonezija' },
@@ -813,8 +883,8 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'zivotinje-i-stanista-nove', kategorija: 'ŽIVOTINJE I PLANINE',
-                pitanje: 'Spoji životinje sa područjima za koja su naročito prepoznatljive.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                pitanje: 'Spoji životinje sa područjima za koja su karakteristične.',
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Dromedar', desno: 'Sahara' }, { levo: 'Carski pingvin', desno: 'Antarktik' },
                     { levo: 'Kapibara', desno: 'Južna Amerika' }, { levo: 'Polarni medved', desno: 'Arktik' },
@@ -824,7 +894,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'biljke-i-oblasti', kategorija: 'BILJKE',
                 pitanje: 'Poveži svaki biljni proizvod sa državom ili oblašću na koju upućuje trag.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Lavanda sa visoravni Valansol', desno: 'Provansa' }, { levo: 'Cejlonski čaj', desno: 'Šri Lanka' },
                     { levo: 'Kakao iz pokrajine Gvajas', desno: 'Ekvador' }, { levo: 'Divlja arabika iz rezervata Kafa', desno: 'Etiopija' },
@@ -834,7 +904,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'nacionalni-parkovi', kategorija: 'DRŽAVE I PLANINE',
                 pitanje: 'Spoji nacionalne parkove sa državama u kojima se nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Plitvička jezera', desno: 'Hrvatska' }, { levo: 'Jelouston', desno: 'Sjedinjene Američke Države' },
                     { levo: 'Kruger', desno: 'Južna Afrika' }, { levo: 'Banf', desno: 'Kanada' },
@@ -844,7 +914,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'drzave-i-zastave', kategorija: 'DRŽAVE',
                 pitanje: 'Spoji države sa prepoznatljivim simbolima na zastavama.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Kanada', desno: 'Javorov list' }, { levo: 'Japan', desno: 'Crveni krug' },
                     { levo: 'Švajcarska', desno: 'Beli krst' }, { levo: 'Australija', desno: 'Južni krst' },
@@ -854,7 +924,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'mora-i-okeani', kategorija: 'REKE',
                 pitanje: 'Spoji mora sa državama uz čije se obale nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Jadransko more', desno: 'Italija' }, { levo: 'Karipsko more', desno: 'Kuba' },
                     { levo: 'Japansko more', desno: 'Japan' }, { levo: 'Arabijsko more', desno: 'Indija' },
@@ -864,7 +934,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'prestonice-azija', kategorija: 'GRADOVI I DRŽAVE',
                 pitanje: 'Spoji azijske prestonice sa državama.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Doha', desno: 'Katar' }, { levo: 'Biškek', desno: 'Kirgistan' },
                     { levo: 'Ulan Bator', desno: 'Mongolija' }, { levo: 'Hanoj', desno: 'Vijetnam' },
@@ -874,7 +944,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'prestonice-afrika', kategorija: 'GRADOVI I DRŽAVE',
                 pitanje: 'Spoji afričke prestonice sa državama.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Maputo', desno: 'Mozambik' }, { levo: 'Luanda', desno: 'Angola' },
                     { levo: 'Kinšasa', desno: 'Demokratska Republika Kongo' }, { levo: 'Adis Abeba', desno: 'Etiopija' },
@@ -884,7 +954,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'znamenitosti-svet', kategorija: 'PREDMETI I DRŽAVE',
                 pitanje: 'Spoji svetske znamenitosti sa državama u kojima se nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Čičen Ica', desno: 'Meksiko' }, { levo: 'Piramide u Gizi', desno: 'Egipat' },
                     { levo: 'Kineski zid', desno: 'Kina' }, { levo: 'Statue moai', desno: 'Čile' },
@@ -894,7 +964,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'gradovi-i-kontinenti', kategorija: 'GRADOVI',
                 pitanje: 'Spoji gradove sa kontinentima na kojima se nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Lima', desno: 'Južna Amerika' }, { levo: 'Najrobi', desno: 'Afrika' },
                     { levo: 'Delhi', desno: 'Azija' }, { levo: 'Vankuver', desno: 'Severna Amerika' },
@@ -904,7 +974,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'pustinje-i-kontinenti', kategorija: 'PLANINE',
                 pitanje: 'Spoji pustinje sa kontinentima na kojima se nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Gobi', desno: 'Azija' }, { levo: 'Atakama', desno: 'Južna Amerika' },
                     { levo: 'Kalahari', desno: 'Afrika' }, { levo: 'Mohave', desno: 'Severna Amerika' },
@@ -913,8 +983,8 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'jezera-i-drzave', kategorija: 'REKE I DRŽAVE',
-                pitanje: 'Spoji svako jezero sa jednom od država na njegovoj obali.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                pitanje: 'Spoji jezera sa državama na njihovim obalama. Za jezero Malavi izaberi istoimenu državu.',
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Titikaka', desno: 'Peru' }, { levo: 'Viktorijino jezero', desno: 'Tanzanija' },
                     { levo: 'Bajkalsko jezero', desno: 'Rusija' }, { levo: 'Čadsko jezero', desno: 'Čad' },
@@ -923,8 +993,8 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'zivotinje-i-drzave-svet', kategorija: 'ŽIVOTINJE I DRŽAVE',
-                pitanje: 'Spoji životinje sa državama za koje su naročito prepoznatljive.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                pitanje: 'Spoji životinje sa državama za koje su karakteristične.',
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Jaguar', desno: 'Brazil' }, { levo: 'Beloglavi orao', desno: 'Sjedinjene Američke Države' },
                     { levo: 'Kivi', desno: 'Novi Zeland' }, { levo: 'Dromedar', desno: 'Saudijska Arabija' },
@@ -934,7 +1004,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'drzave-i-valute-svet', kategorija: 'DRŽAVE',
                 pitanje: 'Spoji države sa njihovim valutama.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Meksiko', desno: 'Peso' }, { levo: 'Južna Afrika', desno: 'Rand' },
                     { levo: 'Indija', desno: 'Rupija' }, { levo: 'Japan', desno: 'Jen' },
@@ -944,7 +1014,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'planine-i-drzave-svet-nove', kategorija: 'PLANINE I DRŽAVE',
                 pitanje: 'Spoji poznate planine sa državama u kojima se nalaze.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Aoraki', desno: 'Novi Zeland' }, { levo: 'Stona planina', desno: 'Južna Afrika' },
                     { levo: 'Mont Kenija', desno: 'Kenija' }, { levo: 'Fudži', desno: 'Japan' },
@@ -954,7 +1024,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'okeani-i-mora-svet', kategorija: 'REKE',
                 pitanje: 'Spoji svako more sa okeanom kojem pripada, a jezero sa njegovom odlikom.',
-                uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000,
+                uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000,
                 parovi: [
                     { levo: 'Beringovo more', desno: 'Tihi okean' }, { levo: 'Sargaško more', desno: 'Atlantski okean' },
                     { levo: 'Andamansko more', desno: 'Indijski okean' }, { levo: 'Laptevsko more', desno: 'Severni ledeni okean' },
@@ -966,7 +1036,7 @@ const KVIZ_RUNDE = [
     {
         id: 'mutna-voda',
         tip: 'anagram',
-        naziv: 'Mutna voda',
+        naziv: Termini.runde.anagram.naziv,
         kategorija: 'ANAGRAMI',
         brojPitanja: 4,
         pitanja: [
@@ -1147,7 +1217,7 @@ const KVIZ_RUNDE = [
             {
                 id: 'andi', kategorija: 'PLANINE',
                 pitanje: 'Složi naziv najdužeg planinskog lanca na kopnu.',
-                uputstvo: 'Dodirni slova redom i složi tačan naziv planina.', trajanjeMs: 30000,
+                uputstvo: 'Dodirni slova redom i složi naziv planinskog lanca.', trajanjeMs: 30000,
                 slova: ['A', 'N', 'D', 'I'], prihvaceni: ['Andi'], resenje: 'Andi', poeni: 3
             },
             {
@@ -1197,7 +1267,7 @@ const KVIZ_RUNDE = [
     {
         id: 'pronadji-uljeza',
         tip: 'uljez',
-        naziv: 'Pronađi uljeza',
+        naziv: Termini.runde.uljez.naziv,
         kategorija: 'PRONAĐI RAZLIKU',
         brojPitanja: 4,
         pitanja: [
@@ -1470,7 +1540,7 @@ const KVIZ_RUNDE = [
     {
         id: 'ko-sam-ja',
         tip: 'misterija',
-        naziv: 'Ko sam ja?',
+        naziv: Termini.runde.misterija.naziv,
         kategorija: 'MISTERIOZNI POJAM',
         brojPitanja: 4,
         pitanja: [
@@ -1494,7 +1564,7 @@ const KVIZ_RUNDE = [
                     'Ženka nosi mladunče u torbi.',
                     'Krećem se velikim skokovima.'
                 ],
-                prihvaceni: ['Kengur', 'Kangaroo']
+                prihvaceni: ['Kengur']
             },
             {
                 id: 'fudzi', kategorija: 'PLANINE',
@@ -1527,7 +1597,7 @@ const KVIZ_RUNDE = [
                     'Protičem kroz Beč, Bratislavu, Budimpeštu i Beograd.',
                     'Po dužini sam druga reka u Evropi, posle Volge.'
                 ],
-                prihvaceni: ['Dunav', 'Danube']
+                prihvaceni: ['Dunav']
             },
             {
                 id: 'portugal', kategorija: 'DRŽAVE',
@@ -1626,7 +1696,7 @@ const KVIZ_RUNDE = [
                     'Moja erupcija 79. godine zatrpala je Pompeju.',
                     'Nadvisujem Napuljski zaliv.'
                 ],
-                prihvaceni: ['Vezuv', 'Vesuvius']
+                prihvaceni: ['Vezuv']
             },
             {
                 id: 'oslo', kategorija: 'GRADOVI',
@@ -1725,7 +1795,7 @@ const KVIZ_RUNDE = [
                     'Živim i lovim u čoporu.',
                     'Poznat sam po zavijanju.'
                 ],
-                prihvaceni: ['Vuk', 'Wolf']
+                prihvaceni: ['Vuk']
             },
             {
                 id: 'atlas', kategorija: 'PREDMETI',
@@ -1747,7 +1817,7 @@ const KVIZ_RUNDE = [
                     'Najhladniji sam kontinent na Zemlji.',
                     'Led prekriva gotovo celu moju površinu.'
                 ],
-                prihvaceni: ['Antarktik', 'Antarktika', 'Antarctica']
+                prihvaceni: ['Antarktik', 'Antarktika']
             },
             {
                 id: 'spanija', kategorija: 'DRŽAVE',
@@ -1758,7 +1828,7 @@ const KVIZ_RUNDE = [
                     'Moj glavni grad je Madrid.',
                     'Poznata sam po flamenku, tapasima i fudbalu.'
                 ],
-                prihvaceni: ['Španija', 'Spain']
+                prihvaceni: ['Španija']
             },
             {
                 id: 'sava', kategorija: 'REKE',
@@ -1813,7 +1883,7 @@ const KVIZ_RUNDE = [
                     'U mojoj blizini su čuvene piramide u Gizi.',
                     'Glavni sam grad Egipta.'
                 ],
-                prihvaceni: ['Kairo', 'Cairo']
+                prihvaceni: ['Kairo']
             },
             {
                 id: 'eukaliptus', kategorija: 'BILJKE',
@@ -1824,7 +1894,7 @@ const KVIZ_RUNDE = [
                     'Moji listovi su omiljena hrana koale.',
                     'Prepoznaješ me po mirisnim listovima iz kojih se dobija ulje.'
                 ],
-                prihvaceni: ['Eukaliptus', 'Eucalyptus']
+                prihvaceni: ['Eukaliptus']
             },
             {
                 id: 'koala', kategorija: 'ŽIVOTINJE',
@@ -1846,7 +1916,7 @@ const KVIZ_RUNDE = [
                     'Pomažem da se meri ugao između nebeskog tela i horizonta.',
                     'Pomorci su me koristili da odrede položaj na moru.'
                 ],
-                prihvaceni: ['Sekstant', 'Sextant']
+                prihvaceni: ['Sekstant']
             },
             {
                 id: 'tihi-okean', kategorija: 'PRIRODNA GEOGRAFIJA',
@@ -1857,7 +1927,7 @@ const KVIZ_RUNDE = [
                     'Nalazim se između Azije i Australije na zapadu, te Amerika na istoku.',
                     'Najveći sam okean na Zemlji.'
                 ],
-                prihvaceni: ['Tihi okean', 'Pacifik', 'Pacific Ocean']
+                prihvaceni: ['Tihi okean', 'Pacifik']
             },
             {
                 id: 'veliki-kanjon', kategorija: 'PRIRODNA GEOGRAFIJA',
@@ -1886,7 +1956,7 @@ const KVIZ_RUNDE = [
     {
         id: 'emoji-geografija',
         tip: 'emoji',
-        naziv: 'Emodži geografija',
+        naziv: Termini.runde.emoji.naziv,
         kategorija: 'VIZUELNI ZADACI',
         brojPitanja: 4,
         pitanja: [
@@ -1912,13 +1982,13 @@ const KVIZ_RUNDE = [
                 id: 'kompas', kategorija: 'PREDMETI', tezina: 3,
                 pitanje: 'Koji predmet predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv predmeta.', trajanjeMs: 28000,
-                emoji: '🧭  🧲  🗺️', prihvaceni: ['Kompas', 'Compass'], resenje: 'Kompas', poeni: 3
+                emoji: '🧭  🧲  🗺️', prihvaceni: ['Kompas'], resenje: 'Kompas', poeni: 3
             },
             {
                 id: 'dunav', kategorija: 'REKE',
                 pitanje: 'Koja reka protiče kroz Beč, Budimpeštu i Beograd?',
                 uputstvo: 'Upiši naziv reke.', trajanjeMs: 28000,
-                emoji: '🇦🇹  🇭🇺  🇷🇸  🚢', prihvaceni: ['Dunav', 'Danube'], resenje: 'Dunav', poeni: 3
+                emoji: '🇦🇹  🇭🇺  🇷🇸  🚢', prihvaceni: ['Dunav'], resenje: 'Dunav', poeni: 3
             },
             {
                 id: 'kopaonik', kategorija: 'PLANINE',
@@ -1930,7 +2000,7 @@ const KVIZ_RUNDE = [
                 id: 'suncokret', kategorija: 'BILJKE',
                 pitanje: 'Koju biljku predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv biljke.', trajanjeMs: 28000,
-                emoji: '🌻  ☀️  🌱', prihvaceni: ['Suncokret', 'Sunflower'], resenje: 'Suncokret', poeni: 3
+                emoji: '🌻  ☀️  🌱', prihvaceni: ['Suncokret'], resenje: 'Suncokret', poeni: 3
             },
             {
                 id: 'london', kategorija: 'GRADOVI', tezina: 3,
@@ -1942,7 +2012,7 @@ const KVIZ_RUNDE = [
                 id: 'rim', kategorija: 'GRADOVI', tezina: 3,
                 pitanje: 'Koji grad prepoznaješ po Koloseumu?',
                 uputstvo: 'Upiši naziv grada.', trajanjeMs: 28000,
-                emoji: '🏛️  🍕  🇮🇹', prihvaceni: ['Rim', 'Rome'], resenje: 'Rim', poeni: 3
+                emoji: '🏛️  🍕  🇮🇹', prihvaceni: ['Rim'], resenje: 'Rim', poeni: 3
             },
             {
                 id: 'brazil', kategorija: 'DRŽAVE', tezina: 3,
@@ -1960,7 +2030,7 @@ const KVIZ_RUNDE = [
                 id: 'egipat', kategorija: 'DRŽAVE', tezina: 3,
                 pitanje: 'Koju državu predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv države.', trajanjeMs: 28000,
-                emoji: '🐪  🏺  🇪🇬', prihvaceni: ['Egipat', 'Egypt'], resenje: 'Egipat', poeni: 3
+                emoji: '🐪  🏺  🇪🇬', prihvaceni: ['Egipat'], resenje: 'Egipat', poeni: 3
             },
             {
                 id: 'sahara', kategorija: 'PRIRODNA GEOGRAFIJA',
@@ -1978,7 +2048,7 @@ const KVIZ_RUNDE = [
                 id: 'everest', kategorija: 'PLANINE',
                 pitanje: 'Koji je najviši vrh na granici Nepala i Kine?',
                 uputstvo: 'Upiši naziv planine.', trajanjeMs: 28000,
-                emoji: '🏔️  🧗  🇳🇵', prihvaceni: ['Everest', 'Mont Everest', 'Mount Everest'], resenje: 'Everest', poeni: 3
+                emoji: '🏔️  🧗  🇳🇵', prihvaceni: ['Everest', 'Mont Everest'], resenje: 'Everest', poeni: 3
             },
             {
                 id: 'panda', kategorija: 'ŽIVOTINJE',
@@ -1990,7 +2060,7 @@ const KVIZ_RUNDE = [
                 id: 'lala', kategorija: 'BILJKE',
                 pitanje: 'Koju biljku predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv biljke.', trajanjeMs: 28000,
-                emoji: '🌷  🇳🇱  🌱', prihvaceni: ['Lala', 'Tulipan', 'Tulip'], resenje: 'Lala', poeni: 3
+                emoji: '🌷  🇳🇱  🌱', prihvaceni: ['Lala', 'Tulipan'], resenje: 'Lala', poeni: 3
             },
             {
                 id: 'berlin', kategorija: 'GRADOVI', tezina: 3,
@@ -2002,7 +2072,7 @@ const KVIZ_RUNDE = [
                 id: 'spanija', kategorija: 'DRŽAVE', tezina: 3,
                 pitanje: 'Koju državu predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv države.', trajanjeMs: 28000,
-                emoji: '🐂  💃  🇪🇸', prihvaceni: ['Španija', 'Spain'], resenje: 'Španija', poeni: 3
+                emoji: '🐂  💃  🇪🇸', prihvaceni: ['Španija'], resenje: 'Španija', poeni: 3
             },
             {
                 id: 'indija', kategorija: 'DRŽAVE', tezina: 3,
@@ -2014,7 +2084,7 @@ const KVIZ_RUNDE = [
                 id: 'alpi', kategorija: 'PLANINE',
                 pitanje: 'Koji planinski venac se pruža kroz Švajcarsku i Austriju?',
                 uputstvo: 'Upiši naziv planine ili masiva.', trajanjeMs: 28000,
-                emoji: '🏔️  🎿  🇨🇭', prihvaceni: ['Alpi', 'Alps'], resenje: 'Alpi', poeni: 3
+                emoji: '🏔️  🎿  🇨🇭', prihvaceni: ['Alpi'], resenje: 'Alpi', poeni: 3
             },
             {
                 id: 'sava', kategorija: 'REKE',
@@ -2026,13 +2096,13 @@ const KVIZ_RUNDE = [
                 id: 'maslina', kategorija: 'BILJKE',
                 pitanje: 'Koju biljku predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv biljke.', trajanjeMs: 28000,
-                emoji: '🫒  🇬🇷  🌱', prihvaceni: ['Maslina', 'Olive'], resenje: 'Maslina', poeni: 3
+                emoji: '🫒  🇬🇷  🌱', prihvaceni: ['Maslina'], resenje: 'Maslina', poeni: 3
             },
             {
                 id: 'pingvin', kategorija: 'ŽIVOTINJE',
                 pitanje: 'Koju životinju predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv životinje.', trajanjeMs: 28000,
-                emoji: '🐧  ❄️  🌊', prihvaceni: ['Pingvin', 'Penguin'], resenje: 'Pingvin', poeni: 3
+                emoji: '🐧  ❄️  🌊', prihvaceni: ['Pingvin'], resenje: 'Pingvin', poeni: 3
             },
             {
                 id: 'atlas', kategorija: 'PREDMETI',
@@ -2044,7 +2114,7 @@ const KVIZ_RUNDE = [
                 id: 'kairo', kategorija: 'GRADOVI', tezina: 3,
                 pitanje: 'Koji se glavni grad nalazi u blizini piramida u Gizi?',
                 uputstvo: 'Upiši naziv grada.', trajanjeMs: 28000,
-                emoji: '🐪  🔺  🇪🇬', prihvaceni: ['Kairo', 'Cairo'], resenje: 'Kairo', poeni: 3
+                emoji: '🐪  🔺  🇪🇬', prihvaceni: ['Kairo'], resenje: 'Kairo', poeni: 3
             },
             {
                 id: 'nijagarini-slapovi', kategorija: 'PRIRODNA GEOGRAFIJA',
@@ -2074,7 +2144,7 @@ const KVIZ_RUNDE = [
                 id: 'kineski-zid', kategorija: 'PREDMETI',
                 pitanje: 'Koju znamenitost predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv znamenitosti.', trajanjeMs: 28000,
-                emoji: '🧱  🐉  🇨🇳', prihvaceni: ['Kineski zid', 'Veliki kineski zid', 'Great Wall of China'], resenje: 'Kineski zid', poeni: 3
+                emoji: '🧱  🐉  🇨🇳', prihvaceni: ['Kineski zid', 'Veliki kineski zid'], resenje: 'Kineski zid', poeni: 3
             },
             {
                 id: 'amazon', kategorija: 'REKE',
@@ -2098,26 +2168,26 @@ const KVIZ_RUNDE = [
                 id: 'kaktus', kategorija: 'BILJKE',
                 pitanje: 'Koju biljku predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv biljke.', trajanjeMs: 28000,
-                emoji: '🌵  ☀️  🏜️', prihvaceni: ['Kaktus', 'Cactus'], resenje: 'Kaktus', poeni: 3
+                emoji: '🌵  ☀️  🏜️', prihvaceni: ['Kaktus'], resenje: 'Kaktus', poeni: 3
             },
             {
                 id: 'mapa', kategorija: 'PREDMETI',
                 pitanje: 'Kako se zove prikaz terena na ravnoj podlozi koji koristiš uz kompas?',
                 uputstvo: 'Upiši naziv predmeta.', trajanjeMs: 28000,
-                emoji: '🗺️  📍  🧭', prihvaceni: ['Mapa', 'Karta', 'Geografska karta', 'Map'], resenje: 'Mapa', poeni: 3
+                emoji: '🗺️  📍  🧭', prihvaceni: ['Mapa', 'Karta', 'Geografska karta'], resenje: 'Mapa', poeni: 3
             },
             {
                 id: 'antarktik', kategorija: 'PRIRODNA GEOGRAFIJA',
                 pitanje: 'Koji kontinent predstavljaju emodžiji?',
                 uputstvo: 'Upiši naziv kontinenta.', trajanjeMs: 28000,
-                emoji: '❄️  🐧  🧊', prihvaceni: ['Antarktik', 'Antarktika', 'Antarctica'], resenje: 'Antarktik', poeni: 3
+                emoji: '❄️  🐧  🧊', prihvaceni: ['Antarktik', 'Antarktika'], resenje: 'Antarktik', poeni: 3
             }
         ]
     },
     {
         id: 'geografski-pikado',
         tip: 'pikado',
-        naziv: 'Geografski pikado',
+        naziv: Termini.runde.pikado.naziv,
         kategorija: 'VELIKO FINALE · GEOGRAFSKI PIKADO',
         brojPitanja: 6,
         pitanja: [
@@ -2129,7 +2199,7 @@ const KVIZ_RUNDE = [
             },
             {
                 id: 'kopaonik', kategorija: 'PLANINE · SRBIJA',
-                pitanje: 'Postavi pin što bliže Kopaoniku.',
+                pitanje: 'Postavi pin što bliže Pančićevom vrhu na Kopaoniku.',
                 uputstvo: 'Izaberi mesto na karti Srbije i potvrdi položaj pina.', trajanjeMs: 40000,
                 mapa: 'srbija', grad: 'Kopaonik', cilj: { x: 48.9, y: 63.38 }
             },
@@ -2324,19 +2394,34 @@ const KVIZ_RUNDE = [
 ];
 
 // Pomoćne funkcije za dopune svih sedam rundi.
-const napraviKvizTrojku = (id, kategorija, pitanje, prihvaceni) => ({
+const napraviKvizTrojku = (id, kategorija, pitanje, prihvaceni, dopune = {}) => ({
     id, kategorija, pitanje,
-    uputstvo: 'Svaki tačan pojam nosi 1 bod. +1 bonus ako imaš pojam koji protivnik nema.',
-    trajanjeMs: 45000, trazeno: 3, prihvaceni
+    uputstvo: 'Svaki tačan pojam donosi 1 poen. Dobijaš još 1 poen ako bar jedan tvoj tačan pojam protivnik nema.',
+    trajanjeMs: 45000, trazeno: 3, prihvaceni, ...dopune
 });
 const napraviKvizSpojnice = (id, kategorija, pitanje, parovi) => ({
-    id, kategorija, pitanje, uputstvo: 'Svaki pravilno spojen par nosi 1 bod.', trajanjeMs: 55000, parovi
+    id, kategorija, pitanje, uputstvo: 'Svaki pravilno spojen par nosi 1 poen.', trajanjeMs: 55000, parovi
 });
+// Rastavljanje po rečima sprečava spajanje digrafa preko razmaka.
+function plociceAnagrama(resenje) {
+    return BazaPodataka.normalizujUnos(resenje).match(/LJ|NJ|DŽ|[^\s]/gu);
+}
+
+function promesajAnagram(pitanje, random = Math.random) {
+    const slova = promesajDeterministicki(pitanje.slova, random);
+    // Isti broj poziva generatora kao pre spajanja digrafa zbog sledećih dnevnih rundi.
+    for (const slovo of slova) if (slovo.length === 2) random();
+    if (normalizujKvizTekst(slova.join('')) === normalizujKvizTekst(pitanje.resenje)) {
+        slova.push(slova.shift());
+    }
+    return slova;
+}
+
 const napraviKvizAnagram = (id, kategorija, pitanje, resenje) => ({
     id, kategorija, pitanje,
     uputstvo: 'Dodirni slova redom i složi tačan geografski pojam.',
     trajanjeMs: 30000,
-    slova: Array.from(resenje.replaceAll(' ', '').toLocaleUpperCase('sr-Latn-RS')),
+    slova: plociceAnagrama(resenje),
     prihvaceni: [resenje], resenje, poeni: 3
 });
 const napraviKvizUljeza = (id, kategorija, pitanje, opcije, uljezIndeks, objasnjenje) => ({
@@ -2373,7 +2458,7 @@ const KVIZ_DODATNA_PITANJA = {
         {
             ...napraviKvizTrojku('balkan-prestonice-b', 'EVROPSKE PRESTONICE', 'Navedi tri glavna grada na slovo B. To su prestonice Srbije, Rumunije i Mađarske.', ['Beograd', 'Bukurešt', 'Budimpešta']),
             ogranicenaKategorija: 'grad',
-            varijante: { Belgrade: 'Beograd', București: 'Bukurešt', Budapest: 'Budimpešta' }
+            varijante: { București: 'Bukurešt', Budapest: 'Budimpešta' }
         },
         {
             ...napraviKvizTrojku('balkan-gradovi-s', 'GRADOVI BALKANA', 'Navedi tri grada na slovo S. Dva su prestonice Bugarske i Severne Makedonije, a treći je najveći grad severne Grčke.', ['Sofija', 'Skoplje', 'Solun']),
@@ -2434,18 +2519,18 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizTrojku('plus-drzave-i', 'DRŽAVE', 'Napiši tačno tri države na slovo I.', ['Indija', 'Indonezija', 'Irak', 'Iran', 'Irska', 'Island', 'Izrael', 'Italija']),
         napraviKvizTrojku('plus-drzave-t', 'DRŽAVE', 'Napiši tačno tri države na slovo T.', ['Tadžikistan', 'Tajland', 'Tanzanija', 'Togo', 'Tonga', 'Tunis', 'Turska', 'Turkmenistan']),
         napraviKvizTrojku('plus-reke-s', 'REKE', 'Napiši tačno tri reke na slovo S.', ['Sava', 'Sena', 'San', 'Sutla', 'Spreča']),
-        napraviKvizTrojku('plus-reke-k', 'REKE', 'Napiši tačno tri reke na slovo K.', ['Kolorado', 'Kongo', 'Kura', 'Kuban', 'Kaveri']),
+        napraviKvizTrojku('plus-reke-k', 'REKE', 'Napiši tačno tri reke na slovo K.', ['Kolorado', 'Kongo', 'Kura', 'Kubanj', 'Kaveri'], { varijante: { Kuban: 'Kubanj' } }),
         napraviKvizTrojku('plus-reke-v', 'REKE', 'Napiši tačno tri reke na slovo V.', ['Vardar', 'Visla', 'Volga', 'Vrbas', 'Vltava']),
-        napraviKvizTrojku('plus-planine-p', 'PLANINE', 'Napiši tačno tri planine ili planinska masiva na slovo P.', ['Pamir', 'Pind', 'Pirineji', 'Prokletije']),
-        napraviKvizTrojku('plus-planine-h', 'PLANINE', 'Napiši tačno tri planine ili planinska masiva na slovo H.', ['Himalaji', 'Hindu Kuš', 'Hekla', 'Homoljske planine']),
+        napraviKvizTrojku('plus-planine-p', 'PLANINE', 'Navedi tri pojma na slovo P. To mogu biti planine ili planinski masivi.', ['Pamir', 'Papuk', 'Pireneji', 'Prokletije'], { varijante: { Pirineji: 'Pireneji' }, dodatniOdgovori: ['Pind'] }),
+        napraviKvizTrojku('plus-planine-h', 'PLANINE', 'Navedi tri pojma na slovo H. To mogu biti planine ili planinski masivi.', ['Himalaji', 'Hindukuš', 'Hekla', 'Homoljske planine'], { varijante: { 'Hindu Kuš': 'Hindukuš' } }),
         napraviKvizTrojku('plus-biljke-l', 'BILJKE', 'Napiši tačno tri biljke na slovo L.', ['Lavanda', 'Limun', 'Lešnik', 'Lipa', 'Lala']),
         napraviKvizTrojku('plus-biljke-k', 'BILJKE', 'Napiši tačno tri biljke na slovo K.', ['Kamilica', 'Kesten', 'Kukuruz', 'Kupus', 'Krompir']),
         napraviKvizTrojku('plus-zivotinje-m', 'ŽIVOTINJE', 'Napiši tačno tri životinje na slovo M.', ['Medved', 'Majmun', 'Meduza', 'Miš', 'Morski pas']),
         napraviKvizTrojku('plus-zivotinje-v', 'ŽIVOTINJE', 'Napiši tačno tri životinje na slovo V.', ['Vuk', 'Vidra', 'Veverica', 'Vrana', 'Vombat']),
         napraviKvizTrojku('plus-zivotinje-d', 'ŽIVOTINJE', 'Napiši tačno tri životinje na slovo D.', ['Dabar', 'Delfin', 'Divlja svinja', 'Divokoza', 'Detlić']),
-        napraviKvizTrojku('plus-predmeti-r', 'PREDMETI', 'Napiši tačno tri predmeta na slovo R.', ['Ranac', 'Reket', 'Radio', 'Računar', 'Rukavice']),
+        napraviKvizTrojku('plus-predmeti-r', 'PREDMETI', 'Napiši tačno tri predmeta na slovo R.', ['Ranac', 'Reket', 'Radio', 'Računar', 'Rukavica'], { varijante: { Rukavice: 'Rukavica' } }),
         napraviKvizTrojku('plus-predmeti-l', 'PREDMETI', 'Napiši tačno tri predmeta na slovo L.', ['Lampa', 'Laptop', 'Lenjir', 'Lopta', 'Lupa']),
-        napraviKvizTrojku('plus-predmeti-p', 'PREDMETI', 'Napiši tačno tri predmeta na slovo P.', ['Papir', 'Pernica', 'Peškir', 'Punjač', 'Pribor']),
+        napraviKvizTrojku('plus-predmeti-p', 'PREDMETI', 'Napiši tačno tri predmeta na slovo P.', ['Papir', 'Pernica', 'Peškir', 'Punjač', 'Periskop']),
         napraviKvizTrojku('plus-ostrva-b', 'OSTRVA', 'Navedi tri ostrva na slovo B. Tragovi su Zlatni rat, Bridžtaun i ostrvo koje dele tri države.', ['Brač', 'Barbados', 'Borneo']),
         {
             ...napraviKvizTrojku('plus-pustinje-s', 'PUSTINJE', 'Navedi tri pustinje na slovo S. Njihovi nazivi počinju sa Sah-, Son- i Sir-.', ['Sahara', 'Sonora', 'Sirijska pustinja']),
@@ -2663,7 +2748,7 @@ const KVIZ_DODATNA_PITANJA = {
             { levo: 'Lima', desno: 'Južna Amerika' }, { levo: 'Najrobi', desno: 'Afrika' }, { levo: 'Bangkok', desno: 'Azija' },
             { levo: 'Oslo', desno: 'Evropa' }, { levo: 'Kanbera', desno: 'Australija i Okeanija' }, { levo: 'Otava', desno: 'Severna Amerika' }
         ]),
-        napraviKvizSpojnice('plus-pustinje-drzave', 'PUSTINJE I DRŽAVE', 'Spoji svaku pustinju sa ponuđenom državom na čijoj se teritoriji prostire.', [
+        napraviKvizSpojnice('plus-pustinje-drzave', 'PUSTINJE I DRŽAVE', 'Spoji pustinje sa državama. Za Gobi izaberi suseda Kine, a za Kalahari državu istočno od Namibije.', [
             { levo: 'Atakama', desno: 'Čile' }, { levo: 'Namib', desno: 'Namibija' }, { levo: 'Gobi', desno: 'Mongolija' },
             { levo: 'Kalahari', desno: 'Bocvana' }, { levo: 'Takla Makan', desno: 'Kina' }, { levo: 'Rub el-Hali', desno: 'Saudijska Arabija' }
         ]),
@@ -2679,7 +2764,7 @@ const KVIZ_DODATNA_PITANJA = {
             { levo: 'Koala', desno: 'Australija i Okeanija' }, { levo: 'Lama', desno: 'Južna Amerika' }, { levo: 'Panda', desno: 'Azija' },
             { levo: 'Carski pingvin', desno: 'Antarktik' }, { levo: 'Američki bizon', desno: 'Severna Amerika' }, { levo: 'Žirafa', desno: 'Afrika' }
         ]),
-        napraviKvizSpojnice('plus-biljke-drzave', 'BILJKE I DRŽAVE', 'Spoji biljku sa državom za koju je prepoznatljiva.', [
+        napraviKvizSpojnice('plus-biljke-drzave', 'BILJKE I DRŽAVE', 'Spoji biljku sa državom za koju je karakteristična.', [
             { levo: 'Tulipan', desno: 'Holandija' }, { levo: 'Kedar', desno: 'Liban' }, { levo: 'Baobab', desno: 'Madagaskar' },
             { levo: 'Javor', desno: 'Kanada' }, { levo: 'Maslina', desno: 'Grčka' }, { levo: 'Bambus', desno: 'Kina' }
         ]),
@@ -2687,8 +2772,8 @@ const KVIZ_DODATNA_PITANJA = {
             { levo: 'Japan', desno: 'Jen' }, { levo: 'Indija', desno: 'Rupija' }, { levo: 'Švajcarska', desno: 'Franak' },
             { levo: 'Meksiko', desno: 'Peso' }, { levo: 'Mađarska', desno: 'Forinta' }, { levo: 'Češka', desno: 'Kruna' }
         ]),
-        napraviKvizSpojnice('plus-drzave-reke', 'DRŽAVE I REKE', 'Spoji državu sa poznatom rekom koja kroz nju protiče.', [
-            { levo: 'Nemačka', desno: 'Rajna' }, { levo: 'Portugal', desno: 'Tajo' }, { levo: 'Srbija', desno: 'Velika Morava' },
+        napraviKvizSpojnice('plus-drzave-reke', 'DRŽAVE I REKE', 'Spoji države sa rekama. Za Francusku izaberi reku koja protiče kroz Orlean.', [
+            { levo: 'Nemačka', desno: 'Rajna' }, { levo: 'Portugal', desno: 'Težo' }, { levo: 'Srbija', desno: 'Velika Morava' },
             { levo: 'Francuska', desno: 'Loara' }, { levo: 'Kina', desno: 'Jangce' }, { levo: 'SAD', desno: 'Kolorado' }
         ]),
         napraviKvizSpojnice('plus-vulkani-drzave', 'VULKANI I DRŽAVE', 'Spoji svaki vulkan sa državom u kojoj se nalazi.', [
@@ -2800,7 +2885,7 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizUljeza('plus-kontinenti-japan', 'KONTINENTI I DRŽAVE', 'Tri pojma su kontinenti, a jedan je država.', ['Afrika', 'Evropa', 'Azija', 'Japan'], 3, 'Japan je država, dok su ostali pojmovi kontinenti.'),
         napraviKvizUljeza('plus-biljke-kompas', 'BILJKE I PREDMETI', 'Tri pojma su biljke, a jedan je predmet.', ['Bambus', 'Lavanda', 'Maslina', 'Kompas'], 3, 'Kompas je predmet, dok su ostali pojmovi biljke.'),
         napraviKvizUljeza('plus-balkan-berlin', 'GRADOVI I DRŽAVE', 'Tri pojma su balkanske prestonice, a jedan je grad van Balkana.', ['Beograd', 'Sofija', 'Tirana', 'Berlin'], 3, 'Berlin je van Balkana, dok su ostali pojmovi balkanske prestonice.'),
-        napraviKvizUljeza('plus-reke-atlas', 'REKE I PLANINE', 'Tri pojma su reke, a jedan je planinski venac.', ['Rajna', 'Loara', 'Tajo', 'Atlas'], 3, 'Atlas je planinski venac, dok su ostali pojmovi reke.')
+        napraviKvizUljeza('plus-reke-atlas', 'REKE I PLANINE', 'Tri pojma su reke, a jedan je planinski venac.', ['Rajna', 'Loara', 'Težo', 'Atlas'], 3, 'Atlas je planinski venac, dok su ostali pojmovi reke.')
     ],
     'ko-sam-ja': [
         napraviKvizMisteriju('balkan-transilvanija', 'OBLASTI', [
@@ -2817,7 +2902,7 @@ const KVIZ_DODATNA_PITANJA = {
             'U mojim vulkanskim stenama ljudi su izdubili domove i crkve.',
             'U središnjem delu Turske poznata sam po stenama nalik na visoke dimnjake.',
             'U zoru se iznad mojih dolina dižu raznobojni baloni. Moje ime počinje slovom K.'
-        ], ['Kapadokija', 'Cappadocia', 'Kapadokya']),
+        ], ['Kapadokija', 'Kapadokya']),
         napraviKvizMisteriju('balkan-rila', 'PLANINE', [
             'Na meni se nalazi grupa od sedam poznatih ledničkih jezera.',
             'Nalazim se na jugozapadu Bugarske. Po meni je nazvan jedan od najpoznatijih bugarskih manastira.',
@@ -2936,14 +3021,14 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizMisteriju('plus-drina-misterija', 'REKE', ['Ulivam se u Savu.', 'Delom toka činim granicu Srbije i Bosne i Hercegovine.', 'Nastajem spajanjem Tare i Pive.'], ['Drina']),
         napraviKvizMisteriju('plus-himalaji-misterija', 'PLANINE', ['Ja sam najviši planinski venac sveta.', 'U meni se nalazi Everest.', 'Pružam se kroz više država Azije.'], ['Himalaji']),
         napraviKvizMisteriju('plus-nis-misterija', 'GRADOVI', ['Nalazim se na jugu Srbije.', 'U meni se nalaze Medijana i Ćele-kula.', 'Kroz mene protiče Nišava, a u antičko doba zvao sam se Nais.'], ['Niš']),
-        napraviKvizMisteriju('plus-grenland-misterija', 'OSTRVA', ['Ja sam najveće ostrvo na svetu.', 'Veći deo moje površine prekriva led.', 'Politički pripadam Kraljevini Danskoj.'], ['Grenland', 'Greenland']),
+        napraviKvizMisteriju('plus-grenland-misterija', 'OSTRVA', ['Ja sam najveće ostrvo na svetu.', 'Veći deo moje površine prekriva led.', 'Politički pripadam Kraljevini Danskoj.'], ['Grenland']),
         napraviKvizMisteriju('plus-kenija-misterija', 'DRŽAVE', ['Ja sam država u istočnoj Africi.', 'U meni se nalazi rezervat Masai Mara.', 'Moja prestonica je Najrobi.'], ['Kenija']),
-        napraviKvizMisteriju('plus-norveska-misterija', 'DRŽAVE', ['Ja sam nordijska država Evrope.', 'Obala mi je poznata po fjordovima.', 'Moja prestonica je Oslo.'], ['Norveška', 'Norway']),
+        napraviKvizMisteriju('plus-norveska-misterija', 'DRŽAVE', ['Ja sam nordijska država Evrope.', 'Obala mi je poznata po fjordovima.', 'Moja prestonica je Oslo.'], ['Norveška']),
         napraviKvizMisteriju('plus-meksiko-misterija', 'DRŽAVE', ['Ja sam država Severne Amerike.', 'Na severu se graničim sa SAD.', 'Moja prestonica je Meksiko Siti.'], ['Meksiko', 'Mexico']),
         napraviKvizMisteriju('plus-indonezija-misterija', 'DRŽAVE I OSTRVA', ['Ja sam država sastavljena od hiljada ostrva.', 'Nalazim se između Indijskog i Tihog okeana.', 'Java i Sumatra su deo moje teritorije.'], ['Indonezija']),
         napraviKvizMisteriju('plus-subotica-misterija', 'GRADOVI', ['Nalazim se na severu Bačke.', 'Moja Gradska kuća je primer secesije.', 'U mojoj blizini je Palićko jezero.'], ['Subotica']),
         napraviKvizMisteriju('plus-cile-misterija', 'DRŽAVE', ['Ja sam veoma izdužena država Južne Amerike.', 'Na istoku me prati planinski venac Andi.', 'Moja prestonica je Santjago.'], ['Čile', 'Chile']),
-        napraviKvizMisteriju('plus-island-misterija', 'DRŽAVE', ['Ja sam ostrvska država severnog Atlantika.', 'Na meni se nalaze brojni gejziri i vulkani.', 'Moja prestonica je Rejkjavik.'], ['Island', 'Iceland']),
+        napraviKvizMisteriju('plus-island-misterija', 'DRŽAVE', ['Ja sam ostrvska država severnog Atlantika.', 'Na meni se nalaze brojni gejziri i vulkani.', 'Moja prestonica je Rejkjavik.'], ['Island']),
         napraviKvizMisteriju('plus-zanzibar-misterija', 'OSTRVA', ['Ja sam arhipelag uz istočnu obalu Afrike.', 'Pripadam Tanzaniji.', 'Moja najveća ostrva su Ungudža i Pemba.'], ['Zanzibar']),
         napraviKvizMisteriju('plus-gobi-misterija', 'PUSTINJE', ['Ja sam velika hladna pustinja Azije.', 'Prostirem se preko Mongolije i Kine.', 'Moje ime ima četiri slova.'], ['Gobi']),
         napraviKvizMisteriju('plus-viktorijini-slapovi-misterija', 'PRIRODNA GEOGRAFIJA', ['Nalazim se na reci Zambezi.', 'Nalazim se na granici Zambije i Zimbabvea.', 'Moje ime na srpskom potiče od imena britanske kraljice Viktorije.'], ['Viktorijini slapovi', 'Viktorijini vodopadi', 'Victoria Falls']),
@@ -2976,23 +3061,23 @@ const KVIZ_DODATNA_PITANJA = {
         napraviKvizEmoji('mokra-gora', 'NASELJA', 'U kom mestu u zapadnoj Srbiji možeš da posetiš Drvengrad i da se provozaš Šarganskom osmicom?', '🚂  8️⃣  🏘️', 'Mokra Gora'),
         napraviKvizEmoji('zajecar', 'GRADOVI', 'Koji grad u istočnoj Srbiji je poznat po rok festivalu Gitarijada?', '🎸  🎤  🎶', 'Zaječar'),
         napraviKvizEmoji('plus-sidnej-emoji', 'GRADOVI', 'U kom australijskom gradu je poznata opera kraj Lučkog mosta?', '🎭  🌉  🇦🇺', 'Sidnej', ['Sidnej', 'Sydney']),
-        napraviKvizEmoji('plus-venecija-emoji', 'GRADOVI', 'Koji italijanski grad je poznat po gondolama i karnevalu?', '🎭  🚣  🇮🇹', 'Venecija', ['Venecija', 'Venice']),
+        napraviKvizEmoji('plus-venecija-emoji', 'GRADOVI', 'Koji italijanski grad je poznat po gondolama i karnevalu?', '🎭  🚣  🇮🇹', 'Venecija', ['Venecija']),
         napraviKvizEmoji('plus-istanbul-emoji', 'GRADOVI', 'Koji turski grad se prostire na obe obale Bosfora?', '🕌  🫖  🇹🇷', 'Istanbul', ['Istanbul', 'Carigrad', 'Stambol']),
         napraviKvizEmoji('plus-kanada-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🍁  🏒  🇨🇦', 'Kanada', ['Kanada', 'Canada']),
-        napraviKvizEmoji('plus-svajcarska-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🧀  ⌚  🇨🇭', 'Švajcarska', ['Švajcarska', 'Switzerland']),
+        napraviKvizEmoji('plus-svajcarska-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🧀  ⌚  🇨🇭', 'Švajcarska', ['Švajcarska']),
         napraviKvizEmoji('plus-irska-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '☘️  🪕  🇮🇪', 'Irska', ['Irska', 'Ireland']),
-        napraviKvizEmoji('plus-holandija-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🌷  🚲  🇳🇱', 'Holandija', ['Holandija', 'Nizozemska', 'Netherlands']),
-        napraviKvizEmoji('plus-meksiko-siti-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🏙️  🌮  🇲🇽', 'Meksiko Siti', ['Meksiko Siti', 'Mexico City']),
+        napraviKvizEmoji('plus-holandija-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🌷  🚲  🇳🇱', 'Holandija', ['Holandija', 'Nizozemska']),
+        napraviKvizEmoji('plus-meksiko-siti-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🏙️  🌮  🇲🇽', 'Meksiko Siti', ['Meksiko Siti']),
         napraviKvizEmoji('plus-rio-emoji', 'GRADOVI', 'U kom gradu se nalaze Kopakabana i stadion Marakana?', '🏖️  ⚽  🇧🇷', 'Rio de Žaneiro', ['Rio de Žaneiro', 'Rio de Janeiro', 'Rio']),
         napraviKvizEmoji('plus-buenos-ajres-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '💃  🥩  🇦🇷', 'Buenos Ajres', ['Buenos Ajres', 'Buenos Aires']),
         napraviKvizEmoji('plus-nairobi-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🦁  🌍  🇰🇪', 'Najrobi', ['Najrobi', 'Nairobi']),
         napraviKvizEmoji('plus-kejptaun-emoji', 'GRADOVI', 'Koji grad u Južnoj Africi leži u podnožju Stone planine?', '🐧  ⛰️  🇿🇦', 'Kejptaun', ['Kejptaun', 'Cape Town']),
-        napraviKvizEmoji('plus-marakes-emoji', 'GRADOVI', 'Koji marokanski grad u podnožju Atlasa zovu Crvenim gradom?', '🕌  🏜️  🇲🇦', 'Marakeš', ['Marakeš', 'Marrakesh']),
+        napraviKvizEmoji('plus-marakes-emoji', 'GRADOVI', 'Koji marokanski grad u podnožju Atlasa zovu Crvenim gradom?', '🕌  🏜️  🇲🇦', 'Marakeš', ['Marakeš']),
         napraviKvizEmoji('plus-bangkok-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🛕  🐘  🇹🇭', 'Bangkok'),
         napraviKvizEmoji('plus-seul-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🎤  🍜  🇰🇷', 'Seul', ['Seul', 'Seoul']),
         napraviKvizEmoji('plus-peking-emoji', 'GRADOVI', 'Koji je glavni grad države prikazane zastavom?', '🧱  🦆  🇨🇳', 'Peking', ['Peking', 'Beijing']),
-        napraviKvizEmoji('plus-fudzi-emoji', 'PLANINE', 'Koju planinu predstavljaju emodžiji?', '🗻  🌸  🇯🇵', 'Fudži', ['Fudži', 'Fuji', 'Mount Fuji']),
-        napraviKvizEmoji('plus-island-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🌋  🧊  🇮🇸', 'Island', ['Island', 'Iceland']),
+        napraviKvizEmoji('plus-fudzi-emoji', 'PLANINE', 'Koju planinu predstavljaju emodžiji?', '🗻  🌸  🇯🇵', 'Fudži', ['Fudži', 'Fuji']),
+        napraviKvizEmoji('plus-island-emoji', 'DRŽAVE', 'Koju državu predstavljaju emodžiji?', '🌋  🧊  🇮🇸', 'Island', ['Island']),
         napraviKvizEmoji('plus-galapagos-emoji', 'OSTRVA', 'Koja ostrva predstavljaju emodžiji?', '🐢  🌋  🇪🇨', 'Galapagos', ['Galapagos', 'Galapagoska ostrva']),
         napraviKvizEmoji('plus-koralni-greben-emoji', 'PRIRODNA GEOGRAFIJA', 'Kako se zove najveći sistem koralnih grebena na svetu?', '🐠  🪸  🇦🇺', 'Veliki koralni greben', ['Veliki koralni greben', 'Great Barrier Reef'])
     ],
@@ -3121,7 +3206,18 @@ function napraviKvizKod() {
     return kod;
 }
 
-function ukloniIzKvizReda(socketId) {
+function ukloniIzKvizReda(socketId, zavrseno = false) {
+    const zahtev = kvizPretrage.get(socketId);
+    if (zahtev) kvizPozivi.obicanDuel.delete(zahtev.p.playerId);
+    kvizPretrage.delete(socketId);
+    // Ne čekamo završetak transakcije da bismo oslobodili drugog igrača.
+    const drugi = zahtev?.protivnik;
+    if (!zavrseno && drugi && kvizPretrage.get(drugi.p.id) === drugi) {
+        ukloniIzKvizReda(drugi.p.id, true);
+        drugi.socket.emit('kviz:mecOdbijen', {
+            pretragaId: drugi.id, uspeh: false, poruka: 'Protivnik je odustao. Pokreni novu pretragu.'
+        });
+    }
     let indeks = kvizRedCekanja.indexOf(socketId);
     while (indeks !== -1) {
         kvizRedCekanja.splice(indeks, 1);
@@ -3154,7 +3250,7 @@ function pripremiKvizRunde() {
                 pitanje.opcije = promesajKvizStavke(pitanje.opcije);
                 pitanje.uljezIndeks = pitanje.opcije.indexOf(resenje);
             }
-            if (kopija.tip === 'anagram') pitanje.slova = promesajKvizStavke(pitanje.slova);
+            if (kopija.tip === 'anagram') pitanje.slova = promesajAnagram(pitanje);
             if (kopija.tip === 'pikado') pitanje.pragoviPoena = [
                 { udaljenost: 3, poeni: 8 }, { udaljenost: 6, poeni: 6 },
                 { udaljenost: 10, poeni: 4 }, { udaljenost: 15, poeni: 2 }
@@ -3166,13 +3262,17 @@ function pripremiKvizRunde() {
     });
 }
 
-function napraviKvizSobu(igraci, testBot = false) {
+function jeKvizTrening(soba) {
+    return soba.testBot || soba.vrstaMeca === 'trening';
+}
+
+function napraviKvizSobu(igraci, vrstaMeca) {
     const sobaId = napraviKvizKod();
     return {
         id: sobaId,
         status: 'u_igri',
         igraci,
-        testBot,
+        vrstaMeca, testBot: vrstaMeca === 'trening',
         ucesniciMeca: igraci.map(({ playerId, ime, bazaId }) => ({ playerId, ime, bazaId })),
         partijaId: `kviz_${sobaId}_${Date.now()}_${crypto.randomUUID()}`,
         runde: pripremiKvizRunde(),
@@ -3217,7 +3317,7 @@ function objaviKvizSobu(soba, objavi) {
     }
 }
 
-function napraviTestKvizMec(socket, igracNaMrezi) {
+function napraviTestKvizMec(socket, igracNaMrezi, pretragaId) {
     const bot = {
         id: `kviz-test-bot:${crypto.randomUUID()}`,
         playerId: KVIZ_TEST_BOT.playerId,
@@ -3233,12 +3333,13 @@ function napraviTestKvizMec(socket, igracNaMrezi) {
         ime: igracNaMrezi.ime,
         avatar: igracNaMrezi.avatar || "atlas"
     };
-    const soba = napraviKvizSobu([igrac, bot], true);
+    const soba = napraviKvizSobu([igrac, bot], 'trening');
     return objaviKvizSobu(soba, () => {
         socket.join(soba.id);
         const pocetakMecaAt = zakaziPocetakKvizMeca(soba);
         io.to(socket.id).emit('kviz:pronadjenMec', {
             sobaId: soba.id,
+            pretragaId, vrstaMeca: soba.vrstaMeca, testBot: true,
             ja: { playerId: igrac.playerId, ime: igrac.ime, avatar: igrac.avatar },
             protivnik: { playerId: bot.playerId, ime: bot.ime, avatar: bot.avatar },
             pocetakMecaAt
@@ -3278,10 +3379,7 @@ function sviKvizRezultati(soba) {
 }
 
 // Čuvamo nalog za upis pre pokušaja. Ponovljeni upis istog ID-a ne dodaje korake.
-const putDnevnika =
-    process.env.ZEMLJOPIS_TEST_MODE === 'true'
-        ? process.env.ZEMLJOPIS_TEST_DNEVNIK
-        : process.env.ZEMLJOPIS_DNEVNIK_PUTA || path.join(require('node:os').homedir(), '.zemljopis', 'put');
+const putDnevnika = rezim.dnevnik;
 const dnevnikPuta = require('./dnevnik-puta')(putDnevnika, WEB_ROOT);
 const ishodi = require('./dnevnik-puta')(putDnevnika, WEB_ROOT, true);
 const upisiIshoda = new Map();
@@ -3289,18 +3387,21 @@ const rezervniIshodi = new Map();
 
 // Samo obračun i identifikatori. Bez odgovora, nadimaka i pitanja na disku.
 function evidentirajKraj(soba, razlog) {
+    soba.period = oznakePeriodaTopListe();
     povratak.kraj(soba);
-    if (!soba.rezervacija) return;
+    if (jeKvizTrening(soba) || !soba.rezervacija) return;
     const { rezervacija, partijaId, tipSobe, testBot, pobednikPlayerIds, serverPoeni,
         tacniPoRundama, zavrseneSveRunde, rezultati } = soba;
     const profil = ({ playerId, bazaId }) => ({ playerId, bazaId });
-    const podaci = { rezervacija, partijaId, tipSobe, testBot, pobednikPlayerIds,
-        serverPoeni, tacniPoRundama, zavrseneSveRunde, rezultati, status: 'zavrsena',
-        ucesniciMeca: soba.ucesniciMeca.map(profil), igraci: soba.igraci.map(profil),
-        kvizLista: razlog === 'zavrseno' && !testBot && soba.rundaZakljucena &&
+    const podaci = { rezervacija, partijaId, tipSobe, vrstaMeca: soba.vrstaMeca, testBot, pobednikPlayerIds,
+        danNagrade: datumIdBeograd(), ciklusBonusa: soba.ciklusBonusa, krajBonusa: soba.krajBonusa,
+        zavrsenKviz: razlog === 'zavrseno' && soba.rundaZakljucena &&
             soba.indeksRunde === KVIZ_BROJ_RUNDI - 1 &&
             soba.indeksPitanja === soba.runde[soba.indeksRunde].pitanja.length - 1,
-        period: oznakePeriodaTopListe() };
+        serverPoeni, tacniPoRundama, zavrseneSveRunde, rezultati, status: 'zavrsena',
+        ucesniciMeca: soba.ucesniciMeca.map(profil), igraci: soba.igraci.map(profil),
+        kvizLista: zavrsenRangiraniKviz(soba, razlog),
+        period: soba.period };
     let zapis;
     try { zapis = ishodi.dodaj(podaci); }
     catch {
@@ -3316,24 +3417,26 @@ async function obradiIshod(zapis) {
         await naplate.zapamtiIshod(zapis);
         const s = { ...zapis };
         await upisiOdigranOnlineMec(s, s.pobednikPlayerIds);
-        if (s.kvizLista) {
-            for (const i of s.ucesniciMeca) {
-                const n = s.rezultati[i.playerId]?.ukupnoPoena;
-                if (Number.isSafeInteger(n) && n > 0)
-                    await dodajPoeneNaListu(i.bazaId, s.partijaId, n, s.period, 'kvizTopLista.');
+        if (s.danNagrade) {
+            for (const i of s.igraci) {
+                const iznos = nagradaZaMec(s, i.playerId);
+                if (i.bazaId && iznos) await nagradiPartiju(i.bazaId, s.partijaId, s.danNagrade, iznos);
             }
-        } else if (s.zavrseneSveRunde) await upisiTopListuZavrseneSobe(s);
+        }
+        const upisi = s.kvizLista ? await upisiRezultateKviza(s)
+            : s.zavrseneSveRunde ? await upisiTopListuZavrseneSobe(s) : [];
         await naplate.potvrdi(s.rezervacija);
         ishodi.potvrdi(zapis);
         rezervniIshodi.delete(zapis.rezervacija);
+        return upisi;
     })();
     upisiIshoda.set(zapis, posao);
-    try { await posao; } finally { upisiIshoda.delete(zapis); }
+    try { return await posao; } finally { upisiIshoda.delete(zapis); }
 }
 const upisiPuta = new Map();
 async function obradiPosaoPuta(p) {
-    const upis = await dodajKvartalnePojmoveZaIgraca(p.bazaId, p.broj, p.id);
-    if (!upis) throw new Error('Nedostaje profil');
+    const upis = await dodajKvartalnePojmoveZaIgraca(p.bazaId, p.broj, p.id, null, p.ciklus || null);
+    if (!upis || upis.kod) throw new Error('Nedostaje profil');
     await Igrac.updateOne({ _id: p.bazaId }, { $pull: { redPuta: { id: p.id } } });
     for (const online of Object.values(onlineIgraci)) {
         if (online.playerId === p.playerId)
@@ -3343,12 +3446,12 @@ async function obradiPosaoPuta(p) {
 }
 
 async function sacuvajRezultatPuta(p) {
-    const zapis = dnevnikPuta.dodaj(p);
+    const zapis = dnevnikPuta.dodaj({ ciklus: oznakaKvartala(), ...p });
     if (upisiPuta.has(zapis)) return upisiPuta.get(zapis);
     const posao = (async () => {
         const rezultat = await Igrac.updateOne(
             { _id: zapis.bazaId, playerId: zapis.playerId, spojenUPlayerId: null },
-            { $addToSet: { redPuta: { id: zapis.id, broj: zapis.broj } } },
+            { $addToSet: { redPuta: { id: zapis.id, broj: zapis.broj, ciklus: zapis.ciklus } } },
             { writeConcern: { w: 'majority', j: true } });
         if (!rezultat.matchedCount || rezultat.acknowledged === false)
             throw new Error('Nema potvrde reda Puta');
@@ -3361,45 +3464,72 @@ async function sacuvajRezultatPuta(p) {
 }
 
 async function obnoviRedPuta() {
-    for (const p of dnevnikPuta.poslovi())
-        await sacuvajRezultatPuta(p).catch(() => console.warn('Upis Puta čeka potvrdu.'));
+    const put = dnevnikPuta.poslovi();
+    stanjeOporavka.put = put.length;
+    for (const p of put)
+        await sacuvajRezultatPuta({ ...p, ciklus: p.ciklus || null }).catch(() => {
+            stanjeOporavka.gresaka++;
+            console.warn('Upis Puta čeka potvrdu.');
+        });
 }
 
+const stanjeOporavka = { trajanjeMs:0, preskoceno:0, ishoda:0, put:0, gresaka:0 };
 let oporavakUToku = false;
 async function oporaviEkonomiju() {
-    if (oporavakUToku || mongoose.connection.readyState !== 1) return;
+    if (oporavakUToku) { stanjeOporavka.preskoceno++; return; }
+    if (mongoose.connection.readyState !== 1) return;
+    const pocetak = performance.now();
     oporavakUToku = true;
     try {
-        for (const zapis of [...ishodi.poslovi(), ...rezervniIshodi.values()]) await obradiIshod(zapis).catch(() => {});
-        await naplate.oporavi().catch(() => console.warn('Povrat tokena čeka sledeći pokušaj.'));
+        const poslovi = [...ishodi.poslovi(), ...rezervniIshodi.values()];
+        stanjeOporavka.ishoda = poslovi.length;
+        for (const zapis of poslovi) await obradiIshod(zapis).catch(() => { stanjeOporavka.gresaka++; });
+        try {
+            const istekle = await Igrac.find({ 'soloRezervacija.istice': { $lte: Date.now() },
+                spojenUPlayerId: null }, 'soloRezervacija').limit(100).lean();
+            for (const profil of istekle) await naplate.oslobodiSolo(profil);
+        } catch {
+            stanjeOporavka.gresaka++;
+            console.warn('Povrat Solo rezervacije čeka sledeći pokušaj.');
+        }
+        await naplate.oporavi().catch(() => {
+            stanjeOporavka.gresaka++;
+            console.warn('Povrat tokena čeka sledeći pokušaj.');
+        });
         await obnoviRedPuta();
         const profili = await Igrac.find({ 'redPuta.0': { $exists: true }, spojenUPlayerId: null },
             'playerId redPuta').limit(100).lean();
         for (const profil of profili) {
             for (const stavka of profil.redPuta)
-                await obradiPosaoPuta({ ...stavka, bazaId: profil._id, playerId: profil.playerId }).catch(() => {});
+                await obradiPosaoPuta({ ...stavka, bazaId: profil._id, playerId: profil.playerId })
+                    .catch(() => { stanjeOporavka.gresaka++; });
         }
     } catch {
+        stanjeOporavka.gresaka++;
         console.warn('Oporavak upisa čeka sledeći pokušaj.');
     } finally {
         oporavakUToku = false;
+        stanjeOporavka.trajanjeMs = Math.round(performance.now() - pocetak);
+        if (stanjeOporavka.trajanjeMs >= 15000)
+            console.warn('Spor oporavak upisa', { ...stanjeOporavka });
     }
 }
 
 async function upisiPutZaKviz(soba, igrac) {
-    // Atlas nema profil. Stvarnom igraču pripadaju koraci i u meču sa Atlasom.
+    // Razvojni trening nema naplatu, statistiku ni nagrade.
+    if (jeKvizTrening(soba)) return;
     if (!igrac.bazaId || igrac.playerId === KVIZ_TEST_BOT.playerId || !soba.partijaId) return;
     const { ukupnoPoena } = rezultatKvizIgraca(soba, igrac);
     if (!Number.isSafeInteger(ukupnoPoena) || ukupnoPoena <= 0) return;
 
     // Samo konačni zbir sa servera, uključujući već obračunate bonuse.
     const id = `kviz:${soba.partijaId}`;
-    const p = { bazaId: igrac.bazaId, playerId: igrac.playerId, id, broj: ukupnoPoena };
+    const p = { bazaId: igrac.bazaId, playerId: igrac.playerId, id, broj: Math.ceil(ukupnoPoena / 2), ciklus: soba.kvartalKraja || oznakaKvartala() };
     let upis;
     try { upis = await sacuvajRezultatPuta(p); }
     catch { upis = await sacuvajRezultatPuta(p); }
     if (!upis) throw new Error('Nedostaje potvrda upisa puta');
-    return { koraci: ukupnoPoena, duplikat: upis.duplikat, statistika: upis.statistika };
+    return { koraci: p.broj, duplikat: upis.duplikat, statistika: upis.statistika };
 }
 
 async function potvrdiPutZaKviz(soba, igrac) {
@@ -3434,24 +3564,27 @@ function zakljuciKvizMec(soba, razlog = 'zavrseno', forsiraniPobednici = null) {
     const pobednikPlayerIds = vodeci.length === 1 ? vodeci : [];
     soba.pobednikPlayerIds = pobednikPlayerIds;
 
+    soba.kvartalKraja = oznakaKvartala();
     evidentirajKraj(soba, razlog);
-    if (!soba.rezervacija) upisiKvizTopListu(soba, razlog).catch(error => {
+    const trening = jeKvizTrening(soba);
+    if (!trening && !soba.rezervacija) upisiKvizTopListu(soba, razlog).catch(error => {
         console.error('Greška pri upisu kviz top liste', soba.partijaId, error);
     });
 
     io.to(soba.id).emit('kviz:krajMeca', {
         sobaId: soba.id,
-        potvrdaPuta: true,
+        vrstaMeca: soba.vrstaMeca, potvrdaPuta: !trening, testBot: !!trening,
         razlog,
         nereseno: pobednikPlayerIds.length !== 1,
         pobednikPlayerIds,
         rezultati
     });
 
-    for (const igrac of soba.ucesniciMeca) {
-        void potvrdiPutZaKviz(soba, igrac);
+    // Trening ne pokreće ni upis koraka ni dodelu trofeja Puta.
+    if (!trening) {
+        for (const igrac of soba.ucesniciMeca) void potvrdiPutZaKviz(soba, igrac);
     }
-    if (!soba.rezervacija) upisiOdigranOnlineMec(soba, pobednikPlayerIds).catch(error => {
+    if (!trening && !soba.rezervacija) upisiOdigranOnlineMec(soba, pobednikPlayerIds).catch(error => {
         console.error(`Greška pri upisu kviz meča ${soba.partijaId}:`, error);
     });
 
@@ -3464,9 +3597,16 @@ function trenutnoKvizPitanje(soba) {
     return soba?.runde?.[soba.indeksRunde]?.pitanja?.[soba.indeksPitanja] || null;
 }
 
+// Pitanje je zasebna kopija po meču. Isti objekat prati sve tragove, povratak i potvrde.
+const javneOznakePitanja = new WeakMap();
+function javnaOznakaPitanja(pitanje) {
+    if (!javneOznakePitanja.has(pitanje)) javneOznakePitanja.set(pitanje, crypto.randomUUID());
+    return javneOznakePitanja.get(pitanje);
+}
+
 function napraviJavniPrikazKvizRunde(runda, pitanje) {
     const prikaz = {
-        id: `${runda.id}:${pitanje.id}`,
+        id: javnaOznakaPitanja(pitanje),
         tip: runda.tip,
         naziv: runda.naziv,
         kategorija: pitanje.kategorija || runda.kategorija,
@@ -3533,11 +3673,11 @@ function kljucZaTrojku(pitanje, unos) {
     if (!rec || pitanje.bezIspravke?.some(x => BazaPodataka.normalizujUnos(x) === rec)) return '';
     const kategorija = pitanje.ogranicenaKategorija || kategorijeKvizBaze[pitanje.kategorija];
     const primeri = pitanje.prihvaceni || [];
-    const zadato = pitanje.pitanje?.match(/na slovo ([A-ZČĆŽŠĐ]+)/i)?.[1]?.toUpperCase()
-        || BazaPodataka.slovoZaProveru(kategorija ? primeri[0] : rec);
+    const zadato = pitanje.pitanje?.match(/na slovo ([A-ZČĆŽŠĐ]+)/i)?.[1]?.toUpperCase();
+    if (!zadato || BazaPodataka.pocetnoSlovoPojma(rec) !== zadato) return '';
     const dodatni = new Map();
     if (kategorija !== 'drzava') {
-        for (const naziv of primeri) {
+        for (const naziv of [...primeri, ...(pitanje.dodatniOdgovori || [])]) {
             dodatni.set(BazaPodataka.normalizujUnos(naziv), kljucKvizPojma(kategorija, naziv));
         }
         for (const [varijanta, naziv] of Object.entries(pitanje.varijante || {})) {
@@ -3562,9 +3702,8 @@ function tacanKvizTekst(tip, pitanje, unos) {
     const kategorija = kategorijeKvizBaze[pitanje.kategorija];
     const dodatni = new Map((pitanje.prihvaceni || []).map(naziv =>
         [BazaPodataka.normalizujUnos(naziv), kljucKvizPojma(kategorija, naziv)]));
-    const slovo = [pitanje.pitanje, ...(pitanje.tragovi || [])]
-        .map(x => x?.match(/na slovo ([A-ZČĆŽŠĐ]+)/i)?.[1]?.toUpperCase()).find(Boolean)
-        || BazaPodataka.slovoZaProveru(rec);
+    // U misteriji slovo opisuje glavni naziv. Unos i dalje mora pogoditi dozvoljeni ključ.
+    const slovo = BazaPodataka.slovoZaProveru(rec);
     const pogodak = BazaPodataka.pronadjiOdgovor(kategorija, unos, slovo, dodatni);
     return !!pogodak && [...dodatni.values()].includes(pogodak.kljuc);
 }
@@ -3576,6 +3715,25 @@ function indeksIzabranogUljeza(odgovor) {
 }
 
 // Koordinate su procenti od 0 do 100. Pokrivamo samo grešku računanja na samoj granici.
+function tacanUljez(pitanje, indeks) {
+    return Number.isInteger(indeks) && indeks >= 0 && indeks < pitanje.opcije.length && indeks === pitanje.uljezIndeks;
+}
+
+function pinKviza(unos) {
+    if ('koordinate' in unos) {
+        if (!Array.isArray(unos.koordinate) || unos.koordinate.length !== 1) return null;
+        unos = unos.koordinate[0];
+    }
+    return unos && typeof unos === 'object' ? Pikado.procitaj(unos) : null;
+}
+
+function tacnaSpojnica(izbor, cilj) {
+    if (typeof izbor !== 'string') return false;
+    // Sačuvani parovi za Lisabon i Portugal pre koraka 32.
+    return normalizujKvizTekst(izbor) === normalizujKvizTekst(cilj)
+        || (cilj === 'Težo' && normalizujKvizTekst(izbor) === 'tajo');
+}
+
 function unutarPragaPikada(udaljenost, prag) {
     return udaljenost <= prag + 100 * Number.EPSILON;
 }
@@ -3598,23 +3756,19 @@ function proceniKvizOdgovor(tip, pitanje, odgovor) {
 
     if (tip === 'spojnice') {
         const spojeno = unos.spojeno && typeof unos.spojeno === 'object' ? unos.spojeno : {};
-        const tacnih = pitanje.parovi.filter((par, indeks) => normalizujKvizTekst(spojeno[indeks]) === normalizujKvizTekst(par.desno)).length;
+        const tacnih = pitanje.parovi.filter((par, indeks) => tacnaSpojnica(spojeno[indeks], par.desno)).length;
         return { tacno: tacnih > 0, tacnih, poeni: tacnih };
     }
 
     if (tip === 'uljez') {
-        const tacno = indeksIzabranogUljeza(unos) === pitanje.uljezIndeks;
+        const tacno = tacanUljez(pitanje, indeksIzabranogUljeza(unos));
         return { tacno, tacnih: tacno ? 1 : 0, poeni: tacno ? pitanje.poeni : 0 };
     }
 
     if (tip === 'pikado') {
-        const koordinata = unos.koordinate?.[0] || unos;
-        const x = Number(koordinata.x);
-        const y = Number(koordinata.y);
-        if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) {
-            return { tacno: false, tacnih: 0, poeni: 0, udaljenost: null };
-        }
-        const udaljenost = Math.hypot(x - pitanje.cilj.x, y - pitanje.cilj.y);
+        const pin = pinKviza(unos);
+        if (!pin) return { tacno: false, tacnih: 0, poeni: 0, udaljenost: null };
+        const udaljenost = Pikado.rastojanje(pin, pitanje.cilj);
         const prag = pitanje.pragoviPoena.find(stavka => unutarPragaPikada(udaljenost, stavka.udaljenost));
         const poeni = prag ? prag.poeni : 0;
         return {
@@ -3650,6 +3804,8 @@ function upisiKvizOdgovor(soba, igrac, odgovor) {
         return false;
     }
 
+    if (!povratak.proveri(igrac)) return false;
+    povratak.skiniPozadinu(igrac.playerId);
     soba.odgovori[igrac.id] = {
         poslat: true,
         bonus: 0,
@@ -3727,7 +3883,7 @@ function napraviKvizPovratneInformacije(soba, runda, pitanje) {
                     oznaka: par.levo,
                     odgovor: izbor || '—',
                     resenje: par.desno,
-                    tacno: normalizujKvizTekst(izbor) === normalizujKvizTekst(par.desno)
+                    tacno: tacnaSpojnica(spojeno[indeks], par.desno)
                 };
             });
         } else if (runda.tip === 'uljez') {
@@ -3736,17 +3892,14 @@ function napraviKvizPovratneInformacije(soba, runda, pitanje) {
                 oznaka: 'ULJEZ',
                 odgovor: pitanje.opcije[indeks] || '—',
                 resenje: pitanje.opcije[pitanje.uljezIndeks] || '',
-                tacno: indeks === pitanje.uljezIndeks
+                tacno: tacanUljez(pitanje, indeks)
             }];
         } else if (runda.tip === 'pikado') {
-            const koordinata = odgovor.koordinate?.[0] || odgovor;
-            const x = Number(koordinata?.x);
-            const y = Number(koordinata?.y);
-            const imaPin = Number.isFinite(x) && Number.isFinite(y);
+            const pin = pinKviza(odgovor);
             stavke = [{
                 oznaka: 'TVOJ PIN',
-                odgovor: imaPin ? `(${Math.round(x)}%, ${Math.round(y)}%)` : '—',
-                pin: imaPin ? { x, y } : null,
+                odgovor: pin ? '(' + pin.x.toFixed(2) + '%, ' + pin.y.toFixed(2) + '%)' : '—',
+                pin,
                 resenje: pitanje.grad || '',
                 tacno: Boolean(procena.tacno)
             }];
@@ -3776,6 +3929,12 @@ function napraviKvizPovratneInformacije(soba, runda, pitanje) {
 
 function zakljuciKvizRundu(soba, razlog = 'svi_odgovorili') {
     if (!soba || kvizSobe[soba.id] !== soba || soba.status !== 'u_igri' || soba.rundaZakljucena) return;
+    for (const i of [...soba.igraci]) {
+        if (!povratak.proveri(i)) return;
+        povratak.pauziraj(i);
+    }
+    if (soba.indeksRunde === KVIZ_BROJ_RUNDI-1 && soba.indeksPitanja === soba.runde[soba.indeksRunde].pitanja.length-1 &&
+        povratak.odlozi(soba, () => zakljuciKvizRundu(soba,razlog))) return;
     soba.rundaZakljucena = true;
     if (soba.timeoutRunda) clearTimeout(soba.timeoutRunda);
     if (soba.timeoutTestBot) clearTimeout(soba.timeoutTestBot);
@@ -3923,8 +4082,8 @@ function napraviOdgovorTestBota(tip, pitanje) {
         const ugao = (crypto.randomInt(360) * Math.PI) / 180;
         const odmak = pogadja ? 1 + crypto.randomInt(5) : 12 + crypto.randomInt(13);
         return {
-            x: Math.min(98, Math.max(2, pitanje.cilj.x + (Math.cos(ugao) * odmak))),
-            y: Math.min(98, Math.max(2, pitanje.cilj.y + (Math.sin(ugao) * odmak)))
+            x: Math.min(98, Math.max(2, pitanje.cilj.x + (Math.cos(ugao) * odmak / Pikado.odnos))),
+            y: Math.min(98, Math.max(2, pitanje.cilj.y + (Math.sin(ugao) * odmak * Pikado.odnos)))
         };
     }
     return {};
@@ -3974,10 +4133,12 @@ function pokreniKvizPitanje(soba) {
     soba.rundaZakljucena = false;
     soba.pocetakPitanjaAt = Date.now();
     soba.krajRundeAt = soba.pocetakPitanjaAt + pitanje.trajanjeMs;
+    for (const i of soba.igraci) povratak.nastavi(soba,i);
     zakaziTragoveMisterije(soba, runda, pitanje);
     soba.pregled = null;
     soba.tragovi = [];
     io.to(soba.id).emit('kviz:runda', soba.paketPitanja = {
+        vrstaMeca: soba.vrstaMeca,
         sobaId: soba.id,
         indeksRunde: soba.indeksRunde,
         indeksPitanja: soba.indeksPitanja,
@@ -4008,25 +4169,31 @@ function pokreniKvizRundu(soba) {
     pokreniKvizPitanje(soba);
 }
 
-function ukloniIgracaIzKvizSoba(socket, razlog = 'napustio') {
+function ukloniIgracaIzKvizSoba(socket, razlog = 'napustio', sobaId) {
     ukloniIzKvizReda(socket.id);
     for (const soba of Object.values(kvizSobe)) {
+        if (sobaId && soba.id !== sobaId) continue;
         const indeks = soba.igraci.findIndex(igrac => igrac.id === socket.id);
         if (indeks === -1) continue;
 
+        // Završni pregled ne može da promeni već obračunat rezultat.
+        if (soba.status === 'u_igri' && soba.rundaZakljucena && soba.indeksRunde === KVIZ_BROJ_RUNDI-1 &&
+            soba.indeksPitanja === soba.runde?.[soba.indeksRunde]?.pitanja.length-1)
+            zakljuciKvizMec(soba,'zavrseno');
         const igracKojiIzlazi = soba.igraci[indeks];
         if (soba.status !== "zavrsena") povratak.ukloni(igracKojiIzlazi);
         soba.igraci.splice(indeks, 1);
         socket.leave(soba.id);
         if (soba.status === 'zavrsena') continue;
 
-        const preostali = soba.igraci[0];
-        if (preostali) {
-            zakljuciKvizMec(soba, razlog === 'diskonekt' ? 'diskonekt' : 'predaja', [preostali.playerId]);
-        } else {
-            ocistiKvizTajmere(soba);
-            delete kvizSobe[soba.id];
-        }
+        ocistiKvizTajmere(soba);
+        const zavrsi = () => {
+            const protivnik = soba.igraci[0];
+            const kraj = !protivnik ? 'bez_pobednika' :
+                razlog === 'diskonekt' || razlog === 'anti_cit' ? razlog : 'predaja';
+            zakljuciKvizMec(soba, kraj, protivnik ? [protivnik.playerId] : []);
+        };
+        if (!povratak.odlozi(soba,zavrsi)) zavrsi();
         return;
     }
 }
@@ -4069,8 +4236,8 @@ function normalizujNadimak(vrednost) {
 }
 
 function nadimakJeIspravan(nadimak) {
-    return nadimak.length >= 2
-        && nadimak.length <= 20
+    return Array.from(nadimak).length >= 2
+        && Array.from(nadimak).length <= 20
         && /^[\p{L}\p{N}_ -]+$/u.test(nadimak);
 }
 
@@ -4202,7 +4369,7 @@ async function verifikujGoogleIdToken(idToken, ocekivaniNonce = null) {
     if (!Number.isFinite(Number(jwt.payload.exp)) || Number(jwt.payload.exp) <= sada) {
         throw greskaSaKodom("GOOGLE_TOKEN_ISTEKAO", "Google prijava je istekla. Prijavi se ponovo.");
     }
-    if (jwt.payload.iat && Number(jwt.payload.iat) > sada + 300) {
+    if (!Number.isFinite(jwt.payload.iat) || jwt.payload.iat > sada + 300 || jwt.payload.iat >= Number(jwt.payload.exp)) {
         throw greskaSaKodom("NEISPRAVAN_GOOGLE_TOKEN", "Google token još nije važeći.");
     }
     if (ocekivaniNonce && jwt.payload.nonce !== ocekivaniNonce) {
@@ -4221,18 +4388,19 @@ function preuzmiGoogleNonceZaPotvrdu(socket, nonceKlijenta) {
 
     const zahtev = socket && socket.data && socket.data.googleNonce;
     const nonce = String(nonceKlijenta || "");
-    if (!zahtev || zahtev.isticeAt < Date.now() || !nonce || nonce !== zahtev.vrednost) {
+    if (!zahtev || zahtev.uToku || zahtev.isticeAt <= Date.now() || !nonce || nonce !== zahtev.vrednost) {
         throw greskaSaKodom(
             "GOOGLE_NONCE_NEISPRAVAN",
             "Google prijavu pokreni ponovo. Potvrda prijave je istekla."
         );
     }
 
+    zahtev.uToku = true; // Posle greške potreban je svež zahtev.
     return zahtev.vrednost;
 }
 
 function potrosiGoogleNonce(socket) {
-    if (socket && socket.data) delete socket.data.googleNonce;
+    if (socket?.data) { delete socket.data.googleNonce; delete socket.data.noviGoogle; }
 }
 
 async function potvrdiGoogleIdentitet(podaci = {}, socket = null) {
@@ -4248,7 +4416,7 @@ async function potvrdiGoogleIdentitet(podaci = {}, socket = null) {
         return verifikovanUid;
     }
 
-    if (googleUidJeIspravan(trazeniUid) && GOOGLE_AUTH_DEV_MODE) {
+    if (!idToken && googleUidJeIspravan(trazeniUid) && dozvoliTestGoogle(socket)) {
         return trazeniUid;
     }
 
@@ -4258,7 +4426,7 @@ async function potvrdiGoogleIdentitet(podaci = {}, socket = null) {
 
     throw greskaSaKodom(
         "GOOGLE_AUTH_NIJE_PODESEN",
-        "Google prijava nije podešena. Dodaj GOOGLE_CLIENT_ID ili uključi GOOGLE_AUTH_DEV_MODE za lokalno testiranje."
+        "Google prijava nije podešena na serveru."
     );
 }
 
@@ -4343,10 +4511,10 @@ function normalizujDukate(vrednost, podrazumevano = 500) {
     return Math.max(0, Math.floor(broj));
 }
 
-function normalizujTokeni(vrednost, podrazumevano = 3) {
+function normalizujTokeni(vrednost, podrazumevano = 5) {
     const broj = Number(vrednost);
     if (!Number.isFinite(broj)) return podrazumevano;
-    return Math.max(0, Math.min(3, Math.floor(broj)));
+    return Math.max(0, Math.min(5, Math.floor(broj)));
 }
 
 function deloviDatumaBeograd(datum = new Date()) {
@@ -4370,10 +4538,20 @@ function datumIdBeograd(datum = new Date()) {
 }
 
 function stanjeTokenaZaDanas(igrac, danas = datumIdBeograd()) {
+    const dopune = igrac?.datumDopuna === danas ? igrac.brojDopuna || 0 : 0;
     if (!igrac || igrac.tokeniDatum !== danas) {
-        return { stanje: 3, datum: danas, revizija: igrac?.revizijaTokena || 0 };
+        return { stanje: 5, datum: danas, dopune, revizija: igrac?.revizijaTokena || 0 };
     }
-    return { stanje: normalizujTokeni(igrac.tokeni), datum: danas, revizija: igrac.revizijaTokena || 0 };
+    return { stanje: normalizujTokeni(igrac.tokeni), datum: danas, dopune, revizija: igrac.revizijaTokena || 0 };
+}
+
+function punaArhiva(igrac) {
+    const arhiva = { ...igrac.arhiva };
+    for (const [id, unos] of Object.entries(igrac.dnevnikPuta || {})) {
+        if (/^\d{4}-Q[1-4]$/.test(id) && Number.isSafeInteger(unos?.poeni))
+            arhiva[id] = Math.max(arhiva[id] || 0, unos.poeni);
+    }
+    return arhiva;
 }
 
 function stanjePuta(igrac) {
@@ -4382,7 +4560,7 @@ function stanjePuta(igrac) {
         sezonskiPojmovi: igrac.sezonskiPojmovi || 0,
         svaVremenaPojmovi: igrac.svaVremenaPojmovi || 0,
         rekordGradova: igrac.rekordGradova || 0,
-        arhiva: igrac.arhiva || {},
+        arhiva: punaArhiva(igrac),
         dnevnikPuta: igrac.dnevnikPuta || {},
         trofejiPuta: [...(igrac.trofejiPuta || [])],
         kartice: igrac.kartice || []
@@ -4405,7 +4583,7 @@ function napredakSaServerskimTokenima(igrac) {
 }
 
 const reklame = require('./ekonomija');
-const naplate = reklame.napraviNaplatu({ mongoose, Igrac, danas: datumIdBeograd, osvezi: posaljiStanjeTokena,
+const naplate = reklame.napraviNaplatu({ mongoose, Igrac, danas: datumIdBeograd, kvartal: oznakaKvartala, osvezi: posaljiStanjeTokena,
     poveziMec(rezultat, id) {
         const soba = rezultat?.partijaId ? rezultat : kvizSobe[rezultat?.sobaId];
         if (!soba) return false;
@@ -4420,9 +4598,10 @@ const naplate = reklame.napraviNaplatu({ mongoose, Igrac, danas: datumIdBeograd,
         for (const p of Object.values(onlineIgraci)) {
             if (!zapis.igraci.includes(String(p.bazaId))) continue;
             const profil = await Igrac.findById(p.bazaId);
-            if (profil?.povratMeca === zapis._id && onlineIgraci[p.id] === p) {
+            if (profil && onlineIgraci[p.id] === p) {
                 posaljiStanjeTokena(p.id, profil);
-                io.to(p.id).emit('povratMeca', zapis._id);
+                if (profil.povratMeca === zapis._id)
+                    io.to(p.id).emit('povratMeca', { id: zapis._id, playerId: p.playerId });
             }
         }
     }
@@ -4430,7 +4609,7 @@ const naplate = reklame.napraviNaplatu({ mongoose, Igrac, danas: datumIdBeograd,
 
 function posaljiStanjeTokena(socketId, igrac) {
     if (!igrac) return;
-    const stanje = stanjeTokenaZaDanas(igrac);
+    const stanje = { ...stanjeTokenaZaDanas(igrac), playerId: igrac.playerId };
     if (!igrac.playerId) return io.to(socketId).emit("tokeniAzurirani", stanje);
     for (const p of Object.values(onlineIgraci)) {
         if (p.playerId === igrac.playerId) io.to(p.id).emit("tokeniAzurirani", stanje);
@@ -4515,10 +4694,7 @@ function napraviDnevnePojmove(datumId) {
 
 // ID u bazi kviza često sadrži rešenje. U sačuvanom izazovu koristimo
 // stabilnu oznaku koja ostaje ista i kad se promeni redosled pitanja.
-const dnevneRunde = {
-    anagram: 'Anagram', emoji: 'Emodži', misterija: 'Ko sam ja?', pikado: 'Pikado',
-    uljez: 'Uljez', spojnice: 'Spojnice', brzopotezne: 'Trojke'
-};
+const dnevneRunde = Object.fromEntries(Object.entries(Termini.runde).map(([tip, r]) => [tip, r.kratko]));
 const dnevnaPitanja = new Map();
 const dnevniFond = new Map();
 for (const { tip, pitanja } of KVIZ_RUNDE) {
@@ -4532,7 +4708,7 @@ for (const { tip, pitanja } of KVIZ_RUNDE) {
     dnevniFond.set(tip, fond);
 }
 
-function dnevnoKvizPitanje(tip, ciklus, random) {
+function dnevnaSifra(tip, ciklus) {
     const fond = dnevniFond.get(tip);
     const krug = Math.floor(ciklus / fond.length);
     const raspored = n => promesajDeterministicki(fond, napraviGenerator('dnevni:' + tip + ':' + n));
@@ -4541,20 +4717,29 @@ function dnevnoKvizPitanje(tip, ciklus, random) {
     if (fond.length > 2 && red[0] === raspored(krug - 1).at(-1)) {
         [red[0], red[1]] = [red[1], red[0]];
     }
-    const sifra = red[ciklus - krug * fond.length];
+    return red[ciklus - krug * fond.length];
+}
+
+function dnevnoKvizPitanje(tip, ciklus, random, trening = 0) {
+    let sifra = dnevnaSifra(tip, ciklus);
+    if (trening) {
+        // Zaseban raspored treninga. Isključi današnji i sledeći zadatak.
+        const sutra = dnevnaSifra(tip, ciklus + 1);
+        const izbor = dnevniFond.get(tip).filter(s => s !== sifra && s !== sutra);
+        const red = promesajDeterministicki(izbor, napraviGenerator('trening:' + tip + ':' + ciklus));
+        sifra = red[(trening - 1) % red.length];
+    }
     const p = dnevnaPitanja.get(sifra);
     const kategorija = kategorijeKvizBaze[p.kategorija];
     const z = {
-        tip, sifra, kljuc: 'kviz_' + tip, runda: dnevneRunde[tip],
+        tip, sifra, pravilaKviza: 33, kljuc: 'kviz_' + tip, runda: dnevneRunde[tip],
         kategorija: kategorija || tip, naziv: kategorija ? DNEVNI_KATEGORIJE.find(k => k.id === kategorija).naziv : 'Kviz',
         tekst: p.pitanje
     };
     if (tip === 'misterija') z.tragovi = p.tragovi;
     if (tip === 'emoji') z.trag = p.emoji;
     if (tip === 'anagram') {
-        const slova = promesajDeterministicki(p.slova, random);
-        if (normalizujKvizTekst(slova.join('')) === normalizujKvizTekst(p.resenje)) slova.push(slova.shift());
-        z.trag = slova.join(' ');
+        z.trag = promesajAnagram(p, random).join(' ');
     }
     if (tip === 'brzopotezne') z.trazeno = p.trazeno;
     if (tip === 'uljez') z.opcije = promesajDeterministicki(p.opcije, random);
@@ -4586,18 +4771,22 @@ function napraviDnevneZadatke(datumId, ponavljanje = 0) {
     if (prve[0] === raspored(blok - 1)[n - 1]) [prve[0], prve[1]] = [prve[1], prve[0]];
     const i = red.indexOf(prve[dan - blok * n]);
     [red[0], red[i]] = [red[i], red[0]];
-    return red.map(tip => dnevnoKvizPitanje(tip, dan + ponavljanje, random));
+    return red.map(tip => dnevnoKvizPitanje(tip, dan, random, ponavljanje));
 }
 
 function proveriDnevnuGrupu(z, pitanje, odgovor, isteklo) {
     const trojke = z.tip === 'brzopotezne';
+    if (trojke && z.pravilaKviza == null) {
+        const stare = ranijeVarijanteKviza[z.tip + ':' + pitanje.id];
+        if (stare) pitanje = { ...pitanje, varijante: { ...pitanje.varijante, ...stare } };
+    }
     const broj = trojke ? pitanje.trazeno : pitanje.parovi.length;
     const vidjeni = new Set();
     const stavke = Array.from({ length: broj }, (_, i) => {
         const unos = Array.isArray(odgovor) ? odgovor[i] || '' : '';
         const par = pitanje.parovi?.[i];
         const kljuc = trojke && unos ? kljucZaTrojku(pitanje, unos) : unos;
-        const tacno = !isteklo && !!kljuc && !vidjeni.has(kljuc) && (trojke || unos === par.desno);
+        const tacno = !isteklo && !!kljuc && !vidjeni.has(kljuc) && (trojke || tacnaSpojnica(unos, par.desno));
         if (tacno) vidjeni.add(kljuc);
         return { odgovor: unos, tacno, ...(par ? { levo: par.levo, resenje: par.desno } : {}) };
     });
@@ -4624,12 +4813,12 @@ function proveriDnevneZadatke(zadaci, odgovori, isteklo = false) {
             red.cilj = p.cilj;
             red.resenje = p.grad;
             red.odgovor = '';
-            if (/^\d+(\.\d+)?,\d+(\.\d+)?$/.test(odgovor)) {
-                const [x, y] = odgovor.split(',').map(Number);
-                if (x <= 100 && y <= 100) {
-                    red.pin = { x, y };
-                    red.tacno = !isteklo && unutarPragaPikada(Math.hypot(x - p.cilj.x, y - p.cilj.y), 15);
-                }
+            const pin = Pikado.procitaj(odgovor);
+            if (pin) {
+                red.pin = pin;
+                const udaljenost = z.pravilaKviza >= 33 ? Pikado.rastojanje(pin, p.cilj)
+                    : Math.hypot(pin.x - p.cilj.x, pin.y - p.cilj.y);
+                red.tacno = !isteklo && unutarPragaPikada(udaljenost, 15);
             }
             return red;
         }
@@ -4637,18 +4826,22 @@ function proveriDnevneZadatke(zadaci, odgovori, isteklo = false) {
         else if (z.tip === 'uljez') red.resenje = p.opcije[p.uljezIndeks];
         else red.resenje = p.prihvaceni[0];
         if (!isteklo && odgovor) {
-            if (z.opcije) red.tacno = odgovor === red.resenje;
+            if (z.opcije) red.tacno = z.tip === 'uljez' ? tacanUljez(p, p.opcije.indexOf(odgovor)) : tacnaSpojnica(odgovor, red.resenje);
             else if (z.tip === 'brzopotezne') red.tacno = Boolean(kljucZaTrojku(p, odgovor));
-            else red.tacno = tacanKvizTekst(z.tip, p, odgovor);
+            else {
+                // Za već započete izazove sa starim pravilima sačuvaj ranija odobrenja.
+                const ranije = z.pravilaKviza == null && ranijeVarijanteKviza[z.tip + ':' + p.id];
+                red.tacno = tacanKvizTekst(z.tip, ranije ? { ...p, prihvaceni: [...p.prihvaceni, ...ranije] } : p, odgovor);
+            }
         }
         return red;
     });
 }
 
 function bonusZaDnevniNiz(brojDana) {
-    if (brojDana > 0 && brojDana % 14 === 0) return 300;
-    if (brojDana > 0 && brojDana % 7 === 0) return 150;
-    if (brojDana > 0 && brojDana % 3 === 0) return 50;
+    if (brojDana > 0 && brojDana % 14 === 0) return 150;
+    if (brojDana > 0 && brojDana % 7 === 0) return 75;
+    if (brojDana > 0 && brojDana % 3 === 0) return 30;
     return 0;
 }
 
@@ -4668,9 +4861,51 @@ function izracunajDnevniNiz(igrac, datumId) {
     return { poslednjiDatum: datumId, brojDana, bonusDukata: bonusZaDnevniNiz(brojDana) };
 }
 
+function filterDnevnogPocetka(igrac, raniji) {
+    return {
+        _id: igrac._id, spojenUPlayerId: null,
+        'dnevniIzazov.datumId': raniji?.datumId ?? null,
+        'dnevniIzazov.status': raniji?.status ?? null,
+        'dnevniIzazov.odigrano': raniji?.odigrano ?? null,
+        'dnevniIzazov.pocetakIgreAt': raniji?.pocetakIgreAt ?? null,
+        'dnevniIzazov.rezultat.x2Preuzet': raniji?.rezultat?.x2Preuzet ?? null
+    };
+}
+
+function uskladiDnevniBonus(stanje, evidencija) {
+    if (!stanje?.odigrano || !stanje.rezultat || stanje.treningId) return;
+    const r = stanje.rezultat, zapis = evidencija[stanje.datumId];
+    if (!r.x2Preuzet && !zapis?.preuzeto) return;
+    const iznos = Number(r.x2BonusDukata || zapis?.iznos || r.osvojenoDukata) || 0;
+    evidencija[stanje.datumId] = { iznos, preuzeto: true };
+    stanje.rezultat = { ...r, x2Preuzet: true, x2BonusDukata: iznos,
+        ukupnoDukata: (Number(r.osvojenoDukata) || 0) + iznos };
+}
+
+async function ucitajDnevnoStanje(igrac, sada) {
+    const raniji = igrac.dnevniIzazov;
+    const stanje = osigurajDnevnoStanje(igrac, sada);
+    if (stanje.odigrano) {
+        const zapis = igrac.dnevneNagrade?.[stanje.datumId];
+        const evidencija = { [stanje.datumId]: zapis };
+        const nesklad = !!zapis?.preuzeto !== !!stanje.rezultat?.x2Preuzet;
+        uskladiDnevniBonus(stanje, evidencija);
+        if (raniji !== igrac.dnevniIzazov || nesklad) {
+            const filter = filterDnevnogPocetka(igrac, raniji);
+            const put = 'dnevneNagrade.' + stanje.datumId;
+            filter[put + '.preuzeto'] = zapis?.preuzeto ?? null;
+            const $set = {
+                dnevniIzazov: stanje, 'cloudNapredak.dnevniIzazov': sazetakDnevnog(stanje) };
+            if (nesklad) $set[put] = evidencija[stanje.datumId];
+            if (!await Igrac.findOneAndUpdate(filter, { $set })) return null;
+        }
+    }
+    return stanje;
+}
+
 function napraviDnevniOdgovor(stanje, dodatno = {}) {
     return {
-        ponavljanjeDozvoljeno: DNEVNI_TEST_PONAVLJANJE,
+        ponavljanjeDozvoljeno: DNEVNI_TEST_PONAVLJANJE && stanje.datumId === datumIdBeograd(),
         treningId: stanje.treningId || null,
         datumId: stanje.datumId,
         datum: stanje.datum || datumLabelaIzId(stanje.datumId),
@@ -4886,16 +5121,6 @@ function napraviIstekliDnevniRezultat(stanje) {
     };
 }
 
-async function pronadjiIgracaPoProfilKljucu(profilKljuc) {
-    if (!profilKljucJeIspravan(profilKljuc)) return null;
-    return Igrac.findOne({
-        $or: [
-            { profilKljuc },
-            { povezaniProfilKljucevi: profilKljuc }
-        ]
-    });
-}
-
 function dodajPovezaniProfilKljuc(igrac, profilKljuc) {
     if (!igrac || !profilKljucJeIspravan(profilKljuc)) return false;
     if (igrac.profilKljuc === profilKljuc) return false;
@@ -4915,6 +5140,12 @@ function objektIliPrazan(vrednost) {
         : {};
 }
 
+// Poreklo priznaje samo serversku evidenciju. Stari zapisi ostaju važeći.
+function porekloArtikla(lista, id) {
+    const stavke = Array.isArray(lista) ? lista.filter(x => x?.id === id && x.kupljeno === true) : [];
+    return stavke.some(x => x.poreklo === 'kupovina') ? 'kupovina' : stavke.length ? 'ranije' : null;
+}
+
 function spojiArtiklePoId(postojeci = [], dolazni = []) {
     const mapa = new Map();
     const dodaj = (artikal, prednostDolaznog = false) => {
@@ -4923,6 +5154,7 @@ function spojiArtiklePoId(postojeci = [], dolazni = []) {
         mapa.set(artikal.id, {
             ...prethodni,
             ...artikal,
+            poreklo: porekloArtikla([prethodni, artikal], artikal.id),
             kupljeno: prethodni.kupljeno === true || artikal.kupljeno === true,
             opremljeno: prednostDolaznog
                 ? artikal.opremljeno === true
@@ -5060,6 +5292,17 @@ function spojiServerskiNapredakProfila(ciljniIgrac, lokalniIgrac, datum = new Da
         ciljniIgrac.onlineObradjenePobede,
         lokalniIgrac.onlineObradjenePobede
     );
+    // Jedno pravo po meču. Iskorišćeno pravo uvek ima prednost.
+    const prava = new Map();
+    for (const profil of [ciljniIgrac, lokalniIgrac]) {
+        for (const stavka of profil.bonusiMeceva || []) {
+            const b = stavka.toObject?.() || stavka;
+            const pre = prava.get(b.partijaId);
+            if (!pre || (!pre.mnozilac && b.mnozilac))
+                prava.set(b.partijaId, { ...b, vlasnik: b.vlasnik || profil.playerId });
+        }
+    }
+    ciljniIgrac.bonusiMeceva = [...prava.values()];
     ciljniIgrac.kvartalniObradjeniDogadjaji = spojiJedinstveneVrednosti(
         ciljniIgrac.kvartalniObradjeniDogadjaji,
         lokalniIgrac.kvartalniObradjeniDogadjaji
@@ -5076,6 +5319,9 @@ function spojiServerskiNapredakProfila(ciljniIgrac, lokalniIgrac, datum = new Da
         ciljniIgrac.prijatelji,
         lokalniIgrac.prijatelji
     ).filter(playerId => playerId !== ciljniIgrac.playerId && playerId !== lokalniIgrac.playerId);
+    ciljniIgrac.pauzeZahteva = [...(ciljniIgrac.pauzeZahteva || []), ...(lokalniIgrac.pauzeZahteva || [])];
+    if (+lokalniIgrac.poslednjiZahtevAt > +(ciljniIgrac.poslednjiZahtevAt || 0))
+        ciljniIgrac.poslednjiZahtevAt = lokalniIgrac.poslednjiZahtevAt;
     ciljniIgrac.zahteviPrijateljstva = spojiListuPoPlayerId(
         ciljniIgrac.zahteviPrijateljstva,
         lokalniIgrac.zahteviPrijateljstva
@@ -5110,12 +5356,17 @@ function spojiDnevni(cilj, gost) {
     if (niz?.poslednjiDatum && (niz.poslednjiDatum > (cilj.dnevniNiz?.poslednjiDatum || '')
         || (niz.poslednjiDatum === cilj.dnevniNiz?.poslednjiDatum && niz.brojDana > cilj.dnevniNiz.brojDana)))
         cilj.dnevniNiz = niz;
-    if (stanja.length) cilj.dnevniIzazov = stanja[0];
+    for (const s of stanja) if (s.rezultat?.x2Preuzet) uskladiDnevniBonus(s, cilj.dnevneNagrade);
+    if (stanja.length) {
+        cilj.dnevniIzazov = stanja[0];
+        uskladiDnevniBonus(cilj.dnevniIzazov, cilj.dnevneNagrade);
+    }
     return stanja.length ? sazetakDnevnog(stanja[0]) : null;
 }
 
 function urediVeze(profil, stari, novi) {
     const zameni = id => id === stari ? novi : id;
+    for (const z of profil.pauzeZahteva || []) z.playerId = zameni(z.playerId);
     const prijatelji = new Set(profil.prijatelji.map(zameni));
     prijatelji.delete(profil.playerId);
     profil.prijatelji = [...prijatelji];
@@ -5123,7 +5374,7 @@ function urediVeze(profil, stari, novi) {
     for (const zahtev of profil.zahteviPrijateljstva) {
         const id = zameni(zahtev.playerId);
         if (id && id !== profil.playerId && !prijatelji.has(id))
-            zahtevi.set(id, { playerId: id, poslatoAt: zahtev.poslatoAt });
+            zahtevi.set(id, { playerId: id, poslatoAt: zahtev.poslatoAt, zahtevId: zahtev.zahtevId });
     }
     profil.zahteviPrijateljstva = [...zahtevi.values()];
 }
@@ -5131,7 +5382,7 @@ function urediVeze(profil, stari, novi) {
 async function preusmeriVezeSpojenogProfila(gost, cilj, session) {
     const ostali = await Igrac.find({
         _id: { $nin: [gost._id, cilj._id] }, spojenUPlayerId: null,
-        $or: [{ prijatelji: gost.playerId }, { 'zahteviPrijateljstva.playerId': gost.playerId }]
+        $or: [{ prijatelji: gost.playerId }, { 'zahteviPrijateljstva.playerId': gost.playerId }, { 'pauzeZahteva.playerId': gost.playerId }]
     }).session(session);
     for (const profil of ostali) {
         urediVeze(profil, gost.playerId, cilj.playerId);
@@ -5145,7 +5396,10 @@ function cekaIshod(id) {
 }
 
 function objediniProfile(cilj, gost) {
-    if (gost.redPuta?.length || dnevnikPuta.ceka(gost.playerId) || cekaIshod(gost.playerId) || cekaIshod(cilj.playerId))
+    if (gost.soloRezervacija || cilj.soloRezervacija) throw new Error('Sačekaj potvrdu solo igre');
+    if (cilj.sezonskiCiklus && gost.sezonskiCiklus && cilj.sezonskiCiklus !== gost.sezonskiCiklus)
+        throw new Error('Sačekaj promenu kvartala');
+    if (cilj.redPuta?.length || dnevnikPuta.ceka(cilj.playerId) || gost.redPuta?.length || dnevnikPuta.ceka(gost.playerId) || cekaIshod(gost.playerId) || cekaIshod(cilj.playerId))
         throw new Error('Sačekaj upis Puta');
     if (!spojiServerskiNapredakProfila(cilj, gost)) throw new Error('Gost je već prenet.');
     urediVeze(cilj, gost.playerId, cilj.playerId);
@@ -5153,18 +5407,39 @@ function objediniProfile(cilj, gost) {
         dodajPovezaniProfilKljuc(cilj, kljuc);
     cilj.dukati = Math.max(normalizujDukate(cilj.dukati), normalizujDukate(gost.dukati));
     const tokeni = stanjeTokenaZaDanas(cilj);
+    cilj.soloKvartali = [...new Map([...(gost.soloKvartali || []), ...(cilj.soloKvartali || [])]
+        .map(p => [p.id, { id: p.id, ciklus: p.ciklus }])).values()];
+    cilj.soloNaplate = [...new Set([...(cilj.soloNaplate || []), ...(gost.soloNaplate || [])])];
+    cilj.nagradjeneReklame = [...new Set([...(cilj.nagradjeneReklame || []), ...(gost.nagradjeneReklame || [])])];
+    cilj.povratiTokena = [...new Map([...(gost.povratiTokena || []), ...(cilj.povratiTokena || [])].map(p => [p.id, p])).values()];
+    cilj.datumDopuna = tokeni.datum;
+    cilj.brojDopuna = Math.min(3, tokeni.dopune + stanjeTokenaZaDanas(gost, tokeni.datum).dopune);
+    cilj.nagradjenePartije = spojiJedinstveneVrednosti(cilj.nagradjenePartije || [], gost.nagradjenePartije || []);
+    const zarada = { ...cilj.zaradaPartija };
+    for (const [dan, iznos] of Object.entries(gost.zaradaPartija || {}))
+        zarada[dan] = Math.min(100, (zarada[dan] || 0) + iznos);
+    cilj.zaradaPartija = zarada;
     cilj.revizijaTokena = (cilj.revizijaTokena || 0) + 1;
     cilj.tokeni = tokeni.stanje;
     cilj.tokeniDatum = tokeni.datum;
     cilj.kartice = [...new Set([...stanjePuta(cilj).kartice, ...stanjePuta(gost).kartice])];
-    const istorija = { ...cilj.arhiva };
-    for (const [id, koraci] of Object.entries(gost.arhiva || {}))
+    const prvi = { ...cilj.prveKartice };
+    for (const [id, ciklus] of Object.entries(gost.prveKartice || {}))
+        if (!prvi[id] || ciklus < prvi[id]) prvi[id] = ciklus;
+    cilj.prveKartice = prvi;
+    const istorija = punaArhiva(cilj);
+    for (const [id, koraci] of Object.entries(punaArhiva(gost)))
         istorija[id] = Math.max(istorija[id] || 0, koraci);
     cilj.arhiva = istorija;
     cilj.trofejiPuta = spojiJedinstveneVrednosti(cilj.trofejiPuta, gost.trofejiPuta);
+    cilj.proslavePuta = spojiJedinstveneVrednosti(cilj.proslavePuta || [], gost.proslavePuta || []);
     const dnevnik = { ...cilj.dnevnikPuta };
     for (const [id, zapis] of Object.entries(gost.dnevnikPuta || {}))
-        if (!dnevnik[id] || zapis.poeni > dnevnik[id].poeni) dnevnik[id] = zapis;
+        {
+            const pre = dnevnik[id];
+            const bolji = !pre || zapis.poeni > pre.poeni ? zapis : pre;
+            dnevnik[id] = { ...bolji, kartice: [...new Set([...(pre?.kartice || []), ...(zapis.kartice || [])])] };
+        }
     cilj.dnevnikPuta = dnevnik;
     for (const k of ['rekordGradova','sezonskiPojmovi','svaVremenaPojmovi'])
         cilj[k] = Math.max(cilj[k] || 0, gost[k] || 0);
@@ -5183,6 +5458,7 @@ function objediniProfile(cilj, gost) {
     cilj.cloudRevizija = (cilj.cloudRevizija || 0) + 1;
     cilj.lokalnaMigracijaZavrsena = true;
     cilj.cloudAzuriranAt = new Date();
+    gost.uredjajGosta = undefined;
     gost.profilKljuc = undefined;
     gost.povezaniProfilKljucevi = [];
     gost.spojenUPlayerId = cilj.playerId;
@@ -5201,10 +5477,11 @@ async function izvrsiSpajanje(ponuda, proveriSesiju) {
         if (gost.spojenUPlayerId || gost.googleUid || gost.playerId === cilj.playerId)
             throw new Error('Gost više nije zaseban');
         objediniProfile(cilj, gost);
+        cilj.poslednjaGoogleOdluka = ponuda.id;
         await cilj.save({ session });
         await gost.save({ session });
         await preusmeriVezeSpojenogProfila(gost, cilj, session);
-        if (dnevnikPuta.ceka(gost.playerId) || cekaIshod(gost.playerId) || cekaIshod(cilj.playerId)) throw new Error('Sačekaj upis Puta');
+        if (dnevnikPuta.ceka(cilj.playerId) || dnevnikPuta.ceka(gost.playerId) || cekaIshod(gost.playerId) || cekaIshod(cilj.playerId)) throw new Error('Sačekaj upis Puta');
         proveriSesiju();
     });
 }
@@ -5230,7 +5507,8 @@ function uskladiIzgled(profil, izbor = profil) {
         const id = kat === 'teme' ? 'tema_' + tema : katalog.find(a =>
             poseduje(a, aktivni) && Array.isArray(aktivni) && aktivni.some(x => x?.id === a.id && x.opremljeno === true)
         )?.id || katalog[0].id;
-        podaci[kat] = katalog.map(a => ({ id: a.id, kupljeno: poseduje(a, lista), opremljeno: a.id === id }));
+        podaci[kat] = katalog.map(a => ({ id: a.id, kupljeno: poseduje(a, lista), opremljeno: a.id === id,
+            poreklo: a.cena ? porekloArtikla(lista, a.id) : 'besplatno' }));
     }
     profil.riznica = { ...profil.riznica, podaci };
 }
@@ -5279,9 +5557,10 @@ function obracunajPromeneProfila(igrac, paket) {
         podaci[kat] = katalog.map(a => {
             const zelja = Array.isArray(novaLista) && novaLista.find(x => x?.id === a.id);
             const kupljeno = a.cena === 0 || (Array.isArray(staraLista) && staraLista.some(x => x?.id === a.id && x.kupljeno === true));
-            const stavka = { id: a.id, kupljeno, opremljeno: zelja ? zelja.opremljeno === true : a.opremljeno };
+            const stavka = { id: a.id, kupljeno, poreklo: porekloArtikla(staraLista, a.id),
+                opremljeno: zelja ? zelja.opremljeno === true : a.opremljeno };
             if (kupljeno && a.cena > 0) dodaj(kat);
-            if (!kupljeno && (zelja?.kupljeno === true || operacije.some(o => o?.kat === kat && o.id === a.id))) kupovine.push({ kat, stavka, cena: a.cena });
+            if (!kupljeno && operacije.some(o => o?.kat === kat && o.id === a.id)) kupovine.push({ kat, stavka, cena: a.cena });
             return stavka;
         });
     }
@@ -5289,7 +5568,8 @@ function obracunajPromeneProfila(igrac, paket) {
     for (const t of katalogTrofeja) {
         let zapis = trofeji.find(x => x.id === t.id);
         if (!zapis) trofeji.push(zapis = { id: t.id });
-        if (zapis.preuzeto || operacije.some(o => o?.kat === 'trofeji' && o.id === t.id)) zahtevi.add(t.id);
+        // Lokalna oznaka nije zahtev za isplatu. Ranije potvrde dolaze samo iz profila.
+        if (operacije.some(o => o?.kat === 'trofeji' && o.id === t.id)) zahtevi.add(t.id);
         const ranije = Array.isArray(stari.trofeji) && stari.trofeji.find(x => x.id === t.id);
         zapis.preuzeto = !!ranije?.preuzeto;
         zapis.napredak = Number(ranije?.napredak) || 0;
@@ -5315,6 +5595,7 @@ function obracunajPromeneProfila(igrac, paket) {
         if (dukati < cena) continue;
         dukati -= cena;
         stavka.kupljeno = true;
+        stavka.poreklo = 'kupovina';
         dodaj(kat);
         nagrade();
     }
@@ -5341,12 +5622,13 @@ function podaciProfilaZaKlijenta(igrac) {
         playerId: igrac.playerId,
         nadimak: igrac.nadimak,
         avatar: DOZVOLJENI_AVATARI.has(igrac.avatar) ? igrac.avatar : "atlas",
+        potrebniUslovi: usloviIgre.nedostaje(igrac) ? usloviIgre.verzija : null,
         profilTip: igrac.googleUid ? "google" : "lokalni",
         googlePovezan: Boolean(igrac.googleUid),
-        googleUid: igrac.googleUid || null,
+
         dukati: normalizujDukate(igrac.dukati),
-        tokeni: stanjeTokenaZaDanas(igrac).stanje,
-        testRiznica: reklame.simulacija && process.env.ZEMLJOPIS_TEST_RIZNICA === 'true',
+        tokeni: stanjeTokenaZaDanas(igrac).stanje, vremeTokena: Date.now(),
+        testRiznica: dozvoliTestRiznice(), testKviz: KVIZ_TEST_BOT_OMOGUCEN,
         testReklame: reklame.simulacija, reklameDostupne: reklame.dostupne,
         sezonskiPojmovi: igrac.sezonskiPojmovi,
         svaVremenaPojmovi: igrac.svaVremenaPojmovi,
@@ -5354,25 +5636,59 @@ function podaciProfilaZaKlijenta(igrac) {
     };
 }
 
+function dozvoliTestRiznice() {
+    return pravila().riznica;
+}
+
+// Potvrđeni izbor držimo uz sesiju, bez čitanja baze u vremenski ograničenoj rundi.
+function osveziEfekatProfila(igrac) {
+    const lista = igrac.cloudNapredak?.riznica?.podaci?.efekti;
+    const aktivni = Array.isArray(lista) ? lista.filter(a => a?.opremljeno === true) : [];
+    const id = aktivni.length === 1 && aktivni[0].kupljeno === true
+        ? normalizujEfekatRunde(aktivni[0].id) : 'ef_nista';
+    for (const p of Object.values(onlineIgraci)) {
+        if (p.playerId !== igrac.playerId || p.revizijaEfekta > (igrac.cloudRevizija || 0)) continue;
+        p.revizijaEfekta = igrac.cloudRevizija || 0;
+        p.aktivniEfekat = id;
+    }
+}
+
+function potvrdiEfekatRunde(profil, igrac, zahtev) {
+    return profil && profil.playerId === igrac.playerId && profil.aktivniEfekat === zahtev
+        ? normalizujEfekatRunde(zahtev) : 'ef_nista';
+}
+
 function prijaviOnlineIgraca(socket, igrac) {
-    if (socket.odjavljen || socket.disconnected) return;
+    if (socket.odjavljen || socket.disconnected || nedavnoObrisani.has(igrac.playerId) || privatnost.brisanje.has(igrac.playerId)) return;
     osigurajIdentitetIgraca(igrac);
-    if (onlineIgraci[socket.id]) kvizPozivi.prekini(socket);
+    if (onlineIgraci[socket.id]) {
+        kvizPozivi.prekini(socket);
+        cekaonice.prekini(onlineIgraci[socket.id]);
+        const zahtev = kvizPretrage.get(socket.id);
+        if (zahtev) {
+            ukloniIzKvizReda(socket.id);
+            socket.emit('kviz:mecOdbijen', { pretragaId: zahtev.id, poruka: 'Profil je osvežen. Pokreni novu pretragu.' });
+        }
+    }
     onlineIgraci[socket.id] = {
         id: socket.id,
         playerId: igrac.playerId,
         ime: igrac.nadimak,
+        cekaUslove:usloviIgre.nedostaje(igrac),
+        sakrivenNaMrezi:!!igrac.sakrivenNaMrezi,
         avatar: DOZVOLJENI_AVATARI.has(igrac.avatar) ? igrac.avatar : "atlas",
         bazaId: igrac._id
     };
+    onlineIgraci[socket.id].citaChat = chatPristupJeDozvoljen(chatStatusZaIgraca(igrac, Date.now(), socket.id));
+    osveziEfekatProfila(igrac);
     io.emit('azurirajBrojOnline', brojJedinstvenihOnlineIgraca());
     socket.emit('podaciProfila', podaciProfilaZaKlijenta(igrac));
     const dokaz = socket.dokazVeze ||= crypto.randomUUID();
-    nastavciVeze.set(dokaz, { id: igrac.playerId, bazaId: igrac._id, socket });
+    nastavciVeze.set(dokaz, { id: igrac.playerId, bazaId: igrac._id, google:Boolean(igrac.googleUid), socket });
     socket.emit('dokazVeze', dokaz);
     onlineIgraci[socket.id].cekaPrenos = !!aktivanMec(igrac.playerId);
     povratak.vrati(socket);
-    if (igrac.povratMeca) socket.emit('povratMeca', igrac.povratMeca);
+    if (igrac.povratMeca) socket.emit('povratMeca', { id: igrac.povratMeca, playerId: igrac.playerId });
     osveziPrijateljeZaSocket(socket.id).catch(error => {
         console.error("Greška pri početnom učitavanju prijatelja:", error);
     });
@@ -5412,22 +5728,31 @@ function chatStatusZaIgraca(igrac, sada = Date.now(), socketId = null) {
     const umutan = !banovan && Number.isFinite(umutanDo) && umutanDo > sada;
 
     return {
+        playerId: igrac.playerId, sada,
         pravilaPrihvacena: chatPravilaSuPrihvacenaZaSocket(igrac, socketId),
         banovan,
         umutan,
         umutanDo: umutan ? new Date(umutanDo).toISOString() : null,
         poruka: banovan
             ? "Pristup globalnom četu ti je trajno onemogućen."
-            : (umutan ? "Slanje poruka je privremeno onemogućeno zbog prijava." : ""),
+            : (umutan ? "Slanje poruka je privremeno onemogućeno." : ""),
         moderator: Boolean(igrac && CHAT_MODERATOR_PLAYER_IDS.has(igrac.playerId))
     };
+}
+
+function posaljiCitaocima(dogadjaj, podaci) {
+    const primaoci = [];
+    for (const veza of Object.values(onlineIgraci)) if (veza.citaChat) primaoci.push(veza.id);
+    if (primaoci.length) io.to(primaoci).emit(dogadjaj, podaci);
 }
 
 function posaljiChatStatusIgracu(igrac) {
     if (!igrac || !igrac.playerId) return;
     Object.values(onlineIgraci).forEach(onlineIgrac => {
         if (onlineIgrac.playerId === igrac.playerId) {
-            io.to(onlineIgrac.id).emit('chatStatusAzuriran', chatStatusZaIgraca(igrac, Date.now(), onlineIgrac.id));
+            const status = chatStatusZaIgraca(igrac, Date.now(), onlineIgrac.id);
+            onlineIgrac.citaChat = chatPristupJeDozvoljen(status);
+            io.to(onlineIgrac.id).emit('chatStatusAzuriran', status);
         }
     });
 }
@@ -5455,7 +5780,7 @@ function proveriOgranicenjeChata(playerId, tekst, sada = Date.now()) {
         };
     }
     if (
-        stanje.poslednjiTekst === tekst.toLocaleLowerCase("sr")
+        stanje.poslednjiTekst === ChatFilter.kljucPoruke(tekst)
         && sada - stanje.poslednjeVreme < 30 * 1000
     ) {
         return {
@@ -5467,14 +5792,13 @@ function proveriOgranicenjeChata(playerId, tekst, sada = Date.now()) {
 
     stanje.vremena.push(sada);
     stanje.poslednjeVreme = sada;
-    stanje.poslednjiTekst = tekst.toLocaleLowerCase("sr");
+    stanje.poslednjiTekst = ChatFilter.kljucPoruke(tekst);
     chatOgranicenjaPoIgracu.set(playerId, stanje);
     return { dozvoljeno: true };
 }
 
 function proveriChatSadrzaj(tekst) {
-    const normalizovan = tekst.normalize("NFKC").toLocaleLowerCase("sr");
-    if (/(?:https?:\/\/|www\.)/iu.test(normalizovan)) {
+    if (ChatFilter.sadrziLink(tekst)) {
         return { dozvoljeno: false, kod: "CHAT_LINK_NIJE_DOZVOLJEN", poruka: "Deljenje linkova nije dozvoljeno u globalnom četu." };
     }
     const filtriranaPoruka = ChatFilter.maskirajNeprimerenTekst(tekst, CHAT_BLOKIRANI_IZRAZI);
@@ -5492,15 +5816,15 @@ function porukaChataJeValidna(tekst) {
 }
 
 function chatPristupJeDozvoljen(status) {
-    return status.pravilaPrihvacena && !status.banovan && !status.umutan;
+    return status.pravilaPrihvacena && !status.banovan;
 }
 
-function chatGreskaZaStatus(status) {
+function chatGreskaZaStatus(status, pisanje = true) {
     if (!status.pravilaPrihvacena) {
         return { kod: "CHAT_PRAVILA_NISU_PRIHVACENA", poruka: "Prvo prihvati pravila globalnog četa." };
     }
     if (status.banovan) return { kod: "CHAT_BANOVAN", poruka: status.poruka };
-    if (status.umutan) return { kod: "CHAT_UMUTKAN", poruka: status.poruka, umutanDo: status.umutanDo };
+    if (pisanje && status.umutan) return { kod: "CHAT_UMUTKAN", poruka: status.poruka, umutanDo: status.umutanDo };
     return null;
 }
 
@@ -5510,12 +5834,13 @@ function jeChatModerator(igrac) {
 
 async function ucitajChatIgracaIliOdgovori(socket, callback) {
     try {
+        const profil = onlineIgraci[socket.id];
         const igrac = await ucitajPrijavljenogIgraca(socket);
-        if (igrac) return igrac;
+        if (igrac && profil === onlineIgraci[socket.id] && profil?.playerId === igrac.playerId) return igrac;
         callback({ uspeh: false, kod: "PROFIL_NIJE_PRIJAVLJEN", poruka: "Prvo sačekaj prijavu svog profila." });
     } catch (error) {
         console.error("Greška pri proveri chat profila:", error);
-        callback({ uspeh: false, kod: "GRESKA_SERVERA", poruka: "Globalni chat trenutno nije dostupan." });
+        callback({ uspeh: false, kod: "GRESKA_SERVERA", poruka: "Globalni čet trenutno nije dostupan." });
     }
     return null;
 }
@@ -5537,207 +5862,81 @@ function izracunajOnlineUspeh(profil = {}) {
     };
 }
 
+// Lokalni presek samo za jednu listu. Odluke o ulasku u mec ostaju na zivom stanju.
+function pregledPrisustva() {
+    const prisutni = new Set(Object.values(onlineIgraci).map(p => p.playerId));
+    const uIgri = new Set(kvizRedCekanja.map(x => onlineIgraci[x]?.playerId));
+    for (const s of [...Object.values(sobe), ...Object.values(kvizSobe)]) {
+        if (s.status === 'u_igri') for (const i of s.igraci) uIgri.add(i.playerId);
+    }
+    return id => {
+        const online = prisutni.has(id);
+        const zauzet = online && (slanja.has(id) || cekaonice.zauzima(id) ||
+            uIgri.has(id) || kvizPozivi.ima(id) || kvizPozivi.obicanDuel.has(id));
+        return { online, zauzet, status: !online ? 'offline' : zauzet ? 'zauzet' : 'online' };
+    };
+}
+
 async function podaciPrijateljaZaKlijenta(igrac) {
-    osigurajIdentitetIgraca(igrac);
-
-    const prijateljIds = [...new Set((igrac.prijatelji || []).filter(Boolean))];
-    const zahtevIds = [...new Set(
-        (igrac.zahteviPrijateljstva || [])
-            .map(zahtev => zahtev && zahtev.playerId)
-            .filter(Boolean)
-    )];
-    const sviIds = [...new Set([...prijateljIds, ...zahtevIds])];
-
-    const profili = sviIds.length > 0
-        ? await Igrac.find({ playerId: { $in: sviIds } })
-            .select('playerId nadimak avatar svaVremenaPoeni svaVremenaPojmovi odigraniOnlineMecevi onlinePobede')
-            .lean()
-        : [];
-    const profiliPoId = new Map(profili.map(profil => [profil.playerId, profil]));
-
-    const prijatelji = prijateljIds
-        .map(playerId => profiliPoId.get(playerId))
-        .filter(Boolean)
-        .map(profil => ({
-            ...izracunajOnlineUspeh(profil),
-            playerId: profil.playerId,
-            ime: profil.nadimak,
-            avatar: profil.avatar || "atlas",
-            poeni: profil.svaVremenaPoeni || 0,
-            pojmovi: profil.svaVremenaPojmovi || 0,
-            online: Boolean(pronadjiOnlineIgracaPoPlayerId(profil.playerId))
-        }));
-
-    const zahtevi = zahtevIds
-        .map(playerId => profiliPoId.get(playerId))
-        .filter(Boolean)
-        .map(profil => ({
-            playerId: profil.playerId,
-            ime: profil.nadimak,
-            avatar: profil.avatar || "atlas"
-        }));
-
-    return { prijatelji, zahtevi };
+    const sada = Date.now(), id = igrac.playerId;
+    const ids = [...new Set((igrac.prijatelji || []).filter(p => p && p !== id))];
+    const ulaz = Veze.vazeci(igrac,sada);
+    const profili = await Igrac.find({ spojenUPlayerId: null, $or: [
+        {playerId:{$in:[...ids,...ulaz.map(z => z.playerId)]}}, odnosi.poslati(id,sada)
+    ] }).select('playerId nadimak avatar prijatelji zahteviPrijateljstva svaVremenaPoeni svaVremenaPojmovi odigraniOnlineMecevi onlinePobede').lean();
+    const mapa = new Map(profili.map(p => [p.playerId,p]));
+    const prisustvo = pregledPrisustva();
+    const opis = p => ({ playerId:p.playerId, ime:p.nadimak, avatar:p.avatar || 'atlas', ...prisustvo(p.playerId) });
+    const prijatelji = ids.map(i => mapa.get(i)).filter(Boolean).map(p => ({
+        ...opis(p), ...izracunajOnlineUspeh(p), obostrano: (p.prijatelji || []).includes(id),
+        poeni:p.svaVremenaPoeni || 0, pojmovi:p.svaVremenaPojmovi || 0
+    }));
+    const zahtev = (p,z) => ({ ...opis(p), zahtevId:Veze.identitet(z), rok:+new Date(z.poslatoAt)+30*86400000 });
+    const zahtevi = ulaz.filter(z => mapa.has(z.playerId)).map(z => zahtev(mapa.get(z.playerId),z));
+    const poslati = [];
+    for (const p of profili) {
+        const z = Veze.vazeci(p,sada).find(z => z.playerId === id);
+        if (z) poslati.push(zahtev(p,z));
+    }
+    return { playerId:id, prijatelji, zahtevi, poslati };
 }
 
-async function osveziPrijateljeZaSocket(socketId) {
-    const onlineIgrac = onlineIgraci[socketId];
-    if (!onlineIgrac) return;
-
-    const igrac = await Igrac.findById(onlineIgrac.bazaId);
-    if (!igrac) return;
-
-    socketId && io.to(socketId).emit(
-        'sinhronizacijaPrijatelja',
-        await podaciPrijateljaZaKlijenta(igrac)
-    );
-}
-
-async function posaljiTrajniZahtev(posiljalacOnline, ciljIgrac) {
-    const posiljalac = await Igrac.findById(posiljalacOnline.bazaId);
-    if (!posiljalac || !ciljIgrac) {
-        return { uspeh: false, kod: "PROFIL_NIJE_PRONADJEN", poruka: "Igrač nije pronađen." };
+const osvezavanjaVeza = new WeakMap();
+// Citanja dele posao. Server nakon izmene odnosa trazi nov presek pre slanja.
+async function osveziPrijateljeZaSocket(socketId, samoCitanje = false) {
+    const p = onlineIgraci[socketId];
+    if (!p) return;
+    const aktivno = osvezavanjaVeza.get(p);
+    if (aktivno) {
+        if (!samoCitanje) aktivno.ponovi = true;
+        return aktivno.posao;
     }
-
-    osigurajIdentitetIgraca(posiljalac);
-    osigurajIdentitetIgraca(ciljIgrac);
-    await Promise.all([posiljalac.save(), ciljIgrac.save()]);
-
-    if (posiljalac.playerId === ciljIgrac.playerId) {
-        return { uspeh: false, kod: "SOPSTVENI_PROFIL", poruka: "Ne možeš poslati zahtev samom sebi." };
-    }
-    if ((posiljalac.prijatelji || []).includes(ciljIgrac.playerId)) {
-        return { uspeh: false, kod: "VEC_PRIJATELJI", poruka: "Ovaj igrač ti je već prijatelj." };
-    }
-
-    const rezultat = await Igrac.updateOne(
-        {
-            _id: ciljIgrac._id,
-            prijatelji: { $ne: posiljalac.playerId },
-            "zahteviPrijateljstva.playerId": { $ne: posiljalac.playerId }
-        },
-        {
-            $push: {
-                zahteviPrijateljstva: {
-                    playerId: posiljalac.playerId,
-                    poslatoAt: new Date()
+    const red = {};
+    osvezavanjaVeza.set(p, red);
+    red.posao = (async () => {
+        try {
+            do {
+                red.ponovi = false;
+                try {
+                    const igrac = await Igrac.findOne({_id:p.bazaId,playerId:p.playerId,spojenUPlayerId:null})
+                        .select('playerId prijatelji zahteviPrijateljstva').lean();
+                    if (!igrac || onlineIgraci[socketId] !== p || red.ponovi) continue;
+                    const paket = await podaciPrijateljaZaKlijenta(igrac);
+                    if (onlineIgraci[socketId] === p && !red.ponovi)
+                        io.to(socketId).emit('sinhronizacijaPrijatelja', paket);
+                } catch (err) {
+                    if (!red.ponovi) throw err;
                 }
-            }
-        }
-    );
-
-    if (rezultat.modifiedCount === 0) {
-        return { uspeh: true, kod: "ZAHTEV_VEC_POSLAT", poruka: "Zahtev je već na čekanju." };
-    }
-
-    return {
-        uspeh: true,
-        kod: "ZAHTEV_POSLAT",
-        zahtev: {
-            playerId: posiljalac.playerId,
-            ime: posiljalac.nadimak,
-            avatar: posiljalac.avatar || "atlas"
-        }
-    };
-}
-
-async function obradiTrajniZahtev(primalacOnline, playerIdPosiljaoca, prihvaceno) {
-    if (typeof playerIdPosiljaoca !== "string" || playerIdPosiljaoca.length < 10) {
-        return { uspeh: false, kod: "ZAHTEV_NIJE_PRONADJEN" };
-    }
-
-    const primalac = await Igrac.findById(primalacOnline.bazaId);
-    const posiljalac = await Igrac.findOne({ playerId: playerIdPosiljaoca });
-    if (!primalac || !posiljalac) {
-        return { uspeh: false, kod: "PROFIL_NIJE_PRONADJEN" };
-    }
-
-    osigurajIdentitetIgraca(primalac);
-    const zahtevPostoji = (primalac.zahteviPrijateljstva || [])
-        .some(zahtev => zahtev.playerId === posiljalac.playerId);
-    if (!zahtevPostoji) {
-        return { uspeh: false, kod: "ZAHTEV_NIJE_PRONADJEN" };
-    }
-
-    const operacije = [{
-        updateOne: {
-            filter: { _id: primalac._id },
-            update: {
-                $pull: { zahteviPrijateljstva: { playerId: posiljalac.playerId } },
-                ...(prihvaceno ? { $addToSet: { prijatelji: posiljalac.playerId } } : {})
-            }
-        }
-    }];
-
-    if (prihvaceno) {
-        operacije.push({
-            updateOne: {
-                filter: { _id: posiljalac._id },
-                update: { $addToSet: { prijatelji: primalac.playerId } }
-            }
-        });
-    }
-
-    await Igrac.bulkWrite(operacije);
-    return { uspeh: true, primalac, posiljalac };
-}
-
-async function obrisiTrajnoPrijateljstvo(igracOnline, playerIdPrijatelja) {
-    if (typeof playerIdPrijatelja !== "string" || playerIdPrijatelja.length < 10) {
-        return {
-            uspeh: false,
-            kod: "NEISPRAVAN_PRIJATELJ",
-            poruka: "Prijatelj nije pronađen."
-        };
-    }
-
-    const igrac = await Igrac.findById(igracOnline.bazaId);
-    const prijatelj = await Igrac.findOne({ playerId: playerIdPrijatelja });
-    if (!igrac || !prijatelj) {
-        return {
-            uspeh: false,
-            kod: "PROFIL_NIJE_PRONADJEN",
-            poruka: "Profil prijatelja više nije dostupan."
-        };
-    }
-
-    osigurajIdentitetIgraca(igrac);
-    osigurajIdentitetIgraca(prijatelj);
-
-    const prijateljstvoPostoji = (igrac.prijatelji || []).includes(prijatelj.playerId)
-        || (prijatelj.prijatelji || []).includes(igrac.playerId);
-    if (!prijateljstvoPostoji) {
-        return {
-            uspeh: false,
-            kod: "NIJE_PRIJATELJ",
-            poruka: "Ovaj igrač više nije na tvojoj listi prijatelja."
-        };
-    }
-
-    await Igrac.bulkWrite([
-        {
-            updateOne: {
-                filter: { _id: igrac._id },
-                update: { $pull: { prijatelji: prijatelj.playerId } }
-            }
-        },
-        {
-            updateOne: {
-                filter: { _id: prijatelj._id },
-                update: { $pull: { prijatelji: igrac.playerId } }
-            }
-        }
-    ]);
-
-    return {
-        uspeh: true,
-        igrac,
-        prijatelj
-    };
+            } while (red.ponovi && onlineIgraci[socketId] === p);
+        } finally { osvezavanjaVeza.delete(p); }
+    })();
+    return red.posao;
 }
 
 const KVARTALNI_LIGA_KLJUC = process.env.KVARTALNI_LIGA_KLJUC || "glavna";
-const KVARTALNI_TEST_PROFIL_PREFIX = process.env.KVARTALNI_TEST_PROFIL_PREFIX || "";
+const KVARTALNI_TEST_PROFIL_PREFIX = testKvartala() ? process.env.KVARTALNI_TEST_PROFIL_PREFIX || "" : "";
+const RANG_SR = { locale: 'sr_Latn', strength: 3 };
+const redosledRanga = polje => ({ [polje]: -1, nadimakNormalizovan: 1, _id: 1 });
 const KVARTALNI_NIVOI = [
     { min: 0, max: 999 },
     { min: 1000, max: 2499 },
@@ -5757,35 +5956,49 @@ function kvartalniOpsegIgraca() {
 }
 
 // Redosled je isti kao za medalje. Zapis ostaje isti i ako igrač promeni ime.
-async function zakljucajDnevnik(ciklus) {
+async function zakljucajDnevnik(ciklus, session) {
     if (!Ekspedicije.arhiva(oznakaKvartala()).includes(ciklus)) return;
     const igraci = Igrac.find({
         ...kvartalniOpsegIgraca(), sezonskiCiklus: ciklus, sezonskiPojmovi: { $gt: 0 }
-    }).sort({ sezonskiPojmovi: -1, nadimakNormalizovan: 1, _id: 1 })
-        .select('nadimak avatar sezonskiPojmovi arhiva rekordGradova').lean().cursor();
+    }).session(session).collation(RANG_SR).sort(redosledRanga('sezonskiPojmovi'))
+        .select('nadimak avatar sezonskiPojmovi arhiva rekordGradova prveKartice').lean().cursor();
     let pozicija = 0;
     const upisi = [];
     for await (const igrac of igraci) {
         const poeni = igrac.sezonskiPojmovi;
         const ranije = Ekspedicije.prethodneKartice({ arhiva: igrac.arhiva, rekordGradova: igrac.rekordGradova });
         const kartice = [...Ekspedicije.ruta(ciklus).pragovi]
-            .filter(([id, prag]) => prag <= poeni && !ranije.has(id))
+            .filter(([id, prag]) => prag <= poeni && (igrac.prveKartice?.[id]
+                ? igrac.prveKartice[id] === ciklus : !ranije.has(id)))
             .map(([id]) => id);
         const zapis = { poeni, pozicija: ++pozicija, kartice, ime: igrac.nadimak, avatar: igrac.avatar };
         upisi.push({ updateOne: {
-            filter: { _id: igrac._id, sezonskiCiklus: ciklus },
+            filter: { _id: igrac._id, sezonskiCiklus: ciklus, ['dnevnikPuta.' + ciklus]: { $exists: false } },
             update: { $set: { ['dnevnikPuta.' + ciklus]: zapis },
                 ...(poeni >= Ekspedicije.cilj ? { $addToSet: { trofejiPuta: ciklus } } : {}) }
         } });
-        if (upisi.length === 500) await Igrac.bulkWrite(upisi.splice(0));
+        if (upisi.length === 500) await Igrac.bulkWrite(upisi.splice(0), { session });
     }
-    if (upisi.length) await Igrac.bulkWrite(upisi);
+    if (upisi.length) await Igrac.bulkWrite(upisi, { session });
 }
 
 let prelazKvartala;
 async function osigurajAktivniKvartal() {
     if (!prelazKvartala) prelazKvartala = proveriAktivniKvartal().finally(() => { prelazKvartala = null; });
-    return prelazKvartala;
+    const potvrda = await prelazKvartala;
+    return potvrda < oznakaKvartala() ? osigurajAktivniKvartal() : potvrda;
+}
+
+let promenaKvartalaUToku = false;
+async function proveriPromenuKvartala() {
+    if (promenaKvartalaUToku || mongoose.connection.readyState !== 1 || proveriPromenuKvartala.poslednji === oznakaKvartala()) return;
+    promenaKvartalaUToku = true;
+    try {
+        const ciklus = await osigurajAktivniKvartal();
+        for (const id of Object.keys(onlineIgraci)) await osveziKvartalnePodatkeZaSocket(id, ciklus);
+        proveriPromenuKvartala.poslednji = ciklus;
+    } catch { console.warn('Promena kvartala čeka ponovni upis.'); }
+    finally { promenaKvartalaUToku = false; }
 }
 
 async function proveriAktivniKvartal() {
@@ -5804,17 +6017,44 @@ async function proveriAktivniKvartal() {
         }
     }
 
-    if (stanje.aktivniCiklus !== trenutniCiklus) {
-        const prethodniCiklus = stanje.aktivniCiklus;
-        await zakljucajDnevnik(prethodniCiklus);
+    if (!/^\d{4}-Q[1-4]$/.test(stanje.aktivniCiklus)) throw Error('Neispravan aktivni kvartal');
+    if (stanje.aktivniCiklus > trenutniCiklus) return stanje.aktivniCiklus;
+    if (stanje.aktivniCiklus < trenutniCiklus) {
+        const prethodni = stanje.aktivniCiklus;
+        const uslov = { _id: stanje._id, aktivniCiklus: prethodni };
+        // Namera preživljava prekid. Prvi upis u transakciji zaključava istu ligu.
+        await LigaStanje.updateOne({ ...uslov, prelazNa: null },
+            { $set: { prelazNa: trenutniCiklus, fazaPrelaza: 'priprema' } });
+        await mongoose.connection.transaction(async session => {
+            const preuzeto = await LigaStanje.updateOne({ ...uslov, prelazNa: { $lte: trenutniCiklus } },
+                { $set: { fazaPrelaza: 'arhiviranje' } }, { session });
+            if (!preuzeto.matchedCount) return;
+            await arhivirajKvartal(prethodni, trenutniCiklus, session);
+            const kraj = await LigaStanje.updateOne(uslov, { $set: {
+                aktivniCiklus: trenutniCiklus, fazaPrelaza: 'zavrseno' }, $unset: { prelazNa: 1 } }, { session });
+            if (!kraj.matchedCount) throw Error('Promena lige tokom arhiviranja');
+        }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } });
+        const posle = await LigaStanje.findOne({ kljuc: KVARTALNI_LIGA_KLJUC });
+        if (!posle || posle.aktivniCiklus < trenutniCiklus) throw Error('Prelaz kvartala čeka potvrdu');
+        if (posle.aktivniCiklus > trenutniCiklus) return posle.aktivniCiklus;
+    }
+    await Igrac.updateMany({
+        ...kvartalniOpsegIgraca(),
+        $or: [{ sezonskiCiklus: { $exists: false } }, { sezonskiCiklus: null }, { sezonskiCiklus: "" }]
+    }, { $set: { sezonskiCiklus: trenutniCiklus } });
+    return trenutniCiklus;
+}
+
+async function arhivirajKvartal(prethodniCiklus, trenutniCiklus, session) {
+        await zakljucajDnevnik(prethodniCiklus, session);
         const najbolji = await Igrac.find({
             ...kvartalniOpsegIgraca(),
             sezonskiCiklus: prethodniCiklus,
             sezonskiPojmovi: { $gt: 0 }
         })
-            .sort({ sezonskiPojmovi: -1, nadimakNormalizovan: 1, _id: 1 })
+            .collation(RANG_SR).sort(redosledRanga('sezonskiPojmovi'))
             .limit(3)
-            .select('playerId nadimak avatar sezonskiPojmovi')
+            .session(session).select('playerId nadimak avatar sezonskiPojmovi')
             .lean();
 
         await KvartalniCiklus.findOneAndUpdate(
@@ -5834,7 +6074,7 @@ async function proveriAktivniKvartal() {
                     }))
                 }
             },
-            { upsert: true, returnDocument: 'after' }
+            { upsert: true, returnDocument: 'after', session }
         );
 
         await Igrac.updateMany(
@@ -5857,35 +6097,14 @@ async function proveriAktivniKvartal() {
                     ] },
                     arhiva: { $mergeObjects: [
                         { $ifNull: ['$arhiva', {}] },
-                        { [prethodniCiklus]: { $min: [Ekspedicije.cilj, { $ifNull: ['$sezonskiPojmovi', 0] }] } }
+                        { [prethodniCiklus]: { $ifNull: ['$sezonskiPojmovi', 0] } }
                     ] },
                     sezonskiPojmovi: 0,
                     sezonskiCiklus: trenutniCiklus
                 }
             }],
-            { updatePipeline: true }
+            { updatePipeline: true, session }
         );
-
-        await LigaStanje.updateOne(
-            { _id: stanje._id, aktivniCiklus: prethodniCiklus },
-            { $set: { aktivniCiklus: trenutniCiklus } }
-        );
-        stanje.aktivniCiklus = trenutniCiklus;
-    }
-
-    await Igrac.updateMany(
-        {
-            ...kvartalniOpsegIgraca(),
-            $or: [
-                { sezonskiCiklus: { $exists: false } },
-                { sezonskiCiklus: null },
-                { sezonskiCiklus: "" }
-            ]
-        },
-        { $set: { sezonskiCiklus: trenutniCiklus } }
-    );
-
-    return trenutniCiklus;
 }
 
 function igracZaKvartalnuListu(igrac, polje) {
@@ -5904,9 +6123,9 @@ async function napraviKvartalneListe() {
         const igraci = await Igrac.find({
             ...kvartalniOpsegIgraca(),
             sezonskiCiklus: ciklus,
-            sezonskiPojmovi: { $gte: Math.max(0, nivo.min), $lte: nivo.max }
+            sezonskiPojmovi: { $gte: Math.max(1, nivo.min), $lte: nivo.max }
         })
-            .sort({ sezonskiPojmovi: -1, nadimakNormalizovan: 1 })
+            .collation(RANG_SR).sort(redosledRanga('sezonskiPojmovi'))
             .select('playerId nadimak avatar sezonskiPojmovi')
             .lean();
         return igraci.map(igrac => igracZaKvartalnuListu(igrac, 'sezonskiPojmovi'));
@@ -5916,11 +6135,16 @@ async function napraviKvartalneListe() {
         ...kvartalniOpsegIgraca(),
         svaVremenaPojmovi: { $gt: 0 }
     })
-        .sort({ svaVremenaPojmovi: -1, nadimakNormalizovan: 1 })
+        .collation(RANG_SR).sort(redosledRanga('svaVremenaPojmovi'))
         .limit(100)
         .select('playerId nadimak avatar svaVremenaPojmovi')
         .lean();
 
+    return { ciklus, sezona, svaVremena: svaVremenaIgraci.map(i => igracZaKvartalnuListu(i, 'svaVremenaPojmovi')),
+        ...await istorijaRanga() };
+}
+
+async function istorijaRanga() {
     const istorijaFilter = KVARTALNI_LIGA_KLJUC === "glavna"
         ? {
             $or: [
@@ -5932,13 +6156,31 @@ async function napraviKvartalneListe() {
     const zavrseniCiklusi = await KvartalniCiklus.find(istorijaFilter)
         .sort({ zavrsenAt: -1 })
         .lean();
+    // Ne menjamo istorijski podijum. Za zbir pratimo i ranije spajane goste.
+    const profiliPoId = new Map();
+    let ids = [...new Set(zavrseniCiklusi.flatMap(c => (c.topTri || []).map(i => i.playerId).filter(Boolean)))];
+    while (ids.length) {
+        const redovi = await Igrac.find({ playerId: { $in: ids } }).select('playerId nadimak avatar spojenUPlayerId').lean();
+        for (const p of redovi) profiliPoId.set(p.playerId, p);
+        ids = [...new Set(redovi.map(p => p.spojenUPlayerId).filter(id => id && !profiliPoId.has(id)))];
+    }
+    function vlasnik(id) {
+        const poseceni = new Set();
+        let p = profiliPoId.get(id);
+        while (p?.spojenUPlayerId && !poseceni.has(p.playerId)) {
+            poseceni.add(p.playerId);
+            p = profiliPoId.get(p.spojenUPlayerId);
+        }
+        return p && !p.spojenUPlayerId ? p.playerId : id;
+    }
     const medaljePoIgracu = new Map();
 
     zavrseniCiklusi.forEach(zavrseniCiklus => {
         (zavrseniCiklus.topTri || []).forEach(osvajac => {
             if (!osvajac.playerId) return;
-            const postojeci = medaljePoIgracu.get(osvajac.playerId) || {
-                playerId: osvajac.playerId,
+            const playerId = vlasnik(osvajac.playerId);
+            const postojeci = medaljePoIgracu.get(playerId) || {
+                playerId,
                 ime: osvajac.ime,
                 avatar: osvajac.avatar || "atlas",
                 zlato: 0,
@@ -5948,18 +6190,11 @@ async function napraviKvartalneListe() {
             if (osvajac.pozicija === 1) postojeci.zlato++;
             else if (osvajac.pozicija === 2) postojeci.srebro++;
             else if (osvajac.pozicija === 3) postojeci.bronza++;
-            medaljePoIgracu.set(osvajac.playerId, postojeci);
+            medaljePoIgracu.set(playerId, postojeci);
         });
     });
 
     const medalje = [...medaljePoIgracu.values()];
-    const aktuelniProfili = medalje.length > 0
-        ? await Igrac.find({ playerId: { $in: medalje.map(igrac => igrac.playerId) } })
-            .select('playerId nadimak avatar')
-            .lean()
-        : [];
-    const profiliPoId = new Map(aktuelniProfili.map(igrac => [igrac.playerId, igrac]));
-
     medalje.forEach(igrac => {
         const profil = profiliPoId.get(igrac.playerId);
         if (profil) {
@@ -5973,16 +6208,17 @@ async function napraviKvartalneListe() {
         return ukupnoB - ukupnoA
             || b.zlato - a.zlato
             || b.srebro - a.srebro
-            || a.ime.localeCompare(b.ime, 'sr');
+            || normalizujNadimak(a.ime).localeCompare(normalizujNadimak(b.ime), 'sr-Latn')
+            || a.playerId.localeCompare(b.playerId);
     });
 
     const sampioni = zavrseniCiklusi
         .map(zavrseniCiklus => {
             const sampion = (zavrseniCiklus.topTri || []).find(igrac => igrac.pozicija === 1);
             if (!sampion) return null;
-            const profil = profiliPoId.get(sampion.playerId);
+            const profil = profiliPoId.get(vlasnik(sampion.playerId));
             return {
-                playerId: sampion.playerId,
+                playerId: vlasnik(sampion.playerId),
                 ime: profil ? profil.nadimak : sampion.ime,
                 avatar: profil ? (profil.avatar || "atlas") : (sampion.avatar || "atlas"),
                 ciklus: zavrseniCiklus.naziv,
@@ -5991,13 +6227,7 @@ async function napraviKvartalneListe() {
         })
         .filter(Boolean);
 
-    return {
-        ciklus,
-        sezona,
-        svaVremena: svaVremenaIgraci.map(igrac => igracZaKvartalnuListu(igrac, 'svaVremenaPojmovi')),
-        medalje,
-        sampioni
-    };
+    return { medalje, sampioni };
 }
 
 async function prijateljiNaPutu(bazaId, arhiva) {
@@ -6016,22 +6246,29 @@ async function prijateljiNaPutu(bazaId, arhiva) {
             ime: p.dnevnikPuta[arhiva].ime, avatar: p.dnevnikPuta[arhiva].avatar,
             pozicija: p.dnevnikPuta[arhiva].pozicija
         } : {}),
-        pojmovi: arhiva ? p.arhiva?.[arhiva] || 0 : p.sezonskiPojmovi || 0
+        pojmovi: arhiva ? punaArhiva(p)[arhiva] || 0 : p.sezonskiPojmovi || 0
     }));
 }
 
-async function osveziKvartalnePodatkeZaSocket(socketId) {
+async function osveziKvartalnePodatkeZaSocket(socketId, potvrdjenCiklus = null) {
     const onlineIgrac = onlineIgraci[socketId];
     if (!onlineIgrac) return;
-
-    await osigurajAktivniKvartal();
+    if (!potvrdjenCiklus) await osigurajAktivniKvartal();
     const igrac = await Igrac.findById(onlineIgrac.bazaId)
-        .select('sezonskiCiklus sezonskiPojmovi svaVremenaPojmovi rekordGradova arhiva dnevnikPuta trofejiPuta kartice')
+        .select('sezonskiCiklus sezonskiPojmovi svaVremenaPojmovi rekordGradova arhiva dnevnikPuta trofejiPuta proslavePuta kartice')
         .lean();
     if (!igrac || onlineIgraci[socketId] !== onlineIgrac) return;
     const stanje = stanjePuta(igrac);
+    if (igrac.trofejiPuta?.includes(stanje.ciklus) && !igrac.proslavePuta?.includes(stanje.ciklus))
+        stanje.cekaProslava = stanje.ciklus;
     if (stanje.kartice.length > (igrac.kartice?.length || 0)) {
-        await Igrac.updateOne({ _id: igrac._id }, { $addToSet: { kartice: { $each: stanje.kartice } } });
+        const ranije = Ekspedicije.prethodneKartice(igrac);
+        const start = [...Ekspedicije.ruta(stanje.ciklus).pragovi].find(([, prag]) => prag === 0)?.[0];
+        const novStart = start && !ranije.has(start);
+        await Igrac.updateOne({ _id: igrac._id, spojenUPlayerId: null, sezonskiCiklus: stanje.ciklus,
+            ...(novStart ? { kartice: { $ne: start }, ['prveKartice.' + start]: null } : {}) },
+            { $addToSet: { kartice: { $each: stanje.kartice } },
+                ...(novStart ? { $set: { ['prveKartice.' + start]: stanje.ciklus } } : {}) });
     }
     if (onlineIgraci[socketId] === onlineIgrac) io.to(socketId).emit('osveziMojeKvartalnePodatke', stanje);
 }
@@ -6079,7 +6316,7 @@ async function upisiPoeneTopListe(onlineIgrac, soba, poeni) {
     const potvrdjeniPoeni = Number(poeni);
     if (
         !Number.isInteger(potvrdjeniPoeni)
-        || potvrdjeniPoeni < 0
+        || potvrdjeniPoeni <= 0 || !soba.partijaId || !onlineIgrac.bazaId
         || potvrdjeniPoeni > MAKSIMALNO_POENA_PO_MECU
     ) {
         return false;
@@ -6103,12 +6340,17 @@ async function dodajPoeneNaListu(bazaId, partijaId, poeni, period, prefiks) {
     const periodi = {};
     for (const [polje, oznaka] of [['nedeljni','Nedeljni'], ['mesecni','Mesecni']]) {
         if (sada[polje] !== period[polje]) continue;
-        periodi[prefiks + polje + 'Poeni'] = zbir(polje + 'Poeni', 'topLista' + oznaka + 'Period', period[polje]);
-        periodi[prefiks + 'topLista' + oznaka + 'Period'] = period[polje];
+        // Stariji posao može završiti posle prvog upisa nove nedelje ili meseca.
+        const kljuc = 'topLista' + oznaka + 'Period';
+        const ozn = '$' + prefiks + kljuc;
+        const noviji = { $gt: [ozn, period[polje]] };
+        periodi[prefiks + polje + 'Poeni'] = { $cond: [noviji, '$' + prefiks + polje + 'Poeni',
+            zbir(polje + 'Poeni', kljuc, period[polje])] };
+        periodi[prefiks + kljuc] = { $cond: [noviji, ozn, period[polje]] };
     }
     const mecevi = prefiks + 'topListaObradjeniMecevi';
     const rezultat = await Igrac.updateOne(
-        { _id: bazaId, [mecevi]: { $ne: partijaId } },
+        { _id: bazaId, spojenUPlayerId: null, [mecevi]: { $ne: partijaId } },
         [{
             $set: {
                 ...periodi,
@@ -6122,31 +6364,140 @@ async function dodajPoeneNaListu(bazaId, partijaId, poeni, period, prefiks) {
         }],
         { updatePipeline: true }
     );
-    return rezultat.modifiedCount > 0;
+    if (rezultat.modifiedCount === 1) return true;
+    // Samo potvrđen duplikat sme završiti obradu bez izmene dokumenta.
+    const profil = await Igrac.findById(bazaId).select('spojenUPlayerId ' + mecevi).lean();
+    if (profil?.spojenUPlayerId) {
+        const cilj = await Igrac.findOne({ playerId: profil.spojenUPlayerId, spojenUPlayerId: null })
+            .select('_id').lean();
+        if (cilj) return dodajPoeneNaListu(cilj._id, partijaId, poeni, period, prefiks);
+    } else if ((prefiks ? profil?.kvizTopLista : profil)?.topListaObradjeniMecevi?.includes(partijaId)) {
+        return false;
+    }
+    throw new Error('Rang čeka potvrdu profila');
 }
 
-async function upisiKvizTopListu(soba, razlog) {
-    const igraci = soba?.ucesniciMeca;
-    if (razlog !== 'zavrseno' || soba?.status !== 'zavrsena' || soba.testBot || !soba.partijaId
-        || soba.runde?.length !== KVIZ_BROJ_RUNDI || soba.indeksRunde !== KVIZ_BROJ_RUNDI - 1
-        || !soba.rundaZakljucena || !trenutnoKvizPitanje(soba)
-        || soba.indeksPitanja !== soba.runde[soba.indeksRunde].pitanja.length - 1
-        || igraci?.length !== 2 || String(igraci[0].bazaId) === String(igraci[1].bazaId)
-        || igraci[0].playerId === igraci[1].playerId
-        || igraci.some(i => !i.bazaId || !i.playerId || i.playerId === KVIZ_TEST_BOT.playerId)) return [];
+// Gornja granica iz kataloga, uključujući bonuse za brzinu i jedinstven pojam.
+const MAKS_KVIZ = KVIZ_RUNDE.reduce((zbir, { tip, pitanja, brojPitanja }) => {
+    const maksimumi = pitanja.map(p => {
+        if (tip === 'brzopotezne') return p.trazeno + 1;
+        if (tip === 'spojnice') return p.parovi.length;
+        if (tip === 'pikado') return 8;
+        if (tip === 'misterija') return 3;
+        return p.poeni + Number(KVIZ_TIPOVI_SA_BONUSOM_BRZINE.has(tip));
+    });
+    return zbir + maksimumi.sort((a,b) => b-a).slice(0, brojPitanja).reduce((a,b) => a+b, 0);
+}, 0);
 
-    const period = oznakePeriodaTopListe();
-    return Promise.all(igraci.map(async igrac => {
-        const { ukupnoPoena } = rezultatKvizIgraca(soba, igrac);
-        if (!Number.isSafeInteger(ukupnoPoena) || ukupnoPoena <= 0) return false;
-        return dodajPoeneNaListu(igrac.bazaId, soba.partijaId, ukupnoPoena, period, 'kvizTopLista.');
+function parZaRang(s) {
+    const par = s.ucesniciMeca;
+    return s.status === 'zavrsena' && !jeKvizTrening(s) && !!s.partijaId && par?.length === 2
+        && String(par[0].bazaId) !== String(par[1].bazaId) && par[0].playerId !== par[1].playerId
+        && par.every(i => i.bazaId && i.playerId && i.playerId !== KVIZ_TEST_BOT.playerId);
+}
+function zavrsenRangiraniKviz(s, razlog) {
+    return razlog === 'zavrseno' && parZaRang(s) && s.runde?.length === KVIZ_BROJ_RUNDI
+        && s.indeksRunde === KVIZ_BROJ_RUNDI - 1 && !!s.rundaZakljucena
+        && !!trenutnoKvizPitanje(s) && s.indeksPitanja === s.runde[s.indeksRunde].pitanja.length - 1;
+}
+async function upisiRezultateKviza(s) {
+    // Stariji dnevnik čuva potvrdu kraja, bez kompletnog sadržaja pitanja.
+    if (!parZaRang(s) || s.zavrsenKviz === false) return [];
+    const period = s.period || oznakePeriodaTopListe();
+    return Promise.all(s.ucesniciMeca.map(i => {
+        const n = s.rezultati?.[i.playerId]?.ukupnoPoena;
+        if (!Number.isSafeInteger(n) || n <= 0 || n > MAKS_KVIZ) return false;
+        return dodajPoeneNaListu(i.bazaId, s.partijaId, n, period, 'kvizTopLista.');
     }));
+}
+async function upisiKvizTopListu(s, razlog) {
+    return s && zavrsenRangiraniKviz(s, razlog) ? upisiRezultateKviza(s) : [];
+}
+
+// Spoji samo istovremene zahteve iste sesije i istog perioda, bez trajnog kesa.
+const rangUToku = new WeakMap();
+function ucitajStranicuRanga(profil, zahtev) {
+    const { igra, grupa, lista, etapa, od = 0 } = zahtev;
+    if (typeof igra !== 'string' || typeof lista !== 'string' ||
+        (grupa !== undefined && typeof grupa !== 'string') ||
+        (etapa !== undefined && !Number.isInteger(etapa)) || !Number.isSafeInteger(od))
+        return stranicaRanga(profil, zahtev);
+    // Promena prijateljstva ne sme vratiti prethodni sastav liste.
+    if (grupa === 'prijatelji') return stranicaRanga(profil, zahtev);
+    const kljuc = JSON.stringify([igra, grupa, lista, etapa, od, oznakaKvartala(), oznakePeriodaTopListe()]);
+    const prethodni = rangUToku.get(profil);
+    if (prethodni?.kljuc === kljuc) return prethodni.posao;
+    const red = { kljuc };
+    red.posao = stranicaRanga(profil, zahtev).finally(() => {
+        if (rangUToku.get(profil) === red) rangUToku.delete(profil);
+    });
+    rangUToku.set(profil, red);
+    // Posle sporog odgovora novi pokusaj mora moci da pokrene sopstveni upit.
+    setImmediate(() => { if (rangUToku.get(profil) === red) rangUToku.delete(profil); });
+    return red.posao;
+}
+
+const VELICINA_LISTE = 50;
+async function stranicaRanga(profil, zahtev) {
+    const { igra, grupa, lista, etapa, od = 0 } = zahtev;
+    if (!Number.isSafeInteger(od) || od < 0 || od > 2147483647) throw Error('Stranica');
+    const put = igra === 'put';
+    const ciklus = put ? await osigurajAktivniKvartal() : null;
+    const period = oznakePeriodaTopListe();
+    const oznaka = ciklus || (lista === 'svaVremena' ? 'svaVremena' : period[lista]);
+    if (put && ['medalje','sampioni'].includes(lista)) {
+        const svi = (await istorijaRanga())[lista];
+        const moj = svi.findIndex(i => i.playerId === profil.playerId);
+        return { od, oznaka, redovi: svi.slice(od, od + VELICINA_LISTE), ukupno: svi.length,
+            mesto: lista === 'medalje' ? moj + 1 : 0 };
+    }
+    let polje;
+    const filter = put ? kvartalniOpsegIgraca() : { spojenUPlayerId: null };
+    if (put) {
+        if (lista === 'sezona' && Number.isInteger(etapa) && KVARTALNI_NIVOI[etapa]) {
+            const nivo = KVARTALNI_NIVOI[etapa];
+            polje = 'sezonskiPojmovi';
+            filter.sezonskiCiklus = ciklus;
+            filter[polje] = { $gte: Math.max(1, nivo.min), $lte: nivo.max };
+        } else if (lista === 'svaVremena') polje = 'svaVremenaPojmovi';
+        else throw Error('Etapa');
+    } else {
+        if (!['zemljopis','kviz'].includes(igra) || !['globalno','prijatelji'].includes(grupa)
+            || !['nedeljni','mesecni','svaVremena'].includes(lista)) throw Error('Lista');
+        const prefiks = igra === 'kviz' ? 'kvizTopLista.' : '';
+        polje = prefiks + lista + 'Poeni';
+        if (lista !== 'svaVremena') filter[prefiks + (lista === 'nedeljni' ?
+            'topListaNedeljniPeriod' : 'topListaMesecniPeriod')] = oznaka;
+        if (grupa === 'prijatelji') {
+            const lista = await obostraniPrijatelji(profil);
+            filter.playerId = { $in: [profil.playerId, ...lista.map(p => p.playerId)] };
+        }
+    }
+    filter[polje] ||= { $gt: 0 };
+    // Isti redosled za stranicu i lični plasman. Klijentu se šalje samo traženi deo.
+    const [rez] = await Igrac.aggregate([
+        { $match: filter },
+        { $project: { playerId: 1, nadimak: 1, nadimakNormalizovan: 1, avatar: 1, broj: '$' + polje } },
+        { $setWindowFields: { sortBy: redosledRanga('broj'), output: { mesto: {
+            $sum: 1, window: { documents: ['unbounded', 'current'] }
+        } } } },
+        { $facet: {
+            redovi: [{ $match: { mesto: { $gt: od, $lte: od + VELICINA_LISTE } } }, { $sort: { mesto: 1 } }],
+            ja: [{ $match: { playerId: profil.playerId } }, { $limit: 1 }],
+            zbir: [{ $count: 'broj' }]
+        } }
+    ]).collation(RANG_SR).allowDiskUse(true);
+    return { od, oznaka, ukupno: rez.zbir[0]?.broj || 0, mesto: rez.ja[0]?.mesto || 0,
+        mojBroj: rez.ja[0]?.broj || 0, redovi: rez.redovi.map(i => put
+            ? igracZaKvartalnuListu(i, 'broj')
+            : { playerId: i.playerId, nadimak: i.nadimak, avatar: i.avatar, [lista + 'Poeni']: i.broj }) };
 }
 
 async function ucitajTopListu(bazaId, igra) {
     const profil = await Igrac.findById(bazaId).select('playerId prijatelji').lean();
     if (!profil) return { greska: true };
-    const prijatelji = new Set([profil.playerId, ...(profil.prijatelji || [])]);
+    const veze = await obostraniPrijatelji({bazaId,playerId:profil.playerId});
+    const prijatelji = new Set([profil.playerId, ...veze.map(p => p.playerId)]);
     const period = oznakePeriodaTopListe();
     const prefiks = igra === 'kviz' ? 'kvizTopLista.' : '';
     const globalno = {};
@@ -6159,7 +6510,7 @@ async function ucitajTopListu(bazaId, igra) {
     await Promise.all(periodi.map(async ([kljuc, polje, filter]) => {
         const putanja = prefiks + polje;
         const redovi = await Igrac.find({ ...filter, spojenUPlayerId: null, [putanja]: { $gt: 0 } })
-            .sort({ [putanja]: -1, nadimak: 1, playerId: 1 })
+            .collation(RANG_SR).sort(redosledRanga(putanja))
             .select('playerId nadimak avatar ' + putanja)
             .lean();
         globalno[kljuc] = redovi.map(i => ({
@@ -6249,7 +6600,7 @@ function odrediPobednikeMeca(soba) {
 }
 
 async function upisiTopListuZavrseneSobe(soba) {
-    if (!soba || soba.status !== 'zavrsena' || !['javna', 'poziv'].includes(soba.tipSobe)) {
+    if (!soba?.zavrseneSveRunde || soba.status !== 'zavrsena' || !['javna', 'poziv'].includes(soba.tipSobe)) {
         return [];
     }
     if (soba.topListaPromise) return soba.topListaPromise;
@@ -6312,14 +6663,14 @@ function pripremiIdentitetOnlineMeca(soba) {
 function playerIdsZaUpisOnlineMeca(soba) {
     if (!soba || !Array.isArray(soba.ucesniciMeca)) return [];
 
-    if (soba.status !== 'zavrsena' || soba.testBot) return [];
+    if (soba.status !== 'zavrsena' || jeKvizTrening(soba)) return [];
     return [...new Set(soba.ucesniciMeca.map(i => i.playerId).filter(Boolean))];
 }
 
 async function upisiOdigranOnlineMec(soba, pobednikPlayerIds = []) {
     if (!soba || !soba.partijaId || !Array.isArray(soba.ucesniciMeca)) return;
-    // Meč sa Atlasom nosi korake, ali se ne računa u online pobede i mečeve.
-    if (soba.testBot) return;
+    // Razvojni trening ne ulazi u takmičarsku statistiku.
+    if (jeKvizTrening(soba)) return;
     if (soba.statistikaMecaPromise) return soba.statistikaMecaPromise;
 
     // Atlas Bot je samo lokalni protivnik za interno testiranje i nema profil
@@ -6360,7 +6711,8 @@ async function upisiOdigranOnlineMec(soba, pobednikPlayerIds = []) {
             if (!osnovica) continue;
             const runde = Object.keys(tacni).filter(r => tacni[r] > 0).map(Number);
             updateOne.update.$push.bonusiMeceva = {
-                $each: [{ partijaId: soba.partijaId, osnovica, mnozilac: 0, runde }]
+                $each: [{ partijaId: soba.partijaId, osnovica, mnozilac: 0, runde,
+                    ciklus: soba.ciklusBonusa, zavrsenAt: soba.krajBonusa, vlasnik: id }]
             };
         }
 
@@ -6396,7 +6748,43 @@ async function upisiOdigranOnlineMec(soba, pobednikPlayerIds = []) {
     }
 }
 
-function pripremiKorake(stanje, brojPojmova, ciklus, dogadjajId, filter) {
+function nagradaZaMec(s, id) {
+    if (jeKvizTrening(s)) return 0;
+    if (s.zavrsenKviz) return s.rezultati?.[id]?.ukupnoPoena > 0 ? 30 : 0;
+    if (!s.zavrseneSveRunde || !Object.values(s.tacniPoRundama?.[id] || {}).some(n => n > 0)) return 0;
+    return s.pobednikPlayerIds?.includes(id) ? 40 : 30;
+}
+
+// Iznos, dnevni zbir i potvrda se upisuju zajedno, uključujući ishod na limitu.
+async function nagradiPartiju(bazaId, partijaId, dan, iznos) {
+    const polje = 'zaradaPartija.' + dan;
+    const pre = { $ifNull: ['$' + polje, 0] };
+    const dodatak = { $min: [iznos, { $subtract: [100, pre] }] };
+    const p = await Igrac.findOneAndUpdate(
+        { _id: bazaId, spojenUPlayerId: null, nagradjenePartije: { $ne: partijaId } },
+        [{ $set: {
+            [polje]: { $add: [pre, dodatak] },
+            dukati: { $add: [{ $ifNull: ['$dukati', 500] }, dodatak] },
+            cloudRevizija: { $add: [{ $ifNull: ['$cloudRevizija', 0] }, 1] },
+            nagradjenePartije: { $concatArrays: [{ $ifNull: ['$nagradjenePartije', []] }, [partijaId]] }
+        } }], { returnDocument: 'after', updatePipeline: true });
+    if (!p) return null;
+    for (const online of Object.values(onlineIgraci)) {
+        if (online.playerId === p.playerId) io.to(online.id).emit('osveziMojeKvartalnePodatke',
+            { ...stanjePuta(p), dukati: p.dukati, revizijaPuta: p.cloudRevizija });
+    }
+    return p;
+}
+
+function pripremiKorake(stanje, brojPojmova, ciklus, dogadjajId, filter, samoUkupno = false) {
+    if (samoUkupno) {
+        const azuriranje = { $inc: { svaVremenaPojmovi: brojPojmova } };
+        if (dogadjajId) {
+            filter.kvartalniObradjeniDogadjaji = { $ne: dogadjajId };
+            azuriranje.$push = { kvartalniObradjeniDogadjaji: { $each: [dogadjajId] } };
+        }
+        return { napredak: { noveKartice: [], samoUkupno: true }, azuriranje };
+    }
     const napredak = Ekspedicije.dodaj(stanje, brojPojmova);
     const azuriranje = {
         $inc: { sezonskiPojmovi: brojPojmova, svaVremenaPojmovi: brojPojmova },
@@ -6406,6 +6794,11 @@ function pripremiKorake(stanje, brojPojmova, ciklus, dogadjajId, filter) {
         azuriranje.$inc.dukati = napredak.nagrada;
         azuriranje.$inc.cloudRevizija = 1;
     }
+    if (napredak.noveKartice.length) {
+        azuriranje.$set = Object.fromEntries(napredak.noveKartice.map(id => ['prveKartice.' + id, ciklus]));
+    }
+    if (stanje.sezonskiPojmovi < Ekspedicije.cilj && stanje.sezonskiPojmovi + brojPojmova >= Ekspedicije.cilj
+        && !stanje.trofejiPuta.includes(ciklus)) napredak.noviTrofejPuta = ciklus;
     if (stanje.sezonskiPojmovi + brojPojmova >= Ekspedicije.cilj)
         azuriranje.$addToSet.trofejiPuta = ciklus;
     if (dogadjajId) {
@@ -6415,11 +6808,12 @@ function pripremiKorake(stanje, brojPojmova, ciklus, dogadjajId, filter) {
     return { napredak, azuriranje };
 }
 
-async function dodajKvartalnePojmoveZaIgraca(bazaId, brojPojmova, dogadjajId = "", bonus = null) {
+async function dodajKvartalnePojmoveZaIgraca(bazaId, brojPojmova, dogadjajId = "", bonus = null, izvorniCiklus = oznakaKvartala()) {
     brojPojmova = Number(brojPojmova);
     if (bonus) {
-        if (![5, 10].includes(bonus.mnozilac) || !bonus.partijaId) return null;
-    } else if (!Number.isSafeInteger(brojPojmova) || brojPojmova < 1 || (brojPojmova > 7 && !dogadjajId.startsWith('kviz:'))) {
+        if (![2, 3].includes(bonus.mnozilac) || !bonus.partijaId) return null;
+    } else if (!Number.isSafeInteger(brojPojmova) || brojPojmova < 0 ||
+        (brojPojmova === 0 && !dogadjajId.startsWith('solo_')) || (brojPojmova > 7 && !dogadjajId.startsWith('kviz:'))) {
         return null;
     }
 
@@ -6427,36 +6821,57 @@ async function dodajKvartalnePojmoveZaIgraca(bazaId, brojPojmova, dogadjajId = "
     const ciklus = await osigurajAktivniKvartal();
     // Ponovo izračunaj nagrade ako se drugi meč upiše pre ovog.
     for (let pokusaj = 0; pokusaj < 6; pokusaj++) {
-        const pre = await Igrac.findById(bazaId, 'dukati cloudRevizija sezonskiCiklus sezonskiPojmovi svaVremenaPojmovi rekordGradova arhiva dnevnikPuta trofejiPuta kartice kvartalniObradjeniDogadjaji' + (bonus ? ' bonusiMeceva' : ''));
+        const pre = await Igrac.findById(bazaId, 'dukati cloudRevizija sezonskiCiklus sezonskiPojmovi svaVremenaPojmovi rekordGradova arhiva dnevnikPuta trofejiPuta kartice kvartalniObradjeniDogadjaji prazneSoloRunde spojenUPlayerId' + (bonus ? ' bonusiMeceva onlineObradjeniMecevi' : ''));
         if (!pre) return null;
+        if (pre.spojenUPlayerId) return { kod: 'POGRESAN_PROFIL' };
         const stanje = stanjePuta(pre);
         if (dogadjajId && pre.kvartalniObradjeniDogadjaji?.includes(dogadjajId))
             return { igrac: pre, duplikat: true, statistika: { ...stanje, dukati: pre.dukati, revizijaPuta: pre.cloudRevizija } };
         const filter = {
-            _id: bazaId, sezonskiCiklus: ciklus, sezonskiPojmovi: stanje.sezonskiPojmovi
+            _id: bazaId, spojenUPlayerId: null, sezonskiCiklus: ciklus, sezonskiPojmovi: stanje.sezonskiPojmovi
         };
+        let samoUkupno = izvorniCiklus !== ciklus;
         if (bonus) {
-            const { partijaId, mnozilac } = bonus;
+            const { partijaId, mnozilac, potvrda, izPotvrde, playerId } = bonus;
+            if (pre.spojenUPlayerId) return { kod: 'POGRESAN_PROFIL' };
             const zapis = pre.bonusiMeceva?.find(b => b.partijaId === partijaId);
-            if (!zapis) return null;
+            if (!zapis) return { kod: pre.onlineObradjeniMecevi?.includes(partijaId) ? 'NEMA_PRAVA' : 'CEKA_OBRACUN' };
+            // Pri spajanju zadržavamo vezu potpisa sa izvornim profilom.
+            const vrsta = 'mec' + izPotvrde;
+            if (!reklame.proveriReklamu(potvrda, playerId, vrsta, partijaId) &&
+                !(zapis.vlasnik && zapis.vlasnik !== playerId &&
+                    reklame.proveriReklamu(potvrda, zapis.vlasnik, vrsta, partijaId)))
+                return { kod: 'NEPOTVRDJENA_REKLAMA' };
             if (zapis.mnozilac) return { igrac: pre, duplikat: true, statistika: { ...stanje, dukati: pre.dukati, revizijaPuta: pre.cloudRevizija } };
-            // Bonus sledi tek po upisu svih serverom obračunatih rundi.
-            if (!zapis.runde.every(r => pre.kvartalniObradjeniDogadjaji?.includes(`${partijaId}:r${r}`))) return null;
+            if (!Number.isSafeInteger(zapis.osnovica) || zapis.osnovica < 1 || zapis.osnovica > 42)
+                return { kod: 'NEMA_PRAVA' };
+            if (!zapis.runde?.length || !zapis.runde.every(r => pre.kvartalniObradjeniDogadjaji?.includes(partijaId + ':r' + r)))
+                return { kod: 'CEKA_OBRACUN' };
+            // Bez pouzdanog kvartala stari bonus ne sme ući u novu sezonu.
+            samoUkupno = zapis.ciklus !== ciklus;
             brojPojmova = zapis.osnovica * (mnozilac - 1);
+            filter.spojenUPlayerId = null;
             filter.bonusiMeceva = { $elemMatch: { partijaId, mnozilac: 0 } };
         }
-        const { napredak, azuriranje } = pripremiKorake(stanje, brojPojmova, ciklus, dogadjajId, filter);
-        if (bonus) azuriranje.$set = { 'bonusiMeceva.$.mnozilac': bonus.mnozilac };
+        const { napredak, azuriranje } = pripremiKorake(stanje, brojPojmova, ciklus, dogadjajId, filter, samoUkupno);
+        if (!brojPojmova && !bonus) (azuriranje.$addToSet ||= {}).prazneSoloRunde = dogadjajId;
+        if (bonus) azuriranje.$set = { ...azuriranje.$set, 'bonusiMeceva.$.mnozilac': bonus.mnozilac, 'bonusiMeceva.$.samoUkupno': samoUkupno };
         const igrac = await Igrac.findOneAndUpdate(filter, azuriranje, { returnDocument: 'after' });
         if (igrac) return { igrac, duplikat: false, statistika: { ...stanjePuta(igrac), noveKartice: napredak.noveKartice,
+            noviTrofejPuta: napredak.noviTrofejPuta, samoUkupno,
             ...(napredak.nagrada ? { nagradaPuta: napredak.nagrada, dukati: igrac.dukati, revizijaPuta: igrac.cloudRevizija } : {}) } };
     }
     throw new Error('Promenjen profil prilikom upisa puta');
 }
 
 function zavrsiRunduUSobi(soba, razlog = "svi_odgovorili") {
-    if (!soba || soba.rundaZakljucena) return;
+    if (!soba || soba.status !== 'u_igri' || soba.rundaZakljucena) return;
 
+    if (soba.trenutnaRunda >= 6 && povratak.odlozi(soba, () => zavrsiRunduUSobi(soba,razlog))) return;
+    for (const i of [...soba.igraci]) {
+        povratak.proveri(i);
+        if (soba.status === 'zavrsena' || soba.rundaZakljucena || soba.cekaPovratak) return;
+    }
     soba.rundaZakljucena = true;
     if (soba.timeoutRunde) clearTimeout(soba.timeoutRunde);
     soba.timeoutRunde = null;
@@ -6476,19 +6891,22 @@ function zavrsiRunduUSobi(soba, razlog = "svi_odgovorili") {
     });
 
     soba.preRunde = { ...soba.serverPoeni };
-    for (const i of soba.igraci) povratak.skiniPozadinu(i.playerId);
+    for (const i of soba.igraci) povratak.pauziraj(i);
+    const kvartalRunde = oznakaKvartala();
     obracunajServerskePoeneRunde(soba);
     for (const { bazaId, playerId } of soba.igraci) {
         const broj = soba.tacniPoRundama?.[playerId]?.[soba.trenutnaRunda];
         if (!bazaId || !broj || !soba.partijaId) continue;
         const id = soba.partijaId + ':r' + soba.trenutnaRunda;
-        void sacuvajRezultatPuta({ bazaId, playerId, id, broj })
+        void sacuvajRezultatPuta({ bazaId, playerId, id, broj, ciklus: kvartalRunde })
             .catch(() => console.warn('Rezultat runde čeka ponovni upis.'));
     }
 
     if (soba.trenutnaRunda >= 6) {
         soba.status = 'zavrsena';
         soba.zavrseneSveRunde = true;
+        soba.krajBonusa = new Date();
+        soba.ciklusBonusa = oznakaKvartala(soba.krajBonusa);
         soba.pobednikPlayerIds = odrediPobednikeMeca(soba);
         evidentirajKraj(soba);
         if (!soba.rezervacija) upisiOdigranOnlineMec(soba, soba.pobednikPlayerIds).catch(error => {
@@ -6545,33 +6963,49 @@ async function zapocniRunduUSobi(soba, io, planiraniPocetakAt = null) {
     clearTimeout(soba.timeoutCekanjaSledeceRunde);
     soba.timeoutCekanjaSledeceRunde = null;
     if (soba.trenutnaRunda !== 0) return objaviRundu(soba, io, planiraniPocetakAt);
-    if (soba.igraci.length < 2 || soba.naplataTokenaUToku) return;
+    if (soba.status !== 'cekanje' || soba.igraci.length < 2 || soba.naplataTokenaUToku ||
+        soba.igraci.length !== soba.maxIgraca || soba.pozivi?.size) return;
     soba.cekaDopunu = null;
     soba.naplataTokenaUToku = true;
     const par = [...soba.igraci];
+    const istiSastav = () => sobe[soba.id] === soba && soba.status === 'cekanje' &&
+        soba.igraci.length === par.length && par.every(p => soba.igraci.includes(p)
+            && onlineIgraci[p.id]?.playerId === p.playerId && io.sockets.sockets.has(p.id));
+    if (soba.pozivi) cekaonice.osvezi(soba, 'Pripremamo meč…');
     try {
-        const naplata = await naplate.grupa(par, () => sobe[soba.id] === soba
-            && soba.igraci.length === par.length && par.every(p => soba.igraci.includes(p)
-                && onlineIgraci[p.id]?.playerId === p.playerId && io.sockets.sockets.has(p.id)),
+        const naplata = await naplate.grupa(par, () => istiSastav() && (!soba.rokDopune || Date.now() < soba.rokDopune),
             () => {
                 pripremiIdentitetOnlineMeca(soba);
                 objaviRundu(soba, io, planiraniPocetakAt);
+                cekaonice.pocela(soba);
                 return soba;
             });
-        if (!naplata.uspeh) {
+        if (!naplata.uspeh && istiSastav()) {
             soba.cekaDopunu = { id: naplata.bezTokena.id, igraci: par };
+            if (!soba.javna) {
+                soba.rokDopune ??= Date.now() + 30000;
+                clearTimeout(soba.tajmerDopune);
+                soba.tajmerDopune = setTimeout(() => {
+                    if (sobe[soba.id] === soba && soba.status === 'cekanje')
+                        cekaonice.zatvori(soba, 'Vreme za dopunu je isteklo.');
+                }, Math.max(0, soba.rokDopune - Date.now()));
+                if (soba.pozivi) cekaonice.osvezi(soba);
+            }
             for (const p of par) {
                 io.to(p.id).emit('pocetakMecaOdbijen', p === naplata.bezTokena
-                    ? { kod: 'NEMA_TOKENA', kodSobe: soba.id, poruka: 'Nemaš token za ovaj meč.' }
-                    : { poruka: 'Čekamo da drugi igrač dopuni tokene. Tvoj token nije potrošen.' });
+                    ? { rok: soba.rokDopune, kod: 'NEMA_TOKENA', kodSobe: soba.id, poruka: 'Nemaš token za ovaj meč.' }
+                    : { rok: soba.rokDopune, kodSobe: soba.id, poruka: 'Čekamo da drugi igrač dopuni tokene. Tvoj token nije potrošen.' });
             }
         }
     } catch {
         clearTimeout(soba.timeoutRunde);
         Object.assign(soba, { trenutnaRunda: 0, status: 'cekanje', partijaId: null, ucesniciMeca: [] });
-        io.to(soba.id).emit('pocetakMecaOdbijen', { poruka: 'Meč nije pokrenut. Pokušajte ponovo.' });
     } finally {
         soba.naplataTokenaUToku = false;
+        if (soba.pozivi && !soba.cekaDopunu && soba.status === 'cekanje') {
+            if (soba.javna && istiSastav()) cekaonice.zatvori(soba, 'Meč nije pokrenut. Pokreni novu pretragu.');
+            else cekaonice.osvezi(soba, 'Meč nije počeo. Proveravamo sastav sobe.');
+        }
     }
 }
 
@@ -6599,9 +7033,11 @@ function objaviRundu(soba, io, planiraniPocetakAt) {
         ? Math.max(Number(planiraniPocetakAt), najranijiBezbedanPocetak)
         : serverVreme + pripremaMs;
     soba.krajRundeAt = soba.pocetakRundeAt + TRAJANJE_RUNDE_MS;
+    for (const i of soba.igraci) povratak.nastavi(soba,i);
     soba.rundaId = `${soba.id}:${soba.trenutnaRunda}:${soba.pocetakRundeAt}`;
 
     const podaciRunde = {
+        kodSobe: soba.id,
         slovo: zadatoSlovo,
         runda: soba.trenutnaRunda,
         rundaId: soba.rundaId,
@@ -6637,40 +7073,19 @@ function proveriIPokreniSledecuRundu(soba) {
 }
 
 function opisRazlogaNapustanja(razlog = "napustio") {
-    const kod = razlog === "varanje" ? "anti_cit" : razlog;
+    const kod = razlog;
     if (kod === "anti_cit") {
         return {
             kod,
-            naslov: "Anti-Cheat izbacivanje",
-            tekst: "je izbačen Anti-Cheat sistemom zbog napuštanja aplikacije tokom runde."
+            naslov: "Isključenje iz meča",
+            tekst: "je isključen zbog izlaska iz aplikacije tokom odgovaranja."
         };
     }
     if (kod === "diskonekt") {
         return {
             kod,
             naslov: "Igrač je izgubio vezu",
-            tekst: "je izgubio konekciju sa serverom."
-        };
-    }
-    if (kod === "odustao") {
-        return {
-            kod,
-            naslov: "Igrač je odustao",
-            tekst: "je odustao od čekanja."
-        };
-    }
-    if (kod === "zavrsio") {
-        return {
-            kod,
-            naslov: "Igrač je završio",
-            tekst: "je završio meč."
-        };
-    }
-    if (kod === "bez_tokena") {
-        return {
-            kod,
-            naslov: "Igrač nema token",
-            tekst: "nije imao token za početak meča."
+            tekst: "se nije vratio u roku od 20 sekundi."
         };
     }
     return {
@@ -6712,48 +7127,6 @@ function posaljiDogadjajSobe(soba, tip, detalji = {}) {
     return dogadjaj;
 }
 
-function zatvoriSobuZbogNeuspesnogPoziva(soba, detalji = {}) {
-    const dogadjaj = posaljiDogadjajSobe(soba, 'soba_zatvorena', {
-        naslov: detalji.naslov || "Soba je zatvorena",
-        poruka: detalji.poruka || "Soba je zatvorena jer nema više pozvanih igrača koji mogu da uđu.",
-        ...detalji
-    });
-
-    (soba.pozvaniSocketIds || []).forEach(socketId => {
-        io.to(socketId).emit('pozivUSobuOtkazan', dogadjaj);
-    });
-    ocistiTajmereSobe(soba);
-    delete sobe[soba.id];
-    return dogadjaj;
-}
-
-function smanjiPozivnuSobuIliZatvori(soba, tip, detalji = {}) {
-    if (!soba || soba.tipSobe !== "poziv" || soba.status !== "cekanje") return null;
-
-    soba.maxIgraca = Math.max(1, soba.maxIgraca - 1);
-    if (soba.maxIgraca <= 1) {
-        return {
-            zatvorena: true,
-            dogadjaj: zatvoriSobuZbogNeuspesnogPoziva(soba, {
-                ...detalji,
-                razlogZatvaranja: tip,
-                naslov: detalji.naslov || "Poziv nije prihvaćen",
-                poruka: detalji.poruka || "Soba je zatvorena jer nema drugih pozvanih igrača."
-            })
-        };
-    }
-
-    const sobaSpremna = soba.igraci.length >= soba.maxIgraca;
-    return {
-        zatvorena: false,
-        sobaSpremna,
-        dogadjaj: posaljiDogadjajSobe(soba, tip, {
-            ...detalji,
-            sobaSpremna
-        })
-    };
-}
-
 // ==========================================
 // 4. GLAVNA SOCKET.IO LOGIKA
 // ==========================================
@@ -6765,24 +7138,23 @@ function vratiSocketPodatke(...args) {
     return args.find(arg => arg && typeof arg === "object" && typeof arg !== "function") || {};
 }
 
-function pokreniKvizPar(par, prijateljski = false) {
+function pokreniKvizPar(par, prijateljski = false, pretrage = []) {
     const igraci = par.map(({ id, playerId, bazaId, ime, avatar }) => ({ id, playerId, bazaId, ime, avatar: avatar || 'atlas' }));
-    const soba = napraviKvizSobu(igraci);
+    const soba = napraviKvizSobu(igraci, prijateljski ? 'prijateljski' : 'javni');
     soba.prijateljski = prijateljski;
     return objaviKvizSobu(soba, () => {
         for (const p of igraci) io.sockets.sockets.get(p.id).join(soba.id);
         const pocetakMecaAt = zakaziPocetakKvizMeca(soba);
         const javni = igraci.map(({ playerId, ime, avatar }) => ({ playerId, ime, avatar }));
         igraci.forEach((p, i) => io.to(p.id).emit('kviz:pronadjenMec', {
+            vrstaMeca: soba.vrstaMeca, pretragaId: pretrage[i]?.id,
             sobaId: soba.id, ja: javni[i], protivnik: javni[1-i], pocetakMecaAt, prijateljski
         }));
         return { uspeh: true, sobaId: soba.id, pronadjenProtivnik: true, pocetakMecaAt };
     });
 }
 
-const kvizPozivi = require('./kviz-pozivi')({
-    io, online: onlineIgraci,
-    prijatelji: async ja => {
+async function obostraniPrijatelji(ja) {
         const profil = await Igrac.findById(ja.bazaId).select('playerId prijatelji').lean();
         if (!profil?.prijatelji?.length || profil.playerId !== ja.playerId) return [];
         const lista = await Igrac.find({
@@ -6790,26 +7162,128 @@ const kvizPozivi = require('./kviz-pozivi')({
             prijatelji: ja.playerId, spojenUPlayerId: null
         }).select('playerId nadimak avatar').sort({ nadimak: 1 }).lean();
         return lista.map(p => ({ playerId: p.playerId, ime: p.nadimak, avatar: p.avatar }));
-    },
-    zauzet: p => kvizRedCekanja.some(id => onlineIgraci[id]?.playerId === p.playerId) ||
+}
+function zauzetZaSobu(id) {
+    return Boolean(aktivanMec(id) || kvizPozivi.ima(id) || kvizPozivi.obicanDuel.has(id)
+        || kvizRedCekanja.some(x => onlineIgraci[x]?.playerId === id));
+}
+// Jedan uspešan grupni ili pojedinačni poziv po profilu u tri sekunde.
+const slanja = new Map(), sledeceSlanje = new Map();
+function dozvoliSlanje(id) {
+    const sada = Date.now();
+    if (sledeceSlanje.get(id) > sada) return false;
+    const rok = sada + 3000;
+    sledeceSlanje.set(id, rok);
+    setTimeout(() => { if (sledeceSlanje.get(id) === rok) sledeceSlanje.delete(id); }, 3000).unref();
+    return true;
+}
+const cekaonice = require('./sobe')({
+    slanja, dozvoliSlanje,
+    io, sobe, online: onlineIgraci, igrac: igracZaSobu, prijatelji: obostraniPrijatelji,
+    pokreni: s => zapocniRunduUSobi(s, io),
+    zauzet: zauzetZaSobu
+});
+const kvizPozivi = require('./kviz-pozivi')({
+    slanja, dozvoliSlanje,
+    io, online: onlineIgraci, prijatelji: obostraniPrijatelji,
+    zauzet: p => cekaonice.zauzima(p.playerId) || kvizRedCekanja.some(id => onlineIgraci[id]?.playerId === p.playerId) ||
         [kvizSobe, sobe].some(grupa => Object.values(grupa).some(s =>
             s.status !== 'zavrsena' && s.igraci.some(i => i.playerId === p.playerId))),
     naplatiGrupu: naplate.grupa, pokreni: par => pokreniKvizPar(par, true)
 });
 
+const ZastitaBrisanja = mongoose.model('ZastitaBrisanja',new mongoose.Schema({
+    _id:String, do:{type:Date,expires:0}
+}));
+const nedavnoObrisani = new Set();
+const privatnost = require('./privatnost').servis({
+    Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Zastita:ZastitaBrisanja,
+    Rezervacija:()=>mongoose.model('RezervacijaTokena'),
+    transakcija:fn=>mongoose.connection.transaction(fn),online:onlineIgraci,
+    webId:GOOGLE_CLIENT_IDS[0] || '',
+    async google(socket,d) {
+        const nonce=socket.data.googleNonce;
+        if(!nonce || !GOOGLE_CLIENT_IDS.length || typeof d.idToken!=='string') throw Error();
+        const uid=await potvrdiGoogleIdentitet({idToken:d.idToken,nonce:d.nonce},socket);
+        if(socket.disconnected || socket.odjavljen || nonce!==socket.data.googleNonce || nonce.isticeAt<=Date.now()) throw Error();
+        potrosiGoogleNonce(socket);
+        return uid;
+    },
+    zauzetProfil:id=>cekaIshod(id) || dnevnikPuta.ceka(id) || zauzetZaSobu(id) ||
+        slanja.has(id) || cekaonice.zauzima(id) ||
+        Object.values(sobe).some(s=>s.status==='cekanje' && s.igraci.some(i=>i.playerId===id)) ||
+        Object.values(onlineIgraci).some(p=>p.playerId===id && io.sockets.sockets.get(p.id)?.data.ponudaGoogle?.uToku),
+    vidljivost(p) {
+        for(const i of Object.values(onlineIgraci)) if(i.playerId===p.playerId) i.sakrivenNaMrezi=p.sakrivenNaMrezi;
+        najaviPromenuProfila();
+    },
+    ukloniSesije(ids,uid) {
+        if(uid) {
+            for(const [k,p] of pristupiGoogleProfilu) if(p.uid===uid) pristupiGoogleProfilu.delete(k);
+            for(const s of io.sockets.sockets.values()) {
+                if(s.data.ponudaGoogle?.uid===uid) delete s.data.ponudaGoogle;
+                if(s.data.noviGoogle?.uid===uid) potrosiGoogleNonce(s);
+            }
+        }
+        for(const id of ids) {
+            nedavnoObrisani.add(id);
+            setTimeout(()=>nedavnoObrisani.delete(id),600000).unref();
+            chatOgranicenjaPoIgracu.delete(id);
+            sledeceSlanje.delete(id);
+        }
+        for (const [k,n] of nastavciVeze) if (ids.includes(n.id)) {
+            clearTimeout(n.tajmer);
+            nastavciVeze.delete(k);
+        }
+        istorijaChata=istorijaChata.filter(p=>{
+            if(!ids.includes(p.playerId)) return true;
+            originalniTekstoviChatPoruka.delete(p.id);
+            posaljiCitaocima('uklonjenaChatPoruka',p.id);
+            return false;
+        });
+        for(const p of Object.values(onlineIgraci)) {
+            if(!ids.includes(p.playerId)) continue;
+            const s=io.sockets.sockets.get(p.id);
+            if(!s) { delete onlineIgraci[p.id]; continue; }
+            s.data.zatvoriProfil();
+            setImmediate(()=>{s.emit('profilObrisan',{ids}); s.disconnect(true);});
+        }
+        najaviPromenuProfila();
+    }
+});
+
+
+
+let najavaProfila = false;
+function najaviPromenuProfila() {
+    if (najavaProfila) return;
+    najavaProfila = true;
+    setImmediate(() => {
+        najavaProfila = false;
+        io.emit('osveziPrikazeProfila');
+    });
+}
+
 io.on('connection', (socket) => {
+    socket.data.zatvoriProfil=()=>zavrsiSesiju();
+    usloviIgre.povezi(socket,Igrac,onlineIgraci);
+    if(usloviIgre.verzija) socket.emit('verzijaUslova',usloviIgre.verzija);
+    privatnost.povezi(socket);
     kvizPozivi.povezi(socket);
     console.log(`🟢 Novi igrač se povezao: ${socket.id}`);
 
     // ID token se potvrđuje i potpisom i jednokratnim nonce-om vezanim za ovu sesiju.
     // Tako ukradeni ili snimljeni token ne može da se ponovo upotrebi za prijavu.
     socket.on('zatraziGoogleNonce', (callback = () => {}) => {
+        if (!GOOGLE_CLIENT_IDS.length && !dozvoliTestGoogle(socket))
+            return callback({uspeh:false,kod:'GOOGLE_AUTH_NIJE_PODESEN'});
+        potrosiGoogleNonce(socket);
         const nonce = napraviGoogleNonce();
         socket.data.googleNonce = {
             vrednost: nonce,
             isticeAt: Date.now() + (2 * 60 * 1000)
         };
-        callback({ uspeh: true, nonce, isticeAt: socket.data.googleNonce.isticeAt });
+        callback({ uspeh: true, nonce, webId: rezim.produkcija ? GOOGLE_CLIENT_IDS[0] : '', isticeAt: socket.data.googleNonce.isticeAt });
     });
 
     socket.on('sinhronizujVreme', (...args) => {
@@ -6822,89 +7296,84 @@ io.on('connection', (socket) => {
     });
 
     // --- ZEMLJOPIS KVIZ: javno uparivanje 1 na 1 ---
-    socket.on('kviz:traziMec', async (callback = () => {}) => {
-        if (typeof callback !== 'function') callback = () => {};
-        const igracNaMrezi = onlineIgraci[socket.id];
-        if (!igracNaMrezi) {
-            return callback({ uspeh: false, poruka: 'Prvo kreiraj i potvrdi svoj profil.' });
+    function pocniPretragu(id, cb) {
+        const p = onlineIgraci[socket.id];
+        if (!p || typeof id !== 'string' || !/^[\w-]{8,80}$/.test(id) ||
+            kvizPretrage.has(socket.id) || kvizPozivi.ima(p.playerId) ||
+            kvizPozivi.obicanDuel.has(p.playerId) || aktivanMec(p.playerId)) {
+            cb({ uspeh: false, poruka: 'Proveri profil ili aktivan meč.' });
+            return;
         }
+        const zahtev = { id, p, socket };
+        kvizPretrage.set(socket.id, zahtev);
+        return zahtev;
+    }
 
-        const id = igracNaMrezi.playerId;
-        if (kvizPozivi.ima(id) || kvizPozivi.obicanDuel.has(id)) {
-            return callback({ uspeh: false, poruka: 'Već imaš poziv ili duel u toku.' });
-        }
-        let drugi;
-        kvizPozivi.obicanDuel.add(id);
+    socket.on('kviz:trening', (id, cb) => {
+        if (typeof cb !== 'function') return;
+        if (!KVIZ_TEST_BOT_OMOGUCEN) return cb({ uspeh: false, poruka: 'Trening nije dostupan.' });
+        const zahtev = pocniPretragu(id, cb);
+        if (!zahtev) return;
         try {
-            const vecIgra = Object.values(kvizSobe).some(soba => (
-                soba.status !== 'zavrsena' && soba.igraci.some(igrac => igrac.playerId === igracNaMrezi.playerId)
-            ));
-            if (vecIgra) {
-                return callback({ uspeh: false, poruka: 'Već si u aktivnom kviz meču.' });
-            }
+            const soba = napraviTestKvizMec(socket, zahtev.p, id);
+            cb({ uspeh: true, sobaId: soba.id, pretragaId: id });
+        } catch {
+            cb({ uspeh: false, poruka: 'Trening nije pokrenut.' });
+        } finally { ukloniIzKvizReda(socket.id); }
+    });
 
-            ukloniIzKvizReda(socket.id);
-            if (KVIZ_TEST_BOT_OMOGUCEN) {
-                const ishod = await naplate.grupa([igracNaMrezi],
-                    () => onlineIgraci[socket.id] === igracNaMrezi,
-                    () => napraviTestKvizMec(socket, igracNaMrezi));
-                if (!ishod.uspeh) return callback({ uspeh: false, kod: 'NEMA_TOKENA' });
-                return callback({ uspeh: true, sobaId: ishod.rezultat.id, pronadjenProtivnik: true, testBot: true });
-            }
+    socket.on('kviz:traziMec', async (id, cb) => {
+        if (typeof id === 'function') return id({ uspeh: false, poruka: 'Ažuriraj igru za javni duel.' });
+        if (typeof cb !== 'function') return;
+        const moj = pocniPretragu(id, cb);
+        if (!moj) return;
+        const vazi = z => z && kvizPretrage.get(z.p.id) === z &&
+            onlineIgraci[z.p.id] === z.p && io.sockets.sockets.get(z.p.id) === z.socket;
+        let drugi;
+        while (kvizRedCekanja.length) {
+            const z = kvizPretrage.get(kvizRedCekanja.shift());
+            if (vazi(z) && z.p.playerId !== moj.p.playerId) { drugi = z; break; }
+        }
+        if (!drugi) {
+            kvizRedCekanja.push(socket.id);
+            return cb({ uspeh: true, ceka: true, pretragaId: id });
+        }
 
-            let protivnikSocketId = null;
-            while (kvizRedCekanja.length > 0 && !protivnikSocketId) {
-                const kandidat = kvizRedCekanja.shift();
-                if (
-                    kandidat !== socket.id
-                    && onlineIgraci[kandidat] && onlineIgraci[kandidat].playerId !== igracNaMrezi.playerId
-                    && io.sockets.sockets.get(kandidat)
-                ) {
-                    protivnikSocketId = kandidat;
-                }
-            }
-
-            if (!protivnikSocketId) {
-                kvizRedCekanja.push(socket.id);
-                return callback({ uspeh: true, ceka: true });
-            }
-
-            const protivnikSocket = io.sockets.sockets.get(protivnikSocketId);
-            const protivnikNaMrezi = onlineIgraci[protivnikSocketId];
-            if (!protivnikSocket || !protivnikNaMrezi) {
-                kvizRedCekanja.push(socket.id);
-                return callback({ uspeh: true, ceka: true });
-            }
-
-            const igraci = [protivnikNaMrezi, igracNaMrezi];
-            drugi = protivnikNaMrezi.playerId;
-            kvizPozivi.obicanDuel.add(drugi);
-            const naplata = await naplate.grupa(igraci,
-                () => igraci.every(p => onlineIgraci[p.id] === p && io.sockets.sockets.has(p.id)),
-                () => pokreniKvizPar(igraci));
-            if (!naplata.uspeh) {
-                const odbijen = p => p === naplata.bezTokena
-                    ? { uspeh: false, kod: 'NEMA_TOKENA', poruka: 'Nemaš token za Zemljopis kviz.' }
-                    : { uspeh: false, kod: 'PROTIVNIK_BEZ_TOKENA', poruka: 'Protivnik nema token. Tvoj token nije potrošen.' };
-                protivnikSocket.emit('kviz:mecOdbijen', odbijen(protivnikNaMrezi));
-                return callback(odbijen(igracNaMrezi));
-            }
-            callback(naplata.rezultat);
-        } catch (error) {
-            console.error('Greška pri uparivanju za kviz', error);
-            callback({ uspeh: false, poruka: 'Duel trenutno nije dostupan.' });
-        } finally {
-            kvizPozivi.obicanDuel.delete(id);
-            if (drugi) kvizPozivi.obicanDuel.delete(drugi);
+        drugi.protivnik = moj;
+        moj.protivnik = drugi;
+        const par = [drugi, moj];
+        const igraci = par.map(z => z.p);
+        for (const p of igraci) kvizPozivi.obicanDuel.add(p.playerId);
+        let naplata;
+        try {
+            // Isti zahtev mora važiti i unutar transakcije i u trenutku početka.
+            naplata = await naplate.grupa(igraci, () => par.every(vazi),
+                () => pokreniKvizPar(igraci, false, par));
+        } catch {
+            naplata = { uspeh: false };
+        }
+        for (const z of par) {
+            const aktivan = vazi(z);
+            if (kvizPretrage.get(z.p.id) === z) ukloniIzKvizReda(z.p.id, true);
+            const bez = naplata.bezTokena;
+            const greska = !bez ? { poruka: 'Duel nije pokrenut. Pokreni novu pretragu.' }
+                : bez === z.p ? { kod: 'NEMA_TOKENA', poruka: 'Nemaš token za Zemljopis kviz.' }
+                : { kod: 'PROTIVNIK_BEZ_TOKENA', poruka: 'Protivnik nema token. Tvoj token nije potrošen.' };
+            const odgovor = { pretragaId: z.id, ...(naplata.uspeh ? naplata.rezultat : { uspeh: false, ...greska }) };
+            if (z === moj) cb(odgovor);
+            else if (aktivan && !naplata.uspeh) z.socket.emit('kviz:mecOdbijen', odgovor);
         }
     });
 
-    socket.on('kviz:otkaziCekanje', () => {
-        ukloniIzKvizReda(socket.id);
+    socket.on('kviz:otkaziCekanje', (id, cb) => {
+        const zahtev = kvizPretrage.get(socket.id);
+        const otkazano = !!zahtev && zahtev.id === id;
+        if (otkazano) ukloniIzKvizReda(socket.id);
+        if (typeof cb === 'function') cb({ otkazano, pretragaId: id });
     });
 
-    socket.on('kviz:napusti', () => {
-        ukloniIgracaIzKvizSoba(socket, 'napustio');
+    socket.on('kviz:napusti', d => {
+        ukloniIgracaIzKvizSoba(socket, 'napustio', d?.sobaId);
     });
 
     socket.on('kviz:odgovori', (podaci, callback) => {
@@ -6920,7 +7389,7 @@ io.on('connection', (socket) => {
         if (!pitanje || soba.status !== 'u_igri' || indeksRunde !== soba.indeksRunde
             || indeksPitanja !== soba.indeksPitanja || !odgovor || typeof odgovor !== 'object'
             || ((typeof callback === 'function' || pitanjeId !== undefined)
-                && pitanjeId !== `${runda.id}:${pitanje.id}`)) return potvrdi(false);
+                && pitanjeId !== javnaOznakaPitanja(pitanje))) return potvrdi(false);
 
         const igrac = soba.igraci.find(kandidat => kandidat.id === socket.id);
         if (!igrac) return potvrdi(false);
@@ -6954,12 +7423,8 @@ io.on('connection', (socket) => {
             }
 
             if (await oporaviDnevni(igrac.dnevniIzazov, callback, false)) return;
-            const stanje = osigurajDnevnoStanje(igrac);
-            if (igrac.isModified("dnevniIzazov")) {
-                igrac.markModified("dnevniIzazov");
-                await igrac.save();
-            }
-
+            const stanje = await ucitajDnevnoStanje(igrac, new Date());
+            if (!stanje) return callback({ uspeh: false, kod: 'DNEVNI_PONOVI' });
             callback({ uspeh: true, ...napraviDnevniOdgovor(stanje) });
         } catch (error) {
             console.error("Greška pri čitanju dnevnog izazova:", error);
@@ -6976,22 +7441,24 @@ io.on('connection', (socket) => {
             }
 
             const sada = Date.now();
+            const { kljucPokusaja, trening: zahtev, datumTreninga } = vratiSocketPodatke(...args);
+            const trening = zahtev === true;
+            if (trening && (!DNEVNI_TEST_PONAVLJANJE || !igrac.dnevniIzazov?.odigrano ||
+                igrac.dnevniIzazov.datumId !== datumIdBeograd(new Date(sada)) ||
+                datumTreninga !== igrac.dnevniIzazov.datumId)) {
+                return callback({ uspeh: false, kod: 'DNEVNI_TRENING_NEVAZECI' });
+            }
             const aktivnoStanje = vratiAktivniDnevniAkoTraje(igrac, sada);
             if (aktivnoStanje) {
                 return callback({ uspeh: true, ...napraviDnevniOdgovor(aktivnoStanje, { nastavak: true }) });
             }
 
             // Ako je izgubljena potvrda završetka, vrati isti rezultat pre novog pokušaja.
-            const { kljucPokusaja } = vratiSocketPodatke(...args);
             const raniji = igrac.dnevniIzazov;
-            if (raniji?.odigrano && kljucPokusaja === raniji.datumId + ':' + raniji.pocetakIgreAt) {
-                return callback({ uspeh: true, duplikat: true, ...napraviDnevniOdgovor(raniji, {
-                    dukati: normalizujDukate(igrac.dukati), revizija: igrac.cloudRevizija, kvartal: stanjePuta(igrac)
-                }) });
-            }
             if (await oporaviDnevni(raniji, callback, true)) return;
-            let stanje = osigurajDnevnoStanje(igrac, new Date(sada));
-            const trening = DNEVNI_TEST_PONAVLJANJE && (stanje.odigrano || stanje.status === "odigrano");
+            let stanje = raniji?.odigrano && raniji.datumId !== datumIdBeograd(new Date(sada)) && kljucPokusaja === raniji.datumId + ':' + raniji.pocetakIgreAt
+                ? normalizujSnimljenoDnevnoStanje(raniji) : await ucitajDnevnoStanje(igrac, new Date(sada));
+            if (!stanje) return callback({ uspeh: false, kod: 'DNEVNI_PONOVI' });
             if (trening) {
                 const prethodni = igrac.dnevniTrening;
                 const istiDan = prethodni?.datumId === stanje.datumId;
@@ -7013,23 +7480,19 @@ io.on('connection', (socket) => {
                 };
                 // Odvojeno od regularnog rezultata, uključujući pravo na 2×.
                 const upis = await Igrac.findOneAndUpdate({
-                    _id: igrac._id, 'dnevniTrening.treningId': prethodni?.treningId ?? null
+                    _id: igrac._id, spojenUPlayerId: null, 'dnevniIzazov.datumId': stanje.datumId,
+                    'dnevniTrening.treningId': prethodni?.treningId ?? null
                 }, { $set: { dnevniTrening: pokusaj } }, { returnDocument: 'after' });
-                const aktuelni = (upis || await Igrac.findById(igrac._id)).dnevniTrening;
+                const aktuelni = (upis || await Igrac.findById(igrac._id))?.dnevniTrening;
+                if (aktuelni?.datumId !== stanje.datumId) return callback({ uspeh: false, kod: 'DNEVNI_TRENING_NEVAZECI' });
                 return callback({ uspeh: true, ...napraviDnevniOdgovor(aktuelni) });
             }
 
             if (stanje.odigrano || stanje.status === "odigrano") {
-                return callback({
-                    uspeh: false,
-                    kod: "VEC_ODIGRANO",
-                    poruka: "Dnevni izazov možeš igrati samo jednom dnevno.",
-                    ...napraviDnevniOdgovor(stanje)
-                });
+                return callback({ uspeh: true, duplikat: true, ...napraviDnevniOdgovor(stanje, {
+                    dukati: normalizujDukate(igrac.dukati), revizija: igrac.cloudRevizija, kvartal: stanjePuta(igrac)
+                }) });
             }
-
-
-
             const pocetakIgreAt = sada + DNEVNI_INTRO_MS;
             stanje = {
                 datumId: stanje.datumId,
@@ -7039,17 +7502,21 @@ io.on('connection', (socket) => {
                 status: "u_toku",
                 zapoceto: true,
                 odigrano: false,
-                zapocetoAt: sada,
+                zapocetoAt: sada, kvartalPuta: oznakaKvartala(new Date(sada)),
                 pocetakIgreAt,
                 rokAt: pocetakIgreAt + DNEVNI_TRAJANJE_MS
             };
 
-            igrac.dnevniIzazov = stanje;
-            igrac.markModified("dnevniIzazov");
-            // Aktivni pokušaj živi u dnevniIzazov. Ne prepisuj paralelne izmene profila.
-            await igrac.save();
-
-            callback({ uspeh: true, ...napraviDnevniOdgovor(stanje) });
+            const upis = await Igrac.findOneAndUpdate(filterDnevnogPocetka(igrac, raniji),
+                { $set: { dnevniIzazov: stanje } }, { returnDocument: 'after' });
+            const profil = upis || await Igrac.findById(igrac._id);
+            const aktivni = profil?.dnevniIzazov;
+            if (profil?.spojenUPlayerId || aktivni?.datumId !== stanje.datumId ||
+                (!aktivni.odigrano && aktivni.status !== 'u_toku'))
+                return callback({ uspeh: false, kod: 'DNEVNI_PONOVI' });
+            callback({ uspeh: true, ...napraviDnevniOdgovor(aktivni, aktivni.odigrano
+                ? { duplikat: true, dukati: profil.dukati, revizija: profil.cloudRevizija, kvartal: stanjePuta(profil) }
+                : { nastavak: !upis }) });
         } catch (error) {
             console.error("Greška pri pokretanju dnevnog izazova:", error);
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
@@ -7116,6 +7583,7 @@ io.on('connection', (socket) => {
                 return callback({ uspeh: false, kod: "PROFIL_NIJE_PRIJAVLJEN" });
             }
 
+            if (igrac.spojenUPlayerId) return callback({ uspeh: false, kod: 'PROFIL_NIJE_PRIJAVLJEN' });
             const trening = Boolean(podaci.treningId);
             if (trening && (!DNEVNI_TEST_PONAVLJANJE || igrac.dnevniTrening?.treningId !== podaci.treningId)) {
                 return callback({ uspeh: false, kod: 'DNEVNI_TRENING_NEVAZECI' });
@@ -7159,16 +7627,16 @@ io.on('connection', (socket) => {
                 if (zavrsen?.treningId !== stanje.treningId) {
                     return callback({ uspeh: false, kod: 'DNEVNI_TRENING_NEVAZECI' });
                 }
-                if (!upis && zavrsen.status === 'u_toku') return zavrsiDnevni(podaci, callback, sada);
+                if (!upis && zavrsen.status === 'u_toku') return zavrsiDnevni(podaci, callback, sada, pokusaj + 1);
                 return callback({ uspeh: true, duplikat: !upis, ...napraviDnevniOdgovor(zavrsen) });
             }
 
             const osnovnaNagrada = provera.reduce((suma, red) => suma + (red.stavke
-                ? Math.round(100 * red.tacnih / red.stavke.length) : red.tacno ? 100 : 0), 0);
-            const bonusPerfektno = ukupnoTacnih === (stanje.zadaci || []).length && ukupnoTacnih > 0 ? 200 : 0;
+                ? Math.round(35 * red.tacnih / red.stavke.length) : red.tacno ? 35 : 0), 0);
+            const bonusPerfektno = ukupnoTacnih === (stanje.zadaci || []).length && ukupnoTacnih > 0 ? 55 : 0;
             const dnevniNiz = ukupnoTacnih > 0
                 ? izracunajDnevniNiz(igrac, stanje.datumId)
-                : { poslednjiDatum: igrac.dnevniNiz?.poslednjiDatum || null, brojDana: Number(igrac.dnevniNiz?.brojDana) || 0, bonusDukata: 0 };
+                : { poslednjiDatum: igrac.dnevniNiz?.poslednjiDatum || null, brojDana: 0, bonusDukata: 0 };
             const osvojenoDukata = osnovnaNagrada + bonusPerfektno + dnevniNiz.bonusDukata;
 
             stanje.status = "odigrano";
@@ -7185,6 +7653,7 @@ io.on('connection', (socket) => {
                 x2BonusDukata: 0,
                 ukupnoDukata: osvojenoDukata,
                 dnevniNiz: dnevniNiz.brojDana,
+                prekinutNiz: !!igrac.dnevniNiz?.brojDana && (!ukupnoTacnih || dnevniNiz.brojDana === 1),
                 odgovori,
                 provera,
                 razlog: rokAt && sada >= rokAt ? "isteklo_vreme" : "predato"
@@ -7194,6 +7663,7 @@ io.on('connection', (socket) => {
             // Ako se promenio put ili potvrda, ponovo izračunaj sve pre upisa.
             const filter = {
                 _id: igrac._id,
+                spojenUPlayerId: null,
                 "dnevniIzazov.datumId": stanje.datumId,
                 "dnevniIzazov.status": "u_toku",
                 "dnevniIzazov.brojPotvrda": stanje.brojPotvrda ?? null,
@@ -7206,11 +7676,14 @@ io.on('connection', (socket) => {
             if (ukupnoTacnih) Object.assign(filter, { sezonskiCiklus: ciklus, sezonskiPojmovi: put.sezonskiPojmovi });
             const id = 'dnevni:' + stanje.datumId;
             const { napredak, azuriranje } = ukupnoTacnih && !igrac.kvartalniObradjeniDogadjaji?.includes(id)
-                ? pripremiKorake(put, ukupnoTacnih, ciklus, id, filter)
+                ? pripremiKorake(put, ukupnoTacnih, ciklus, id, filter, (stanje.kvartalPuta ||
+                    oznakaKvartala(new Date(stanje.datumId + 'T12:00:00Z'), {})) !== ciklus)
                 : { napredak: {}, azuriranje: { $inc: {} } };
             azuriranje.$inc.cloudRevizija = 1;
             azuriranje.$inc.dukati = osvojenoDukata + (napredak.nagrada || 0);
+            if (napredak.samoUkupno) stanje.rezultat.samoUkupno = true;
             azuriranje.$set = {
+                ...azuriranje.$set,
                 dnevniIzazov: stanje,
                 ['dnevneNagrade.' + stanje.datumId]: { iznos: osvojenoDukata, preuzeto: false },
                 'cloudNapredak.dnevniIzazov': sazetakDnevnog(stanje)
@@ -7240,7 +7713,8 @@ io.on('connection', (socket) => {
 
             igrac = azuriranIgrac;
 
-            const kvartal = { ...stanjePuta(igrac), noveKartice: napredak.noveKartice };
+            const kvartal = { ...stanjePuta(igrac), noveKartice: napredak.noveKartice,
+                noviTrofejPuta: napredak.noviTrofejPuta, samoUkupno: napredak.samoUkupno };
             if (ukupnoTacnih) socket.emit('osveziMojeKvartalnePodatke', kvartal);
             const odgovor = napraviDnevniOdgovor(stanje, {
                 dukati: normalizujDukate(igrac.dukati), revizija: igrac.cloudRevizija, kvartal
@@ -7255,111 +7729,57 @@ io.on('connection', (socket) => {
     socket.on('dnevniIzazovDuplirajNagradu', async (...args) => {
         const podaci = vratiSocketPodatke(...args);
         const callback = vratiSocketCallback(...args);
+        const { datumId } = podaci;
+        const profil = onlineIgraci[socket.id];
+        const playerId = profil?.playerId;
+        const odbij = (kod, trajno = false) => callback({ uspeh: false, kod, trajno, datumId, playerId });
         try {
-            let igrac = await ucitajPrijavljenogIgraca(socket);
-            if (!igrac) {
-                return callback({ uspeh: false, kod: "PROFIL_NIJE_PRIJAVLJEN" });
-            }
-
-            const datumId = podaci && podaci.datumId;
-            if (!datumId) {
-                return callback({ uspeh: false, kod: "DNEVNI_DATUM_NEDOSTAJE" });
-            }
-
-            // Ako je u međuvremenu počeo novi dan, nagrada ne menja novi pokušaj.
-            if (/^\d{4}-\d{2}-\d{2}$/.test(datumId) && igrac.dnevniIzazov?.datumId !== datumId) {
+            if (!playerId || (podaci.playerId && podaci.playerId !== playerId)) return odbij('PROFIL_NIJE_PRIJAVLJEN');
+            if (typeof datumId !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(datumId) ||
+                datumId > datumIdBeograd(new Date()) || podaci.treningId) return odbij('DNEVNI_DATUM_NEVAZECI', true);
+            const put = 'dnevneNagrade.' + datumId;
+            // Ako je između čitanja i upisa počeo novi izazov, ponovi preko evidencije.
+            for (let i = 0; i < 3; i++) {
+                const igrac = await ucitajPrijavljenogIgraca(socket);
+                if (!igrac || igrac.spojenUPlayerId || onlineIgraci[socket.id] !== profil ||
+                    (igrac.playerId && igrac.playerId !== playerId)) return odbij('PROFIL_NIJE_PRIJAVLJEN');
+                const stanje = igrac.dnevniIzazov?.datumId === datumId ? igrac.dnevniIzazov : null;
                 const zapis = igrac.dnevneNagrade?.[datumId];
-                if (!zapis?.iznos || podaci.treningId || !reklame.proveriReklamu(podaci.potvrda,
-                    onlineIgraci[socket.id]?.playerId, 'dnevni', datumId)) return callback({ uspeh: false });
-                const put = 'dnevneNagrade.' + datumId + '.preuzeto';
-                const upis = await Igrac.findOneAndUpdate({ _id: igrac._id, [put]: false },
-                    { $set: { [put]: true }, $inc: { dukati: zapis.iznos, cloudRevizija: 1 } },
-                    { returnDocument: 'after' });
-                const profil = upis || await Igrac.findById(igrac._id);
-                return callback({ uspeh: !!profil?.dnevneNagrade?.[datumId]?.preuzeto, datumId,
-                    duplikat: !upis, dukati: profil?.dukati, revizija: profil?.cloudRevizija });
-            }
-
-            const stanje = vratiDnevnoStanjeZaZavrsetak(igrac, datumId);
-            if (stanje.datumId !== datumId || !stanje.odigrano || stanje.status !== "odigrano") {
-                return callback({ uspeh: false, kod: "DNEVNI_NIJE_ZAVRSEN" });
-            }
-
-            const rezultat = stanje.rezultat || {};
-            const osnovnaNagrada = Math.max(0, Number(rezultat.osvojenoDukata) || 0);
-            if (osnovnaNagrada < 1) {
-                return callback({ uspeh: false, kod: "NEMA_NAGRADE_ZA_X2" });
-            }
-
-            if (rezultat.x2Preuzet) {
-                return callback({
-                    uspeh: true,
-                    duplikat: true,
-                    ...napraviDnevniOdgovor(stanje, {
-                        dukati: normalizujDukate(igrac.dukati), revizija: igrac.cloudRevizija,
-                        x2BonusDukata: Math.max(0, Number(rezultat.x2BonusDukata) || 0)
-                    })
-                });
-            }
-
-            if (podaci.treningId || podaci.nagradaDodeljena !== true ||
-                !reklame.proveriReklamu(podaci.potvrda, onlineIgraci[socket.id]?.playerId, 'dnevni', datumId)) {
-                return callback({ uspeh: false, kod: 'DNEVNI_NAGRADA_NEPOTVRDJENA' });
-            }
-            const x2BonusDukata = osnovnaNagrada;
-            const novoStanje = {
-                ...stanje,
-                rezultat: {
-                    ...rezultat,
-                    x2Preuzet: true,
-                    x2BonusDukata,
-                    ukupnoDukata: osnovnaNagrada + x2BonusDukata,
-                    x2PreuzetoAt: Date.now()
+                if (!stanje && !zapis && datumId === datumIdBeograd(new Date())) return odbij('DNEVNI_NIJE_ZAVRSEN');
+                if (stanje && (!stanje.odigrano || stanje.status !== 'odigrano' || stanje.treningId))
+                    return odbij('DNEVNI_NIJE_ZAVRSEN');
+                const r = stanje?.rezultat;
+                const duplikat = !!(zapis?.preuzeto || r?.x2Preuzet);
+                const iznos = Number(duplikat ? (r?.x2BonusDukata || zapis?.iznos || r?.osvojenoDukata)
+                    : (stanje ? r?.osvojenoDukata : zapis?.iznos));
+                if (!Number.isSafeInteger(iznos) || iznos < 1) return odbij('NEMA_NAGRADE_ZA_X2', true);
+                if (!duplikat && !reklame.dostupne) return odbij('DNEVNI_PROVERA_NEDOSTUPNA');
+                if (!duplikat && (podaci.nagradaDodeljena !== true ||
+                    !reklame.proveriReklamu(podaci.potvrda, playerId, 'dnevni', datumId)))
+                    return odbij('DNEVNI_NAGRADA_NEPOTVRDJENA', true);
+                const rezultat = { ...r, x2Preuzet: true, x2BonusDukata: iznos,
+                    ukupnoDukata: (r?.osvojenoDukata ?? iznos) + iznos, x2PreuzetoAt: r?.x2PreuzetoAt || Date.now() };
+                let upis = igrac;
+                if (!duplikat || !zapis?.preuzeto || (stanje && !r?.x2Preuzet)) {
+                    const filter = { _id: igrac._id, spojenUPlayerId: null,
+                        [put + '.preuzeto']: zapis?.preuzeto ?? null, [put + '.iznos']: zapis?.iznos ?? null,
+                        'dnevniIzazov.datumId': stanje ? datumId : { $ne: datumId } };
+                    const $set = { [put]: { iznos, preuzeto: true } };
+                    if (stanje) {
+                        filter['dnevniIzazov.status'] = 'odigrano';
+                        filter['dnevniIzazov.rezultat.x2Preuzet'] = r?.x2Preuzet ?? null;
+                        filter['dnevniIzazov.rezultat.osvojenoDukata'] = r?.osvojenoDukata ?? null;
+                        $set.dnevniIzazov = { ...stanje, rezultat };
+                        $set['cloudNapredak.dnevniIzazov'] = sazetakDnevnog($set.dnevniIzazov);
+                    }
+                    upis = await Igrac.findOneAndUpdate(filter,
+                        { $set, $inc: { dukati: duplikat ? 0 : iznos, cloudRevizija: 1 } }, { returnDocument: 'after' });
+                    if (!upis) continue;
                 }
-            };
-
-
-            const azuriranIgrac = await Igrac.findOneAndUpdate(
-                {
-                    _id: igrac._id,
-                    "dnevniIzazov.datumId": datumId,
-                    "dnevniIzazov.odigrano": true,
-                    "dnevniIzazov.status": "odigrano",
-                    "dnevniIzazov.rezultat.x2Preuzet": { $ne: true }
-                },
-                {
-                    $set: {
-                        dnevniIzazov: novoStanje,
-                        ['dnevneNagrade.' + datumId]: { iznos: osnovnaNagrada, preuzeto: true },
-                        'cloudNapredak.dnevniIzazov': sazetakDnevnog(novoStanje)
-                    },
-                    $inc: { dukati: x2BonusDukata, cloudRevizija: 1 }
-                },
-                { returnDocument: 'after' }
-            );
-
-            if (!azuriranIgrac) {
-                const osvezenIgrac = await Igrac.findById(igrac._id);
-                const osvezenoStanje = osvezenIgrac
-                    ? vratiDnevnoStanjeZaZavrsetak(osvezenIgrac, datumId)
-                    : stanje;
-                return callback({
-                    uspeh: Boolean(osvezenoStanje.rezultat && osvezenoStanje.rezultat.x2Preuzet),
-                    duplikat: Boolean(osvezenoStanje.rezultat && osvezenoStanje.rezultat.x2Preuzet),
-                    kod: osvezenoStanje.rezultat && osvezenoStanje.rezultat.x2Preuzet ? undefined : "DNEVNI_X2_NIJE_UPISAN",
-                    ...napraviDnevniOdgovor(osvezenoStanje, {
-                        revizija: osvezenIgrac?.cloudRevizija, dukati: osvezenIgrac ? normalizujDukate(osvezenIgrac.dukati) : normalizujDukate(igrac.dukati)
-                    })
-                });
+                return callback({ uspeh: true, datumId, playerId, duplikat, rezultat, prethodniDan: !stanje,
+                    dukati: normalizujDukate(upis.dukati), revizija: upis.cloudRevizija, x2BonusDukata: iznos });
             }
-
-            callback({
-                uspeh: true,
-                ...napraviDnevniOdgovor(novoStanje, {
-                    dukati: normalizujDukate(azuriranIgrac.dukati), revizija: azuriranIgrac.cloudRevizija,
-                    x2BonusDukata
-                })
-            });
+            return odbij('DNEVNI_X2_NIJE_UPISAN');
         } catch (error) {
             console.error("Greška pri x2 dnevnoj nagradi:", error);
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
@@ -7371,19 +7791,23 @@ io.on('connection', (socket) => {
     function dozvoljenaPrijava(igrac) {
         const aktivan = onlineIgraci[socket.id];
         return !socket.odjavljen && !socket.disconnected
+            && !privatnost.brisanje.has(igrac.playerId) && !nedavnoObrisani.has(igrac.playerId)
             && (!aktivan || String(aktivan.bazaId) === String(igrac._id));
     }
 
-    socket.on('obnoviVezu', async (dokaz, potvrdi = () => {}) => {
+    socket.on('obnoviVezu', async (paket, potvrdi = () => {}) => {
+        const dokaz = typeof paket === 'string' ? paket : paket?.dokaz;
         const n = nastavciVeze.get(dokaz);
         if (!n || n.istice <= Date.now()) return potvrdi({ istek: true });
         try {
             const igrac = await Igrac.findById(n.bazaId);
-            if (!igrac || igrac.playerId !== n.id || igrac.spojenUPlayerId ||
+            if (!igrac || igrac.playerId !== n.id || igrac.spojenUPlayerId || n.google !== Boolean(igrac.googleUid) ||
                 !dozvoljenaPrijava(igrac) || nastavciVeze.get(dokaz) !== n)
                 return potvrdi({ istek: true });
-            if (n.socket !== socket) n.socket.prekiniVezu?.();
+            if (n.socket !== socket) n.socket?.prekiniVezu?.();
+            clearTimeout(n.tajmer);
             nastavciVeze.delete(dokaz);
+            socket.odustaoOffline = typeof paket?.odustaoOffline === 'string' ? paket.odustaoOffline : null;
             prijaviOnlineIgraca(socket, igrac);
             potvrdi({ uspeh: true });
         } catch { potvrdi({ uspeh: false }); }
@@ -7395,161 +7819,16 @@ io.on('connection', (socket) => {
         zavrsiSesiju(true);
     };
 
-    socket.on('registrujProfil', async (podaci, callback = () => {}) => {
-        const nadimak = ocistiNadimak(podaci && podaci.nadimak);
-        const nadimakNormalizovan = normalizujNadimak(nadimak);
-        const profilKljuc = podaci && podaci.profilKljuc;
-        const avatar = podaci && podaci.avatar;
-        const prijavljeniIgrac = onlineIgraci[socket.id];
-
-        if (!profilKljucJeIspravan(profilKljuc)) {
-            return callback({ uspeh: false, kod: "NEISPRAVAN_PROFIL", poruka: "Profil nije ispravan. Ponovo pokreni aplikaciju." });
+    function osveziProfil(igrac, polje) {
+        for (const p of Object.values(onlineIgraci)) {
+            if (p.playerId === igrac.playerId)
+                io.to(p.id).emit('izmenaProfila', {playerId:p.playerId,[polje]:igrac[polje]});
         }
-        if (!nadimakJeIspravan(nadimak)) {
-            return callback({ uspeh: false, kod: "NEISPRAVAN_NADIMAK", poruka: "Nadimak mora imati 2-20 slova ili brojeva." });
-        }
-        if (!DOZVOLJENI_AVATARI.has(avatar)) {
-            return callback({ uspeh: false, kod: "NEISPRAVAN_AVATAR", poruka: "Izaberi jedan od ponuđenih avatara." });
-        }
-
-        try {
-            const izmena = Boolean(podaci.izmenaPlayerId);
-            if (socket.odjavljen || (!izmena && prijavljeniIgrac)
-                || (izmena && podaci.izmenaPlayerId !== prijavljeniIgrac?.playerId))
-                return callback({ uspeh: false, kod: 'POGRESAN_PROFIL' });
-            let igrac = izmena ? await Igrac.findById(prijavljeniIgrac.bazaId)
-                : await pronadjiIgracaPoProfilKljucu(profilKljuc);
-            if (izmena && (!igrac || igrac.playerId !== podaci.izmenaPlayerId))
-                return callback({ uspeh: false, kod: 'POGRESAN_PROFIL' });
-            if (!izmena && (igrac?.googleUid || igrac?.spojenUPlayerId)) {
-                return callback({ uspeh: false, kod: "GOOGLE_PRIJAVA_OBAVEZNA",
-                    poruka: "Ovaj profil je zaštićen Google nalogom. Prijavi se preko Google-a." });
-            }
-
-            const zauzetiProfil = await Igrac.findOne({
-                $or: [
-                    { nadimakNormalizovan },
-                    { nadimak: { $regex: `^${nadimak.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: "i" } }
-                ]
-            });
-
-            if (zauzetiProfil && (!igrac || String(zauzetiProfil._id) !== String(igrac._id))) {
-                if (izmena || zauzetiProfil.googleUid)
-                    return callback({ uspeh: false, kod: "NADIMAK_ZAUZET", poruka: "Taj nadimak je već zauzet." });
-                const kljucPripadaZauzetomProfilu = zauzetiProfil.profilKljuc === profilKljuc
-                    || (Array.isArray(zauzetiProfil.povezaniProfilKljucevi)
-                        && zauzetiProfil.povezaniProfilKljucevi.includes(profilKljuc));
-                if (!kljucPripadaZauzetomProfilu && (zauzetiProfil.profilKljuc || zauzetiProfil.googleUid)) {
-                    return callback({ uspeh: false, kod: "NADIMAK_ZAUZET", poruka: "Ovaj nadimak je već zauzet. Izaberi drugi." });
-                }
-
-                // Jednokratna migracija profila napravljenih pre uvođenja vlasničkog ključa.
-                igrac = zauzetiProfil;
-            }
-
-            if (socket.odjavljen || prijavljeniIgrac !== onlineIgraci[socket.id])
-                return callback({ uspeh: false, kod: 'POGRESAN_PROFIL' });
-            if (igrac) {
-                igrac.nadimak = nadimak;
-                igrac.nadimakNormalizovan = nadimakNormalizovan;
-                if (!izmena && !igrac.profilKljuc) {
-                    igrac.profilKljuc = profilKljuc;
-                } else if (!izmena && igrac.profilKljuc !== profilKljuc) {
-                    dodajPovezaniProfilKljuc(igrac, profilKljuc);
-                }
-                if (!izmena || !DOZVOLJENI_AVATARI.has(igrac.avatar)) igrac.avatar = avatar;
-                igrac.poslednjaPrijava = new Date();
-                await igrac.save();
-            } else {
-                igrac = await Igrac.create({
-                    nadimak,
-                    nadimakNormalizovan,
-                    profilKljuc,
-                    avatar
-                });
-            }
-
-            prijaviOnlineIgraca(socket, igrac);
-            callback({ uspeh: true, profil: podaciProfilaZaKlijenta(igrac) });
-            console.log(`👤 Profil ${nadimak} je registrovan i povezan.`);
-        } catch (error) {
-            if (error && error.code === 11000) {
-                return callback({ uspeh: false, kod: "NADIMAK_ZAUZET", poruka: "Ovaj nadimak je već zauzet. Izaberi drugi." });
-            }
-            console.error("Greška pri registraciji profila:", error);
-            callback({ uspeh: false, kod: "GRESKA_SERVERA", poruka: "Profil trenutno nije moguće sačuvati. Pokušaj ponovo." });
-        }
-    });
-
-    // --- AUTOMATSKA PRIJAVA VEĆ REGISTROVANOG PROFILA ---
-    socket.on('prijavaProfila', async (podaci, callback = () => {}) => {
-        const profilKljuc = podaci && podaci.profilKljuc;
-        if (!profilKljucJeIspravan(profilKljuc)) {
-            return callback({ uspeh: false, kod: "NEISPRAVAN_PROFIL" });
-        }
-
-        try {
-            const igrac = await pronadjiIgracaPoProfilKljucu(profilKljuc);
-            if (!igrac) {
-                return callback({ uspeh: false, kod: "PROFIL_NIJE_PRONADJEN" });
-            }
-            if (!dozvoljenaPrijava(igrac)) return callback({ uspeh: false, kod: 'POGRESAN_PROFIL' });
-            if (igrac.googleUid || igrac.spojenUPlayerId) {
-                return callback({
-                    uspeh: false,
-                    kod: "GOOGLE_PRIJAVA_OBAVEZNA",
-                    poruka: "Ovaj profil je zaštićen Google nalogom. Prijavi se preko Google-a."
-                });
-            }
-
-            osigurajIdentitetIgraca(igrac);
-            igrac.poslednjaPrijava = new Date();
-            await igrac.save();
-            prijaviOnlineIgraca(socket, igrac);
-            callback({ uspeh: true, profil: podaciProfilaZaKlijenta(igrac) });
-        } catch (error) {
-            console.error("Greška pri prijavi profila:", error);
-            callback({ uspeh: false, kod: "GRESKA_SERVERA" });
-        }
-    });
-
-    socket.on('poveziProfilKljuc', async (podaci = {}, callback = () => {}) => {
-        const prijavljeniIgrac = onlineIgraci[socket.id];
-        const profilKljuc = podaci && podaci.profilKljuc;
-        if (!prijavljeniIgrac) {
-            return callback({ uspeh: false, kod: "PROFIL_NIJE_PRIJAVLJEN" });
-        }
-        if (!profilKljucJeIspravan(profilKljuc)) {
-            return callback({ uspeh: false, kod: "NEISPRAVAN_PROFIL" });
-        }
-
-        try {
-            const igrac = await Igrac.findById(prijavljeniIgrac.bazaId);
-            if (!igrac) {
-                return callback({ uspeh: false, kod: "PROFIL_NIJE_PRONADJEN" });
-            }
-
-            const vlasnikKljuca = await pronadjiIgracaPoProfilKljucu(profilKljuc);
-            if (socket.odjavljen || prijavljeniIgrac !== onlineIgraci[socket.id] || igrac.googleUid)
-                return callback({ uspeh: false, kod: 'POGRESAN_PROFIL' });
-            if (vlasnikKljuca && String(vlasnikKljuca._id) !== String(igrac._id)) {
-                return callback({ uspeh: false, kod: "PROFIL_KLJUC_ZAUZET" });
-            }
-
-            if (!igrac.profilKljuc) {
-                igrac.profilKljuc = profilKljuc;
-            } else if (igrac.profilKljuc !== profilKljuc) {
-                dodajPovezaniProfilKljuc(igrac, profilKljuc);
-            }
-            igrac.poslednjaPrijava = new Date();
-            await igrac.save();
-            prijaviOnlineIgraca(socket, igrac);
-            callback({ uspeh: true, profil: podaciProfilaZaKlijenta(igrac) });
-        } catch (error) {
-            console.error("Greška pri povezivanju profil ključa:", error);
-            callback({ uspeh: false, kod: "GRESKA_SERVERA" });
-        }
-    });
+        najaviPromenuProfila();
+    }
+    Gost.povezi({ usloviIgre, blokiran:privatnost.blokiran, osveziProfil, socket, Igrac, onlineIgraci, dozvoljenaPrijava, prijaviOnlineIgraca,
+        podaciProfilaZaKlijenta, osigurajIdentitetIgraca, avatari: DOZVOLJENI_AVATARI,
+        izrazi: CHAT_BLOKIRANI_IZRAZI });
 
     // --- VERZIONISANE PROMENE PROFILA ---
     socket.on('sacuvajCloudNapredak', async (podaci, callback = () => {}) => {
@@ -7581,13 +7860,12 @@ io.on('connection', (socket) => {
             if (ocekivanaRevizija !== trenutnaRevizija) return sukob(igrac);
             const paket = sanitizujCloudNapredak(podaci.napredak);
             const napredak = obracunajPromeneProfila(igrac, paket);
-            // Prvi prenos starog lokalnog puta ne sme zameniti već potvrđene korake.
+            // Sačuvaj nepotvrđeni stari zbir za proveru, bez dodele koraka ili nagrada.
             const migracija = {};
-            if (!igrac.lokalnaMigracijaZavrsena && paket.kvartal) {
-                const put = paket.kvartal;
-                if (Number.isSafeInteger(put.svaVremenaPojmovi)) migracija.svaVremenaPojmovi = put.svaVremenaPojmovi;
-                if (put.ciklus === igrac.sezonskiCiklus && Number.isSafeInteger(put.sezonskiPojmovi))
-                    migracija.sezonskiPojmovi = put.sezonskiPojmovi;
+            if (!igrac.lokalnaMigracijaZavrsena && !igrac.putZaProveru && paket.kvartal) {
+                const { ciklus, sezonskiPojmovi, svaVremenaPojmovi } = paket.kvartal;
+                if ([sezonskiPojmovi, svaVremenaPojmovi].some(n => Number.isSafeInteger(n) && n > 0))
+                    migracija.putZaProveru = { ciklus, sezonskiPojmovi, svaVremenaPojmovi };
             }
             // Provera revizije i upis su jedna operacija, i pri prvoj prijavi.
             const sacuvan = await Igrac.findOneAndUpdate({
@@ -7597,16 +7875,17 @@ io.on('connection', (socket) => {
             }, {
                 $set: { cloudNapredak: napredak, dukati: napredak.riznica.dukati,
                     ...(DOZVOLJENI_AVATARI.has(paket.avatar) ? { avatar: paket.avatar } : {}),
-                    lokalnaMigracijaZavrsena: true, cloudAzuriranAt: new Date() },
+                    ...migracija, lokalnaMigracijaZavrsena: true, cloudAzuriranAt: new Date() },
                 $inc: { cloudRevizija: 1 },
-                ...(Object.keys(migracija).length ? { $max: migracija } : {}),
                 ...(id ? { $push: { cloudPotvrde: { $each: [id], $slice: -300 } } } : {})
             }, { returnDocument: 'after' });
             if (!sacuvan) return sukob(await Igrac.findById(igrac._id));
+        osveziEfekatProfila(sacuvan);
             if (paket.avatar) {
                 for (const p of Object.values(onlineIgraci)) {
                     if (p.playerId === sacuvan.playerId) p.avatar = sacuvan.avatar;
                 }
+                osveziProfil(sacuvan, "avatar");
             }
             callback({ uspeh: true, playerId: sacuvan.playerId,
                 sinhronizacija: podaciSinhronizacijeZaKlijenta(sacuvan) });
@@ -7620,37 +7899,58 @@ io.on('connection', (socket) => {
         }
     });
 
-    async function promeniTokene(podaci, callback, solo) {
-        if (typeof podaci === 'function') callback = podaci;
+    socket.on('stanjeTokena', async (podaci, callback) => {
+        if (typeof callback !== 'function') return;
+        const profil = onlineIgraci[socket.id];
+        if (!profil || profil.playerId !== podaci?.playerId) return callback({ uspeh: false });
+        try {
+            const igrac = await Igrac.findById(profil.bazaId);
+            if (!igrac || igrac.spojenUPlayerId || onlineIgraci[socket.id] !== profil) return callback({ uspeh: false });
+            callback({ uspeh: true, playerId: profil.playerId, ...stanjeTokenaZaDanas(igrac), serverVreme: Date.now() });
+        } catch { callback({ uspeh: false }); }
+    });
+
+    async function promeniTokene(podaci, callback, solo, potvrdi = false) {
         if (typeof callback !== 'function') return;
         const profil = onlineIgraci[socket.id];
         if (!profil || profil.playerId !== podaci?.playerId) return callback({ uspeh: false, kod: 'POGRESAN_PROFIL' });
-        if (!solo && !reklame.proveriReklamu(podaci.potvrda, profil.playerId, 'token', ''))
-            return callback({ uspeh: false, kod: 'NEPOTVRDJENA_REKLAMA' });
-        try {
-            const igrac = solo ? await naplate.solo(profil.bazaId, podaci.partijaId)
-                : await naplate.nagrada(profil.bazaId, podaci.potvrda.id);
-            if (!igrac) {
-                if (solo) posaljiStanjeTokena(socket.id, await Igrac.findById(profil.bazaId));
-                return callback({ uspeh: false, kod: solo ? 'NEMA_TOKENA' : 'PROFIL_NIJE_PRONADJEN' });
-            }
+        const { playerId } = profil;
+        const zavrsi = (igrac, kod) => {
             if (onlineIgraci[socket.id] !== profil) return;
-            const stanje = stanjeTokenaZaDanas(igrac);
-            posaljiStanjeTokena(socket.id, igrac);
-            callback({ uspeh: true, tokeni: stanje.stanje, datum: stanje.datum, revizija: stanje.revizija,
-                partijaId: podaci.partijaId, playerId: profil.playerId });
-        } catch {
-            callback({ uspeh: false, kod: 'GRESKA_SERVERA' });
-        }
+            const stanje = igrac && stanjeTokenaZaDanas(igrac);
+            if (igrac) posaljiStanjeTokena(socket.id, igrac);
+            callback({ uspeh: !kod, kod, playerId, partijaId: podaci.partijaId,
+                tokeni: stanje?.stanje, datum: stanje?.datum, dopune: stanje?.dopune, revizija: stanje?.revizija,
+                rezervisano: !!solo && !!igrac?.soloRezervacija && igrac.soloRezervacija.id === podaci.partijaId });
+        };
+        try {
+            if (!solo) {
+                if (!reklame.dostupne) return zavrsi(null, 'REKLAME_NEDOSTUPNE');
+                if (!podaci.potvrda?.id || typeof podaci.potvrda.id !== 'string') return zavrsi(null, 'NEPOTVRDJENA_REKLAMA');
+                if (podaci.datum !== datumIdBeograd()) {
+                    const igrac = await Igrac.findById(profil.bazaId);
+                    return zavrsi(igrac, igrac?.nagradjeneReklame?.includes(podaci.potvrda?.id) ? null : 'DOPUNA_ISTEKLA');
+                }
+                if (!reklame.proveriReklamu(podaci.potvrda, playerId, 'token', podaci.datum))
+                    return zavrsi(null, 'NEPOTVRDJENA_REKLAMA');
+            }
+            const igrac = solo ? await naplate.solo(profil.bazaId, podaci.partijaId, potvrdi)
+                : await naplate.nagrada(profil.bazaId, podaci.potvrda.id, podaci.datum);
+            if (igrac?.odbijeno) return zavrsi(igrac.profil, 'LIMIT_DOPUNE');
+            if (igrac?.kod) return zavrsi(await Igrac.findById(profil.bazaId), igrac.kod);
+            if (!igrac) return zavrsi(await Igrac.findById(profil.bazaId), solo ? 'NEMA_TOKENA' : 'PROFIL_NIJE_PRONADJEN');
+            zavrsi(igrac);
+        } catch { zavrsi(null, 'GRESKA_SERVERA'); }
     }
     socket.on('preuzmiTokenNagradu', (p, cb) => promeniTokene(p, cb, false));
+    socket.on('potvrdiSoloPocetak', (p, cb) => promeniTokene(p, cb, true, true));
     socket.on('potrosiTokenZaSolo', (p, cb) => promeniTokene(p, cb, true));
 
     function proveriGosta(p) {
         const ja = onlineIgraci[socket.id];
         if (socket.odjavljen || !ja || String(ja.bazaId) !== p.gost || p.istice < Date.now()
             || socket.data.ponudaGoogle !== p) throw new Error('Istekla potvrda');
-        if (Object.values(sobe).some(s => s.status === 'u_igri' && s.igraci.some(i => i.playerId === ja.playerId))
+        if (aktivanMec(ja.playerId) || Object.values(sobe).some(s => s.status === 'u_igri' && s.igraci.some(i => i.playerId === ja.playerId))
             || Object.values(onlineIgraci).some(i => i !== ja && String(i.bazaId) === p.gost))
             throw new Error('Aktivna sesija gosta');
     }
@@ -7659,9 +7959,18 @@ io.on('connection', (socket) => {
         try {
             const ja = onlineIgraci[socket.id];
             if (!ja || socket.data.ponudaGoogle?.uToku) throw new Error('Nema gosta');
-            const uid = await potvrdiGoogleIdentitet(podaci, socket);
+            const zahtev = socket.data.googleNonce;
+            // Posle oporavka gosta prenesi potvrdu sa iste veze, bez ponovne upotrebe tokena.
+            const n = podaci.registracija ? socket.data.noviGoogle : null;
+            if (podaci.registracija && (!n || n.id !== podaci.registracija || n.uToku || n.istice <= Date.now()))
+                return callback({uspeh:false,kod:'GOOGLE_NONCE_NEISPRAVAN'});
+            if (n) n.uToku = true;
+            const uid = n ? n.uid : await potvrdiGoogleIdentitet(podaci, socket);
             const gost = await Igrac.findById(ja.bazaId);
             const cilj = await Igrac.findOne({ googleUid: uid });
+            if (socket.disconnected || (n && (n !== socket.data.noviGoogle || n.istice <= Date.now())) ||
+                zahtev !== socket.data.googleNonce || zahtev?.isticeAt <= Date.now())
+                return callback({ uspeh:false, kod:'GOOGLE_NONCE_NEISPRAVAN' });
             if (!gost || gost.googleUid || gost.spojenUPlayerId || cilj?.spojenUPlayerId
                 || ja !== onlineIgraci[socket.id] || socket.data.ponudaGoogle?.uToku) throw new Error('Profil promenjen');
             potrosiGoogleNonce(socket);
@@ -7671,8 +7980,8 @@ io.on('connection', (socket) => {
             };
             proveriGosta(p);
             callback({ uspeh: true, id: p.id, gost: gost.nadimak, cilj: cilj?.nadimak || null });
-        } catch {
-            callback({ uspeh: false, poruka: 'Proveri prijavu gosta i zatvori druge sesije pre povezivanja.' });
+        } catch (error) {
+            callback({ uspeh: false, kod:error?.kod, poruka: 'Proveri prijavu gosta i zatvori druge sesije pre povezivanja.' });
         }
     });
 
@@ -7701,9 +8010,10 @@ io.on('connection', (socket) => {
             if (spajanje) {
                 await izvrsiSpajanje(p, () => proveriGosta(p));
             } else if (!posebno) {
+                if(await privatnost.blokiran('google',p.uid)) throw Error('Nedavno obrisan nalog');
                 const vezan = await Igrac.findOneAndUpdate(
                     { _id: p.gost, googleUid: null, spojenUPlayerId: null },
-                    { $set: { googleUid: p.uid } }, { returnDocument: 'after' });
+                    { $set: { googleUid: p.uid, poslednjaGoogleOdluka: p.id }, $unset: { uredjajGosta: 1 } }, { returnDocument: 'after' });
                 if (!vezan) throw new Error('Profil promenjen');
             }
             // Nova veza ne prima zakašnjele događaje gosta. Pristup je jednokratan.
@@ -7727,7 +8037,7 @@ io.on('connection', (socket) => {
         pristupiGoogleProfilu.delete(pristup);
         try {
             const cilj = await Igrac.findById(ulaz.id);
-            if (!cilj || cilj.googleUid !== ulaz.uid || !dozvoljenaPrijava(cilj)) throw new Error('Profil promenjen');
+            if (socket.disconnected || socket.odjavljen || onlineIgraci[socket.id] || ulaz.istice <= Date.now() || !cilj || cilj.googleUid !== ulaz.uid || !dozvoljenaPrijava(cilj)) throw new Error('Profil promenjen');
             prijaviOnlineIgraca(socket, cilj);
             callback({ uspeh: true, profil: podaciProfilaZaKlijenta(cilj) });
         } catch {
@@ -7735,35 +8045,79 @@ io.on('connection', (socket) => {
         }
     });
 
+    // Jedna prethodno potvrđena Google prijava važi samo na istoj vezi.
+    socket.on('registrujGoogleProfil', async (podaci = {}, cb = () => {}) => {
+        const n = socket.data.noviGoogle;
+        const vazi = () => n && n === socket.data.noviGoogle && n.id === podaci?.registracija
+            && n.istice > Date.now() && !socket.odjavljen && !socket.disconnected && !onlineIgraci[socket.id];
+        const istek = { uspeh:false, kod:'GOOGLE_NONCE_NEISPRAVAN' };
+        if (!vazi() || n.uToku) return cb(istek);
+        n.uToku = true;
+        try {
+            if(await privatnost.blokiran('google',n.uid)) return cb({uspeh:false,poruka:'Nalog je nedavno obrisan. Pokušaj ponovo za 24 sata.'});
+            const podaciProfila = await Gost.proveriGoogleRegistraciju(Igrac, podaci, DOZVOLJENI_AVATARI, CHAT_BLOKIRANI_IZRAZI);
+            if (!vazi()) return cb(istek);
+            if (!podaciProfila.uspeh) return cb(podaciProfila);
+            const potvrdaUslova=usloviIgre.zapis(podaci.uslovi);
+            if(!potvrdaUslova) return cb(usloviIgre.odbij());
+            let igrac;
+            try {
+                igrac = await Igrac.create({ ...podaciProfila.polja, googleUid:n.uid, ...potvrdaUslova });
+            } catch (greska) {
+                if (greska.code !== 11000) throw greska;
+                // Drugi zahtev je možda već završio registraciju. Nikada ne prepisuj profil.
+                igrac = await Igrac.findOne({ googleUid:n.uid });
+                if (!igrac) return cb({ uspeh:false, kod:'NADIMAK_ZAUZET', poruka:'Taj nadimak je već zauzet.' });
+            }
+            if (!vazi() || igrac.spojenUPlayerId) return cb(istek);
+            potrosiGoogleNonce(socket);
+            prijaviOnlineIgraca(socket, igrac);
+            cb({ uspeh:true, profil:podaciProfilaZaKlijenta(igrac) });
+        } catch {
+            cb({ uspeh:false, kod:'GRESKA_SERVERA', poruka:'Prijavi se ponovo preko Google naloga da proveriš registraciju.' });
+        } finally { n.uToku = false; }
+    });
+
     // --- DIREKTNA PRIJAVA POSTOJEĆEG GOOGLE PROFILA ---
     socket.on('prijavaGoogleNaloga', async (podaci = {}, callback = () => {}) => {
         try {
+            const zahtev = socket.data.googleNonce;
             const googleUid = await potvrdiGoogleIdentitet(podaci, socket);
             const igrac = await Igrac.findOne({ googleUid });
+            if (zahtev !== socket.data.googleNonce || zahtev?.isticeAt <= Date.now() || socket.odjavljen || socket.disconnected)
+                return callback({ uspeh:false, kod:'GOOGLE_NONCE_NEISPRAVAN' });
             if (!igrac) {
-                return callback({ uspeh: false, kod: "GOOGLE_PROFIL_NIJE_PRONADJEN", poruka: "Za ovaj Google nalog još ne postoji Zemljopis profil." });
-            }
-
-            if (profilKljucJeIspravan(podaci.profilKljuc)) {
-                const vlasnikKljuca = await pronadjiIgracaPoProfilKljucu(podaci.profilKljuc);
-                if (!vlasnikKljuca || String(vlasnikKljuca._id) === String(igrac._id)) {
-                    dodajPovezaniProfilKljuc(igrac, podaci.profilKljuc);
+                if (onlineIgraci[socket.id]) return callback({ uspeh:false, kod:'POGRESAN_PROFIL' });
+                const blokiran = await privatnost.blokiran('google',googleUid);
+                if (zahtev !== socket.data.googleNonce || zahtev?.isticeAt <= Date.now() ||
+                    socket.odjavljen || socket.disconnected || onlineIgraci[socket.id])
+                    return callback({ uspeh:false, kod:'GOOGLE_NONCE_NEISPRAVAN' });
+                if (blokiran) {
+                    potrosiGoogleNonce(socket);
+                    return callback({uspeh:false,kod:'OBRISAN',poruka:'Nalog je obrisan. Nova registracija je dostupna nakon 24 sata.'});
                 }
+                const registracija = crypto.randomUUID();
+                delete socket.data.googleNonce;
+                socket.data.noviGoogle = { uid:googleUid, id:registracija, istice:zahtev?.isticeAt ?? Date.now()+120000 };
+                return callback({ uspeh:false, kod:'GOOGLE_PROFIL_NIJE_PRONADJEN', registracija });
             }
 
-            if (!dozvoljenaPrijava(igrac)) return callback({ uspeh: false, kod: 'POGRESAN_PROFIL' });
+            if (!dozvoljenaPrijava(igrac) || igrac.spojenUPlayerId) return callback({ uspeh: false, kod: 'POGRESAN_PROFIL' });
             osigurajIdentitetIgraca(igrac);
             igrac.poslednjaPrijava = new Date();
             await igrac.save();
+            if (socket.odjavljen || socket.disconnected || !dozvoljenaPrijava(igrac) || zahtev !== socket.data.googleNonce || zahtev?.isticeAt <= Date.now())
+                return callback({ uspeh:false, kod:'GOOGLE_NONCE_NEISPRAVAN' });
             potrosiGoogleNonce(socket);
             prijaviOnlineIgraca(socket, igrac);
-            callback({ uspeh: true, googleUid, profil: podaciProfilaZaKlijenta(igrac) });
+            const potvrdjenaOdluka = Boolean(podaci.odluka && igrac.poslednjaGoogleOdluka === podaci.odluka);
+            callback({ uspeh:true, potvrdjenaOdluka, profil:podaciProfilaZaKlijenta(igrac) });
         } catch (error) {
-            console.error("Greška pri Google prijavi:", error);
+
             callback({
                 uspeh: false,
                 kod: error && error.kod ? error.kod : "GRESKA_SERVERA",
-                poruka: error && error.message ? error.message : "Google prijava trenutno nije dostupna."
+                poruka: "Google prijava trenutno nije dostupna."
             });
         }
     });
@@ -7779,24 +8133,28 @@ io.on('connection', (socket) => {
 
     socket.on('preuzmiBonusMeca', async (podaci, callback = () => {}) => {
         const profil = onlineIgraci[socket.id];
-        const { partijaId, mnozilac } = podaci || {};
-        if (!profil?.bazaId || typeof partijaId !== 'string' || ![5, 10].includes(mnozilac)) {
-            return callback({ uspeh: false });
-        }
+        const { partijaId, mnozilac: izPotvrde } = podaci || {};
+        // Ranije sačuvane potvrde proveravamo pod izvornom oznakom, uz sadašnje stope.
+        const mnozilac = izPotvrde === 5 ? 2 : izPotvrde === 10 ? 3 : izPotvrde;
+        if (!profil?.bazaId || (podaci?.playerId && podaci.playerId !== profil.playerId))
+            return callback({ uspeh: false, kod: 'POGRESAN_PROFIL' });
+        if (typeof partijaId !== 'string' || !partijaId || ![2, 3].includes(mnozilac))
+            return callback({ uspeh: false, kod: 'NEMA_PRAVA' });
         try {
-            if (!reklame.proveriReklamu(podaci.potvrda, profil.playerId, 'mec' + mnozilac, partijaId))
-                return callback({ uspeh: false, kod: 'NEPOTVRDJENA_REKLAMA' });
-            const upis = await dodajKvartalnePojmoveZaIgraca(profil.bazaId, 0, '', { partijaId, mnozilac });
+            const upis = await dodajKvartalnePojmoveZaIgraca(profil.bazaId, 0, '', {
+                partijaId, mnozilac, izPotvrde, potvrda: podaci.potvrda, playerId: profil.playerId
+            });
+            if (upis?.kod) return callback({ uspeh: false, kod: upis.kod });
             const zapis = upis?.igrac.bonusiMeceva.find(b => b.partijaId === partijaId);
             if (!zapis?.mnozilac || onlineIgraci[socket.id] !== profil) return callback({ uspeh: false });
             for (const online of Object.values(onlineIgraci)) {
                 if (online.playerId === profil.playerId) {
-                    io.to(online.id).emit('osveziMojeKvartalnePodatke', upis.statistika);
+                    io.to(online.id).emit('osveziMojeKvartalnePodatke', { ...upis.statistika, bonusProfil: profil.playerId });
                 }
             }
             callback({
                 uspeh: true, partijaId, playerId: profil.playerId, duplikat: upis.duplikat,
-                osnovica: zapis.osnovica, mnozilac: zapis.mnozilac, statistika: upis.statistika
+                osnovica: zapis.osnovica, mnozilac: zapis.mnozilac, samoUkupno: !!zapis.samoUkupno, statistika: upis.statistika
             });
         } catch (error) {
             console.error('Greška pri upisu bonusa meča:', error);
@@ -7817,26 +8175,38 @@ io.on('connection', (socket) => {
             ? podaci.dogadjajId.trim()
             : "";
 
-        if (!Number.isInteger(brojPojmova) || brojPojmova < 1 || brojPojmova > 7) {
+        if (!Number.isInteger(brojPojmova) || brojPojmova < 0 || brojPojmova > 7 ||
+            (brojPojmova === 0 && !dogadjajId.startsWith('solo_'))) {
             return callback({ uspeh: false, kod: "NEISPRAVAN_BROJ_POJMOVA" });
         }
         const solo = /^(solo_[a-zA-Z0-9_-]{8,80}):r[1-6]$/.exec(dogadjajId);
         const ranijiSolo = /^partija_[a-z0-9]+_[a-z0-9]+:r[1-6]$/.test(dogadjajId);
         try {
-            if (!solo && !ranijiSolo) {
+            if (!solo) {
                 // Stari online klijenti mogu samo proveriti potvrdu serverskog rezultata.
-                if (/^online_[a-zA-Z0-9_-]+:r[1-6]$/.test(dogadjajId)) {
+                if (ranijiSolo || /^online_[a-zA-Z0-9_-]+:r[1-6]$/.test(dogadjajId)) {
                     const igrac = await Igrac.findById(prijavljeniIgrac.bazaId);
                     if (igrac?.kvartalniObradjeniDogadjaji?.includes(dogadjajId))
                         return callback({ uspeh: true, duplikat: true, statistika: stanjePuta(igrac) });
                 }
                 return callback({ uspeh: false, kod: 'NEISPRAVAN_DOGADJAJ' });
             }
-            if (solo && !await Igrac.exists({ _id: prijavljeniIgrac.bazaId, soloNaplate: solo[1] }))
+            const naplata = await Igrac.findById(prijavljeniIgrac.bazaId, 'soloNaplate soloKvartali spojenUPlayerId');
+            if (naplata?.spojenUPlayerId || !naplata?.soloNaplate?.includes(solo[1]))
                 return callback({ uspeh: false, kod: 'NEPLACENA_PARTIJA' });
-            const upis = await dodajKvartalnePojmoveZaIgraca(prijavljeniIgrac.bazaId, brojPojmova, dogadjajId);
+            const izvor = naplata.soloKvartali?.find(p => p.id === solo[1])?.ciklus || null;
+            const upis = await dodajKvartalnePojmoveZaIgraca(prijavljeniIgrac.bazaId, brojPojmova, dogadjajId, null, izvor);
+            if (upis?.kod) return callback({ uspeh: false, kod: upis.kod });
             if (!upis) return callback({ uspeh: false, kod: "PROFIL_NIJE_PRONADJEN" });
             const { statistika, duplikat } = upis;
+            if (solo) {
+                const runde = Array.from({ length: 6 }, (_, i) => solo[1] + ':r' + (i + 1));
+                if (runde.every(id => upis.igrac.kvartalniObradjeniDogadjaji?.includes(id)) &&
+                    runde.some(id => !upis.igrac.prazneSoloRunde?.includes(id))) {
+                    const p = await nagradiPartiju(prijavljeniIgrac.bazaId, solo[1], datumIdBeograd(), 20);
+                    if (p) Object.assign(statistika, { dukati: p.dukati, revizijaPuta: p.cloudRevizija });
+                }
+            }
             socket.emit('osveziMojeKvartalnePodatke', statistika);
             callback({ uspeh: true, duplikat, statistika });
         } catch (error) {
@@ -7874,13 +8244,25 @@ io.on('connection', (socket) => {
     });
 
     // --- TRAŽENJE GLOBALNE I PRIJATELJSKE TOP LISTE ---
+    socket.on('rang:lista', async (zahtev, potvrdi) => {
+        const profil = onlineIgraci[socket.id];
+        if (typeof potvrdi !== 'function') return;
+        if (!profil) return potvrdi({ greska: true });
+        try {
+            const rezultat = await ucitajStranicuRanga(profil, zahtev);
+            if (onlineIgraci[socket.id] !== profil) return potvrdi({ greska: true });
+            potvrdi({ ...rezultat, playerId: profil.playerId });
+        } catch { potvrdi({ greska: true }); }
+    });
+
     socket.on('traziTopListu', async (igra, potvrdi) => {
         // Stariji klijenti i dalje očekuju Zemljopis kroz zaseban događaj.
         const odgovori = typeof potvrdi === 'function' ? potvrdi : data => socket.emit('topListaOdgovor', data);
         try {
             const profil = onlineIgraci[socket.id];
             if (!profil) return odgovori({ greska: true });
-            odgovori(await ucitajTopListu(profil.bazaId, igra));
+            const rezultat = await ucitajTopListu(profil.bazaId, igra);
+            odgovori(onlineIgraci[socket.id] === profil ? rezultat : { greska: true });
         } catch (err) {
             console.error("Greška pri povlačenju top liste:", err);
             odgovori({ greska: true });
@@ -7901,9 +8283,50 @@ io.on('connection', (socket) => {
         }
     });
 
+    socket.on('potvrdiProslavuPuta', async (p, callback) => {
+        if (typeof callback !== 'function') return;
+        const profil = onlineIgraci[socket.id];
+        if (!profil || profil.playerId !== p?.playerId || p.ciklus !== oznakaKvartala())
+            return callback({ uspeh: false });
+        try {
+            // Proslava samo čita osvojeni trofej. Ne obrađuje ponovo nagradu.
+            const uslov = { _id: profil.bazaId, playerId: profil.playerId,
+                spojenUPlayerId: null, sezonskiCiklus: p.ciklus, trofejiPuta: p.ciklus,
+                proslavePuta: { $ne: p.ciklus } };
+            const sada = Date.now();
+            const slobodno = [{ 'rezervacijaProslave.ciklus': { $ne: p.ciklus } },
+                { 'rezervacijaProslave.do': { $lte: sada } }];
+            if (p.faza != null && (typeof p.zahtev !== 'string' || !/^[a-zA-Z0-9-]{12,80}$/.test(p.zahtev)))
+                return callback({ uspeh: false });
+            if (p.faza === 'rezervisi') {
+                const r = await Igrac.updateOne({ ...uslov, $or: [...slobodno, { 'rezervacijaProslave.zahtev': p.zahtev }] },
+                    { $set: { rezervacijaProslave: { ciklus: p.ciklus, zahtev: p.zahtev, do: sada + 30000 } } });
+                if (onlineIgraci[socket.id] !== profil) return callback({ uspeh: false });
+                if (r.matchedCount) return callback({ uspeh: true });
+                return callback({ uspeh: false, ponovi: !!(await Igrac.exists(uslov)) });
+            }
+            if (p.faza === 'prikazano') {
+                uslov['rezervacijaProslave.ciklus'] = p.ciklus;
+                uslov['rezervacijaProslave.zahtev'] = p.zahtev;
+            } else if (p.faza == null) uslov.$or = slobodno; // Stariji klijenti.
+            else return callback({ uspeh: false });
+            const upis = await Igrac.updateOne(uslov, {
+                $addToSet: { proslavePuta: p.ciklus }, $unset: { rezervacijaProslave: 1 }
+            });
+            callback({ uspeh: onlineIgraci[socket.id] === profil && upis.modifiedCount === 1 });
+        } catch { callback({ ponovi: true }); }
+    });
+
+    socket.on('put:osveziProfil', () => {
+        osveziKvartalnePodatkeZaSocket(socket.id).catch(() => {});
+    });
+
     socket.on('traziKvartalneListe', async (callback = () => {}) => {
         try {
+            const profil = onlineIgraci[socket.id];
+            if (!profil) return callback({ uspeh: false });
             const podaci = await napraviKvartalneListe();
+            if (onlineIgraci[socket.id] !== profil) return callback({ uspeh: false });
             socket.emit('kvartalnaTopListaServer', podaci);
             await osveziKvartalnePodatkeZaSocket(socket.id);
             callback({ uspeh: true, ciklus: podaci.ciklus });
@@ -7913,221 +8336,46 @@ io.on('connection', (socket) => {
         }
     });
 
-    // --- 1. KREIRANJE PRIVATNE SOBE ---
-    socket.on('kreirajSobu', (brojIgraca, callback) => {
-        if (!onlineIgraci[socket.id]) {
-            return callback({ uspeh: false, poruka: "Prvo kreiraj i potvrdi svoj profil." });
-        }
-
-        const maksimalnoIgraca = Number(brojIgraca);
-        if (!Number.isInteger(maksimalnoIgraca) || maksimalnoIgraca < 2 || maksimalnoIgraca > 5) {
-            return callback({ uspeh: false, poruka: "Soba može imati od 2 do 5 igrača." });
-        }
-
-        const karakteri = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-        let kodSobe = "";
-        for (let i = 0; i < 4; i++) kodSobe += karakteri.charAt(Math.floor(Math.random() * karakteri.length)); 
-
-        sobe[kodSobe] = {
-            id: kodSobe,
-            host: socket.id,
-            maxIgraca: maksimalnoIgraca,
-            igraci: [igracZaSobu(socket.id)],
-            status: 'cekanje',
-            iskoriscenaSlova: [],
-            trenutnaRunda: 0,
-            odgovoriOveRunde: [],
-            javna: false,
-            tipSobe: "kod",
-            hostIme: onlineIgraci[socket.id].ime,
-            pozvaniSocketIds: [],
-            timeoutRunde: null,
-            timeoutCekanjaSledeceRunde: null,
-            rundaZakljucena: false
-        };
-
-        socket.join(kodSobe);
-        callback({ uspeh: true, kodSobe: kodSobe });
-    });
-
-    // --- 1b. KREIRANJE PRIVATNE SOBE I POZIVANJE PRIJATELJA ---
-    socket.on('kreirajSobuIPozovi', (podaci, callback) => {
-        if (!onlineIgraci[socket.id]) {
-            return callback({ uspeh: false, poruka: "Prvo kreiraj i potvrdi svoj profil." });
-        }
-
-        const pozvani = Array.isArray(podaci && podaci.pozvani) ? podaci.pozvani : [];
-        const jedinstveniPozvani = [...new Set(
-            pozvani
-                .map(ime => ocistiNadimak(ime))
-                .filter(Boolean)
-        )];
-        if (jedinstveniPozvani.length > 4) {
-            return callback({
-                uspeh: false,
-                kod: "PREVISE_POZVANIH",
-                poruka: "Možeš pozvati najviše četiri prijatelja."
-            });
-        }
-
-        const ciljeviPoziva = [];
-        const nedostupniPozvani = [];
-
-        jedinstveniPozvani.forEach(imePrijatelja => {
-            const ciljSocket = Object.values(onlineIgraci).find(oi =>
-                oi.id !== socket.id
-                && oi.ime.toLowerCase() === imePrijatelja.toLowerCase()
-            );
-            if (ciljSocket && !ciljeviPoziva.some(cilj => cilj.id === ciljSocket.id)) {
-                ciljeviPoziva.push(ciljSocket);
-            } else {
-                nedostupniPozvani.push(imePrijatelja);
-            }
-        });
-
-        if (ciljeviPoziva.length === 0) {
-            return callback({
-                uspeh: false,
-                kod: "NEMA_DOSTUPNIH_POZVANIH",
-                poruka: "Pozvani prijatelj trenutno nije na mreži. Izaberi drugog igrača ili pokušaj kasnije."
-            });
-        }
-
-        const brojIgraca = ciljeviPoziva.length + 1;
-
-        const karakteri = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-        let kodSobe = "";
-        for (let i = 0; i < 4; i++) kodSobe += karakteri.charAt(Math.floor(Math.random() * karakteri.length)); 
-
-        sobe[kodSobe] = {
-            id: kodSobe,
-            host: socket.id,
-            maxIgraca: brojIgraca,
-            igraci: [igracZaSobu(socket.id)],
-            status: 'cekanje',
-            iskoriscenaSlova: [],
-            trenutnaRunda: 0,
-            odgovoriOveRunde: [],
-            javna: false,
-            tipSobe: "poziv",
-            hostIme: onlineIgraci[socket.id].ime,
-            pozvaniSocketIds: ciljeviPoziva.map(cilj => cilj.id),
-            timeoutRunde: null,
-            timeoutCekanjaSledeceRunde: null,
-            rundaZakljucena: false
-        };
-
-        socket.join(kodSobe);
-        
-        const hostIme = onlineIgraci[socket.id].ime;
-        ciljeviPoziva.forEach(ciljSocket => {
-            io.to(ciljSocket.id).emit('pozivUSobu', { kodSobe: kodSobe, hostIme: hostIme });
-        });
-
-        callback({
-            uspeh: true,
-            kodSobe: kodSobe,
-            brojIgraca: brojIgraca,
-            nedostupniPozvani
-        });
-    });
-
-    // --- 2. PRIDRUŽIVANJE SOBI ---
-    socket.on('pridruziSeSobi', (podaci, callback) => {
-        if (!onlineIgraci[socket.id]) {
-            return callback({ uspeh: false, poruka: "Prvo kreiraj i potvrdi svoj profil." });
-        }
-
-        const kodSobe = podaci.kodSobe.toUpperCase();
-        const soba = sobe[kodSobe];
-
-        if (!soba) return callback({ uspeh: false, poruka: "Soba ne postoji!" });
-        if (soba.status !== 'cekanje') return callback({ uspeh: false, poruka: "Igra u ovoj sobi je već počela!" });
-        if (soba.igraci.length >= soba.maxIgraca) return callback({ uspeh: false, poruka: "Soba je puna!" });
-
-        const noviIgrac = igracZaSobu(socket.id);
-        const imeIgraca = noviIgrac.ime;
-        soba.igraci.push(noviIgrac);
-        soba.pozvaniSocketIds = (soba.pozvaniSocketIds || []).filter(id => id !== socket.id);
-        socket.join(kodSobe);
-
-        posaljiDogadjajSobe(soba, 'igrac_usao', {
-            ime: imeIgraca,
-            popunjena: soba.igraci.length === soba.maxIgraca
-        });
-        io.to(kodSobe).emit('noviIgracUSobi', { brojIgraca: soba.igraci.length, max: soba.maxIgraca, _dogadjajSobe: true });
-        callback({ uspeh: true, poruka: "Uspešno povezan!" });
-    });
-
-    socket.on('odbijPozivUSobu', (podaci = {}) => {
-        const kodSobe = String(podaci.kodSobe || "").toUpperCase();
-        const soba = sobe[kodSobe];
-        const igrac = onlineIgraci[socket.id];
-        if (!soba || !igrac || soba.status !== 'cekanje') return;
-
-        const bioPozvan = (soba.pozvaniSocketIds || []).includes(socket.id);
-        if (!bioPozvan) return;
-
-        soba.pozvaniSocketIds = (soba.pozvaniSocketIds || []).filter(id => id !== socket.id);
-        smanjiPozivnuSobuIliZatvori(soba, 'poziv_odbijen', {
-            ime: igrac.ime,
-            razlog: "odbijen",
-            razlogTekst: "je odbio poziv.",
-            naslov: "Poziv je odbijen",
-            poruka: `${igrac.ime} je odbio poziv. Soba je zatvorena jer nema drugih pozvanih igrača.`
-        });
-    });
+    cekaonice.povezi(socket);
 
     // Nastavak već odobrenog početka meča važi samo za isti sastav sobe.
     socket.on('nastaviPosleDopune', kod => {
         const soba = sobe[kod];
         const ceka = soba?.cekaDopunu;
         if (ceka?.id !== socket.id || soba.status !== 'cekanje' || soba.trenutnaRunda !== 0) return;
+        if (soba.rokDopune && Date.now() >= soba.rokDopune) return cekaonice.zatvori(soba, 'Vreme za dopunu je isteklo.');
         if (ceka.igraci.length !== soba.igraci.length || !ceka.igraci.every(p => soba.igraci.includes(p))) return;
         return zapocniRunduUSobi(soba, io);
     });
 
-    socket.on('pokreniIgru', (kodSobe) => {
-        const soba = sobe[kodSobe];
-        if (soba && soba.host === socket.id && soba.status === 'cekanje') {
-            zapocniRunduUSobi(soba, io);
-        }
-    });
-
     // --- 4. ODGOVORI I SLEDEĆA RUNDA ---
-    socket.on('posaljiOdgovore', (podaci) => {
-        const { kodSobe, odgovori, efekat, runda, rundaId } = podaci;
+    socket.on('posaljiOdgovore', (podaci, cb) => {
+        const { kodSobe, odgovori, efekat, runda, rundaId } = podaci || {};
         const soba = sobe[kodSobe];
-
-        if (soba && !soba.rundaZakljucena) {
-            if (runda !== undefined && Number(runda) !== soba.trenutnaRunda) return;
-            if (!rundaId || rundaId !== soba.rundaId || Date.now() > soba.krajRundeAt + MREZNA_REZERVA_NAKON_RUNDE_MS) return;
-
-            const igrac = soba.igraci.find(i => i.id === socket.id);
-            if (igrac && !igrac.spremniOdgovori) {
-                povratak.skiniPozadinu(igrac.playerId);
-                igrac.spremniOdgovori = true;
-                const provereniEfekat = normalizujEfekatRunde(efekat || odgovori?.__efekat);
-                const ocisceniOdgovori = {};
-                DNEVNI_KATEGORIJE.forEach(({ id: kategorija }) => {
-                    ocisceniOdgovori[kategorija] = typeof odgovori?.[kategorija] === 'string'
-                        ? odgovori[kategorija].trim().slice(0, 80)
-                        : '';
-                });
-
-                soba.odgovoriOveRunde.push({
-                    idIgraca: socket.id,
-                    ime: igrac.ime,
-                    odgovori: ocisceniOdgovori,
-                    efekat: provereniEfekat
-                });
-
-                const sviPoslali = soba.igraci.every(i => i.spremniOdgovori);
-                if (sviPoslali) {
-                    zavrsiRunduUSobi(soba, "svi_odgovorili");
-                }
-            }
+        const potvrdi = (uspeh, duplikat = false) => {
+            if (typeof cb === 'function') cb({ kodSobe, rundaId, uspeh, duplikat });
+        };
+        if (!soba || runda !== soba.trenutnaRunda || !rundaId || rundaId !== soba.rundaId)
+            return potvrdi(false);
+        const igrac = soba.igraci.find(i => i.id === socket.id);
+        if (!igrac) return potvrdi(false);
+        const ocisceniOdgovori = {};
+        for (const { id } of DNEVNI_KATEGORIJE)
+            ocisceniOdgovori[id] = typeof odgovori?.[id] === 'string' ? odgovori[id].trim().slice(0,80) : '';
+        const prethodni = soba.odgovoriOveRunde.find(o => o.idIgraca === socket.id);
+        if (prethodni) {
+            const isto = require('node:util').isDeepStrictEqual(prethodni.odgovori, ocisceniOdgovori);
+            return potvrdi(isto,isto);
         }
+        if (soba.status !== 'u_igri' || soba.rundaZakljucena || igrac.spremniOdgovori ||
+            Date.now() < soba.pocetakRundeAt || Date.now() > soba.krajRundeAt + MREZNA_REZERVA_NAKON_RUNDE_MS ||
+            !povratak.proveri(igrac)) return potvrdi(false);
+        povratak.skiniPozadinu(igrac.playerId);
+        igrac.spremniOdgovori = true;
+        const provereniEfekat = potvrdiEfekatRunde(onlineIgraci[socket.id], igrac, efekat || odgovori?.__efekat);
+        soba.odgovoriOveRunde.push({ idIgraca:socket.id, ime:igrac.ime, odgovori:ocisceniOdgovori, efekat:provereniEfekat });
+        potvrdi(true);
+        if (soba.igraci.every(i => i.spremniOdgovori)) zavrsiRunduUSobi(soba, "svi_odgovorili");
     });
 
     socket.on('spremanZaSledecuRundu', (prviArgument, dodatniPodaci = {}) => {
@@ -8150,7 +8398,7 @@ io.on('connection', (socket) => {
 
     socket.on('upisiIshodOnlineMeca', async (podaci = {}, callback = () => {}) => {
         const onlineIgrac = onlineIgraci[socket.id];
-        const kodSobe = String(podaci.kodSobe || "").toUpperCase();
+        const kodSobe = String(podaci.kodSobe || "");
         const partijaId = String(podaci.partijaId || "");
         const soba = sobe[kodSobe];
 
@@ -8167,90 +8415,37 @@ io.on('connection', (socket) => {
         }
 
         try {
+            const rang = !!soba.zavrseneSveRunde && ['javna','poziv'].includes(soba.tipSobe);
+            const n = soba.serverPoeni?.[onlineIgrac.playerId];
+            let nov = false;
+            const noviUpis = (s, upisi) => upisi[s.igraci.filter(i => i.bazaId && i.playerId)
+                .findIndex(i => i.playerId === onlineIgrac.playerId)] === true;
+            const vazi = rang && Number.isSafeInteger(n) && n > 0 && n <= MAKSIMALNO_POENA_PO_MECU;
             if (soba.rezervacija) {
                 const zapis = ishodi.poslovi().find(z => z.rezervacija === soba.rezervacija)
                     || rezervniIshodi.get(soba.rezervacija);
-                if (zapis) await obradiIshod(zapis);
-                const rang = !!soba.zavrseneSveRunde && ['javna','poziv'].includes(soba.tipSobe);
-                return callback({ uspeh: true, poeniUpisani: rang, racunaSeZaTopListu: rang });
+                if (zapis) nov = noviUpis(zapis, await obradiIshod(zapis));
+            } else {
+                await upisiOdigranOnlineMec(soba, soba.pobednikPlayerIds || odrediPobednikeMeca(soba));
+                if (rang) {
+                    const ranije = !!soba.topListaPromise;
+                    const upisi = await upisiTopListuZavrseneSobe(soba);
+                    nov = !ranije && noviUpis(soba, upisi);
+                }
             }
-            const pobednici = soba.pobednikPlayerIds || odrediPobednikeMeca(soba);
-            await upisiOdigranOnlineMec(soba, pobednici);
-            const rezultatiTopListe = await upisiTopListuZavrseneSobe(soba);
-            const poeniUpisani = rezultatiTopListe.some(Boolean);
-            callback({
-                uspeh: true,
-                poeniUpisani,
-                racunaSeZaTopListu: ['javna', 'poziv'].includes(soba.tipSobe)
-            });
+            const potvrdjen = vazi && !!await Igrac.exists({ _id: onlineIgrac.bazaId,
+                spojenUPlayerId: null, topListaObradjeniMecevi: partijaId });
+            callback({ uspeh: !vazi || potvrdjen, poeniUpisani: potvrdjen, racunaSeZaTopListu: rang,
+                statusRanga: !rang ? 'van_ranga' : !vazi ? (n === 0 ? 'bez_poena' : 'nevazeci')
+                    : !potvrdjen ? 'cekanje' : nov ? 'upisano' : 'vec_obradjeno' });
         } catch (error) {
             console.error("Greška pri upisu ishoda online meča:", error);
             callback({ uspeh: false, kod: "GRESKA_SERVERA" });
         }
     });
 
-    // --- 5. MATCHMAKING JAVNE SOBE ---
-    socket.on('traziJavnuSobu', (podaci, callback) => {
-        if (!onlineIgraci[socket.id]) {
-            return callback({ uspeh: false, poruka: "Prvo kreiraj i potvrdi svoj profil." });
-        }
-
-        const brojIgraca = Number(podaci.brojIgraca);
-        if (!Number.isInteger(brojIgraca) || brojIgraca < 2 || brojIgraca > 5) {
-            return callback({ uspeh: false, poruka: "Soba može imati od 2 do 5 igrača." });
-        }
-
-        const ime = onlineIgraci[socket.id].ime;
-        let nadjenaSoba = null;
-
-        for (let kodSobe in sobe) {
-            let soba = sobe[kodSobe];
-            if (soba.javna && soba.status === 'cekanje' && soba.maxIgraca === brojIgraca && soba.igraci.length < soba.maxIgraca) {
-                nadjenaSoba = soba;
-                break;
-            }
-        }
-
-        if (nadjenaSoba) {
-            nadjenaSoba.igraci.push(igracZaSobu(socket.id));
-            socket.join(nadjenaSoba.id);
-
-            posaljiDogadjajSobe(nadjenaSoba, 'igrac_usao', {
-                ime,
-                popunjena: nadjenaSoba.igraci.length === nadjenaSoba.maxIgraca
-            });
-            io.to(nadjenaSoba.id).emit('azuriranjeJavneSobe', { brojIgraca: nadjenaSoba.igraci.length, max: nadjenaSoba.maxIgraca, _dogadjajSobe: true });
-
-            if (nadjenaSoba.igraci.length === nadjenaSoba.maxIgraca) {
-                setTimeout(() => {
-                    if (
-                        sobe[nadjenaSoba.id] === nadjenaSoba
-                        && nadjenaSoba.status === 'cekanje'
-                        && nadjenaSoba.igraci.length === nadjenaSoba.maxIgraca
-                    ) {
-                        zapocniRunduUSobi(nadjenaSoba, io);
-                    }
-                }, 1500);
-            }
-            callback({ uspeh: true, kodSobe: nadjenaSoba.id, isHost: false });
-        } else {
-            const karakteri = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            let kodSobe = "";
-            for (let i = 0; i < 5; i++) kodSobe += karakteri.charAt(Math.floor(Math.random() * karakteri.length)); 
-
-            sobe[kodSobe] = {
-                id: kodSobe, host: socket.id, maxIgraca: brojIgraca,
-                igraci: [igracZaSobu(socket.id)],
-                status: 'cekanje', iskoriscenaSlova: [], trenutnaRunda: 0, odgovoriOveRunde: [], javna: true, tipSobe: "javna", hostIme: ime, pozvaniSocketIds: [], timeoutRunde: null, timeoutCekanjaSledeceRunde: null, rundaZakljucena: false
-            };
-
-            socket.join(kodSobe);
-            callback({ uspeh: true, kodSobe: kodSobe, isHost: true });
-        }
-    });
-
     // --- 6. NAPUŠTANJE I DISCONNECT ---
-    socket.on('napustiSobu', (razlog) => ukloniIgracaIzSoba(socket, razlog));
+    socket.on('napustiSobu', d => ukloniIgracaIzSoba(socket, 'napustio', d?.sobaId));
 
     // Odjavljena veza se više ne koristi, čak ni za isti nalog.
     socket.on('pozadinaRunde', podaci => {
@@ -8258,25 +8453,25 @@ io.on('connection', (socket) => {
         const i = p && aktivanMec(p.playerId)?.igraci.find(x => x.id === socket.id);
         if (i) povratak.pozadina(p, podaci, razlog => {
             const trenutni = io.sockets.sockets.get(i.id) || socket;
-            ukloniIgracaIzSoba(trenutni, razlog);
+            if (kvizSobe[aktivanMec(p.playerId)?.id]) ukloniIgracaIzKvizSoba(trenutni, razlog);
+            else ukloniIgracaIzSoba(trenutni, razlog);
         });
     });
     function zavrsiSesiju(prekid = false) {
         if (socket.odjavljen) return;
         socket.odjavljen = true;
+        potrosiGoogleNonce(socket);
         const dokaz = socket.dokazVeze;
         const n = nastavciVeze.get(dokaz);
         if (n?.socket === socket) {
             if (!prekid) nastavciVeze.delete(dokaz);
             else {
-                n.istice = Date.now() + 120000;
-                setTimeout(() => {
-                    if (nastavciVeze.get(dokaz) === n) nastavciVeze.delete(dokaz);
-                }, 120000).unref();
+                sacuvajNastavakVeze(dokaz, n);
             }
         }
         kvizPozivi.prekini(socket);
         const p = onlineIgraci[socket.id];
+        cekaonice.prekini(p);
         const napusti = razlog => {
             ukloniIgracaIzSoba(socket, razlog);
             ukloniIgracaIzKvizSoba(socket, razlog);
@@ -8290,7 +8485,7 @@ io.on('connection', (socket) => {
             const veza = nova && io.sockets.sockets.get(nova.id);
             if (veza) povratak.vrati(veza);
         }
-        ukloniPozivIzSoba(socket, 'diskonekt');
+
         chatPravilaPrihvacenaUTestSesiji.delete(socket.id);
         delete onlineIgraci[socket.id];
         io.emit('azurirajBrojOnline', brojJedinstvenihOnlineIgraca());
@@ -8302,40 +8497,27 @@ io.on('connection', (socket) => {
         if (typeof potvrdi === 'function') potvrdi({ uspeh: true });
     });
     socket.use?.(([dogadjaj, ...args], dalje) => {
-        if (['kviz:traziMec','traziJavnuSobu','kreirajSobu','pridruziSeSobi','kreirajSobuIPozovi'].includes(dogadjaj)) {
+        if (['kviz:traziMec','kviz:trening','traziJavnuSobu','kreirajSobuIPozovi'].includes(dogadjaj)) {
             const id = onlineIgraci[socket.id]?.playerId;
-            if (!id || aktivanMec(id) || kvizPozivi.obicanDuel.has(id) || kvizPozivi.ima(id) || kvizRedCekanja.some(x => onlineIgraci[x]?.playerId === id) ||
+            if (!id || slanja.has(id) || cekaonice.zauzima(id) || aktivanMec(id) || kvizPozivi.obicanDuel.has(id) || kvizPozivi.ima(id) || kvizRedCekanja.some(x => onlineIgraci[x]?.playerId === id) ||
                 Object.values(sobe).some(s => s.status === 'cekanje' && s.igraci.some(i => i.playerId === id))) {
                 if (typeof args.at(-1) === 'function') args.at(-1)({ uspeh: false, poruka: 'Proveri vezu ili aktivan meč.' });
                 return;
             }
         }
+        if (dogadjaj!=='odjaviProfil' && privatnost.brisanje.has(onlineIgraci[socket.id]?.playerId)) {
+            if(typeof args.at(-1)==='function') args.at(-1)({uspeh:false,kod:'BRISANJE_U_TOKU'});
+            return;
+        }
         if (dogadjaj === 'odjaviProfil' || dogadjaj === 'poveziGoogleNalog'
             || (!socket.odjavljen && !socket.data.ponudaGoogle?.uToku)) dalje();
     });
 
-    function ukloniPozivIzSoba(socket, razlog = "diskonekt") {
-        const igrac = onlineIgraci[socket.id];
-        if (!igrac) return;
-
-        const opisRazloga = opisRazlogaNapustanja(razlog);
-        Object.values(sobe).forEach(soba => {
-            if (!(soba.pozvaniSocketIds || []).includes(socket.id)) return;
-
-            soba.pozvaniSocketIds = (soba.pozvaniSocketIds || []).filter(id => id !== socket.id);
-            smanjiPozivnuSobuIliZatvori(soba, 'pozvani_nedostupan', {
-                ime: igrac.ime,
-                razlog: opisRazloga.kod,
-                razlogTekst: opisRazloga.tekst,
-                naslov: "Pozvani igrač nije dostupan",
-                poruka: `${igrac.ime} je izgubio konekciju. Soba je zatvorena jer nema drugih pozvanih igrača.`
-            });
-        });
-    }
-
-    function ukloniIgracaIzSoba(socket, razlog = "napustio") {
+    function ukloniIgracaIzSoba(socket, razlog = "napustio", sobaId) {
         for (let kodSobe in sobe) {
+            if (sobaId && kodSobe !== sobaId) continue;
             let soba = sobe[kodSobe];
+            if (soba.status === 'cekanje') continue;
             const index = soba.igraci.findIndex(i => i.id === socket.id);
             
             if (index !== -1) {
@@ -8354,48 +8536,6 @@ io.on('connection', (socket) => {
                     continue;
                 }
 
-                if (soba.host === socket.id && !soba.javna && soba.status !== 'u_igri') {
-                    const dogadjaj = posaljiDogadjajSobe(soba, 'host_zatvorio_sobu', {
-                        ime: igracKojiIzlazi.ime,
-                        razlog: opisRazloga.kod,
-                        razlogTekst: opisRazloga.tekst
-                    });
-                    io.to(kodSobe).emit('hostJeNapustioSobu', {
-                        kodSobe,
-                        ime: igracKojiIzlazi.ime,
-                        _dogadjajSobe: true
-                    });
-                    (soba.pozvaniSocketIds || []).forEach(socketId => {
-                        io.to(socketId).emit('pozivUSobuOtkazan', dogadjaj);
-                    });
-                    ocistiTajmereSobe(soba);
-                    delete sobe[kodSobe];
-                    break;
-                }
-
-                if (soba.tipSobe === "poziv" && soba.status === "cekanje") {
-                    const rezultatPoziva = smanjiPozivnuSobuIliZatvori(soba, 'igrac_napustio', {
-                        ime: igracKojiIzlazi.ime,
-                        razlog: opisRazloga.kod,
-                        razlogNaslov: opisRazloga.naslov,
-                        razlogTekst: opisRazloga.tekst,
-                        naslov: opisRazloga.naslov,
-                        poruka: `${igracKojiIzlazi.ime} ${opisRazloga.tekst} Soba je zatvorena jer nema drugih pozvanih igrača.`
-                    });
-                    if (!rezultatPoziva || !rezultatPoziva.zatvorena) {
-                        io.to(kodSobe).emit('igracNapustioSobu', {
-                            kodSobe,
-                            ostaloIgraca: soba.igraci.length,
-                            max: soba.maxIgraca,
-                            ime: igracKojiIzlazi.ime,
-                            uIgri: false,
-                            javna: false,
-                            razlog: opisRazloga.kod,
-                            _dogadjajSobe: true
-                        });
-                    }
-                    break;
-                }
 
                 posaljiDogadjajSobe(soba, 'igrac_napustio', {
                     ime: igracKojiIzlazi.ime,
@@ -8415,32 +8555,40 @@ io.on('connection', (socket) => {
                 });
 
                 if (soba.status === 'u_igri' && soba.igraci.length === 1) {
-                    const pobednik = soba.igraci[0];
-                    soba.status = 'zavrsena';
-                    soba.pobednikPlayerIds = pobednik.playerId ? [pobednik.playerId] : [];
-                    posaljiDogadjajSobe(soba, 'automatska_pobeda', {
-                        pobednikIme: pobednik.ime,
-                        napustioIme: igracKojiIzlazi.ime,
-                        razlog: opisRazloga.kod,
-                        razlogTekst: opisRazloga.tekst
-                    });
-                    evidentirajKraj(soba);
-                    if (!soba.rezervacija) upisiOdigranOnlineMec(soba, soba.pobednikPlayerIds).catch(error => {
-                        console.error(`Greška pri upisu automatske pobede ${soba.partijaId}:`, error);
-                    });
-                    io.to(kodSobe).emit('pobedaZbogNapustanja', {
-                        kodSobe,
-                        pobednikIme: pobednik.ime,
-                        napustioIme: igracKojiIzlazi.ime,
-                        razlog: opisRazloga.kod,
-                        _dogadjajSobe: true
-                    });
                     ocistiTajmereSobe(soba);
-                    delete sobe[kodSobe];
+                    const zavrsi = () => {
+                        const pobednik = soba.igraci[0];
+                        soba.status = 'zavrsena';
+                        soba.pobednikPlayerIds = pobednik.playerId ? [pobednik.playerId] : [];
+                        posaljiDogadjajSobe(soba, 'automatska_pobeda', {
+                            pobednikIme: pobednik.ime,
+                            napustioIme: igracKojiIzlazi.ime,
+                            razlog: opisRazloga.kod,
+                            razlogTekst: opisRazloga.tekst
+                        });
+                        evidentirajKraj(soba);
+                        if (!soba.rezervacija) upisiOdigranOnlineMec(soba, soba.pobednikPlayerIds).catch(error => {
+                            console.error(`Greška pri upisu automatske pobede ${soba.partijaId}:`, error);
+                        });
+                        io.to(kodSobe).emit('pobedaZbogNapustanja', {
+                            kodSobe,
+                            pobednikIme: pobednik.ime,
+                            napustioIme: igracKojiIzlazi.ime,
+                            razlog: opisRazloga.kod,
+                            _dogadjajSobe: true
+                        });
+                        ocistiTajmereSobe(soba);
+                        delete sobe[kodSobe];
+                    };
+                    if (!povratak.odlozi(soba,zavrsi)) zavrsi();
                     break;
                 }
 
                 if (soba.igraci.length === 0) {
+                    soba.status = 'zavrsena';
+                    soba.pobednikPlayerIds = [];
+                    evidentirajKraj(soba,'bez_pobednika');
+                    if (!soba.rezervacija) void upisiOdigranOnlineMec(soba,[]).catch(() => {});
                     ocistiTajmereSobe(soba);
                     delete sobe[kodSobe]; 
                 } else {
@@ -8464,7 +8612,9 @@ io.on('connection', (socket) => {
         if (!igrac) return;
         // U internom režimu svako novo otvaranje četa ponovo prikazuje pravila.
         if (CHAT_TEST_UVEK_TRAZI_PRAVILA) chatPravilaPrihvacenaUTestSesiji.delete(socket.id);
-        callback({ uspeh: true, status: chatStatusZaIgraca(igrac, Date.now(), socket.id) });
+        const status = chatStatusZaIgraca(igrac, Date.now(), socket.id);
+        onlineIgraci[socket.id].citaChat = chatPristupJeDozvoljen(status);
+        callback({ uspeh: true, status });
     });
 
     socket.on('prihvatiChatPravila', async (...args) => {
@@ -8477,9 +8627,12 @@ io.on('connection', (socket) => {
                 igrac.chatPravilaPrihvacenaAt = new Date();
                 await igrac.save();
             }
+            if (onlineIgraci[socket.id]?.playerId !== igrac.playerId) return callback({ uspeh: false });
             if (CHAT_TEST_UVEK_TRAZI_PRAVILA) chatPravilaPrihvacenaUTestSesiji.set(socket.id, igrac.playerId);
-            const status = chatStatusZaIgraca(igrac, Date.now(), socket.id);
-            posaljiChatStatusIgracu(igrac);
+            const svez = await ucitajChatIgracaIliOdgovori(socket, callback);
+            if (!svez) return;
+            const status = chatStatusZaIgraca(svez, Date.now(), socket.id);
+            posaljiChatStatusIgracu(svez);
             callback({ uspeh: true, status });
         } catch (error) {
             console.error("Greška pri prihvatanju pravila četa:", error);
@@ -8493,7 +8646,8 @@ io.on('connection', (socket) => {
         if (!igrac) return;
 
         const status = chatStatusZaIgraca(igrac, Date.now(), socket.id);
-        const greska = chatGreskaZaStatus(status);
+        onlineIgraci[socket.id].citaChat = chatPristupJeDozvoljen(status);
+        const greska = chatGreskaZaStatus(status, false);
         if (greska) return callback({ uspeh: false, ...greska, status });
 
         ocistiIstekleChatPoruke();
@@ -8533,14 +8687,15 @@ io.on('connection', (socket) => {
             const uklonjenaPoruka = istorijaChata.shift();
             if (uklonjenaPoruka) originalniTekstoviChatPoruka.delete(uklonjenaPoruka.id);
         }
-        io.emit('novaGlobalnaPoruka', poruka);
+        posaljiCitaocima('novaGlobalnaPoruka', poruka);
         callback({ uspeh: true, poruka });
     });
 
     socket.on('prijaviChatPoruku', async (podaci = {}, callback = () => {}) => {
         const prijavitelj = await ucitajChatIgracaIliOdgovori(socket, callback);
         if (!prijavitelj) return;
-
+        const greska = chatGreskaZaStatus(chatStatusZaIgraca(prijavitelj, Date.now(), socket.id), false);
+        if (greska) return callback({ uspeh: false, ...greska });
         ocistiIstekleChatPoruke();
         const porukaId = typeof podaci.porukaId === "string" ? podaci.porukaId.trim() : "";
         const poruka = istorijaChata.find(stavka => stavka.id === porukaId);
@@ -8561,296 +8716,232 @@ io.on('connection', (socket) => {
                 prijavljenoAt: new Date()
             });
 
-            const od = new Date(Date.now() - CHAT_PROZOR_PRIJAVA_MS);
-            const prijavitelji = await ChatPrijava.distinct('prijaviteljPlayerId', {
-                prijavljeniPlayerId: poruka.playerId,
-                prijavljenoAt: { $gte: od }
-            });
-            const brojPrijava = prijavitelji.length;
+            const sada = new Date();
+            const od = new Date(+sada - CHAT_PROZOR_PRIJAVA_MS);
+            const cilj = await Igrac.findOne({ playerId: poruka.playerId });
             let automatskaMera = false;
-            if (brojPrijava >= CHAT_AUTOMATSKI_MUTE_BROJ_PRIJAVA) {
-                const prijavljeniIgrac = await Igrac.findOne({ playerId: poruka.playerId });
-                if (prijavljeniIgrac && !prijavljeniIgrac.chatBanovanAt) {
-                    const noviMuteDo = new Date(Date.now() + CHAT_AUTOMATSKI_MUTE_MS);
-                    const stariMuteDo = prijavljeniIgrac.chatUmutkanDo
-                        ? new Date(prijavljeniIgrac.chatUmutkanDo).getTime()
-                        : 0;
-                    if (!Number.isFinite(stariMuteDo) || stariMuteDo < noviMuteDo.getTime()) {
-                        prijavljeniIgrac.chatUmutkanDo = noviMuteDo;
-                        await prijavljeniIgrac.save();
-                        posaljiChatStatusIgracu(prijavljeniIgrac);
+            if (cilj && !cilj.chatBanovanAt && !(cilj.chatUmutkanDo > sada)) {
+                const prag = new Date(Math.max(+od, +cilj.chatPrijaveOd || 0, +cilj.chatUmutkanDo || 0));
+                const prijavitelji = await ChatPrijava.distinct('prijaviteljPlayerId', {
+                    prijavljeniPlayerId: poruka.playerId, resenoAt: null, prijavljenoAt: { $gte: prag }
+                });
+                if (prijavitelji.length >= CHAT_AUTOMATSKI_MUTE_BROJ_PRIJAVA) {
+                    const doKada = new Date(+sada + CHAT_AUTOMATSKI_MUTE_MS);
+                    const izmenjen = await Igrac.findOneAndUpdate({
+                        _id: cilj._id, chatBanovanAt: null, chatUmutkanDo: cilj.chatUmutkanDo || null,
+                        chatPrijaveOd: cilj.chatPrijaveOd || null
+                    }, { $set: { chatUmutkanDo: doKada, chatPrijaveOd: doKada } }, { new: true });
+                    if (izmenjen) {
                         automatskaMera = true;
+                        posaljiChatStatusIgracu(izmenjen);
                     }
                 }
             }
             callback({ uspeh: true, automatskaMera });
         } catch (error) {
             if (error && error.code === 11000) {
-                return callback({ uspeh: false, kod: "CHAT_PRIJAVA_VEC_POSLATA", poruka: "Ovu poruku si već prijavio/la." });
+                return callback({ uspeh: false, kod: "CHAT_PRIJAVA_VEC_POSLATA", poruka: "Prijava za ovu poruku već je poslata." });
             }
             console.error("Greška pri prijavi chat poruke:", error);
             callback({ uspeh: false, kod: "GRESKA_SERVERA", poruka: "Prijavu trenutno nije moguće poslati." });
         }
     });
 
-    socket.on('moderirajChatIgraca', async (podaci = {}, callback = () => {}) => {
+    async function ovlasceniModerator(callback) {
         const moderator = await ucitajChatIgracaIliOdgovori(socket, callback);
+        if (!moderator) return null;
+        if (jeChatModerator(moderator) && chatPristupJeDozvoljen(chatStatusZaIgraca(moderator, Date.now(), socket.id))) return moderator;
+        callback({ uspeh: false, kod: 'CHAT_NEMA_OVLASCENJE', poruka: 'Nemaš ovlašćenje za moderaciju četa.' });
+        return null;
+    }
+
+    socket.on('pregledModeracije', async (podaci = {}, callback = () => {}) => {
+        const moderator = await ovlasceniModerator(callback);
         if (!moderator) return;
-        if (!jeChatModerator(moderator)) {
-            return callback({ uspeh: false, kod: "CHAT_NEMA_OVLASCENJE", poruka: "Nemaš ovlašćenje za moderaciju četa." });
-        }
-
-        const playerId = typeof podaci.playerId === "string" ? podaci.playerId.trim() : "";
-        const akcija = typeof podaci.akcija === "string" ? podaci.akcija : "";
-        if (!playerId || playerId === moderator.playerId || !['mute24h', 'ban'].includes(akcija)) {
-            return callback({ uspeh: false, kod: "CHAT_NEISPRAVNA_MODERACIJA" });
-        }
-
+        const profil = onlineIgraci[socket.id];
+        const strana = Number.isSafeInteger(podaci?.strana) && podaci.strana >= 0 ? podaci.strana : 0;
         try {
-            const cilj = await Igrac.findOne({ playerId });
-            if (!cilj) return callback({ uspeh: false, kod: "CHAT_IGRAC_NIJE_PRONADJEN" });
-
-            if (akcija === 'ban') {
-                cilj.chatBanovanAt = new Date();
-                cilj.chatBanovanRazlog = "Odluka moderatora zbog kršenja pravila četa.";
+            let upit;
+            if (podaci?.vrsta === 'mere') {
+                upit = Igrac.find({ $or: [{ chatBanovanAt: { $ne: null } }, { chatUmutkanDo: { $gt: new Date() } }] },
+                    'playerId nadimak chatBanovanAt chatUmutkanDo').sort({ _id: -1 });
+            } else if (podaci?.vrsta === 'odluke') {
+                upit = ChatOdluka.find({}, 'nadimak vreme akcija razlog stanje').sort({ _id: -1 });
             } else {
-                cilj.chatUmutkanDo = new Date(Date.now() + CHAT_AUTOMATSKI_MUTE_MS);
+                upit = ChatPrijava.find({
+                    resenoAt: podaci?.vrsta === 'resene' ? { $ne: null } : null,
+                    prijavljenoAt: { $gte: new Date(Date.now() - CHAT_PRIJAVA_ZADRZAVANJE_MS) }
+                }, 'porukaId prijavljeniPlayerId prijavljeniNadimak tekst razlog prijavljenoAt resenoAt odluka').sort({ _id: -1 });
             }
-            await cilj.save();
-            const status = chatStatusZaIgraca(cilj);
-            posaljiChatStatusIgracu(cilj);
-            callback({ uspeh: true, status });
-        } catch (error) {
-            console.error("Greška pri moderaciji četa:", error);
-            callback({ uspeh: false, kod: "GRESKA_SERVERA", poruka: "Moderaciju trenutno nije moguće izvršiti." });
+            const redovi = await upit.skip(strana * 20).limit(21).lean();
+            if (profil !== onlineIgraci[socket.id] || !profil?.citaChat) return callback({ uspeh: false });
+            callback({ uspeh: true, redovi: redovi.slice(0, 20), dalje: redovi.length > 20 });
+        } catch {
+            callback({ uspeh: false, poruka: 'Pregled trenutno nije dostupan.' });
         }
     });
 
-    // --- 8. OFLAJN PRIJATELJI I ZAHTEVI ---
-    socket.on('traziOnlineIgrace', () => {
-        const mojPlayerId = onlineIgraci[socket.id]?.playerId || null;
-        const lista = jedinstveniOnlineIgraci(mojPlayerId)
-            .map(igrac => ({
-                id: igrac.id,
-                playerId: igrac.playerId,
-                ime: igrac.ime,
-                avatar: igrac.avatar
-            }));
-        socket.emit('listaOnlineIgraca', lista);
-    });
-
-    socket.on('posaljiZahtevZaPrijateljstvo', async (podaci, callback = () => {}) => {
-        const posiljalac = onlineIgraci[socket.id];
-        const ciljOnline = podaci && onlineIgraci[podaci.ciljId];
-        if (!posiljalac || !ciljOnline) {
-            return callback({ uspeh: false, kod: "IGRAC_NIJE_ONLINE", poruka: "Igrač više nije na mreži." });
+    socket.on('moderirajChatIgraca', async (podaci = {}, callback = () => {}) => {
+        const moderator = await ovlasceniModerator(callback);
+        if (!moderator) return;
+        const profil = onlineIgraci[socket.id];
+        const playerId = typeof podaci?.playerId === 'string' ? podaci.playerId.trim() : '';
+        const akcija = podaci?.akcija;
+        const porukaId = typeof podaci?.porukaId === 'string' ? podaci.porukaId.slice(0, 100) : '';
+        const razlog = normalizujChatTekst(podaci?.razlog);
+        if (!playerId || playerId === moderator.playerId || !['mute24h','ban','ukini','ukloni','odbaci'].includes(akcija)
+            || !porukaChataJeValidna(razlog) || (!porukaId && ['ukloni','odbaci'].includes(akcija))) {
+            return callback({ uspeh: false, kod: 'CHAT_NEISPRAVNA_MODERACIJA', poruka: 'Proveri izbor i obrazloženje.' });
         }
-
         try {
-            const ciljIgrac = await Igrac.findById(ciljOnline.bazaId);
-            const rezultat = await posaljiTrajniZahtev(posiljalac, ciljIgrac);
-            callback(rezultat);
-
-            if (rezultat.kod === "ZAHTEV_POSLAT") {
-                io.to(ciljOnline.id).emit('zahtevZaPrijateljstvo', {
-                    idPosiljaoca: socket.id,
-                    playerIdPosiljaoca: posiljalac.playerId,
-                    imePosiljaoca: posiljalac.ime
-                });
-                await osveziPrijateljeZaSocket(ciljOnline.id);
+            const predmet = { porukaId, prijavljeniPlayerId: playerId };
+            const cilj = await Igrac.findOne({ playerId });
+            ocistiIstekleChatPoruke();
+            const postoji = () => istorijaChata.some(p => p.id === porukaId && p.playerId === playerId);
+            if (porukaId && !postoji() && !await ChatPrijava.exists(predmet)) return callback({ uspeh: false, poruka: 'Poruka više nije dostupna.' });
+            const mera = ['ban','mute24h','ukini'].includes(akcija);
+            if (mera && (!cilj || (cilj.chatBanovanAt && akcija === 'mute24h'))) {
+                return callback({ uspeh: false, poruka: 'Mera nije dostupna za ovog igrača.' });
             }
-        } catch (error) {
-            console.error("Greška pri slanju zahteva za prijateljstvo:", error);
-            callback({ uspeh: false, kod: "GRESKA_SERVERA", poruka: "Zahtev trenutno nije moguće poslati." });
-        }
-    });
-
-    socket.on('odgovorNaZahtev', async (podaci, callback = () => {}) => {
-        const primalac = onlineIgraci[socket.id];
-        if (!primalac) {
-            return callback({ uspeh: false, kod: "PROFIL_NIJE_PRIJAVLJEN" });
-        }
-
-        const posiljalacOnline = podaci && onlineIgraci[podaci.ciljId];
-        const playerIdPosiljaoca = podaci && (
-            podaci.playerIdPosiljaoca
-            || (posiljalacOnline && posiljalacOnline.playerId)
-        );
-        if (!playerIdPosiljaoca) {
-            return callback({ uspeh: false, kod: "ZAHTEV_NIJE_PRONADJEN" });
-        }
-
-        try {
-            const rezultat = await obradiTrajniZahtev(
-                primalac,
-                playerIdPosiljaoca,
-                Boolean(podaci.prihvaceno)
-            );
-            callback(rezultat.uspeh ? { uspeh: true } : rezultat);
-            if (!rezultat.uspeh) return;
-
-            const aktivniPosiljalac = pronadjiOnlineIgracaPoPlayerId(playerIdPosiljaoca);
-            if (aktivniPosiljalac) {
-                io.to(aktivniPosiljalac.id).emit('odgovorPrijateljstvo', {
-                    prihvaceno: Boolean(podaci.prihvaceno),
-                    idPrijatelja: socket.id,
-                    playerIdPrijatelja: primalac.playerId,
-                    imePrijatelja: primalac.ime
-                });
-                await osveziPrijateljeZaSocket(aktivniPosiljalac.id);
-            }
-
-            await osveziPrijateljeZaSocket(socket.id);
-        } catch (error) {
-            console.error("Greška pri odgovoru na zahtev za prijateljstvo:", error);
-            callback({ uspeh: false, kod: "GRESKA_SERVERA" });
-        }
-    });
-
-    socket.on('traziOsvezenjePrijatelja', async () => {
-        try {
-            await osveziPrijateljeZaSocket(socket.id);
-        } catch (error) {
-            console.error("Greška pri osvežavanju prijatelja:", error);
-        }
-    });
-
-    socket.on('obrisiPrijatelja', async (podaci = {}, callback = () => {}) => {
-        const ja = onlineIgraci[socket.id];
-        if (!ja) {
-            return callback({
-                uspeh: false,
-                kod: "PROFIL_NIJE_PRIJAVLJEN",
-                poruka: "Profil nije povezan sa serverom."
-            });
-        }
-
-        try {
-            const rezultat = await obrisiTrajnoPrijateljstvo(
-                ja,
-                podaci.playerIdPrijatelja
-            );
-            if (!rezultat.uspeh) {
-                await osveziPrijateljeZaSocket(socket.id);
-                return callback(rezultat);
-            }
-
-            await osveziPrijateljeZaSocket(socket.id);
-
-            const prijateljOnline = pronadjiOnlineIgracaPoPlayerId(
-                rezultat.prijatelj.playerId
-            );
-            if (prijateljOnline) {
-                await osveziPrijateljeZaSocket(prijateljOnline.id);
-            }
-
-            callback({
-                uspeh: true,
-                imePrijatelja: rezultat.prijatelj.nadimak
-            });
-        } catch (error) {
-            console.error("Greška pri brisanju prijatelja:", error);
-            callback({
-                uspeh: false,
-                kod: "GRESKA_SERVERA",
-                poruka: "Prijatelja trenutno nije moguće izbrisati."
-            });
-        }
-    });
-
-    socket.on('posaljiOfflineZahtev', async (ciljIme, callback = () => {}) => {
-        const ja = onlineIgraci[socket.id];
-        if (!ja) {
-            return callback({ uspeh: false, kod: "PROFIL_NIJE_PRIJAVLJEN" });
-        }
-
-        const cistoCiljIme = ocistiNadimak(ciljIme);
-        if (!nadimakJeIspravan(cistoCiljIme)) {
-            return callback({ uspeh: false, kod: "NEISPRAVAN_NADIMAK", poruka: "Unesi ispravan nadimak." });
-        }
-
-        try {
-            const ciljIgrac = await Igrac.findOne({
-                nadimakNormalizovan: normalizujNadimak(cistoCiljIme)
-            });
-            if (!ciljIgrac) {
-                return callback({ uspeh: false, kod: "IGRAC_NIJE_PRONADJEN", poruka: "Igrač sa tim nadimkom ne postoji." });
-            }
-
-            const rezultat = await posaljiTrajniZahtev(ja, ciljIgrac);
-            callback(rezultat);
-
-            if (rezultat.kod === "ZAHTEV_POSLAT") {
-                const ciljOnline = pronadjiOnlineIgracaPoPlayerId(ciljIgrac.playerId);
-                if (ciljOnline) {
-                    io.to(ciljOnline.id).emit('noviOfflineZahtev', rezultat.zahtev);
-                    await osveziPrijateljeZaSocket(ciljOnline.id);
+            if (!profil?.citaChat || profil !== onlineIgraci[socket.id]) return callback({ uspeh: false });
+            const zapis = await ChatOdluka.create({ moderator: moderator.playerId, playerId, nadimak: cilj?.nadimak, porukaId, akcija, razlog });
+            let status;
+            if (mera) {
+                const sada = new Date();
+                const doKada = akcija === 'mute24h' ? new Date(+sada + CHAT_AUTOMATSKI_MUTE_MS) : null;
+                const izmenjen = await Igrac.findOneAndUpdate({
+                    _id: cilj._id, chatBanovanAt: cilj.chatBanovanAt || null, chatUmutkanDo: cilj.chatUmutkanDo || null,
+                    chatPrijaveOd: cilj.chatPrijaveOd || null
+                }, { $set: {
+                    chatUmutkanDo: doKada, chatPrijaveOd: doKada || sada,
+                    chatBanovanAt: akcija === 'ban' ? sada : null,
+                    chatBanovanRazlog: akcija === 'ban' ? razlog : ''
+                } }, { new: true });
+                if (!izmenjen) {
+                    zapis.stanje = 'nije primenjeno';
+                    await zapis.save();
+                    return callback({ uspeh: false, poruka: 'Stanje je promenjeno. Osveži pregled.' });
                 }
+                status = chatStatusZaIgraca(izmenjen);
+                posaljiChatStatusIgracu(izmenjen);
             }
-        } catch (error) {
-            console.error("Greška pri slanju zahteva po nadimku:", error);
-            callback({ uspeh: false, kod: "GRESKA_SERVERA", poruka: "Zahtev trenutno nije moguće poslati." });
+            if (akcija === 'ukloni' && postoji()) {
+                istorijaChata.splice(istorijaChata.findIndex(p => p.id === porukaId), 1);
+                originalniTekstoviChatPoruka.delete(porukaId);
+                posaljiCitaocima('uklonjenaChatPoruka', porukaId);
+            }
+            if (porukaId) await ChatPrijava.updateMany({ ...predmet, resenoAt: null },
+                { $set: { resenoAt: new Date(), odluka: akcija } });
+            if (akcija==='ukini') await ChatOdluka.updateMany({playerId,akcija:'ban',stanje:'primenjeno',resenoAt:null},
+                {$set:{resenoAt:new Date()}});
+            if (akcija!=='ban') zapis.resenoAt=new Date(Date.now()+(akcija==='mute24h'?CHAT_AUTOMATSKI_MUTE_MS:0));
+            zapis.stanje = 'primenjeno';
+            await zapis.save();
+            callback({ uspeh: true, status });
+        } catch {
+            callback({ uspeh: false, kod: 'GRESKA_SERVERA', poruka: 'Odluka nije potvrđena. Osveži pregled pre ponavljanja.' });
         }
     });
 
-    socket.on('odgovorNaOfflineZahtev', async (podaci, callback = () => {}) => {
+    // Prijateljstva su vezana za profil, a potvrde za konkretnu sesiju.
+    socket.on('traziOnlineIgrace', () => {
         const ja = onlineIgraci[socket.id];
-        if (!ja) {
-            return callback({ uspeh: false, kod: "PROFIL_NIJE_PRIJAVLJEN" });
-        }
-
-        try {
-            let playerIdPosiljaoca = podaci && podaci.playerIdPosiljaoca;
-            if (!playerIdPosiljaoca && podaci && podaci.imePosiljaoca) {
-                const stariPosiljalac = await Igrac.findOne({
-                    nadimakNormalizovan: normalizujNadimak(podaci.imePosiljaoca)
-                });
-                playerIdPosiljaoca = stariPosiljalac && stariPosiljalac.playerId;
-            }
-
-            const rezultat = await obradiTrajniZahtev(
-                ja,
-                playerIdPosiljaoca,
-                Boolean(podaci && podaci.prihvaceno)
-            );
-            callback(rezultat.uspeh ? { uspeh: true } : rezultat);
-            if (!rezultat.uspeh) return;
-
-            const posiljalacOnline = pronadjiOnlineIgracaPoPlayerId(playerIdPosiljaoca);
-            if (posiljalacOnline) {
-                io.to(posiljalacOnline.id).emit('odgovorPrijateljstvo', {
-                    prihvaceno: Boolean(podaci.prihvaceno),
-                    playerIdPrijatelja: ja.playerId,
-                    imePrijatelja: ja.ime
-                });
-                await osveziPrijateljeZaSocket(posiljalacOnline.id);
-            }
-
-            await osveziPrijateljeZaSocket(socket.id);
-        } catch (error) {
-            console.error("Greška pri obradi zahteva iz Sobe prijatelja:", error);
-            callback({ uspeh: false, kod: "GRESKA_SERVERA" });
-        }
+        if (!ja) return;
+        const prisustvo = pregledPrisustva();
+        socket.emit('listaOnlineIgraca', jedinstveniOnlineIgraci(ja.playerId).filter(p=>!p.sakrivenNaMrezi).map(p => ({
+            playerId:p.playerId, ime:p.ime, avatar:p.avatar, ...prisustvo(p.playerId)
+        })));
     });
+    const osveziVeze = id => osveziPrijateljeZaSocket(id).catch(() => {});
+    socket.on('traziOsvezenjePrijatelja', () =>
+        osveziPrijateljeZaSocket(socket.id, true).catch(() => {}));
+    function registrujVezu(ime, akcija) {
+        socket.on(ime, async (d, cb) => {
+            const ja = onlineIgraci[socket.id];
+            if (typeof cb !== 'function') return;
+            const vazi = () => socket.connected && ja && onlineIgraci[socket.id] === ja;
+            if (!vazi()) return cb({uspeh:false,kod:'PROFIL_NIJE_PRIJAVLJEN'});
+            const tip = akcija === 'odgovor' ? (d?.prihvaceno === true ? 'prihvati' :
+                d?.prihvaceno === false ? 'odbij' : null) : akcija;
+            let cilj;
+            if (ime === 'posaljiOfflineZahtev') {
+                const nadimak = typeof d === 'string' && ocistiNadimak(d);
+                if (!nadimak || !nadimakJeIspravan(nadimak)) return cb({uspeh:false,poruka:'Unesi ispravan nadimak.'});
+                if (Date.now() < (socket.sledecaPretragaImena || 0)) return cb({uspeh:false,poruka:'Sačekaj trenutak.'});
+                socket.sledecaPretragaImena = Date.now()+1000;
+                let izbor;
+                try { izbor = await Gost.pronadjiIme(Igrac,nadimak); }
+                catch { return cb({uspeh:false,poruka:'Pretraga nije uspela.'}); }
+                if (!vazi()) return;
+                if (!izbor.length) return cb({uspeh:false,poruka:'Igrač nije pronađen.'});
+                if (izbor.length > 1) return cb({uspeh:false,kod:'IZBOR_IMENA',izbor});
+                cilj = {playerId:izbor[0].playerId};
+            } else {
+                const id = d?.playerId || d?.playerIdPosiljaoca || d?.playerIdPrijatelja;
+                if (typeof id !== 'string' || !id || id.length > 128) return cb({uspeh:false,poruka:'Osveži listu igrača.'});
+                cilj = {playerId:id};
+            }
+            let r;
+            try { r = await odnosi.promeni(ja,cilj,tip,d?.zahtevId,vazi); }
+            catch { return cb({uspeh:false,kod:'GRESKA_SERVERA',poruka:'Promena nije potvrđena. Osveži listu.'}); }
+            if (r.uspeh && tip === 'obrisi') {
+                cekaonice.razdvoji(ja.playerId,r.cilj);
+                const aktivan = aktivanMec(ja.playerId);
+                if (!aktivan || aktivan !== aktivanMec(r.cilj)) kvizPozivi.razdvoji(ja.playerId,r.cilj);
+            }
+            if (vazi()) cb(r);
+            for (const p of Object.values(onlineIgraci)) {
+                if (p.playerId !== ja.playerId && p.playerId !== r.cilj) continue;
+                if (p.playerId === r.cilj && r.kod === 'ZAHTEV_POSLAT')
+                    io.to(p.id).emit('zahtevZaPrijateljstvo',{playerIdPosiljaoca:ja.playerId,imePosiljaoca:ja.ime,zahtevId:r.zahtevId});
+                if (p.playerId === r.cilj && r.uspeh && akcija === 'odgovor')
+                    io.to(p.id).emit('odgovorPrijateljstvo',{prihvaceno:tip==='prihvati',playerIdPrijatelja:ja.playerId,imePrijatelja:ja.ime});
+                void osveziVeze(p.id);
+            }
+        });
+    }
+    registrujVezu('posaljiOfflineZahtev','posalji');
+    registrujVezu('posaljiZahtevZaPrijateljstvo','posalji');
+    registrujVezu('odgovorNaZahtev','odgovor');
+    registrujVezu('odgovorNaOfflineZahtev','odgovor');
+    registrujVezu('povuciZahtev','povuci');
+    registrujVezu('obrisiPrijatelja','obrisi');
 });
 
-app.get(/^\/(?!socket\.io\/).*/, (req, res, next) => {
-    if (path.extname(req.path)) return next();
-    res.setHeader('Cache-Control', 'no-store');
-    res.sendFile(path.join(WEB_ROOT, 'index.html'));
-});
+// Nema klijentskog rutera. Nepoznata putanja ne sme isporučiti igru.
+app.use(isporuka.nepoznato);
+
+// Van opsega socket handlera da rok za obnovu ne zadržava staru konekciju.
+function sacuvajNastavakVeze(dokaz, n) {
+    n.socket = null;
+    n.istice = Date.now() + 120000;
+    n.tajmer = setTimeout(() => {
+        if (nastavciVeze.get(dokaz) === n) nastavciVeze.delete(dokaz);
+    }, 120000).unref();
+}
 
 const PORT = process.env.PORT || 3000;
-if (process.env.ZEMLJOPIS_TEST_MODE !== "true") {
+if (!rezim.izolovan) {
     mongoose.connection.on('connected', oporaviEkonomiju);
+    mongoose.connection.on('connected', proveriPromenuKvartala);
+    void poveziBazu();
+    void proveriPromenuKvartala();
+    setInterval(proveriPromenuKvartala, 15000).unref();
+    setInterval(ocistiOgranicenjaChata, 60000).unref();
     void oporaviEkonomiju();
     setInterval(oporaviEkonomiju, 15000).unref();
-    server.listen(PORT, () => {
+    server.listen(PORT, rezim.razvoj ? '127.0.0.1' : undefined, () => {
+        if (process.env.ZEMLJOPIS_INTEGRACIJA) {
+            const potvrdi = () => process.send?.({ spreman: true });
+            if (mongoose.connection.readyState === 1) potvrdi();
+            else mongoose.connection.once('connected', potvrdi);
+        }
         console.log(`🚀 Zemljopis Server uspešno pokrenut na portu ${PORT}`);
     });
 }
 
 module.exports.dnevniTestApi = {
+    dozvoliDnevniTrening,
     VREMENSKA_ZONA_IGRE,
     DNEVNI_KATEGORIJE,
     datumIdBeograd,
@@ -8866,7 +8957,7 @@ module.exports.dnevniTestApi = {
 };
 
 module.exports.topListaTestApi = {
-    upisiKvizTopListu,
+    stranicaRanga, istorijaRanga, MAKS_KVIZ, upisiRezultateKviza, upisiKvizTopListu,
     upisiPoeneTopListe,
     ucitajTopListu,
     oznakePeriodaTopListe,
@@ -8877,16 +8968,18 @@ module.exports.topListaTestApi = {
     playerIdsZaUpisOnlineMeca
 };
 
-if (process.env.ZEMLJOPIS_TEST_MODE === 'true') {
-    module.exports.ekonomijaTestApi = { naplate, obradiPosaoPuta, sacuvajRezultatPuta, dodajKvartalnePojmoveZaIgraca,
+if (rezim.izolovan) {
+    module.exports.riznicaTestApi = { dozvoliTestRiznice, osveziEfekatProfila, potvrdiEfekatRunde,
+        obracunajPromeneProfila, spojiCloudNapredak };
+    module.exports.ekonomijaTestApi = { nagradaZaMec, nagradiPartiju, naplate, obradiPosaoPuta, sacuvajRezultatPuta, dodajKvartalnePojmoveZaIgraca,
         obnoviRedPuta, dnevnikPuta, objediniProfile, ishodi, evidentirajKraj, obradiIshod };
-    module.exports.prikazKviza = { pokreniKvizPitanje, zakljuciKvizRundu, upisiKvizOdgovor, napraviJavniPrikazKvizRunde, javnoResenjeKvizRunde, napraviKvizPovratneInformacije };
+    module.exports.prikazKviza = { plociceAnagrama, promesajAnagram, dnevnoKvizPitanje, pokreniKvizPitanje, zakljuciKvizRundu, upisiKvizOdgovor, napraviJavniPrikazKvizRunde, javnoResenjeKvizRunde, napraviKvizPovratneInformacije };
     module.exports.sobaTestApi = {
         sobe, povratak, prijaviOnlineIgraca, zapocniRunduUSobi, ocistiTajmereSobe, obracunajServerskePoeneRunde,
         zavrsiRunduUSobi, zakljuciKvizMec, ukloniIgracaIzKvizSoba
     };
-    module.exports.duelTestApi = { server, io, onlineIgraci, kvizSobe, ocistiKvizTajmere };
-    module.exports.putTestApi = { prijateljiNaPutu, osigurajAktivniKvartal, stanjePuta };
+    module.exports.duelTestApi = { dozvoliTestGoogle, server, io, onlineIgraci, kvizSobe, ocistiKvizTajmere };
+    module.exports.putTestApi = { oznakaKvartala, testKvartala, proveriAktivniKvartal, prijateljiNaPutu, osigurajAktivniKvartal, stanjePuta };
 }
 
 module.exports.kvizTestApi = {
@@ -8894,7 +8987,7 @@ module.exports.kvizTestApi = {
     KVIZ_BROJ_RUNDI,
     KVIZ_RUNDE,
     pripremiKvizRunde,
-    KVIZ_TEST_BOT_OMOGUCEN,
+    dozvoliKvizBota, KVIZ_TEST_BOT_OMOGUCEN,
     KVIZ_TEST_BOT,
     KVIZ_TIPOVI_SA_BONUSOM_BRZINE,
     dodeliKvizBonusBrzine,

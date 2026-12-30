@@ -1,37 +1,37 @@
 (function(window) {
     const kategorije = {
         drzava: {
-            naziv: 'Država',
+            get naziv() { return Termini.kategorija.drzava; },
             src: 'assets/category-drzava-clay-3d.png',
             fallbackSrc: 'assets/category-drzava.svg'
         },
         grad: {
-            naziv: 'Grad',
+            get naziv() { return Termini.kategorija.grad; },
             src: 'assets/category-grad-clay-3d.png',
             fallbackSrc: 'assets/category-grad.svg'
         },
         reka: {
-            naziv: 'Reka',
+            get naziv() { return Termini.kategorija.reka; },
             src: 'assets/category-reka-clay-3d.png',
             fallbackSrc: 'assets/category-reka.svg'
         },
         planina: {
-            naziv: 'Planina',
+            get naziv() { return Termini.kategorija.planina; },
             src: 'assets/category-planina-clay-3d.png',
             fallbackSrc: 'assets/category-planina.svg'
         },
         biljka: {
-            naziv: 'Biljka',
+            get naziv() { return Termini.kategorija.biljka; },
             src: 'assets/category-biljka-clay-3d.png',
             fallbackSrc: 'assets/category-biljka.svg'
         },
         zivotinja: {
-            naziv: 'Životinja',
+            get naziv() { return Termini.kategorija.zivotinja; },
             src: 'assets/category-zivotinja-clay-3d.png',
             fallbackSrc: 'assets/category-zivotinja.svg'
         },
         predmet: {
-            naziv: 'Predmet',
+            get naziv() { return Termini.kategorija.predmet; },
             src: 'assets/category-predmet-clay-3d.png',
             fallbackSrc: 'assets/category-predmet.svg'
         }
@@ -107,10 +107,25 @@
     // Isto pravilo važi za polja na tabli i naknadno generisane rezultate.
     document.addEventListener('error', event => {
         const slika = event.target;
+        if (slika.matches?.('img.settings-theme-icon, img.riznica-artikal-slika')) {
+            const tema = slika.closest('[data-theme-tile]')?.dataset.themeTile;
+            const id = tema === 'okean' ? 'reka' : tema;
+            const png = slika.dataset.rezerva || kategorije[id]?.src;
+            const svg = Object.values(kategorije).find(k => k.src === png)?.fallbackSrc;
+            const src = slika.getAttribute('src');
+            if (svg && src === svg) slika.style.visibility = 'hidden';
+            else if (png && src !== png) slika.src = png;
+            else if (svg) slika.src = svg;
+            else slika.style.visibility = 'hidden';
+            return;
+        }
         if (!slika.matches?.('img.category-icon-img')) return;
         const kategorija = podaci(slika.parentElement?.dataset.categoryId);
         if (kategorija && slika.getAttribute('src') === kategorija.src) {
             slika.src = kategorija.fallbackSrc;
+        } else if (kategorija && slika.getAttribute('src') === kategorija.fallbackSrc) {
+            slika.hidden = true;
+            slika.parentElement.hidden = true;
         }
     }, true);
 

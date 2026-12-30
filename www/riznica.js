@@ -1,7 +1,7 @@
 // riznica.js - Upravljanje prodavnicom i dukatima
 
 const RiznicaManager = {
-    dukati: 500, // Početni poklon dukati za testiranje
+    dukati: 500, // Početni poklon za novi profil.
     aktivnaKategorija: 'teme', // Defaultna je sada teme
     besplatanTestRezim: false,
     introTrajanjeMs: 5200,
@@ -41,8 +41,33 @@ const RiznicaManager = {
         ]
     },
 
+    async postaviTest(dozvoljeno) {
+        const zahtev = this.proveraTesta = {};
+        this.zatvoriPregled();
+        const w = globalThis.window;
+        // Nativna aplikacija nikada ne koristi izuzetak za lokalni pregledač.
+        this.besplatanTestRezim = dozvoljeno === true &&
+            ['localhost', '127.0.0.1', '[::1]'].includes(w?.location?.hostname) &&
+            !w.Capacitor && !/Android|; wv\)/i.test(w.navigator?.userAgent || '');
+        if (globalThis.document?.querySelector?.('#riznica-screen.active')) this.osveziPrikaz();
+        if (dozvoljeno !== true || !w?.Capacitor || typeof SinhronizacijaManager === 'undefined') return;
+        const sync = SinhronizacijaManager;
+        const { playerId, generacijaProfila } = sync;
+        if (!playerId || !sync.spreman) return;
+        try {
+            if (w.Capacitor.getPlatform?.() !== 'android') return;
+            const status = await w.Capacitor.Plugins?.DisplayLayout?.debugStatus?.();
+            if (status?.debug !== true || this.proveraTesta !== zahtev || !sync.spreman ||
+                sync.playerId !== playerId || sync.generacijaProfila !== generacijaProfila) return;
+        } catch {
+            return; // Stariji dodatak ili nedostupna nativna potvrda.
+        }
+        this.besplatanTestRezim = true;
+        if (globalThis.document?.querySelector?.('#riznica-screen.active')) this.osveziPrikaz();
+    },
+
     resetujProfil() {
-        this.besplatanTestRezim = false;
+        this.postaviTest(false);
         this.dukati = 500;
         this.podaci = JSON.parse(pocetnaRiznica);
         document.body?.setAttribute?.('data-tema', 'drzava');
@@ -51,6 +76,7 @@ const RiznicaManager = {
     },
 
     init: function() {
+        this.zatvoriPregled();
         let zapis;
         try { zapis = JSON.parse(localStorage.getItem('zemljopis_riznica')); } catch { /* Oštećen zapis. */ }
         this.podaci = JSON.parse(pocetnaRiznica);
@@ -129,22 +155,25 @@ const RiznicaManager = {
 
     snimiStanje: function() {
         this.dukati = this.normalizujDukate(this.dukati, 0);
-        localStorage.setItem('zemljopis_riznica', JSON.stringify({
+        try { localStorage.setItem('zemljopis_riznica', JSON.stringify({
             dukati: this.dukati,
             podaci: this.podaci
-        }));
+        })); } catch { return false; }
         this.azurirajPrikazDukata();
+        if (typeof SinhronizacijaManager !== "undefined" && SinhronizacijaManager.spreman
+            && !SinhronizacijaManager.primenaUToku && typeof TrofejiManager !== "undefined")
+            TrofejiManager.proveriRiznicu();
         if (typeof SinhronizacijaManager !== "undefined") {
-            SinhronizacijaManager.zakaziSlanje();
+            try { SinhronizacijaManager.zakaziSlanje(); } catch { return false; }
         }
     },
 
     jeOtkljucano: function(artikal) {
-        return this.besplatanTestRezim || artikal.kupljeno;
+        return artikal.kupljeno === true;
     },
 
     vratiOpremljeniEfekat: function() {
-        return this.podaci.efekti.find(efekat => efekat.opremljeno) || this.podaci.efekti[0];
+        return this.podaci.efekti.find(a => a.opremljeno && a.kupljeno) || this.podaci.efekti[0];
     },
 
     vratiOpremljeniEfekatId: function() {
@@ -153,7 +182,7 @@ const RiznicaManager = {
     },
 
     vratiOpremljenuTastaturu: function() {
-        return this.podaci.tastature.find(tastatura => tastatura.opremljeno) || this.podaci.tastature[0];
+        return this.podaci.tastature.find(a => a.opremljeno && a.kupljeno) || this.podaci.tastature[0];
     },
 
     primeniSkinTastature: function() {
@@ -182,30 +211,7 @@ const RiznicaManager = {
 
     prikaziIntro: function(callback) {
         const overlay = document.getElementById('riznica-intro-overlay');
-        const smanjeniPokret = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const trajanje = smanjeniPokret ? 420 : this.introTrajanjeMs;
-        const trajanjeZatvaranja = smanjeniPokret ? 160 : Math.min(420, trajanje);
-
-        if (!overlay) {
-            setTimeout(callback, trajanje);
-            return;
-        }
-
-        clearTimeout(this.introTajmer);
-        overlay.style.setProperty('--riznica-intro-ms', `${trajanje}ms`);
-        overlay.classList.remove('closing');
-        overlay.classList.add('active');
-        overlay.setAttribute('aria-hidden', 'false');
-
-        this.introTajmer = setTimeout(() => {
-            // Soba se priprema ispod neprozirnog završetka uvoda, bez kratkog povratka na meni.
-            callback();
-            requestAnimationFrame(() => overlay.classList.add('closing'));
-            setTimeout(() => {
-                overlay.classList.remove('active', 'closing');
-                overlay.setAttribute('aria-hidden', 'true');
-            }, trajanjeZatvaranja);
-        }, Math.max(0, trajanje - trajanjeZatvaranja));
+        window.Animacije.soba(this, overlay, '--riznica-intro-ms', callback);
     },
 
     pokreniBlagiUlazakUSobu: function() {
@@ -264,14 +270,71 @@ const RiznicaManager = {
         }
     },
 
+    cekaKupovinu(kat, id) {
+        if (typeof SinhronizacijaManager === 'undefined' || !SinhronizacijaManager.playerId) return false;
+        const red = SinhronizacijaManager.procitajRed();
+        return [red.poslato?.napredak, red.nacrt].some(p => p?.operacije?.some(o => o.kat === kat && o.id === id));
+    },
+
+    zatvoriPregled() {
+        const prikaz = this.pregled;
+        if (!prikaz) return;
+        this.pregled = null;
+        prikaz.stop?.();
+        prikaz.dijalog.remove();
+        if (prikaz.test) {
+            const tema = this.podaci.teme.find(a => a.kupljeno && a.opremljeno);
+            document.body.setAttribute('data-tema', tema?.id.slice(5) || 'drzava');
+            this.primeniSkinTastature();
+        }
+    },
+
+    pregledaj(kat, id, dugme) {
+        const a = this.podaci[kat]?.find(x => x.id === id);
+        if (!a || a.kupljeno || this.cekaKupovinu(kat, id)) return;
+        this.zatvoriPregled();
+        const test = this.besplatanTestRezim;
+        const dijalog = document.createElement('dialog');
+        this.pregled = { dijalog, test };
+        dijalog.className = 'riznica-pregled';
+        dijalog.setAttribute('aria-labelledby', 'riznica-pregled-naslov');
+        dijalog.innerHTML = `<h3 id="riznica-pregled-naslov">${test ? 'Testiranje' : 'Pregled'} · ${a.naziv}</h3>
+            <p>${test ? 'Privremeni prikaz bez naplate.' : 'Zaključano · ' + Termini.broj(a.cena, 'dukat')}</p>
+            <button class="menu-btn btn-secondary">Zatvori</button>`;
+        const slika = dugme.closest('.riznica-kartica, .tastatura-kartica')
+            ?.querySelector('.riznica-artikal-slika, .tastatura-preview');
+        if (slika) dijalog.prepend(slika.cloneNode(true));
+        dijalog.querySelector('button').onclick = () => this.zatvoriPregled();
+        dijalog.oncancel = () => this.zatvoriPregled();
+        if (!test) {
+            const kupi = document.createElement('button');
+            kupi.className = 'menu-btn btn-primary';
+            kupi.textContent = 'Kupi za ' + Termini.broj(a.cena, 'dukat');
+            kupi.onclick = () => {
+                if (this.pregled?.dijalog !== dijalog) return;
+                this.zatvoriPregled();
+                this.kupiPredmet(kat, id);
+            };
+            dijalog.append(kupi);
+        }
+        document.body.append(dijalog);
+        dijalog.showModal();
+        if (!test) return;
+        if (kat === 'teme') document.body.setAttribute('data-tema', id.slice(5));
+        if (kat === 'tastature') document.body.setAttribute('data-tastatura', a.skin);
+        if (kat === 'efekti') this.pregled.stop = window.EfektiPobede?.pokreni(dijalog, [{ efekat: id }]);
+    },
+
     prikaziAkciju: function(kategorija, artikal) {
         const tastatura = kategorija === 'tastature';
         const klasa = tastatura ? 'tastatura-akcija' : 'riznica-akcija';
         if (!this.jeOtkljucano(artikal)) {
+            if (this.cekaKupovinu(kategorija, artikal.id))
+                return `<button class="menu-btn ${klasa}" disabled aria-label="${artikal.naziv}, čeka potvrdu">Čeka potvrdu</button>`;
             return `<button class="menu-btn ${klasa} ${tastatura ? 'kupi' : 'riznica-kupi'}"
-                aria-label="Kupi ${artikal.naziv} za ${artikal.cena} dukata"
-                onclick="RiznicaManager.kupiPredmet('${kategorija}', '${artikal.id}')">
-                <img src="assets/dukat-clay-3d.png" alt="">${artikal.cena}</button>`;
+                aria-label="${this.besplatanTestRezim ? 'Testiranje' : 'Pregled'} · ${artikal.naziv}${this.besplatanTestRezim ? '' : ', zaključano, ' + Termini.broj(artikal.cena, 'dukat')}"
+                onclick="RiznicaManager.pregledaj('${kategorija}', '${artikal.id}', this)">
+                ${this.besplatanTestRezim ? 'Testiranje' : artikal.cena + ' <img src="assets/dukat-clay-3d.png" alt="' + Termini.oblik(artikal.cena, 'dukat') + '">'}</button>`;
         }
         if (artikal.opremljeno) {
             return `<div class="${tastatura ? 'tastatura-opremljena' : 'riznica-opremljeno'}"><i class="potvrdi-ikona" aria-hidden="true"></i> Opremljeno</div>`;
@@ -357,6 +420,7 @@ const RiznicaManager = {
         if (!prikaz) return;
         const avatar = PodesavanjaManager.getAvatarPodaci();
         prikaz.querySelector('h3').textContent = PodesavanjaManager.formatirajTekst(avatar.naziv);
+        prikaz.querySelector('p').textContent = PodesavanjaManager.statusAvatara() || PodesavanjaManager.formatirajTekst('Tvoj avatar u igri Put oko sveta');
         window.Putnici?.pregled(prikaz.querySelector('canvas'), avatar.id);
     },
 
@@ -378,13 +442,15 @@ const RiznicaManager = {
     },
 
     kupiPredmet: function(kategorija, predmetId) {
+        if (this.besplatanTestRezim || this.cekaKupovinu(kategorija, predmetId)) return;
         let artikal = this.podaci[kategorija].find(p => p.id === predmetId);
         
         if (artikal && !artikal.kupljeno) {
             if (this.dukati >= artikal.cena) {
                 SinhronizacijaManager.zatraziOperaciju(kategorija, predmetId);
+                this.osveziPrikaz();
             } else {
-                UIManager.prikaziObavestenje("Nemate dovoljno dukata", `Ovaj predmet košta ${artikal.cena} dukata, a vi imate ${this.dukati}. Odigrajte još partija!`, null, "U redu");
+                UIManager.prikaziObavestenje("Nemaš dovoljno dukata", `Ovaj predmet košta ${Termini.broj(artikal.cena, 'dukat')}, a ti imaš ${Termini.broj(this.dukati, 'dukat')}. Odigraj još nekoliko partija!`, null, "U redu");
             }
         }
     },
@@ -393,18 +459,14 @@ const RiznicaManager = {
         let artikal = this.podaci[kategorija].find(p => p.id === predmetId);
         if (!artikal || !this.jeOtkljucano(artikal)) return;
 
+        if (kategorija === 'teme') {
+            PodesavanjaManager.promeniTemu(artikal.id.slice(5), prikaziPotvrdu);
+            this.osveziPrikaz();
+            return;
+        }
         this.podaci[kategorija].forEach(p => p.opremljeno = false);
         artikal.opremljeno = true;
         
-        // Tiha sinhronizacija sa Podešavanjima
-        if (kategorija === 'teme' && typeof PodesavanjaManager !== 'undefined') {
-            let imeTeme = artikal.id.split('_')[1];
-            PodesavanjaManager.postavke.tema = imeTeme;
-            PodesavanjaManager.snimiULokalnuMemoriju();
-            PodesavanjaManager.azurirajDugmadTeme();
-            document.body.setAttribute('data-tema', imeTeme);
-        }
-
         if (kategorija === 'tastature') {
             this.primeniSkinTastature();
         }
@@ -424,7 +486,7 @@ else document.addEventListener('DOMContentLoaded', () => {
         if (slika.matches('.avatar-option > img.avatar-clay-portrait')) {
             slika.className = 'profil-ikona';
             slika.src = 'assets/profil-clay-3d.png';
-        } else if (slika.matches('img.riznica-artikal-slika')) {
+        } else if (!window.CategoryIcons && slika.matches('img.riznica-artikal-slika')) {
             const rezerva = slika.dataset.rezerva;
             if (rezerva && rezerva !== slika.getAttribute('src')) slika.src = rezerva;
             else slika.style.visibility = 'hidden';

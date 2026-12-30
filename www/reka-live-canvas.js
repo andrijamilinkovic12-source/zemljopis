@@ -28,7 +28,7 @@
 
     function load() {
         if (!loading) {
-            loading = Promise.all(['river','current','sun','reflection','clouds','lilies','fish','splash'].map(name =>
+            const slojevi = ['river','current','sun','reflection','clouds','lilies','fish','splash'].map(name => () =>
                 new Promise((resolve, reject) => {
                     const image = new Image();
                     image.onload = async () => {
@@ -42,7 +42,9 @@
                     const version = name === 'current' || name === 'lilies' ? '?v=2' : '';
                     image.src = 'assets/reka-clay/' + name + '.png' + version;
                 })
-            )).then(() => true).catch(() => { loading = null; return false; });
+            );
+            const posao = window.RitamUredjaja?.slike(slojevi) ?? Promise.all(slojevi.map(fn => fn()));
+            loading = posao.then(() => true).catch(() => { loading = null; return false; });
         }
         return loading;
     }
@@ -114,7 +116,11 @@
             const age = time-start;
             if (age >= 0 && age < 3.4) drawJump(age,x,y,travel,height);
         }
-        window.RekaLilyTracks.forEach(([x,y,w,heights],i) => {
+        if (!Array.isArray(window.RekaLilyTracks)) return;
+        window.RekaLilyTracks.forEach((track,i) => {
+            if (!Array.isArray(track)) return;
+            const [x,y,w,heights] = track;
+            if (!Number.isFinite(heights?.[frame]) || !Number.isFinite(heights[next])) return;
             const group = Math.floor(i/3);
             const drift = time*tau*(11+group)/cycle+group*1.9+i%3*.22;
             const wave = (heights[frame]+(heights[next]-heights[frame])*blend)/100;
@@ -128,7 +134,7 @@
     }
 
     function tick(now) {
-        if (previous === null || now-previous >= 1000/30-1) {
+        if (previous === null || now-previous >= (window.RitamUredjaja?.korak(now) ?? 1000/30) - 1) {
             if (previous !== null) seconds = (seconds+(now-previous)/1000)%cycle;
             previous = now;
             render();
@@ -156,7 +162,8 @@
         }
         screen.appendChild(canvas);
         load().then(ready => {
-            if (!ready || generation !== current) return;
+            if (generation !== current) return;
+            if (!ready) { hide(); window.dispatchEvent(new Event('theme-live-failed')); return; }
             render();
             canvas.hidden = false;
             if (animate) request = requestAnimationFrame(tick);

@@ -36,11 +36,12 @@ async function proveri() {
         });
         const html = fs.readFileSync(path.join(www, 'index.html'), 'utf8');
         for (const [, src] of html.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"/g)) {
-            if (/live-canvas|theme-live-png|reka-lily-tracks|zivotinja-clay\/layout/.test(src)) {
+            if (/asset-preloader|live-canvas|theme-live-png|reka-lily-tracks|zivotinja-clay\/layout/.test(src)) {
                 await page.addScriptTag({ url: src });
             }
         }
         const spremno = () => page.waitForFunction(() =>
+            document.body.dataset.scena === document.body.dataset.tema &&
             document.querySelectorAll('.theme-live-png').length === 1 &&
             document.querySelector('.theme-live-png:not([hidden])'));
         const promeni = tema => page.evaluate(t => { document.body.dataset.tema = t; }, tema);

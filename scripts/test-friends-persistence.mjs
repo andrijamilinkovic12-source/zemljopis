@@ -1,56 +1,35 @@
 import { spawn } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
+import izoluj from './izolacija-57.cjs';
 import mongoose from "mongoose";
 
-dotenv.config();
+import { okruzenje, klijent, gost, promeni, prijavi } from './integracije-pomoc.mjs';
+const izolacija = izoluj();
+const lab = okruzenje(izolacija, mongoose, async () => { await izolacija.povezi(mongoose); });
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const testOznaka = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-const profilA = `profil_friend_a_${testOznaka}`;
-const profilB = `profil_friend_b_${testOznaka}`;
 const imeA = `PrijA${testOznaka.slice(-5)}`;
 const novoImeA = `${imeA}X`;
 const imeB = `PrijB${testOznaka.slice(-5)}`;
-const spoljasnjiServer = process.env.TEST_SERVER_URL || "";
+const prvi = gost(imeA), drugi = gost(imeB,'luna');
+const profilA = prvi.profilKljuc, profilB = drugi.profilKljuc;
 let sledeciPort = 3900 + Math.floor(Math.random() * 300);
-
-function sacekaj(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
 
 function proveri(uslov, poruka) {
     if (!uslov) throw new Error(poruka);
 }
 
 function pokreniServer() {
-    if (spoljasnjiServer) {
-        return { proces: null, url: spoljasnjiServer };
-    }
 
     const port = String(sledeciPort++);
     const proces = spawn(process.execPath, ["server.js"], {
         cwd: rootDir,
-        env: { ...process.env, PORT: port },
-        stdio: ["ignore", "pipe", "pipe"]
+        env: { ...izolacija.env, PORT: port },
+        stdio: ['ignore','ignore','ignore','ipc'], windowsHide: true
     });
     return { proces, url: `http://127.0.0.1:${port}` };
-}
-
-async function zaustaviServer(server) {
-    if (!server || !server.proces) return;
-    server.proces.kill();
-    await sacekaj(1200);
-}
-
-async function ucitajSocketKlijent() {
-    const izvor = path.join(rootDir, "node_modules", "socket.io", "client-dist", "socket.io.esm.min.js");
-    const kopija = path.join(os.tmpdir(), `socket-io-friends-${Date.now()}.mjs`);
-    fs.copyFileSync(izvor, kopija);
-    return import(pathToFileURL(kopija).href);
 }
 
 function povezi(io, url) {
@@ -101,23 +80,16 @@ let socketA;
 let socketB;
 
 try {
-    const { io } = await ucitajSocketKlijent();
+    await lab.pocni();
+    const io = lab.io((await klijent()).io);
 
-    server = pokreniServer();
-    await sacekaj(3500);
+    server = await lab.start(pokreniServer);
+    await izolacija.spreman(server.proces);
     socketA = await povezi(io, server.url);
     socketB = await povezi(io, server.url);
 
-    const registracijaA = await emitAck(socketA, "registrujProfil", {
-        nadimak: imeA,
-        avatar: "atlas",
-        profilKljuc: profilA
-    });
-    const registracijaB = await emitAck(socketB, "registrujProfil", {
-        nadimak: imeB,
-        avatar: "luna",
-        profilKljuc: profilB
-    });
+    const registracijaA = await emitAck(socketA,'registrujProfil',prvi);
+    const registracijaB = await emitAck(socketB,'registrujProfil',drugi);
     proveri(registracijaA.uspeh && registracijaB.uspeh, "Test profili nisu registrovani.");
 
     const trenutniZahtev = sacekajDogadjaj(
@@ -126,17 +98,21 @@ try {
         podaci => podaci.playerIdPosiljaoca === registracijaA.profil.playerId
     );
     const zahtev = await emitAck(socketA, "posaljiZahtevZaPrijateljstvo", {
-        ciljId: socketB.id
+        playerId: registracijaB.profil.playerId
     });
     proveri(zahtev.uspeh && zahtev.kod === "ZAHTEV_POSLAT", "Zahtev nije trajno poslat.");
     await trenutniZahtev;
+    const dupli=await emitAck(socketA,'posaljiZahtevZaPrijateljstvo',{playerId:registracijaB.profil.playerId});
+    proveri(dupli.uspeh && dupli.kod==='ZAHTEV_VEC_POSLAT' &&
+        (await lab.igrac(registracijaB.profil.playerId)).zahteviPrijateljstva.length===1,
+        'Ponovljen zahtev mora ostati jedinstven.');
 
     socketA.disconnect();
     socketB.disconnect();
-    await zaustaviServer(server);
+    await lab.stop();
 
-    server = pokreniServer();
-    await sacekaj(3500);
+    server = await lab.start(pokreniServer);
+    await izolacija.spreman(server.proces);
     socketB = await povezi(io, server.url);
     const syncZahteva = sacekajDogadjaj(
         socketB,
@@ -155,17 +131,17 @@ try {
         podaci => Array.isArray(podaci.prijatelji) && podaci.prijatelji.some(p => p.playerId === registracijaA.profil.playerId)
     );
     const prihvatanje = await emitAck(socketB, "odgovorNaOfflineZahtev", {
-        playerIdPosiljaoca: registracijaA.profil.playerId,
+        playerIdPosiljaoca: registracijaA.profil.playerId, zahtevId: sacuvaniZahtev.zahtevId,
         prihvaceno: true
     });
     proveri(prihvatanje.uspeh, "Zahtev nije prihvaćen.");
     await syncPoslePrihvatanja;
 
     socketB.disconnect();
-    await zaustaviServer(server);
+    await lab.stop();
 
-    server = pokreniServer();
-    await sacekaj(3500);
+    server = await lab.start(pokreniServer);
+    await izolacija.spreman(server.proces);
     socketA = await povezi(io, server.url);
     socketB = await povezi(io, server.url);
 
@@ -185,11 +161,12 @@ try {
     ]);
     await Promise.all([syncA, syncB]);
 
-    const promenaImena = await emitAck(socketA, "registrujProfil", {
-        nadimak: novoImeA,
-        avatar: "atlas",
-        profilKljuc: profilA
-    });
+    const aId = registracijaA.profil.playerId, bId = registracijaB.profil.playerId;
+    for (const [x,y] of [[aId,bId],[bId,aId]]) {
+        const p=await lab.igrac(x);
+        proveri(p.prijatelji.length===1 && p.prijatelji[0]===y && !p.zahteviPrijateljstva.length, 'Trajnost veze.');
+    }
+    const promenaImena = await promeni(emitAck,socketA,aId,novoImeA,'atlas');
     proveri(promenaImena.uspeh, "Promena nadimka prijatelja nije uspela.");
 
     const osvezenoIme = sacekajDogadjaj(
@@ -199,22 +176,13 @@ try {
     );
     socketB.emit("traziOsvezenjePrijatelja");
     await osvezenoIme;
+    await lab.stop();
+    server = await lab.start(pokreniServer);
+    await izolacija.spreman(server.proces);
+    const povratak = await prijavi(emitAck,await povezi(io,server.url),prvi,aId);
+    proveri(povratak.profil.nadimak===novoImeA && (await lab.igrac(aId)).nadimak===novoImeA,'Ime posle restarta.');
 
-    console.log("OK: zahtevi i prijateljstva su trajni i vezani za playerId.");
 } finally {
-    if (socketA) socketA.disconnect();
-    if (socketB) socketB.disconnect();
-    await zaustaviServer(server);
-
-    if (process.env.MONGO_URI) {
-        try {
-            await mongoose.connect(process.env.MONGO_URI);
-            await mongoose.connection.collection("igracs").deleteMany({
-                profilKljuc: { $in: [profilA, profilB] }
-            });
-            await mongoose.disconnect();
-        } catch (error) {
-            console.error("Čišćenje test profila nije uspelo:", error.message);
-        }
-    }
+    await lab.kraj();
 }
+console.log('OK_INTEGRACIJA');

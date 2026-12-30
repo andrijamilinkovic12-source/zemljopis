@@ -1,0 +1,3 @@
+javni 7 rundi, 28 pitanja, OK
+prijateljski 7 rundi, 28 pitanja, OK
+trening 7 rundi, 28 pitanja, OK

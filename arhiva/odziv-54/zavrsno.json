@@ -1,0 +1,122 @@
+[
+  {
+    "path": "www/game.js",
+    "sha256": "f9262f1981b0305891181aae639fa48f3e39e548146a3afecbf0242d48b94d95",
+    "bytes": 111609
+  },
+  {
+    "path": "www/keyboard.js",
+    "sha256": "b9c6950adc615594b7103edc48242c14e6c10e8a2040d24a7041a391bd129bf2",
+    "bytes": 25990
+  },
+  {
+    "path": "www/globalchat.js",
+    "sha256": "5eea33d68cf685989d5f3713b537ee4c1ee5419c262538b83369164e379b49aa",
+    "bytes": 30995
+  },
+  {
+    "path": "www/dnevniizazov.js",
+    "sha256": "93c26751c98a2ed9fa559acd6ff2f9d8b71f7eba036b7a7c1600dcd4e548e1bf",
+    "bytes": 55187
+  },
+  {
+    "path": "www/zemljopis-kviz.js",
+    "sha256": "2da43c8580f3c7c5b00b51f0d130f35f1641ee41433b7ae4b899071005fac80f",
+    "bytes": 78628
+  },
+  {
+    "path": "www/efekti-pobede.js",
+    "sha256": "463e4e61a5330ad6d3d1fccd1588ed05416cacbbbf3d55fcbc81d5d6cf3e817b",
+    "bytes": 34540
+  },
+  {
+    "path": "www/clay-props.js",
+    "sha256": "122a4cb537ad4741ebf405da644f4529d155100c5736e8362d51ebf3ec9516b9",
+    "bytes": 11431
+  },
+  {
+    "path": "android/app/src/main/assets/public/game.js",
+    "sha256": "f9262f1981b0305891181aae639fa48f3e39e548146a3afecbf0242d48b94d95",
+    "bytes": 111609
+  },
+  {
+    "path": "android/app/src/main/assets/public/keyboard.js",
+    "sha256": "b9c6950adc615594b7103edc48242c14e6c10e8a2040d24a7041a391bd129bf2",
+    "bytes": 25990
+  },
+  {
+    "path": "android/app/src/main/assets/public/globalchat.js",
+    "sha256": "5eea33d68cf685989d5f3713b537ee4c1ee5419c262538b83369164e379b49aa",
+    "bytes": 30995
+  },
+  {
+    "path": "android/app/src/main/assets/public/dnevniizazov.js",
+    "sha256": "93c26751c98a2ed9fa559acd6ff2f9d8b71f7eba036b7a7c1600dcd4e548e1bf",
+    "bytes": 55187
+  },
+  {
+    "path": "android/app/src/main/assets/public/zemljopis-kviz.js",
+    "sha256": "2da43c8580f3c7c5b00b51f0d130f35f1641ee41433b7ae4b899071005fac80f",
+    "bytes": 78628
+  },
+  {
+    "path": "android/app/src/main/assets/public/efekti-pobede.js",
+    "sha256": "463e4e61a5330ad6d3d1fccd1588ed05416cacbbbf3d55fcbc81d5d6cf3e817b",
+    "bytes": 34540
+  },
+  {
+    "path": "android/app/src/main/assets/public/clay-props.js",
+    "sha256": "122a4cb537ad4741ebf405da644f4529d155100c5736e8362d51ebf3ec9516b9",
+    "bytes": 11431
+  },
+  {
+    "path": "ekonomija.js",
+    "sha256": "6b0dbe086f8f5805e967ef1752ec4e87503576ee3ad002147bf0ec7b6693078c",
+    "bytes": 10474
+  },
+  {
+    "path": "povratak.js",
+    "sha256": "6a5d7d392eff3d94ca9fabdeec04a1ba594bc3cf0a704bd8f0d602db917df67c",
+    "bytes": 9696
+  },
+  {
+    "path": "server.js",
+    "sha256": "6b9d206f0dbef6cc7f0144fab3067456debe7f0effb9db70b580bb94b3240333",
+    "bytes": 469227
+  },
+  {
+    "path": "sobe.js",
+    "sha256": "81530b2235d43781aa5da597b781143669dfb3bd700edcb0276b67504fcbcbe5",
+    "bytes": 10950
+  },
+  {
+    "path": "scripts/test-odziv-54.cjs",
+    "sha256": "a9d6d69d92984067be53859a6c8e12e27adf6db5fce70d0676202117ddd2c62c",
+    "bytes": 6890
+  },
+  {
+    "path": "ODZIV-54.md",
+    "sha256": "f60a37b96369a43bde86f02fdcc6e9857058dbaf65f79378379a7509fb9a9318",
+    "bytes": 4135
+  },
+  {
+    "path": "arhiva/odziv-54/parovi.txt",
+    "sha256": "f805e646ddd2512bfabf179e3cd767a25622bdc614b879f63d5168de7d1d59be",
+    "bytes": 1476
+  },
+  {
+    "path": "arhiva/odziv-54/pocetno.json",
+    "sha256": "3c2e5dbbd563fc973da2d779e07b8b23378aa1873430b4065c39ab60aef042ae",
+    "bytes": 2768
+  },
+  {
+    "path": "arhiva/odziv-54/posle.txt",
+    "sha256": "f71f025ac61d64b354c71ea9f7c161aa01d1e34bbbbfb47e7420b2ac374b3481",
+    "bytes": 725
+  },
+  {
+    "path": "arhiva/odziv-54/pre.txt",
+    "sha256": "daded9f7169087fae960b54b4fc59fcc50e0cce6be452135edc916a1ab12a404",
+    "bytes": 754
+  }
+]

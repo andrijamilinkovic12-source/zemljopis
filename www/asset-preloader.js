@@ -8,7 +8,6 @@
     };
 
     const GLAVNI_MENI_SELEKTORI = [
-        '#main-menu .status-panel-art',
         '#main-menu img.status-room-icon, #main-menu .room-token img',
         '#main-menu .top-menu-icon',
         '#main-menu .rank-icon-bg',
@@ -116,15 +115,33 @@
         return posao;
     }
 
-    function dekodirajUrl(url) {
+    // Samo izabrani poster ostaje dostupan za predaju sceni.
+    let poster = null;
+    const pripremaPostera = new Map();
+    function ucitajPoster(url) {
         const putanja = normalizujUrl(url);
-        if (STANJE.poslovi.has(putanja)) return STANJE.poslovi.get(putanja);
+        if (poster?.url === putanja) return poster.posao;
+        if (pripremaPostera.has(putanja)) {
+            poster = pripremaPostera.get(putanja);
+            return poster.posao;
+        }
         const slika = new Image();
+        slika.decoding = 'async';
+        slika.fetchPriority = 'low';
         slika.src = putanja;
-        return dekodirajSliku(slika);
+        const posao = (slika.decode ? slika.decode() : dekodirajSliku(slika))
+            .then(() => slika.naturalWidth ? slika : null, () => null).then(rezultat => {
+            pripremaPostera.delete(putanja);
+            if (!rezultat && poster?.posao === posao) poster = null;
+            return rezultat;
+        });
+        poster = { url: putanja, posao };
+        pripremaPostera.set(putanja, poster);
+        return posao;
     }
 
     async function obradiURedovima(stavke, limit = 3) {
+        if (window.RitamUredjaja?.stednja) limit = 1;
         let sledeci = 0;
         const radnik = async () => {
             while (sledeci < stavke.length) {
@@ -148,18 +165,38 @@
         if (STANJE.pokretanje) return STANJE.pokretanje;
 
         STANJE.pokretanje = (async () => {
-            const glavneSlike = slikeZaSelektore(GLAVNI_MENI_SELEKTORI);
-            await obradiURedovima(glavneSlike.map(slika => () => dekodirajSliku(slika)), 3);
-
+            const logo = document.querySelector('.splash-brand-fallback');
+            if (logo && !logo.complete) await new Promise(resolve => {
+                const zavrsi = () => {
+                    clearTimeout(rok);
+                    logo.removeEventListener('load', zavrsi);
+                    logo.removeEventListener('error', zavrsi);
+                    resolve();
+                };
+                const rok = setTimeout(zavrsi, 1200);
+                logo.addEventListener('load', zavrsi);
+                logo.addEventListener('error', zavrsi);
+            });
+            if (document.hidden) return;
             const tema = trenutnaTema();
-            const tematskiVizuali = TEMATSKI_ASSETI[tema] || TEMATSKI_ASSETI.drzava;
-            await obradiURedovima(tematskiVizuali.map(url => () => dekodirajUrl(url)), 2);
+            const url = TEMATSKI_ASSETI[tema]?.[0];
+            if (url) void ucitajPoster(url);
+            const glavneSlike = slikeZaSelektore(GLAVNI_MENI_SELEKTORI);
+            await obradiURedovima(glavneSlike.map(slika => () => {
+                if (!document.hidden) return dekodirajSliku(slika);
+            }), 2);
         })();
 
         return STANJE.pokretanje;
     }
 
-    window.AssetPreloader = { pokreni, pripremiEkran };
+    window.AssetPreloader = { pokreni, pripremiEkran, ucitajPoster, poster: tema => TEMATSKI_ASSETI[tema]?.[0] };
+    window.addEventListener('zemljopis-otpusti-resurse', () => {
+        if (!window.Animacije?.neaktivna && document.body.classList.contains('theme-live-png-enabled')) return;
+        // Zadrži poslove koji još traju da ih povratak može podeliti.
+        poster = null;
+        STANJE.poslovi.clear();
+    });
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', pokreni, { once: true });

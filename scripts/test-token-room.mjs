@@ -1,12 +1,12 @@
 import { spawn } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
+import izoluj from './izolacija-57.cjs';
 import mongoose from "mongoose";
 
-dotenv.config();
+import { okruzenje, klijent, gost, prijavi, cekaj } from './integracije-pomoc.mjs';
+const izolacija = izoluj();
+const lab = okruzenje(izolacija, mongoose, async () => { await izolacija.povezi(mongoose); });
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = String(3900 + Math.floor(Math.random() * 300));
@@ -17,17 +17,9 @@ let serverProces;
 let a;
 let b;
 
-const sacekaj = ms => new Promise(resolve => setTimeout(resolve, ms));
 const proveri = (uslov, poruka) => {
     if (!uslov) throw new Error(poruka);
 };
-
-async function ucitajSocketKlijent() {
-    const izvor = path.join(rootDir, "node_modules", "socket.io", "client-dist", "socket.io.esm.min.js");
-    const kopija = path.join(os.tmpdir(), `socket-io-token-test-${Date.now()}.mjs`);
-    fs.copyFileSync(izvor, kopija);
-    return import(pathToFileURL(kopija).href);
-}
 
 function povezi(io) {
     return new Promise((resolve, reject) => {
@@ -60,50 +52,86 @@ function cekajDogadjaj(socket, dogadjaj) {
 }
 
 try {
-    serverProces = spawn(process.execPath, ["server.js"], {
+    await lab.pocni();
+    const pokreni = () => spawn(process.execPath, ["server.js"], {
         cwd: rootDir,
-        env: { ...process.env, PORT: port, GOOGLE_AUTH_DEV_MODE: "true" },
-        stdio: "inherit"
+        env: { ...izolacija.env, PORT: port },
+        stdio: ['ignore','ignore','ignore','ipc'], windowsHide: true
     });
-    await sacekaj(3500);
+    serverProces = await lab.start(pokreni);
+    await izolacija.spreman(serverProces);
 
-    const { io } = await ucitajSocketKlijent();
+    const io = lab.io((await klijent()).io);
     a = await povezi(io);
     b = await povezi(io);
-    for (const [socket, nadimak] of [[a, imena[0]], [b, imena[1]]]) {
-        const odgovor = await ack(socket, "registrujProfil", {
-            nadimak,
-            avatar: "atlas",
-            profilKljuc: `token_soba_${nadimak}`
-        });
-        proveri(odgovor.uspeh, `Registracija ${nadimak} nije uspela.`);
+    const profili=imena.map(n=>gost(n));
+    for (const [socket, profil] of [[a, profili[0]], [b, profili[1]]]) {
+        const odgovor = await ack(socket, "registrujProfil", profil);
+        proveri(odgovor.uspeh, 'Registracija nije uspela.');
+        socket.testProfil = odgovor.profil.playerId;
     }
 
     const tokenA = cekajDogadjaj(a, "tokeniAzurirani");
     const tokenB = cekajDogadjaj(b, "tokeniAzurirani");
     const pocetakA = cekajDogadjaj(a, "igraPocela");
     const pocetakB = cekajDogadjaj(b, "igraPocela");
-    proveri((await ack(a, "traziJavnuSobu", { brojIgraca: 2, ime: imena[0] })).uspeh, "Prvi igrač nije ušao u javnu sobu.");
-    proveri((await ack(b, "traziJavnuSobu", { brojIgraca: 2, ime: imena[1] })).uspeh, "Drugi igrač nije ušao u javnu sobu.");
+    proveri((await ack(a, "traziJavnuSobu", { brojIgraca: 2, zahtevId: 'soba-a-' + oznaka })).uspeh, "Prvi igrač nije ušao u javnu sobu.");
+    proveri((await ack(b, "traziJavnuSobu", { brojIgraca: 2, zahtevId: 'soba-b-' + oznaka })).uspeh, "Drugi igrač nije ušao u javnu sobu.");
 
-    proveri((await tokenA).stanje === 2, "Prvom igraču nije server skinuo tačno jedan token.");
-    proveri((await tokenB).stanje === 2, "Drugom igraču nije server skinuo tačno jedan token.");
+    proveri((await tokenA).stanje === 4, "Prvom igraču nije server skinuo tačno jedan token.");
+    proveri((await tokenB).stanje === 4, "Drugom igraču nije server skinuo tačno jedan token.");
     proveri(Boolean((await pocetakA).partijaId), "Prvi igrač nije dobio potvrđen početak meča.");
     proveri(Boolean((await pocetakB).partijaId), "Drugi igrač nije dobio potvrđen početak meča.");
-    const soloToken = cekajDogadjaj(a, "tokeniAzurirani");
-    proveri((await ack(a, "potrosiTokenZaSolo")).uspeh, "Server nije naplatio token za solo partiju.");
-    proveri((await soloToken).stanje === 1, "Solo partija nije skinula tačno jedan serverski token.");
-    const kvizToken = cekajDogadjaj(a, "tokeniAzurirani");
-    proveri((await ack(a, "kviz:traziMec")).uspeh, "Server nije naplatio token za kviz.");
-    proveri((await kvizToken).stanje === 0, "Kviz nije skinuo tačno jedan serverski token.");
-    console.log("OK: javna soba, solo partija i kviz koriste serversku naplatu jednog tokena.");
-} finally {
-    if (a) a.disconnect();
-    if (b) b.disconnect();
-    if (serverProces) serverProces.kill();
-    if (process.env.MONGO_URI) {
-        await mongoose.connect(process.env.MONGO_URI);
-        await mongoose.connection.collection("igracs").deleteMany({ nadimak: { $in: imena } });
-        await mongoose.disconnect();
+    const soba=await pocetakA;
+    proveri(soba.kodSobe && soba.partijaId===(await pocetakB).partijaId,'Nema zajednicke partije.');
+    const kraj=cekajDogadjaj(b,'pobedaZbogNapustanja');
+    a.emit('napustiSobu',{sobaId:soba.kodSobe});
+    await kraj;
+    const prazno=async()=>await mongoose.connection.collection('rezervacijatokenas').countDocuments({})===0;
+    await cekaj(prazno);
+    const istek={playerId:a.testProfil,partijaId:'solo_istek_'+oznaka};
+    proveri((await ack(a,'potrosiTokenZaSolo',istek)).rezervisano,'Priprema isteka.');
+    const pomeranje=await mongoose.connection.collection('igracs').updateOne({
+        playerId:a.testProfil,'soloRezervacija.id':istek.partijaId
+    },{$set:{'soloRezervacija.istice':Date.now()-1000}});
+    proveri(pomeranje.matchedCount===1,'Nedostaje rezervacija.');
+    const zakasnela=await ack(a,'potvrdiSoloPocetak',istek);
+    proveri(!zakasnela.uspeh && zakasnela.kod==='SOLO_ISTEKLO' &&
+        (await lab.igrac(a.testProfil)).tokeni===4,'Nema povrata istekle rezervacije.');
+    const solo = { playerId: a.testProfil, partijaId: 'solo_' + oznaka };
+    const rezervacija = await ack(a, 'potrosiTokenZaSolo', solo);
+    proveri(rezervacija.rezervisano && rezervacija.tokeni === 3, 'Solo rezervacija nije ispravna.');
+    const druga=await ack(a,'potrosiTokenZaSolo',solo);
+    proveri(druga.rezervisano && druga.tokeni===3,'Ponovljena rezervacija.');
+    const potvrda = await ack(a, 'potvrdiSoloPocetak', solo);
+    proveri(potvrda.uspeh && potvrda.tokeni === 3, 'Solo početak nije potvrđen.');
+    const ponovo=await ack(a,'potvrdiSoloPocetak',solo);
+    proveri(ponovo.uspeh && ponovo.tokeni===3,'Ponovljena potvrda.');
+    const prvi = await ack(a, 'kviz:traziMec', 'javni-a-' + oznaka);
+    proveri(prvi.ceka, 'Prvi igrač treba da čeka stvarnog protivnika.');
+    const pocetak = [a, b].map(s => cekajDogadjaj(s, 'kviz:pronadjenMec'));
+    const tokeni = [a, b].map(s => cekajDogadjaj(s, 'tokeniAzurirani'));
+    proveri((await ack(b, 'kviz:traziMec', 'javni-b-' + oznaka)).uspeh, 'Uparivanje nije uspelo.');
+    const [levo, desno] = await Promise.all(pocetak);
+    proveri(levo.vrstaMeca === 'javni' && desno.sobaId === levo.sobaId &&
+        levo.protivnik.playerId === b.testProfil, 'Pogrešan protivnik.');
+    const [ta, tb] = await Promise.all(tokeni);
+    proveri(ta.stanje === 2 && tb.stanje === 3, 'Kviz mora naplatiti po jedan token.');
+    const zavrsen=cekajDogadjaj(b,'kviz:krajMeca');
+    a.emit('kviz:napusti',{sobaId:levo.sobaId});
+    proveri((await zavrsen).sobaId===levo.sobaId,'Zavrsetak kviza.');
+    await cekaj(prazno);
+    await lab.stop();
+    serverProces=await lab.start(pokreni);
+    await izolacija.spreman(serverProces);
+    for (const [i,id,saldo] of [[0,a.testProfil,2],[1,b.testProfil,3]]) {
+        const r=await prijavi(ack,await povezi(io),profili[i],id);
+        const p=await lab.igrac(id);
+        proveri(r.profil.tokeni===saldo && p.tokeni===saldo && !p.soloRezervacija,'Saldo nakon restarta.');
+        if(i===0) proveri(p.soloNaplate.filter(x=>x===solo.partijaId).length===1 &&
+            p.povratiTokena.filter(x=>x.id===istek.partijaId).length===1,'Jedinstvena naplata i povrat.');
     }
+} finally {
+    await lab.kraj();
 }
+console.log('OK_INTEGRACIJA');

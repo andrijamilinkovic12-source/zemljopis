@@ -21,17 +21,47 @@ window.Zvuci = (() => {
     let poslednji = '';
     let pocetak = -Infinity;
     const aktivni = new Set();
-    const dozvoljeno = () => !document.hidden && !PodesavanjaManager.neaktivna?.() && PodesavanjaManager.postavke.nivoEfekata > 0;
-    let zauzetoDo = 0;
+    const dozvoljeno = () => !document.hidden && !PodesavanjaManager.zvukPauziran() && PodesavanjaManager.postavke.nivoEfekata > 0;
+    const prioritet = {
+        pobeda: 6, poraz: 6, kraj: 6, vreme: 5,
+        dolazak: 4, kartica: 4, nagrada: 4, poen: 3, promasaj: 3,
+        vrata: 2, soba: 2, dodir: 1, nazad: 1, taster: 1
+    };
+    const odigrani = new Set();
+    let red = [], tekuci, tajmer, pokusaj, generacija = 0;
+    let interakcija = false;
+    const profil = () => PodesavanjaManager.postavke.playerId;
+    function sledeci() {
+        clearTimeout(tajmer);
+        if (!dozvoljeno() || ctx?.state !== 'running') return;
+        if (tekuci && ctx.currentTime < tekuci.kraj) {
+            tajmer = setTimeout(sledeci, Math.ceil((tekuci.kraj - ctx.currentTime) * 1000));
+            return;
+        }
+        tekuci = null;
+        while (red.length) {
+            const stavka = red.shift();
+            if (stavka.profil !== profil() || performance.now() > stavka.rok) continue;
+            odsviraj(stavka.naziv);
+            break;
+        }
+    }
 
     function pripremi() {
-        if (!dozvoljeno()) return;
+        if (!interakcija || !dozvoljeno()) return;
         try {
             const Audio = window.AudioContext || window.webkitAudioContext;
             if (!Audio) return;
             ctx ??= new Audio({ latencyHint: 'interactive' });
             if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-                ctx.resume().catch(() => {});
+                if (!pokusaj) {
+                    const id = generacija;
+                    pokusaj = ctx.resume().catch(() => {}).then(() => {
+                        if (id !== generacija) return;
+                        pokusaj = null;
+                        sledeci();
+                    });
+                }
             }
         } catch { /* Igra može da radi i bez Web Audio podrške. */ }
     }
@@ -43,22 +73,56 @@ window.Zvuci = (() => {
         }
         aktivni.clear();
         poslednji = '';
-        zauzetoDo = 0;
-        if (ctx?.state === 'running') ctx.suspend().catch(() => {});
+        clearTimeout(tajmer);
+        generacija++;
+        pokusaj = tekuci = null;
+        red = [];
+        if (ctx && ctx.state !== 'closed') ctx.suspend().catch(() => {});
     }
 
-    function pusti(naziv) {
-        if (!dozvoljeno() || !ctx || ctx.state !== 'running') return;
-        const sada = ctx.currentTime;
-        const [note, razmak, trajanje, jacina] = motivi[naziv];
-        if (naziv === poslednji && sada - pocetak < (note.length === 1 ? .03 : .35)) return;
+    function pusti(naziv, dogadjaj) {
+        if (!motivi[naziv]) return;
+        // Potvrda može ponovo stići posle prekida veze, čak i dok je zvuk isključen.
+        if (dogadjaj != null) {
+            const kljuc = JSON.stringify([profil(), dogadjaj]);
+            if (odigrani.has(kljuc)) return;
+            odigrani.add(kljuc);
+            if (odigrani.size > 512) odigrani.delete(odigrani.values().next().value);
+        }
+        // Potvrđeni ishodi pripadaju i zvuku i haptici, čak i kada je zvuk isključen.
+        if (naziv === 'pobeda' || (naziv === 'nagrada' && dogadjaj?.[0] !== 'kupovina'))
+            window.Haptika?.igra(naziv, dogadjaj);
+        if (!dozvoljeno() || !interakcija) return;
+        pripremi();
+        if (!ctx) return;
+        const sada = performance.now();
+        const p = prioritet[naziv];
+        if (!dogadjaj && naziv !== 'nazad' && poslednji === naziv && sada - pocetak < (motivi[naziv][0].length === 1 ? 30 : 350)) return;
+        if (tekuci && ctx.currentTime >= tekuci.kraj) tekuci = null;
+        if (tekuci && (p > tekuci.p || (p === 1 && tekuci.p === 1))) {
+            for (const ton of aktivni) ton.stop();
+            tekuci = null;
+        }
+        if (tekuci && p < tekuci.p && p < 4) return;
         poslednji = naziv;
         pocetak = sada;
+        // Završetak poništava preostalo upozorenje. Potvrđene nagrade
+        // mogu da sačekaju, a uzastopni dodiri ne stvaraju zaostatak.
+        red = red.filter(x => x.rok >= sada && (x.p === 4 || x.p >= Math.max(p, 5)));
+        const trajanje = ctx.state !== 'running' ? 180 : p === 4 ? 2500 : p >= 5 ? 900 : 120;
+        red.push({ naziv, p, profil: profil(), rok: sada + trajanje });
+        red.sort((a,b) => b.p - a.p);
+        sledeci();
+    }
+
+    function odsviraj(naziv) {
+        const start = ctx.currentTime;
+        const [note, razmak, trajanje, jacina] = motivi[naziv];
         const nivoEfekta = [0, .48, 1, 1.6][PodesavanjaManager.postavke.nivoEfekata];
-        const redom = ['dolazak', 'kartica', 'nagrada', 'pobeda', 'kraj', 'poraz'].includes(naziv);
-        const start = redom ? Math.max(sada, zauzetoDo) : sada;
-        if (naziv === 'pobeda') PodesavanjaManager.stisajZaPobedu(start - sada);
-        if (redom) zauzetoDo = start + razmak * (note.length - 1) + trajanje;
+        if (naziv === 'pobeda') PodesavanjaManager.stisajZaPobedu();
+        const duzina = razmak * (note.length - 1) + trajanje;
+        tekuci = { p: prioritet[naziv], kraj: start + duzina };
+        tajmer = setTimeout(sledeci, Math.ceil(duzina * 1000));
         for (const [i, hz] of note.entries()) {
             const t = start + i * razmak;
             const ton = ctx.createOscillator();
@@ -83,17 +147,46 @@ window.Zvuci = (() => {
     }
 
     for (const dogadjaj of ['pointerdown', 'keydown', 'touchend']) {
-        document.addEventListener(dogadjaj, pripremi, { capture: true, passive: true });
+        document.addEventListener(dogadjaj, e => {
+            if (e.isTrusted) { interakcija = true; pripremi(); }
+        }, { capture: true, passive: true });
     }
     document.addEventListener('visibilitychange', () => {
         if (ctx && !document.hidden) pripremi();
     });
+    // Klik i sistemski Nazad mogu pripadati istoj radnji. Otvaranje
+    // potvrde samo po sebi ne zatvara nijedan od prethodnih slojeva.
+    let proveraNazad;
+    function potvrdiPovratak() {
+        clearTimeout(proveraNazad);
+        proveraNazad = null;
+        pusti('nazad');
+    }
+    function pratiPovratak() {
+        if (proveraNazad || !dozvoljeno() || !interakcija) return;
+        const slojevi = Array.from(document.querySelectorAll(
+            '.screen.active, dialog[open], .modal-overlay.active, #custom-keyboard.active, ' +
+            '#postavke-avatar-picker.active, #profil-setup-avatar-picker.active, ' +
+            '#player-select-overlay.active, .kvartal-explorer-back, #final-ranking-overlay.active'
+        ));
+        const album = document.querySelector('dialog[open] #album-nazad');
+        const prethodno = album?.textContent;
+        const id = generacija;
+        proveraNazad = setTimeout(() => {
+            proveraNazad = null;
+            if (id !== generacija) return;
+            const zatvoren = el => !el.isConnected ||
+                !el.matches('.active, dialog[open], .kvartal-explorer-back');
+            if (slojevi.some(zatvoren) || prethodno !== album?.textContent) potvrdiPovratak();
+        }, 0);
+    }
     document.addEventListener('click', e => {
         if (!e.isTrusted || !(e.target instanceof Element)) return;
         const dugme = e.target.closest('button:enabled');
         if (!dugme || dugme.closest('#custom-keyboard, .nivo-zvuka, [aria-disabled="true"], .kviz-map-picker, .trofej-preuzmi')) return;
-        if (dugme.classList.contains('nazad-ikona')) pusti('nazad');
-        else if (dugme.matches('#main-menu :is(.top-circle-btn, .status-field, .circle-half, .circle-btn, .sub-mode-btn)')) pusti('soba');
+        interakcija = true;
+        if (dugme.matches('.nazad-ikona, .settings-back-button, .btn-close, .kvartal-explorer-back, #album-nazad, #kviz-poziv-ne, #btn-confirm-no, [data-nazad-zvuk]')) return pratiPovratak();
+        if (dugme.matches('#main-menu :is(.top-circle-btn, .status-field, .circle-half, .circle-btn, .sub-mode-btn)')) pusti('soba');
         else pusti('dodir');
     }, true);
     // Uvod sobe razmiče krila u fazi closing, a mod igre po uklanjanju holding.
@@ -112,10 +205,8 @@ window.Zvuci = (() => {
         vrata.observe(el, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }));
 
     function probaj() {
-        pripremi();
-        if (!ctx) return;
-        if (ctx.state === 'running') pusti('poen');
-        else ctx.resume().then(() => pusti('poen')).catch(() => {});
+        interakcija = true;
+        pusti('poen');
     }
-    return { pripremi, pusti, utisaj, probaj };
+    return { pripremi, pusti, utisaj, probaj, pratiPovratak, potvrdiPovratak };
 })();

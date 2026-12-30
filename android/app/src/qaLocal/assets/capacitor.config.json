@@ -6,5 +6,12 @@
     "SystemBars": {
       "hidden": true
     }
+  },
+  "server": {
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
   }
 }

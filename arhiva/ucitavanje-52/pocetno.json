@@ -1,0 +1,5377 @@
+[
+  {
+    "path": "www/animacije.js",
+    "bytes": 5420,
+    "sha256": "974F8AFDE0D78D01CE41C82F9892E228251ECACE249883290E6B66C863B9C918"
+  },
+  {
+    "path": "www/asset-preloader.js",
+    "bytes": 6309,
+    "sha256": "A79E3BFD4CF3E815AA3EEE4EDE6B9D2A5A789DA2F6160C29DCBEA6DC403F1A35"
+  },
+  {
+    "path": "www/auth.js",
+    "bytes": 23440,
+    "sha256": "8E15F36552EEB46650E6736B684E02981697CC3955D3A33D516F490D44C7D356"
+  },
+  {
+    "path": "www/bazapodataka.js",
+    "bytes": 595795,
+    "sha256": "F2C13B11094844B438EF042EF02204257C6FA8850EC3538FD574DB7846BEBE9E"
+  },
+  {
+    "path": "www/bg-music.mp3",
+    "bytes": 744612,
+    "sha256": "63CD43CC5D2C62CF99145F649CD5098DBB6A0EC2D3861FD3411954094F25DB77"
+  },
+  {
+    "path": "www/brisanje.html",
+    "bytes": 2588,
+    "sha256": "E28F1DCD4A73805B194643C27872E4E80B7DF3ACB91A07A8C02B4C454DF13A92"
+  },
+  {
+    "path": "www/category-icons.js",
+    "bytes": 5804,
+    "sha256": "C3EAB8CFB311E9D33C00094F3C98EBCF003857C47582D49B649993263BDB3BCB"
+  },
+  {
+    "path": "www/chat-filter.js",
+    "bytes": 5835,
+    "sha256": "E676ADFECED33DCAA00D3D3761137F11C1F32FF83A2D2ED4FEA532878FB103EE"
+  },
+  {
+    "path": "www/clay-props.js",
+    "bytes": 11038,
+    "sha256": "45696CD867BB76C5F43F5D6BCF81B7D808B6C790A4C7816086DA18315D857166"
+  },
+  {
+    "path": "www/dnevniizazov.js",
+    "bytes": 54775,
+    "sha256": "6E4D0D9A66047D5978980B6F65B3462886AFBF05965D9BF78649903F33A62D86"
+  },
+  {
+    "path": "www/drzava-live-canvas.js",
+    "bytes": 9522,
+    "sha256": "069909B713EFD686060186A8273D9014F0D720D59D395C54B39EBE2D1F87EF77"
+  },
+  {
+    "path": "www/efekti-pobede.js",
+    "bytes": 33993,
+    "sha256": "056350A9D6BAA7BEFB17425BB19F2A497EBD570DE7443CC0E6A3EFEF2D059E03"
+  },
+  {
+    "path": "www/ekspedicije.js",
+    "bytes": 7408,
+    "sha256": "453756C00625DB0752C8CD969A0117687F3E56C8223F2D5604C0D251333DF477"
+  },
+  {
+    "path": "www/game.js",
+    "bytes": 111185,
+    "sha256": "761234D1AB4049448485414CC9E5E7F76B2C61B56C9EF9B9D8699043035967F6"
+  },
+  {
+    "path": "www/globalchat.js",
+    "bytes": 30976,
+    "sha256": "4FB9E994BB8C4CE5A66B98D0B67BB418D57CC390557709749C9952F959C2F375"
+  },
+  {
+    "path": "www/grad-live-canvas.js",
+    "bytes": 8122,
+    "sha256": "840A21111A9C6B6ED5179221175C32C9479C51CE34C73AA8060DB0BC3BCE9BC5"
+  },
+  {
+    "path": "www/index.html",
+    "bytes": 110934,
+    "sha256": "115E0FD3ACC85DC8021517602743A4C30AF85BF98EBB290AFE481E4B22237063"
+  },
+  {
+    "path": "www/keyboard.js",
+    "bytes": 25628,
+    "sha256": "0F872C065F611BCD537F0DB8E6FC6E9988B44C3DAF381A6297A151B876226283"
+  },
+  {
+    "path": "www/kolekcije.css",
+    "bytes": 7669,
+    "sha256": "F01797A58477AE7FC479611BA75FA10B9CD14FD65E2036152CEA39667F80DE93"
+  },
+  {
+    "path": "www/kolekcije.js",
+    "bytes": 14484,
+    "sha256": "44974A0C71C08DDBAFFBD73D88632CDECBD20EEC2B4768604C51F28CE242728F"
+  },
+  {
+    "path": "www/kosovo-poruka.js",
+    "bytes": 9147,
+    "sha256": "305507B178C5E76E2BD141D5112E83BAF4EBA677F5CAB6B0AECD8911065A53CB"
+  },
+  {
+    "path": "www/kvartalninivo.js",
+    "bytes": 67146,
+    "sha256": "36AA5E7594F9A412F312E125FDD3C7AB09126DD70A53470045C64E1F5DE9A6EF"
+  },
+  {
+    "path": "www/kviz-pozivi.css",
+    "bytes": 3030,
+    "sha256": "5C93E576FCD30C889913126AB124C76AE7408C27BA7FC7BC882F40A2F0EBFB15"
+  },
+  {
+    "path": "www/kviz-pozivi.js",
+    "bytes": 10947,
+    "sha256": "CE5E398232E76AA145701A54CCCDA0F888EB7480B4A6424017A623D7BECE138E"
+  },
+  {
+    "path": "www/kviz-prikaz.css",
+    "bytes": 16186,
+    "sha256": "D6FA1B758DFD03B63ED6CED311A3E34B233B2D6F40AD7D2E70FF404A342E48C9"
+  },
+  {
+    "path": "www/managers.js",
+    "bytes": 40603,
+    "sha256": "940C614DF633AA335BA1C53A255F7D6A6445B564775153836BFCB3B3B4BB7ED2"
+  },
+  {
+    "path": "www/menu-cutout.js",
+    "bytes": 3903,
+    "sha256": "16A6CAC82FDC39833C65F52BF640E63BAFC966B1AA7299C3DD9574A9613CB122"
+  },
+  {
+    "path": "www/nadimak.js",
+    "bytes": 1207,
+    "sha256": "8539B74E7AD85C2BE47D711E770E2FEDB5688D6106412881C10CB3C61DBEC5D3"
+  },
+  {
+    "path": "www/navigacija.js",
+    "bytes": 7585,
+    "sha256": "283E79C657E7209738ED1B9B9390DF61A479D45FD9C5F0FC1F406B5A1AE49EEC"
+  },
+  {
+    "path": "www/onlineigraci.js",
+    "bytes": 4290,
+    "sha256": "054382FB2BE0587906EBCC3B12AC8A77B7FFFFED92BE47EABC89C9C59EF31CD6"
+  },
+  {
+    "path": "www/pikado.js",
+    "bytes": 5073,
+    "sha256": "B47C9141815EC65BD5AFD028F8A521B3657A8A9E23696EFF37DE7AF19DBE1FDD"
+  },
+  {
+    "path": "www/pismo.js",
+    "bytes": 3001,
+    "sha256": "D2502DB93A3F0A18EBBB3E2ABEE97E868A1C966EAC8223A14910547E8B717FE0"
+  },
+  {
+    "path": "www/planina-live-canvas.js",
+    "bytes": 4469,
+    "sha256": "8D2ABEF67F6BEA2DA1D74A932640F43635851F91666F96A8F9446ABD1EA144DD"
+  },
+  {
+    "path": "www/podesavanja.js",
+    "bytes": 108567,
+    "sha256": "4FCF22640C7A354DF54EAE7CAB225F06A30447E29ACB16EA48B9DB5145F56019"
+  },
+  {
+    "path": "www/politika-privatnosti.html",
+    "bytes": 11956,
+    "sha256": "450166BEAD2C95AE324C7262FB2685B0A9D7C8340A42E20909CBC68F9F9DCC06"
+  },
+  {
+    "path": "www/pravni-dokumenti.css",
+    "bytes": 2570,
+    "sha256": "402887D8936284653487528F9DBC6218AD354C6895976A3A361DA8AB6E14B535"
+  },
+  {
+    "path": "www/pravni-dokumenti.js",
+    "bytes": 6056,
+    "sha256": "1E164FF800828DA1A11B01490C766F5B1DFAB7ED246C51AAD9223E6C3ADC1246"
+  },
+  {
+    "path": "www/predmet-live-canvas.js",
+    "bytes": 9272,
+    "sha256": "2F715210A08D5075ADEEF6F631896FF489E70C49188DB44ABA22A9951E9E540A"
+  },
+  {
+    "path": "www/privatnost.css",
+    "bytes": 1782,
+    "sha256": "6160CEC31D6A73BE9D193AAE6D73B7076D4FED98274716AF608388FD1BC852DC"
+  },
+  {
+    "path": "www/privatnost.js",
+    "bytes": 14397,
+    "sha256": "7EB9A533767EAEA4B4A8D877A7986AAD2C9127C910149A44F2AECF288BC2505B"
+  },
+  {
+    "path": "www/putnici.js",
+    "bytes": 8892,
+    "sha256": "E08A122C6713C790368BD55693BCB2342AC3D5A32E9A1E21129020BC0EE518C9"
+  },
+  {
+    "path": "www/reka-lily-tracks.js",
+    "bytes": 1612,
+    "sha256": "FE2906712CBAFC9EA77A9D5DDED12F8170F3DFE1D3D93B2FE9FE62DBD57E7C93"
+  },
+  {
+    "path": "www/reka-live-canvas.js",
+    "bytes": 7395,
+    "sha256": "9114E33DAC77D91EF94DCAC353D0FF397501CA63E07ACB80309FBA616E7148A9"
+  },
+  {
+    "path": "www/riznica.js",
+    "bytes": 24323,
+    "sha256": "1D24A50BAAD3457C492C9160E9E777221E7EB49E96D597EE29E12C8D2ACDBAF2"
+  },
+  {
+    "path": "www/sinhronizacija.js",
+    "bytes": 27232,
+    "sha256": "11E33513C5F3BEC74ED536F1B404EBEE096CD5FE1754C9011231C35D4F08A2D9"
+  },
+  {
+    "path": "www/sobaprijatelja.js",
+    "bytes": 20138,
+    "sha256": "EDFEE5CFC65EED5A88F7C5353A6BDA902CE6F5F52CA459D07242BB9862C03A31"
+  },
+  {
+    "path": "www/splash-live.js",
+    "bytes": 27097,
+    "sha256": "817EE945B7921457815C58802AC00915BB82D66F062BB89A144BA42C7702E302"
+  },
+  {
+    "path": "www/splash-logo-3d.js",
+    "bytes": 4503,
+    "sha256": "C3D5D6FF61DE45FD4EAD6089FFA2B745C573945A33345D1862C69873EF08F89E"
+  },
+  {
+    "path": "www/style.css",
+    "bytes": 709589,
+    "sha256": "6D62F3001AA1D266162B8A90DC12E24726CECCAC07EA2D09FDBBC7DE4F4EFD47"
+  },
+  {
+    "path": "www/termini.js",
+    "bytes": 2584,
+    "sha256": "76D86A5B06213D797BF40211B0C3FC686F2D719A81EDB5CC0B6586BE866AF39B"
+  },
+  {
+    "path": "www/theme-live-png.js",
+    "bytes": 11061,
+    "sha256": "FD12C70E8F2A745582A406FC758D663CC68C07EDD0E1462B13ABD5E5EABA5928"
+  },
+  {
+    "path": "www/tokeni.js",
+    "bytes": 27375,
+    "sha256": "160F43BFD21027317ABC10035824993779B5664375694F89673DA58CABB54B3F"
+  },
+  {
+    "path": "www/toplista.js",
+    "bytes": 13876,
+    "sha256": "91233D9C2115C26B8566FA1CC1A11A6367E4B29CA6382D88AF04306FA83B2E38"
+  },
+  {
+    "path": "www/trofeji.js",
+    "bytes": 12000,
+    "sha256": "5FC1FDFD5EA2CF3A7690FC56F3547EBF4F444CD8B418BF65EB77A7EEAD326007"
+  },
+  {
+    "path": "www/uslovi.html",
+    "bytes": 9118,
+    "sha256": "0343C56F82135CB1AF219B1B251584EA0319C3435A118D272CAC76935B2219FC"
+  },
+  {
+    "path": "www/verzija-uslova.js",
+    "bytes": 216,
+    "sha256": "490497C2567032DB918EB97C61181F14F0F5BDD6D05C8845812872B1116B681F"
+  },
+  {
+    "path": "www/zemljopis-kviz.js",
+    "bytes": 78349,
+    "sha256": "3F5C3199E3F4E259C93BA75C1B2C6FB231A4E4AAF79CD72B433137DAC360F1D2"
+  },
+  {
+    "path": "www/zivotinja-live-canvas.js",
+    "bytes": 6467,
+    "sha256": "C8E1A2F369AD3E8A693701322CB64D6ECCB3E0263FE196FA0DCB4EE5D4B34BFA"
+  },
+  {
+    "path": "www/zvuci.js",
+    "bytes": 9570,
+    "sha256": "8DF47A03D379730EBCEE40FA27EB660F081E0724C9174A3FE7F8CEB129B1006C"
+  },
+  {
+    "path": "www/assets/antarktik-led-v2.png",
+    "bytes": 443484,
+    "sha256": "141547EADEF50FDE2EF2AAE41DF39E95D5EB011D1014CE00CF93CE989F380DEE"
+  },
+  {
+    "path": "www/assets/antena-clay-3d.png",
+    "bytes": 77604,
+    "sha256": "9BB255F7F1036F5C59988309AEF8B9AB55E4DFAB445C957F6BC463E5C88351DB"
+  },
+  {
+    "path": "www/assets/bez-efekta-clay-3d.png",
+    "bytes": 31404,
+    "sha256": "80D09E8BDE38F2B45A5FA0E15ECD309A1C3ACD96D935C3E4B72E1E5FDDCAB572"
+  },
+  {
+    "path": "www/assets/biljka-soft-matte-bg-reka-clean-v2.png",
+    "bytes": 2050563,
+    "sha256": "A0FC0E3C7930E1F502613A41F8F5CB0160BF594FEDC18728AC835645D39E8979"
+  },
+  {
+    "path": "www/assets/biljka-soft-matte-bg.png",
+    "bytes": 2055796,
+    "sha256": "0545447AABC3F8AFFD32DEA69C31FB2FD957E15BA3C0958D1D3F98112F864D41"
+  },
+  {
+    "path": "www/assets/brisanje-clay-3d.png",
+    "bytes": 32669,
+    "sha256": "78D94B9224D19373F5DEF66343299B50E03CC5397F67295FF990498766159957"
+  },
+  {
+    "path": "www/assets/category-biljka-clay-3d.png",
+    "bytes": 184315,
+    "sha256": "F1A1B7705B9AB46B17DF9362C69D0404909ADF9DBB3FD1157CD5130D773E8EEA"
+  },
+  {
+    "path": "www/assets/category-biljka.svg",
+    "bytes": 1405,
+    "sha256": "0EDBD36BAEE620EB95B5D822467AFF1A48B81B4D23FB3E80B5B66D0C099E6EA4"
+  },
+  {
+    "path": "www/assets/category-drzava-clay-3d.png",
+    "bytes": 209764,
+    "sha256": "BED90DC8D8992DB5A9DB071196638126F1FB9F2C29B4050C5D1E74E25B8E3D17"
+  },
+  {
+    "path": "www/assets/category-drzava.svg",
+    "bytes": 1340,
+    "sha256": "011B6A6E941F1A28BE5EA6B86F8416FE8A169518935C48447B0FB1A8EBEC8CF6"
+  },
+  {
+    "path": "www/assets/category-grad-clay-3d.png",
+    "bytes": 249800,
+    "sha256": "322E144A447940C4C260F2A3354928EB57EF2A79CDC6E14DB3235A094088DA5E"
+  },
+  {
+    "path": "www/assets/category-grad.svg",
+    "bytes": 1740,
+    "sha256": "5D60496D662B974756DEA24F34CCF74986E7395DCADCFD649D641A80D99158EA"
+  },
+  {
+    "path": "www/assets/category-planina-clay-3d.png",
+    "bytes": 197899,
+    "sha256": "20CC059FEF2243679EBB510E1BE3404F924E2F97499AC97FB7B98162B5D6206E"
+  },
+  {
+    "path": "www/assets/category-planina.svg",
+    "bytes": 1181,
+    "sha256": "521045499E82522553F71804F15B55C82FA5501E4137AE790ECB2FDA1040B1BB"
+  },
+  {
+    "path": "www/assets/category-predmet-clay-3d.png",
+    "bytes": 182095,
+    "sha256": "807008E1250BB6D353F712C873D0773B3894052EFCB7C8DA2488CC4717BFDBF6"
+  },
+  {
+    "path": "www/assets/category-predmet.svg",
+    "bytes": 1755,
+    "sha256": "CEAF6F63CF2A6ADCDAAEEEDCC29CAB2A8DBA194C5FA4B4627C0450BC6E134DED"
+  },
+  {
+    "path": "www/assets/category-reka-clay-3d.png",
+    "bytes": 229355,
+    "sha256": "92B9892E6A21B66CC1DA112F4AC2B89934B37C9B3BF706973A115829075CC73C"
+  },
+  {
+    "path": "www/assets/category-reka.svg",
+    "bytes": 1343,
+    "sha256": "D6468A92C0E7BCE88AE371E330583720128E022D360D1D7CD5BB5EBF7DBC92AD"
+  },
+  {
+    "path": "www/assets/category-zivotinja-clay-3d.png",
+    "bytes": 231012,
+    "sha256": "7C73F79D5CD87991ED705F75C8EC9AFD7B4396788ABA9CC3BFACB61C8DCAF458"
+  },
+  {
+    "path": "www/assets/category-zivotinja.svg",
+    "bytes": 1652,
+    "sha256": "99432A20EA9F076CB06DC806A3C13F81B693272551F3253A860417BCE7ACF393"
+  },
+  {
+    "path": "www/assets/daily-challenge-clay-3d-navy-v3.png",
+    "bytes": 279018,
+    "sha256": "4F3F1848BBA38870272C6C6AC0CB56E65A9A3762893293D14834CAD7044FBEA1"
+  },
+  {
+    "path": "www/assets/dijamant-clay-3d.png",
+    "bytes": 25489,
+    "sha256": "7D8A0106B95ED60C8B343B732643F0D23BF2951876160B9974BADA626DAB7061"
+  },
+  {
+    "path": "www/assets/dnevni-izazov-v2-tex.png",
+    "bytes": 234556,
+    "sha256": "CDBD75976CB053692C55D13B61710C425D10E29F171DD0B6C0FC933FBF34F236"
+  },
+  {
+    "path": "www/assets/dnevni-izazov-v2.svg",
+    "bytes": 4180,
+    "sha256": "F1107A0D5175E14AA08697FC10703F28032E040F0DCB5CC960B48380E6A71BAC"
+  },
+  {
+    "path": "www/assets/dodaj-prijatelja-clay-3d.png",
+    "bytes": 39115,
+    "sha256": "672C6CDFC0C27402C71618C852DD48177127299ADD0E4593BD85D4DE46E837CD"
+  },
+  {
+    "path": "www/assets/domacin-clay-3d.png",
+    "bytes": 40414,
+    "sha256": "74C1158D1641DA305BAC01F4BF61B52ADBEAF7FE8FC15FC481FEA03B2A21767A"
+  },
+  {
+    "path": "www/assets/dopuni-clay-3d.png",
+    "bytes": 55691,
+    "sha256": "1AF969CCF83F2176772135FFE25E0A0E963A56AD846BE05AE11E44F381EF8846"
+  },
+  {
+    "path": "www/assets/drzava-clouds-without-russia-v1.png",
+    "bytes": 201951,
+    "sha256": "E5F80F8150EC7782749B15E9825E12C53AC5C378681E10D218FE6186CA49C957"
+  },
+  {
+    "path": "www/assets/drzava-globe-continents.svg",
+    "bytes": 2566,
+    "sha256": "107AABFD92B62D10417C08E6BECBE75DA5B3E3BD2A8BBE91E69048F73ACD4392"
+  },
+  {
+    "path": "www/assets/drzava-soft-matte-bg-reka-clean-v2.png",
+    "bytes": 2142954,
+    "sha256": "E67FCE545C333ADE016138AD4D632061B89F4D38211A2B753DA646CC351092E0"
+  },
+  {
+    "path": "www/assets/drzava-soft-matte-bg-v3.png",
+    "bytes": 2237479,
+    "sha256": "CF1FFD08C27E3B716F479A7E2281EC9E4418BA1C1D053AFB9ED9D8060EEA6480"
+  },
+  {
+    "path": "www/assets/drzava-static-geo-africa-gold-clean-v3.png",
+    "bytes": 2397370,
+    "sha256": "6CB275B7833A90DEE405BA160BB313806F1D617924875BF6CDDA39D6689551D7"
+  },
+  {
+    "path": "www/assets/drzava-static-geo-flags-open-v20.png",
+    "bytes": 2248605,
+    "sha256": "F457CCD0AA955DE42E0C64001A472272AF8354695A8FDC93A89007EA1139379D"
+  },
+  {
+    "path": "www/assets/dukat-clay-3d.png",
+    "bytes": 47912,
+    "sha256": "A530220B62C11EC9F33F8882B61D2DEBA0FF6649BD36BA475223E611256828C3"
+  },
+  {
+    "path": "www/assets/dva-igraca-clay-3d.png",
+    "bytes": 39302,
+    "sha256": "39536F662965C932EDF3BB27A28D8649A783987AF60742BC613F2CA24B8D18C6"
+  },
+  {
+    "path": "www/assets/dzojstik-clay-3d.png",
+    "bytes": 46248,
+    "sha256": "2A7350F72D933714E03EFA2BC39436D63B87AE3C4C187978A67C8EFDDF852572"
+  },
+  {
+    "path": "www/assets/filmska-klapa-clay-3d.png",
+    "bytes": 46356,
+    "sha256": "83DC1426B8362FD54DE94C5D3FAD6288A97039A7A368EF53D7B04FBDCA05E4CD"
+  },
+  {
+    "path": "www/assets/global-chat-clay-3d-navy-v4.png",
+    "bytes": 295349,
+    "sha256": "091BDE22B33D4225E3DC12B179028DCB1AA024EA17F7BFAA94DB9A30FED3AFD8"
+  },
+  {
+    "path": "www/assets/globus-clay-3d.png",
+    "bytes": 57065,
+    "sha256": "8F2F821168D51D9D9465834F6A290B0B26CE3A2BA4AAE82C827B1DE0425EBB8E"
+  },
+  {
+    "path": "www/assets/google-signin.png",
+    "bytes": 10478,
+    "sha256": "77189D3D322BF41C675D889BC1E64C8E2C6C59648963DE40979803B45283A5A2"
+  },
+  {
+    "path": "www/assets/grad-clouds-layer-clean-v3.png",
+    "bytes": 83100,
+    "sha256": "253B1FC7FD303232063212CB0FA5366157348505DCD4A19E406DB736EADE3651"
+  },
+  {
+    "path": "www/assets/grad-soft-matte-bg-clean.png",
+    "bytes": 1484972,
+    "sha256": "D2648A39ED82427A12B118D216D3C98D6BF3F111553B7E11AF1379AF88F5664F"
+  },
+  {
+    "path": "www/assets/grad-soft-matte-bg-reka-clean-v2.png",
+    "bytes": 1813654,
+    "sha256": "710039413BBA467481DC1829957839DFA31630DCAF9408AD3D9FFA084AD4CEB6"
+  },
+  {
+    "path": "www/assets/grafikon-clay-3d.png",
+    "bytes": 39444,
+    "sha256": "D6F39A81FC2C1B72742F8732BF4121FC2A5C21485DA2245F359E1ECC875763C8"
+  },
+  {
+    "path": "www/assets/igraj-ponovo-clay-3d.png",
+    "bytes": 36919,
+    "sha256": "2FC32EFFD5DD52C822E5D0FF30065D9CF7B744DC50E124173C4CAF8FC5242993"
+  },
+  {
+    "path": "www/assets/istrazivaci-clay-3d.png",
+    "bytes": 37998,
+    "sha256": "7B37E05F6B09B927545763BE497126DAB319279BF1BA25B93E0CA63D5B9F27DE"
+  },
+  {
+    "path": "www/assets/kalendar-clay-3d.png",
+    "bytes": 57905,
+    "sha256": "4972ABD2FFF703F3221C7685ADF5C22391F0D18690FFD9ECF19458C1A6A2447A"
+  },
+  {
+    "path": "www/assets/kartica-profila-clay-3d.png",
+    "bytes": 39553,
+    "sha256": "D39C8B2509512AB250D5C8395749CF375315E6404DCFC93FBC2A5032930CC603"
+  },
+  {
+    "path": "www/assets/katanac-clay-3d.png",
+    "bytes": 40562,
+    "sha256": "F14EBFBF62479E626F4E2D7EE4CB067003532A2063762FAF8CA6A706A9942EA0"
+  },
+  {
+    "path": "www/assets/klizaci-clay-3d.png",
+    "bytes": 31514,
+    "sha256": "293502A64774E8D1CE641F7046B413217F85202ED587639DCC23692AE845C59A"
+  },
+  {
+    "path": "www/assets/knjiga-clay-3d.png",
+    "bytes": 46379,
+    "sha256": "68F260266981F6DC80C203B372C6467FCB528FC41E05345B5EA21150EF88F51F"
+  },
+  {
+    "path": "www/assets/konfete-cestice-clay-3d.png",
+    "bytes": 40435,
+    "sha256": "952A1C2FDD60DF1E20A26B511F78179B49E639DB3A52E046F1BF89491B996DCA"
+  },
+  {
+    "path": "www/assets/konfete-pobede-clay-3d.png",
+    "bytes": 35953,
+    "sha256": "547A370A018F537A4693607DE996192D34C02D0DBD7BE7D1E070ECD70742A9AE"
+  },
+  {
+    "path": "www/assets/korpa-clay-3d.png",
+    "bytes": 50126,
+    "sha256": "9AFC707480307595B26F6447BC20F4EB1125494B7C95F38BE1046243CE598ADF"
+  },
+  {
+    "path": "www/assets/kruna-clay-3d.png",
+    "bytes": 46294,
+    "sha256": "A5748FF16EC359AB3A52A32F1A5D0694A61768104AAFEF19DCF23E8CD0D97DAB"
+  },
+  {
+    "path": "www/assets/kviz-duel-clay-3d.png",
+    "bytes": 349485,
+    "sha256": "F0C657CCB1E6E0020AB55F787BAEB257067CA690F6849ACC474DBB05F662DBA0"
+  },
+  {
+    "path": "www/assets/kviz-emoji-clay-3d.png",
+    "bytes": 37749,
+    "sha256": "ACDBE460A127B0DD23C4384B7D5EBAB7CB359D87EDCB226E4F9E7AEC0BEAC4CF"
+  },
+  {
+    "path": "www/assets/kviz-pikado-austrija.svg",
+    "bytes": 16483,
+    "sha256": "77771B7B454065D4BAC6523EEE2B5F1736F4C972DF274BCD23190EBF64D32D0F"
+  },
+  {
+    "path": "www/assets/kviz-pikado-ceska.svg",
+    "bytes": 14030,
+    "sha256": "D2FEC0F4351C245B6192209CC76D5056CB971D5ABE0E9FEE0F76B7F8AD0E467F"
+  },
+  {
+    "path": "www/assets/kviz-pikado-danska.svg",
+    "bytes": 31018,
+    "sha256": "CBD9D56B795F56D071B378C012986AB7AD693D2B26A6108B6E6575CCFD9DD317"
+  },
+  {
+    "path": "www/assets/kviz-pikado-europa.svg",
+    "bytes": 301663,
+    "sha256": "952EBAFB8D0A3BC28D1135C291BBD6C0526971A54D00624CEB74F4E4A7CD5ED9"
+  },
+  {
+    "path": "www/assets/kviz-pikado-francuska.svg",
+    "bytes": 2094,
+    "sha256": "1F0C3EABDCD234393CFBCF396BECA684F631540166DF2D7E034CBD6914D716AD"
+  },
+  {
+    "path": "www/assets/kviz-pikado-grcka.svg",
+    "bytes": 86299,
+    "sha256": "DA6B2C25FF49C979C5C0A9682E0B22176F0330EAB3F875F1BB69E84A60EAAB1E"
+  },
+  {
+    "path": "www/assets/kviz-pikado-hrvatska.svg",
+    "bytes": 33848,
+    "sha256": "51D51C20FD5598C537C8D1F508A2C7DFA475DDAC0F0C0DFE6AD7166AB4D46AE0"
+  },
+  {
+    "path": "www/assets/kviz-pikado-irska.svg",
+    "bytes": 34473,
+    "sha256": "9DD081000B51D4D00955FD31E30AAECBA6AF32B938AE8C620522AE18FD4E041E"
+  },
+  {
+    "path": "www/assets/kviz-pikado-italija.svg",
+    "bytes": 2480,
+    "sha256": "C765AA5F86CB7B0C5F0BC13A0B44B8F790C49A2E626066C4FADC3B19C140D097"
+  },
+  {
+    "path": "www/assets/kviz-pikado-madjarska.svg",
+    "bytes": 12983,
+    "sha256": "24BAFC3A8339F6452B4F86DF18362CF54620433728417E2F07E2D19CB64F2BE7"
+  },
+  {
+    "path": "www/assets/kviz-pikado-nemacka.svg",
+    "bytes": 43107,
+    "sha256": "3CC90B51010BBA50A13CCD071919C0A353D5448234C98651290659CD024DED42"
+  },
+  {
+    "path": "www/assets/kviz-pikado-poljska.svg",
+    "bytes": 19681,
+    "sha256": "391460CA325DDE45EACDF0799E8DB1809686E765DF3BFD0C0EBB1C49B7DC05A1"
+  },
+  {
+    "path": "www/assets/kviz-pikado-portugal.svg",
+    "bytes": 13701,
+    "sha256": "71E731336DC396A13382FB7255D9816B3F710DA90CA1BD40D09A73F865ADF6F2"
+  },
+  {
+    "path": "www/assets/kviz-pikado-rumunija.svg",
+    "bytes": 17768,
+    "sha256": "69AE057E7B8BBAA1BFAF4E8332A2B68D48FEA0758F89C2ED963CB73EB30CAA10"
+  },
+  {
+    "path": "www/assets/kviz-pikado-severna-makedonija.svg",
+    "bytes": 6221,
+    "sha256": "19B22B366322CF9B7D099E95AE8F45370D6C9FB5601A2FCF2AD0EE518087F751"
+  },
+  {
+    "path": "www/assets/kviz-pikado-spanija.svg",
+    "bytes": 36624,
+    "sha256": "0B4319C8B94C2706EDB4A3A49B4F29A23B0A6A562980CE58739D052DB071914E"
+  },
+  {
+    "path": "www/assets/kviz-pikado-srbija.svg",
+    "bytes": 2036,
+    "sha256": "8BB234DFB6A43E5D7A7549AAD9289FB864698554EC55A6ACEC4486B45339F032"
+  },
+  {
+    "path": "www/assets/kviz-pikado-ujedinjeno-kraljevstvo.svg",
+    "bytes": 100057,
+    "sha256": "2807DAE9BA76C72AE5094A9E420012B65CB189D6E63A76AB66601211F3667708"
+  },
+  {
+    "path": "www/assets/kviz-spojnice-clay-3d.png",
+    "bytes": 28025,
+    "sha256": "EEB61EE39D9496D4FA735659CDF3D2AEF5BBA5B64BFA8BB3B312A2F69A9500D0"
+  },
+  {
+    "path": "www/assets/kviz-voda-clay-3d.png",
+    "bytes": 42287,
+    "sha256": "0838535A0C9E752A237C7F1D18CCC44B4DEC35146F1DAFAFACD3EE47EF7D83A6"
+  },
+  {
+    "path": "www/assets/levo-desno-clay-3d.png",
+    "bytes": 14094,
+    "sha256": "D4B6816EC817AD3DC9886F9DFCA1C6BC7A101FAFABFFFCE6AC374FAAFD5B710B"
+  },
+  {
+    "path": "www/assets/linijski-grafikon-clay-3d.png",
+    "bytes": 28543,
+    "sha256": "EAF66B24A68517310F41177919BD202FA8E374CE72615FD5E811302DDCEB8AA6"
+  },
+  {
+    "path": "www/assets/lista-pojmova-clay-3d.png",
+    "bytes": 56014,
+    "sha256": "4E213D547DE1C27332DD73C82402F6BBF67D813B8B6A877E7D3A41E165CD8B8F"
+  },
+  {
+    "path": "www/assets/medalja-bronzana-clay-3d.png",
+    "bytes": 59438,
+    "sha256": "55EEC641CF8E4A81C6118DBB5E15E31CCE6B0F53CF87774BBEFFA7D99EA06F0D"
+  },
+  {
+    "path": "www/assets/medalja-srebrna-clay-3d.png",
+    "bytes": 50879,
+    "sha256": "6FF2843C75A3FB4C1BED044A4CB0802BF4309F1BF4861BE6AB3DC3BF21E28FBE"
+  },
+  {
+    "path": "www/assets/medalja-zlatna-clay-3d.png",
+    "bytes": 57760,
+    "sha256": "52DFC874A59A83E895333AE4B00904203BA3ACDE4D8C80E54599CED543EFA3AF"
+  },
+  {
+    "path": "www/assets/mode-doors-clay.png",
+    "bytes": 2002074,
+    "sha256": "D25D668F8D4CA61709766F79BB4227CDA91C54D36B4E94FF476E1436252CD8B8"
+  },
+  {
+    "path": "www/assets/munja-clay-3d.png",
+    "bytes": 24683,
+    "sha256": "AE507A774E436D55C0EF876706978E341FEE536F4BE4A03F934C6EA00BA39FB6"
+  },
+  {
+    "path": "www/assets/munje-cestice-clay-3d.png",
+    "bytes": 19147,
+    "sha256": "54276E1F4E52B9863E2AF0350078045B81731B065468DA86FE02EA9E839863E6"
+  },
+  {
+    "path": "www/assets/na-mrezi-clay-3d.png",
+    "bytes": 57977,
+    "sha256": "DF28937C5ACD8B41C34227AE4AA5EB768168EBDE6175DD4261642EED7429D9B7"
+  },
+  {
+    "path": "www/assets/nadimak-clay-3d.png",
+    "bytes": 45290,
+    "sha256": "1CBA7549B3FFF58D13BE984F9030E4E3E0585B0D14473B4E2C4B6C016F5ACF62"
+  },
+  {
+    "path": "www/assets/napred-clay-3d.png",
+    "bytes": 22632,
+    "sha256": "FFBE969AD120B56DB1B27D05D022BF63B79D7CE4542362952E036B6A7E172478"
+  },
+  {
+    "path": "www/assets/nazad-clay-3d.png",
+    "bytes": 22237,
+    "sha256": "F18985711A86010B2B68F00AE7ECF9B65E398A93119EFE64C4AF39B5C168A9E5"
+  },
+  {
+    "path": "www/assets/novosti-clay-3d.png",
+    "bytes": 49854,
+    "sha256": "A676D68F1BD1A139934BE5BCEF2415F748EECA90689267E5D17FE7FAAD713437"
+  },
+  {
+    "path": "www/assets/odjava-clay-3d.png",
+    "bytes": 42987,
+    "sha256": "22DE2FB82E18154EADE49BAEFCD2767A37319CC325DC13112B46ECE90C0DD5BD"
+  },
+  {
+    "path": "www/assets/olovka-clay-3d.png",
+    "bytes": 28074,
+    "sha256": "380466E556166D288F864482D63BDC8334FF794F1E6CABED611526CE47D34BF5"
+  },
+  {
+    "path": "www/assets/otkazi-clay-3d.png",
+    "bytes": 57708,
+    "sha256": "B53D1C87C24EC03B83FC6379BF546FF79A43A911072CEDE21EFDE22E383658B1"
+  },
+  {
+    "path": "www/assets/papirni-avion-clay-3d.png",
+    "bytes": 34645,
+    "sha256": "AFD7101643969AEA193A189335FFF6179D44EBB3732DD350D3D1F74A9F32D71C"
+  },
+  {
+    "path": "www/assets/pehar-clay-3d.png",
+    "bytes": 44795,
+    "sha256": "C1B58FFC80D8D8A71F5CC417A97F9E654A265E7765204CFE68F0B317FF2DB884"
+  },
+  {
+    "path": "www/assets/pescani-sat-clay-3d.png",
+    "bytes": 38319,
+    "sha256": "77EC23BAF04C77EF4F8449E8C449C3471F0FA9371B9059077B542A48FF20F556"
+  },
+  {
+    "path": "www/assets/pin-meta-clay-3d.png",
+    "bytes": 40941,
+    "sha256": "A6D690AC269CF12CB98D690A9AA38A065AFE6AA7BCDD0602B1B93B39304FB698"
+  },
+  {
+    "path": "www/assets/pismo-clay-3d.png",
+    "bytes": 93350,
+    "sha256": "C3855211A48624153B80A3C7926B8BDCDD86A70A0666158B1142E3E60063D642"
+  },
+  {
+    "path": "www/assets/planina-clouds-layer-clean-v3.png",
+    "bytes": 134062,
+    "sha256": "3D30395CF13432B782DE233C48B03079C0F478FE4FA5272DAD3DDA183C954ECD"
+  },
+  {
+    "path": "www/assets/planina-soft-matte-bg-reka-clean-v2.png",
+    "bytes": 1839676,
+    "sha256": "6A48134ADF6422FE6DC76B4500D06A426F880815CBB16D06C4C2BF35A4466E42"
+  },
+  {
+    "path": "www/assets/planina-soft-matte-bg-v3.png",
+    "bytes": 1985545,
+    "sha256": "26939BAF5D6B537B4F332491CB6B649F03342CE6B5BD59E4015F034350DFE42D"
+  },
+  {
+    "path": "www/assets/play-clay-3d.png",
+    "bytes": 29803,
+    "sha256": "6DAEDFAD6F60F85B25F241E1ED7F4A1FEA0E7819B12FA39867FB517F5A2788F2"
+  },
+  {
+    "path": "www/assets/plus-clay-3d.png",
+    "bytes": 39976,
+    "sha256": "3F2F76EC6536A92CFF19BCF3489D77C0B960A724CA46937C680C09B922E42505"
+  },
+  {
+    "path": "www/assets/podesavanja-clay-3d-navy-v3.png",
+    "bytes": 256379,
+    "sha256": "66BC57F5950FBFA5C1CAD89EAB93E8525E6CCE7177A899E670BFA651B0DCE60D"
+  },
+  {
+    "path": "www/assets/podesavanja-profil-clay-3d.png",
+    "bytes": 49233,
+    "sha256": "F87DE45756F1C3466F3E962483F05941A347E58162EFB834FB0D6E63F0FB37E3"
+  },
+  {
+    "path": "www/assets/podesavanja-sistem-clay-3d.png",
+    "bytes": 60632,
+    "sha256": "C632360709A78F8FC36C8EF6979EB73027CCDBE6DF7644DBBCF598EBE9AA5A41"
+  },
+  {
+    "path": "www/assets/poklon-clay-3d.png",
+    "bytes": 50416,
+    "sha256": "3CBB15876B38CDE712A0D52F9789BDFCAA49D866E5789CCE4A013664DA57B217"
+  },
+  {
+    "path": "www/assets/poruke-clay-3d.png",
+    "bytes": 50109,
+    "sha256": "CD82680B9A3D1855E0DB61AB558CEB9B8F16FC5F4B36C05E2D23D8E06461FE02"
+  },
+  {
+    "path": "www/assets/potvrdi-clay-3d.png",
+    "bytes": 27143,
+    "sha256": "6A95E7DD562EE6FE1B56CC10A17E34431B57F1A1D7F1B45738B8E2D1A671EBCC"
+  },
+  {
+    "path": "www/assets/predmet-soft-matte-bg-reka-clean-v2.png",
+    "bytes": 1729767,
+    "sha256": "6700C079133FDDC1E1CE3F5A617659FB1C17BAE2B9513C6E3BAE0E26C8455E49"
+  },
+  {
+    "path": "www/assets/predmet-soft-matte-bg.png",
+    "bytes": 1917039,
+    "sha256": "1AA94C1D9A43EBBBCC3700737A23172FDDC95F96E024FE068135FC3B28E382F0"
+  },
+  {
+    "path": "www/assets/profil-clay-3d.png",
+    "bytes": 39477,
+    "sha256": "DE46165CC4C1C94A0E0CE6BA74A12089C3AC3C545DEFF360D30DB57AFC775F8F"
+  },
+  {
+    "path": "www/assets/put-oko-sveta-clay-3d-navy-v2.png",
+    "bytes": 311504,
+    "sha256": "27B3FD47E23D74CB39473ABE00163BDA121E62D2FC70FD789695BC48B615F40B"
+  },
+  {
+    "path": "www/assets/put-rekordi-clay-3d.png",
+    "bytes": 79721,
+    "sha256": "453B2F056E944515BC07681D60F2FBE376C266AE83609E7668731D9803573F54"
+  },
+  {
+    "path": "www/assets/reka-clouds-layer.png",
+    "bytes": 134922,
+    "sha256": "7B0A13D6341365AE2C4E932CD67380C23A92B030C81ADFDEB37BD9EEAE5115F6"
+  },
+  {
+    "path": "www/assets/reka-soft-matte-bg-v3.png",
+    "bytes": 2135907,
+    "sha256": "45AC0009231D00C14B67D96ED5C1C96218AA4D556C8735C2D5C21AB02A6C8EEB"
+  },
+  {
+    "path": "www/assets/reka-water-flow-texture-v3.png",
+    "bytes": 135843,
+    "sha256": "112697F098DFFD7926AFF6571014DD305EDDEF2EAE0811E7588315EAB9FBD5C8"
+  },
+  {
+    "path": "www/assets/reka-water-surface-clean-v2.png",
+    "bytes": 2295326,
+    "sha256": "EF04DD299542DC5ABA9E1F58CD0444655AFA6E91A9207C0A1A2428BC13EA16B4"
+  },
+  {
+    "path": "www/assets/riznica-avatari-clay-3d-navy-v2.png",
+    "bytes": 49999,
+    "sha256": "9612D3CA2851C80321E2B8986C74EF60E9B9F83BD669F835EA2ED8F9FC9B021D"
+  },
+  {
+    "path": "www/assets/riznica-clay-3d-navy-v3.png",
+    "bytes": 300654,
+    "sha256": "03C642C9E2CEDF86BAB180FAB4CECFB1E397FC5BBA17CA306094F7E4F0409AD6"
+  },
+  {
+    "path": "www/assets/riznica-efekat-konfete-clay-3d-v2.png",
+    "bytes": 153836,
+    "sha256": "53C7DEE9DA39243715EE5CE7E199038541183F11284BA494A0D2BA65B2E5F422"
+  },
+  {
+    "path": "www/assets/riznica-efekat-munje-clay-3d-v2.png",
+    "bytes": 166226,
+    "sha256": "2062281D3EEC27FE6DA6CA89744C9B67404B9D201A6A63798320AAEBB288993F"
+  },
+  {
+    "path": "www/assets/riznica-efekat-nista-clay-3d-v2.png",
+    "bytes": 141675,
+    "sha256": "5A6D4433DF2CCFBFB1E7BDFDFFE2A6B26599F46A0BF80623119CCDF691E01687"
+  },
+  {
+    "path": "www/assets/riznica-efekat-snezna-mecava-clay-3d-v2.png",
+    "bytes": 165057,
+    "sha256": "159CF69A5AAEB0C305337E2BFFFEC87B72781C49AABFFCBFB45A13029CD9DDA2"
+  },
+  {
+    "path": "www/assets/riznica-efekat-vatromet-clay-3d-v2.png",
+    "bytes": 157801,
+    "sha256": "CF73579DAD7442DA26A80B1EFF2C193C3F2A80E8FC75F2BC46C5BF3B2980D9F7"
+  },
+  {
+    "path": "www/assets/riznica-efekat-zvezdana-prasina-clay-3d-v2.png",
+    "bytes": 153499,
+    "sha256": "C7EAC917D9B163DE6E6E5CFCD76F442B8418B35BCAA37B03018954ABF96DC250"
+  },
+  {
+    "path": "www/assets/riznica-efekti-clay-3d-navy-v2.png",
+    "bytes": 51148,
+    "sha256": "16E28678C6B20ED73077F04D0749121CE0850CA7A486118FDC01E24FDB176DD8"
+  },
+  {
+    "path": "www/assets/riznica-tastature-clay-3d-navy-v2.png",
+    "bytes": 48169,
+    "sha256": "5199311096211CF77EB6C61145069555A8B55D1D3F4CD4B1780FF6A2713DFDEB"
+  },
+  {
+    "path": "www/assets/riznica-tema-biljka-clay-3d.png",
+    "bytes": 76153,
+    "sha256": "AD2FC46B1575B89CF08EA0D3F9759E8C1A9A2A6DEE92CEDB4930E391132C2787"
+  },
+  {
+    "path": "www/assets/riznica-tema-drzava-clay-3d.png",
+    "bytes": 79458,
+    "sha256": "7AAC6D06ED92EC2564464D38FC717F33CB94FA365AF0CE92091C4124BE6FFE7E"
+  },
+  {
+    "path": "www/assets/riznica-tema-grad-clay-3d.png",
+    "bytes": 81734,
+    "sha256": "DC8D1CDEF98E4E22282B93D72A415DE177C87509FDB4AB481308AE8B283B98BB"
+  },
+  {
+    "path": "www/assets/riznica-tema-planina-clay-3d.png",
+    "bytes": 83475,
+    "sha256": "7F1A3CA18D20D527581234E285B38902C473819AC0479AC0188A42B36018B6CF"
+  },
+  {
+    "path": "www/assets/riznica-tema-predmet-clay-3d.png",
+    "bytes": 77188,
+    "sha256": "C45D969207323150CD97D409AB41BAFE458CC8446BB76A806AD8C445EDBABA39"
+  },
+  {
+    "path": "www/assets/riznica-tema-reka-clay-3d.png",
+    "bytes": 90071,
+    "sha256": "B5F938CF15A503258DBD2E7462972BF61CE4DD0F0207CC06B9E1CDF97587DA9E"
+  },
+  {
+    "path": "www/assets/riznica-tema-zivotinja-clay-3d.png",
+    "bytes": 80371,
+    "sha256": "CE88D048518D82D0596AE7F2D3C9C5051FF70768A3B2DDFF3D12418A489F2B2E"
+  },
+  {
+    "path": "www/assets/riznica-teme-clay-3d-navy-v2.png",
+    "bytes": 51287,
+    "sha256": "1480F7938364E8B2150F23C46BBB8AB84E61661D364745A9E4E3B4E836D346CF"
+  },
+  {
+    "path": "www/assets/sat-clay-3d.png",
+    "bytes": 50678,
+    "sha256": "1CB1801EC61713DA5BD3250E28233BC37346F5095E441C96DFE7F36983381C54"
+  },
+  {
+    "path": "www/assets/sedam-rundi-clay-3d.png",
+    "bytes": 53047,
+    "sha256": "4A28AB986CBE6A31DC663D3A1DDFB92EF607D66C27ECCFF5222AAB80D59A2971"
+  },
+  {
+    "path": "www/assets/serbia-heart-clay-soft-matte-v1.png",
+    "bytes": 64543,
+    "sha256": "E11C8152DD994E1E6FF5B297A339540181AD4DCCF5ACA85BF57F1B0691400D10"
+  },
+  {
+    "path": "www/assets/snezna-mecava-cestice-clay-3d.png",
+    "bytes": 28111,
+    "sha256": "62862C4500D093CB96D126EEE559C31BDCBF97C53E70CAD15916969A08B5B2F2"
+  },
+  {
+    "path": "www/assets/soba-prijatelja-menu-clay-soft-3d-v2.png",
+    "bytes": 298407,
+    "sha256": "7B8CE3A03354BB2EC1450748FAD540FFD80B96CA8671216DD32110069C2F57A0"
+  },
+  {
+    "path": "www/assets/soba-prijatelja-prijatelji-clay-3d.png",
+    "bytes": 119014,
+    "sha256": "BCF55F3BCBC9C566898454BF2DEB09A47460992CED070CB9BE15FF2F00F08555"
+  },
+  {
+    "path": "www/assets/soba-prijatelja-zahtevi-clay-3d.png",
+    "bytes": 90955,
+    "sha256": "1A11612FFAC9C6AFAB28408033E98CCEFC185165299EA1006245CC9419C98DB1"
+  },
+  {
+    "path": "www/assets/soba-trofeja-clay-3d-navy-v4.png",
+    "bytes": 296021,
+    "sha256": "3ABE5D6C58C1DA12B2AB152BC3E01CE61F85CBFDE7BAE008392E65ADCD7829C8"
+  },
+  {
+    "path": "www/assets/splash-clouds-layer-clean-v4.png",
+    "bytes": 51253,
+    "sha256": "727D0C744BAE9380FD34D4CDBF3F95522D3D592EF321DE99932429179714B572"
+  },
+  {
+    "path": "www/assets/splash-clouds-layer-landscape-clean-v4.png",
+    "bytes": 66797,
+    "sha256": "833B1236E097EAABD6CB5E03375092694EF5D966F6143DC1E9C726AEBEB9162F"
+  },
+  {
+    "path": "www/assets/splash-globe-relief.png",
+    "bytes": 61008,
+    "sha256": "B1D795E45948A4058FAD1EF7C95FC57DA5613DF0E5BC977B8DBEF466F1F036EA"
+  },
+  {
+    "path": "www/assets/splash-predmet-detail.png",
+    "bytes": 91389,
+    "sha256": "37A1DBFF252F1B7AB20560E146228D411D6D8D670C340BE6D9088739463370F0"
+  },
+  {
+    "path": "www/assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png",
+    "bytes": 2020622,
+    "sha256": "E7C9BCE4E7AA6F57272A6C945B1133A47BC648933BD898360CE2D883AA7FE88B"
+  },
+  {
+    "path": "www/assets/splash-soft-matte-bg-reka-master-clean-v7.png",
+    "bytes": 1811508,
+    "sha256": "319B828C6A2D639E98C537C7634FEF9D3A6DBCD34EA393EC068FDE8C587E4061"
+  },
+  {
+    "path": "www/assets/splash-sun-layer-master-clean-v6.png",
+    "bytes": 21117,
+    "sha256": "FC26127980D3A58B76EEC0E793DCDE03C4A663F00D6DD397A7B99D9F8F23626D"
+  },
+  {
+    "path": "www/assets/splash-sun-layer-orange-v7.png",
+    "bytes": 28970,
+    "sha256": "C3371819AA404E76E9A784E7D6F59E1EEAC437496BDD88482C3032E8B7ECB2C3"
+  },
+  {
+    "path": "www/assets/status-tokeni-clay-3d-v2.png",
+    "bytes": 320481,
+    "sha256": "47DFDA6CE2A4730E69257E9F696D8D7C31D5CC4D36B7F5EAA89C207199C0D968"
+  },
+  {
+    "path": "www/assets/stit-clay-3d.png",
+    "bytes": 50765,
+    "sha256": "20A71261CEAC7C8043A3E6DFCDDD684B98EA1EFB4589144AD23084CFB75D2282"
+  },
+  {
+    "path": "www/assets/stoperica-clay-3d.png",
+    "bytes": 56768,
+    "sha256": "3BD9209C28735F85180414AE12D65C8A4E98CBE36F2B59EF47B8C1768A598036"
+  },
+  {
+    "path": "www/assets/top-lista-clay-3d-navy-v3.png",
+    "bytes": 254411,
+    "sha256": "49C7F6E9C30CB1FAA2032927439D1ADD4FD300DD3235D45A1D4C446FC3AC447C"
+  },
+  {
+    "path": "www/assets/toplista-globalno-clay-3d.png",
+    "bytes": 80928,
+    "sha256": "94E5AF8F700E401AFE570718F424131FDA9EEED6C6694825750883E61C939FAA"
+  },
+  {
+    "path": "www/assets/toplista-prijatelji-clay-3d.png",
+    "bytes": 83991,
+    "sha256": "B65B3A445729D352191FA2F1A0BFDF82F5C7EA2A3DDD0E830E2CDCF614115B9F"
+  },
+  {
+    "path": "www/assets/upitnik-clay-3d.png",
+    "bytes": 46789,
+    "sha256": "4FD9E1D04273E9B3B57F1C724DB7E43FBF05CFFA2BBC17913321A75E3659F497"
+  },
+  {
+    "path": "www/assets/upozorenje-clay-3d.png",
+    "bytes": 38970,
+    "sha256": "389CFFD2843525BBFCCAA3001498F89BB78B3A48AB731F86D29281FDF061417C"
+  },
+  {
+    "path": "www/assets/vatromet-cestice-clay-3d.png",
+    "bytes": 24370,
+    "sha256": "C29FC2BB54681ECC8E8ABEE65BA9CE7DE6CCDACCB8E080B81BF80B15D6688931"
+  },
+  {
+    "path": "www/assets/vec-prijatelji-clay-3d.png",
+    "bytes": 33978,
+    "sha256": "196E89CB669EA3F33DF93F0B7A07C69D2EBD639222AF81C38D60D899BC0FDB97"
+  },
+  {
+    "path": "www/assets/world-boundaries.geojson",
+    "bytes": 2270500,
+    "sha256": "B214057D2A4E7A42737FD3307DA3569FF20B0D8CFE74A25E2040488788612DFF"
+  },
+  {
+    "path": "www/assets/world-boundaries.README.md",
+    "bytes": 524,
+    "sha256": "4D88E7A26903A48EA706672C2AD4E8B765C6ED0C663FD7A53A8B9C25A44ADAF1"
+  },
+  {
+    "path": "www/assets/zabrana-clay-3d.png",
+    "bytes": 40007,
+    "sha256": "E40F5DC4EEE7E260AEC473EA206F2B4255C1293B370F44770C39F5CF3B72EA8A"
+  },
+  {
+    "path": "www/assets/zemljopis-app-icon-512.png",
+    "bytes": 665018,
+    "sha256": "8260388A93EB1BA9CA8537FCFAC78EC6B5D44A9FD95724A4338C36711DD9D95D"
+  },
+  {
+    "path": "www/assets/zemljopis-e-clay-3d.png",
+    "bytes": 35047,
+    "sha256": "50D46EAB5E1592E5168914963A1C8B91049577EAEB7C0666778D44155B939665"
+  },
+  {
+    "path": "www/assets/zemljopis-game-icon.png",
+    "bytes": 404209,
+    "sha256": "F0C148E1460EAFA24ACEC2249981166C74814869811574F03148CF9D8E3E92B8"
+  },
+  {
+    "path": "www/assets/zemljopis-i-cirilica-clay-3d.png",
+    "bytes": 56645,
+    "sha256": "2564988D4A2287C36C8A4320FCEAB01B465B272C21E041E7EC0374A5218D0846"
+  },
+  {
+    "path": "www/assets/zemljopis-i-latinica-clay-3d.png",
+    "bytes": 24677,
+    "sha256": "A932409E5A117D501E652E20AF2E32087D2C45F4781BAFF54B487A43428FCB49"
+  },
+  {
+    "path": "www/assets/zemljopis-j-latinica-clay-3d.png",
+    "bytes": 36949,
+    "sha256": "E6E5AE3742995E645CAB820260F8162D73F2A38E499DC3E530B4440EFC8AA077"
+  },
+  {
+    "path": "www/assets/zemljopis-l-latinica-clay-3d.png",
+    "bytes": 34949,
+    "sha256": "34AC49766CD9A3E5D84C049B3C293A803D9C4CBAB5B533F6B421561EF35C1790"
+  },
+  {
+    "path": "www/assets/zemljopis-lj-cirilica-clay-3d.png",
+    "bytes": 76335,
+    "sha256": "2073108FF270FBE09F3189C98C8CB0E7882736282C51C56608B2E100C82906D1"
+  },
+  {
+    "path": "www/assets/zemljopis-m-clay-3d.png",
+    "bytes": 34858,
+    "sha256": "12DEB0AA753D527F96DB421B4FA02AC4D8932D7FE0AE13C07A6F4BE60A6124EA"
+  },
+  {
+    "path": "www/assets/zemljopis-o-clay-3d.png",
+    "bytes": 73042,
+    "sha256": "0E399C880AE9C6A068B95FB887919CB77C8D1B4956A9834CE8043CBE2BC541C7"
+  },
+  {
+    "path": "www/assets/zemljopis-p-cirilica-clay-3d.png",
+    "bytes": 49690,
+    "sha256": "1771971082F31583AAE0AAFAB0353D5ABFDDBA3BA5D421568B033220379F6233"
+  },
+  {
+    "path": "www/assets/zemljopis-p-latinica-clay-3d.png",
+    "bytes": 47785,
+    "sha256": "BD287A33D1EC5B3CD0E546D9B3158B17790303F8F9B7073CB64854A7A36796D1"
+  },
+  {
+    "path": "www/assets/zemljopis-s-cirilica-clay-3d.png",
+    "bytes": 44440,
+    "sha256": "5427AE35B563C06748AE5766C5A7EB02DD68CB2A5284CD6F57F1833CA38C7BB5"
+  },
+  {
+    "path": "www/assets/zemljopis-s-latinica-clay-3d.png",
+    "bytes": 46946,
+    "sha256": "0AC644F01553756BDBE35C73CC119494F6AE89983679C7D10466F185990CA030"
+  },
+  {
+    "path": "www/assets/zemljopis-splash-logo-clay-3d-v5.png",
+    "bytes": 428087,
+    "sha256": "634E83B03675932692A7DFD16795B33F3D7C31C658A6AA449DA812EC1D877828"
+  },
+  {
+    "path": "www/assets/zemljopis-z-cirilica-clay-3d.png",
+    "bytes": 41776,
+    "sha256": "48ADF79F5DE11562491E6FECFA7C7011BA2FA23B1F6A1F7A8C44616B727555AD"
+  },
+  {
+    "path": "www/assets/zemljopis-z-latinica-clay-3d.png",
+    "bytes": 43972,
+    "sha256": "B592441A9CABCB831F9D194939AD32CA36BCF78EE13FADCAB6EA7E65C547B2F0"
+  },
+  {
+    "path": "www/assets/zivotinja-bg-fox-tail-owl-complete-v2.png",
+    "bytes": 2510501,
+    "sha256": "C12478EE27678787083942D686B9B0960884E99EBE1037618C7A4534D2C555FE"
+  },
+  {
+    "path": "www/assets/zivotinja-clouds-layer-clean-v3.png",
+    "bytes": 93435,
+    "sha256": "3D1C2E5571C5FA9CEDC2DB5822E5E84C7A11E71DB4D22AC166451C412B3077AC"
+  },
+  {
+    "path": "www/assets/zivotinja-soft-matte-bg-clean.png",
+    "bytes": 2144107,
+    "sha256": "2A621681C03F7526782A95D8453157B8E4450365FA53309075D675E5BE819F3F"
+  },
+  {
+    "path": "www/assets/zupcanik-clay-3d.png",
+    "bytes": 36024,
+    "sha256": "33B1AB89B71FFB50C1EB55B54BA798CE22636C182D0BAA238C399EF578E8D8F3"
+  },
+  {
+    "path": "www/assets/zvezda-dostignuca-clay-3d-192.png",
+    "bytes": 35750,
+    "sha256": "42C3BAEE80E8D971DF6E18CFDDEC1FFBBC6CDA7D2D0B010F4617B66F2A58327C"
+  },
+  {
+    "path": "www/assets/zvono-clay-3d.png",
+    "bytes": 37168,
+    "sha256": "0738A1CE297839416EC95C85B6F9FDD7EAD7E1DBA2DD5AEF7585D300FF216832"
+  },
+  {
+    "path": "www/assets/zvuk-clay-3d.png",
+    "bytes": 60695,
+    "sha256": "3977EB8C45047A76267ABF33481D6C3A0658BC0F669B66BA9FF09DB8C8992FA4"
+  },
+  {
+    "path": "www/assets/avatars/ada-clay-soft-matte-3d.png",
+    "bytes": 218464,
+    "sha256": "959048FA26D8AA8A8C87A744E40256219CAADF5B16C5731DE0C4C901C99E2F0D"
+  },
+  {
+    "path": "www/assets/avatars/andrej-clay-soft-matte-3d.png",
+    "bytes": 203977,
+    "sha256": "46A3AB0A156D8864F781125E8DE260F5B48F628BCA715DF7D30B1D65C8BC5D83"
+  },
+  {
+    "path": "www/assets/avatars/atlas-clay-soft-matte-3d.png",
+    "bytes": 156727,
+    "sha256": "0EAFD60896457126518A7A9FA484FE30A07141694A8A7FC109DB1772F75CFF98"
+  },
+  {
+    "path": "www/assets/avatars/ema-clay-soft-matte-3d.png",
+    "bytes": 207780,
+    "sha256": "9403F36EADE986E2A2B851853A7C41E45331B7DFA56507F8D8E8D2AA63596D9B"
+  },
+  {
+    "path": "www/assets/avatars/filip-clay-soft-matte-3d.png",
+    "bytes": 195006,
+    "sha256": "8735AEFD8D60AE83F1319001BD53ACB728B97DF2ECDE5338AFB719FA4CEE03E4"
+  },
+  {
+    "path": "www/assets/avatars/hana-clay-soft-matte-3d.png",
+    "bytes": 225624,
+    "sha256": "96DC79E64CBE2C9230854D7A413E933D89FDDCB9FB6376DDDBEC9E90BE822626"
+  },
+  {
+    "path": "www/assets/avatars/iris-clay-soft-matte-3d.png",
+    "bytes": 175327,
+    "sha256": "83B4E0A6C08D04221C111EBCAA6BAFB1FEF79B38AB13F93BD8CB1F8250D0EBE3"
+  },
+  {
+    "path": "www/assets/avatars/leo-clay-soft-matte-3d.png",
+    "bytes": 153443,
+    "sha256": "18DCD099AD4CEFD18C4B160580AFADA62EA5A4520ABEA45BA2D57D0FAE32EFB5"
+  },
+  {
+    "path": "www/assets/avatars/luka-clay-soft-matte-3d.png",
+    "bytes": 203269,
+    "sha256": "4FF649D2C92CE1692FBE51236B8DF0D3F2C41DD53518C1DF7726C2CAA23CE1D4"
+  },
+  {
+    "path": "www/assets/avatars/luna-clay-soft-matte-3d.png",
+    "bytes": 152665,
+    "sha256": "85FE8653A509CD23A58D60DF54FBBD49C5CC4D80B5312E299DBBCFBD2CFA4906"
+  },
+  {
+    "path": "www/assets/avatars/marko-clay-soft-matte-3d.png",
+    "bytes": 211544,
+    "sha256": "EEE4A522205510C5FEE7C18840A5D98BC6902A9083EDCED6F91CB6BAEE457ACE"
+  },
+  {
+    "path": "www/assets/avatars/mila-clay-soft-matte-3d.png",
+    "bytes": 173494,
+    "sha256": "26839D4B633609A0F488F1C923A229F6A9F12FF5D3A8F026D4870858513FAB5D"
+  },
+  {
+    "path": "www/assets/avatars/mina-clay-soft-matte-3d.png",
+    "bytes": 232614,
+    "sha256": "ACBFA1E3E2B029DAB5A196E1CCFEAF8DC09422EA8F646C7A02D290E8798310C8"
+  },
+  {
+    "path": "www/assets/avatars/niko-clay-soft-matte-3d.png",
+    "bytes": 139942,
+    "sha256": "E321370CFC8AAC8DF040F9614B11961A9DE46407C3093A72C1025101058C262A"
+  },
+  {
+    "path": "www/assets/avatars/nina-clay-soft-matte-3d.png",
+    "bytes": 198004,
+    "sha256": "541FA6D283188F9DCC47B99A11D5FD8768DA815CCE5EABB0BCB7C251CAB2C1AF"
+  },
+  {
+    "path": "www/assets/avatars/nova-clay-soft-matte-3d.png",
+    "bytes": 171586,
+    "sha256": "27151A3984DDE98E2AB33B4A89EFDC7B8201A64A2472A16DD3187FA76D5D033F"
+  },
+  {
+    "path": "www/assets/avatars/orion-clay-soft-matte-3d.png",
+    "bytes": 154870,
+    "sha256": "08DF56914A7E29BC955E0A83F038AE32D0C62D404DC734E2331ACE01BE4B225A"
+  },
+  {
+    "path": "www/assets/avatars/sava-clay-soft-matte-3d.png",
+    "bytes": 140459,
+    "sha256": "49F72736363E977BE674FE55CE9C6D52D8CB310276671FFF470C14B1850EAFAC"
+  },
+  {
+    "path": "www/assets/avatars/sofija-clay-soft-matte-3d.png",
+    "bytes": 206649,
+    "sha256": "8DDBD2BD93BCB374345046F68C14C4146CDC76DAAB4C3C70B46316CBDE5D4F41"
+  },
+  {
+    "path": "www/assets/avatars/stefan-clay-soft-matte-3d.png",
+    "bytes": 194073,
+    "sha256": "8EAE17ED313BA18141AB84A08B81D52234A81D58BD6B9773EAC086628A53FCB3"
+  },
+  {
+    "path": "www/assets/avatars/tara-clay-soft-matte-3d.png",
+    "bytes": 152484,
+    "sha256": "41A21EE98A0F5CA6B6E84B7702A3B68F7C94AD8DC18192FFA1475A811142FC12"
+  },
+  {
+    "path": "www/assets/avatars/viktor-clay-soft-matte-3d.png",
+    "bytes": 205691,
+    "sha256": "B5BCFEE4A6ED6411D142ECDE73CECF4C5E5094AE640495F597EB13973A3077A2"
+  },
+  {
+    "path": "www/assets/avatars/vuk-clay-soft-matte-3d.png",
+    "bytes": 175078,
+    "sha256": "832CD3E961439C0F42ABC23C584FAE309A27667FC4C99D88DB97DE18A7DAEFE5"
+  },
+  {
+    "path": "www/assets/avatars/zara-clay-soft-matte-3d.png",
+    "bytes": 171501,
+    "sha256": "6A8BE76F39D811DEDD2C2078858BA870823BC57D80C13B0423BF502588358526"
+  },
+  {
+    "path": "www/assets/avatars/mini/ada.png",
+    "bytes": 62291,
+    "sha256": "CA81081D58CC74284A1CD22AF937BBC29D5972ED3A745EF9E623533BC28EE25C"
+  },
+  {
+    "path": "www/assets/avatars/mini/andrej.png",
+    "bytes": 58620,
+    "sha256": "65611493C3D4D5DBCB7E731CB042392A1744273A2D1177FB440187D18B27CCBA"
+  },
+  {
+    "path": "www/assets/avatars/mini/atlas.png",
+    "bytes": 47090,
+    "sha256": "27CDC239B3870A653B1BEB9C59A081D871D1916D9FA0CFAE37964761C4B54F7E"
+  },
+  {
+    "path": "www/assets/avatars/mini/ema.png",
+    "bytes": 60671,
+    "sha256": "67DB004658D936B3D945BC069B2B026DCE8B9A7EF75DC1C2D9491FD6BF34F543"
+  },
+  {
+    "path": "www/assets/avatars/mini/filip.png",
+    "bytes": 56961,
+    "sha256": "032E437470F304CECE9F9AE470F650916C9187D41B32573464FDF6507BF90B45"
+  },
+  {
+    "path": "www/assets/avatars/mini/hana.png",
+    "bytes": 63515,
+    "sha256": "5E1C64BB070BF50A5D470E6C402009DA1FFF4008C2EF31D47F620FCDA29DFA86"
+  },
+  {
+    "path": "www/assets/avatars/mini/iris.png",
+    "bytes": 53968,
+    "sha256": "8DB7D684C2DBED98E5950DDC20DE51FEDD06CCFE769EFCA8FCDC3BD2B2562C74"
+  },
+  {
+    "path": "www/assets/avatars/mini/leo.png",
+    "bytes": 45692,
+    "sha256": "3CC412F1B117C94AA7C5669D261F667F1800E3323EB41B08E60B4F7CD26FF5AB"
+  },
+  {
+    "path": "www/assets/avatars/mini/luka.png",
+    "bytes": 57773,
+    "sha256": "9D99F995A709C1F4635385EC9691D00D1207B1EF7A99800C5D49EDFE28EBE90A"
+  },
+  {
+    "path": "www/assets/avatars/mini/luna.png",
+    "bytes": 46541,
+    "sha256": "EEF69E0C94FAAA4413FE584BF8447C9139BF8350F02F3306FE82E1415B38DE5B"
+  },
+  {
+    "path": "www/assets/avatars/mini/marko.png",
+    "bytes": 62053,
+    "sha256": "122203E1536D0AF7EDA5DC47BE9472E30071DA354D8FB59E3B8FF44303DB9BCE"
+  },
+  {
+    "path": "www/assets/avatars/mini/mila.png",
+    "bytes": 52512,
+    "sha256": "62E07A0B43D45949BE19BAE23A0A0BB1FC86EAC39D513B8E88C15027385447B5"
+  },
+  {
+    "path": "www/assets/avatars/mini/mina.png",
+    "bytes": 65575,
+    "sha256": "FEC4B4914A420A61588562C89D846A37E650870E8537398BE66F601CC01FAD2E"
+  },
+  {
+    "path": "www/assets/avatars/mini/niko.png",
+    "bytes": 42921,
+    "sha256": "885642746C7B2A2B3B786B1DEA36C24DAFFF199018D2AD2E9DFC60F77B045773"
+  },
+  {
+    "path": "www/assets/avatars/mini/nina.png",
+    "bytes": 55178,
+    "sha256": "37101D1B4ABEEC361C8969D30D2BF6C017F46F70524B89FB47124D543F7D0AC0"
+  },
+  {
+    "path": "www/assets/avatars/mini/nova.png",
+    "bytes": 52149,
+    "sha256": "A380D1698CCF54142079B31CE414F15A9297058A13E9FDB08817CA43EF132C54"
+  },
+  {
+    "path": "www/assets/avatars/mini/orion.png",
+    "bytes": 46834,
+    "sha256": "B3E443952D497B623C8DD46268AC3082C3374F145B5805888F7D4FC30FD03157"
+  },
+  {
+    "path": "www/assets/avatars/mini/sava.png",
+    "bytes": 41974,
+    "sha256": "305925DEF55A1DBBBE455D169BBFA4EA63F47338D8348C0E6BC470A60644E46C"
+  },
+  {
+    "path": "www/assets/avatars/mini/sofija.png",
+    "bytes": 58380,
+    "sha256": "CE7839519422368C947B2EE73777A717D143AEEF10C6B9F2CAD03684B8C6512B"
+  },
+  {
+    "path": "www/assets/avatars/mini/stefan.png",
+    "bytes": 54334,
+    "sha256": "36265AE7D44178407AD41B0896F659D5E2AC50D9B716BB2DEAAFC7987DB45536"
+  },
+  {
+    "path": "www/assets/avatars/mini/tara.png",
+    "bytes": 46164,
+    "sha256": "8446F11649754310C556CAABAAB915F3D42C804FE93986266EA8F24B7D3731EF"
+  },
+  {
+    "path": "www/assets/avatars/mini/viktor.png",
+    "bytes": 59838,
+    "sha256": "9786E2759C4449F88990D39F2A28DF759B46CE7C2206F96E69209A994EAFEFA2"
+  },
+  {
+    "path": "www/assets/avatars/mini/vuk.png",
+    "bytes": 52557,
+    "sha256": "E1FE4F1A94C347BD2DEA02EADCBDF28B90118EE65361135E7FF4BDD286828A04"
+  },
+  {
+    "path": "www/assets/avatars/mini/zara.png",
+    "bytes": 51816,
+    "sha256": "3313CC559335E4B0CBD0F33E1C858F86E42BE9815636673C7838A542FD0EB854"
+  },
+  {
+    "path": "www/assets/grad-clay/clouds.png",
+    "bytes": 115124,
+    "sha256": "89740D123A2B14BBBFB7A440BF0DA208D6DBD485DF73B05473937D0FAB3BDCFF"
+  },
+  {
+    "path": "www/assets/grad-clay/flag.png",
+    "bytes": 29850,
+    "sha256": "EBAC74DF70CADF5F2327849324DCF3F08393038492AA804C63F00C1E510A7444"
+  },
+  {
+    "path": "www/assets/grad-clay/lights.png",
+    "bytes": 48899,
+    "sha256": "88F5C6D1E0940B2B64163E5EA52A12FE2656B019F690058059DAAFC230981E5F"
+  },
+  {
+    "path": "www/assets/grad-clay/moon.png",
+    "bytes": 40811,
+    "sha256": "9D37B7F20941DA894E1C8EC2108B4BBA18740223D3A474F525ED28FE2FD08C8C"
+  },
+  {
+    "path": "www/assets/grad-clay/night-sky.png",
+    "bytes": 17114,
+    "sha256": "3C3F27275D2C8E66507FB93B9B0981C90118D58AF4513495827F05F97ABE36C6"
+  },
+  {
+    "path": "www/assets/grad-clay/paving-moonlight.png",
+    "bytes": 163700,
+    "sha256": "3CFFF0AB7070CF0B46B4ED4DAFD628B06CDCAC43A79DB7563E412E97505CC727"
+  },
+  {
+    "path": "www/assets/grad-clay/poster.png",
+    "bytes": 1164420,
+    "sha256": "084DFD7100F67993B1A2FAA659DEEC063E0E3823456FA01E35C364E8012ADCB8"
+  },
+  {
+    "path": "www/assets/grad-clay/river-moonlight.png",
+    "bytes": 190725,
+    "sha256": "63DAD77CF4181D3C717CBF76799E23D7A80E9F3B246FCD34A8A2DEBDDEBAEA94"
+  },
+  {
+    "path": "www/assets/grad-clay/square.png",
+    "bytes": 2149526,
+    "sha256": "CD6FC5719F5746FA6E21CCC2FF4224068222FF4299F214B3E47BADB27EB0AC79"
+  },
+  {
+    "path": "www/assets/grad-clay/star.png",
+    "bytes": 712,
+    "sha256": "0B09CAFCDB800C16E82EAECA96D2191187DCB50A12DCBCB2EA4CC7CF9E1D95BC"
+  },
+  {
+    "path": "www/assets/grad-clay/water.png",
+    "bytes": 933651,
+    "sha256": "5EBA3F4F0AECD3015FFD8F15EDC678C83A69020A49F885B9BA90CDCF5A46C834"
+  },
+  {
+    "path": "www/assets/kolekcije/1-m.png",
+    "bytes": 41127,
+    "sha256": "E39241B540003C7C1EDE6882914C5299084FFB36D4D67ADCBC86373D788B0292"
+  },
+  {
+    "path": "www/assets/kolekcije/1.png",
+    "bytes": 150471,
+    "sha256": "032756E95F24DBB723CE4E5AE7B5357AA74B1FDB20C98A24B066DA3BC5B84B8E"
+  },
+  {
+    "path": "www/assets/kolekcije/10-m.png",
+    "bytes": 37910,
+    "sha256": "6EF679394C2916E64974A6EA0AC6739D0700956299867F9EAEAE5F25A9EA4C6B"
+  },
+  {
+    "path": "www/assets/kolekcije/10.png",
+    "bytes": 143601,
+    "sha256": "E03DFD12B536797AE07169E77B31C6E5B96AD60BF6D7798ECF336F122F736280"
+  },
+  {
+    "path": "www/assets/kolekcije/11-m.png",
+    "bytes": 41732,
+    "sha256": "072D3EA5632684F8CA15857D021BE2ECFBA1F9BA5E1EDC73F2349CB30E93F7BD"
+  },
+  {
+    "path": "www/assets/kolekcije/11.png",
+    "bytes": 154401,
+    "sha256": "7B8F3855A7EE17E7F9A293E9E1BBB047E973C4671BBEF8366146FA7CD29B24A7"
+  },
+  {
+    "path": "www/assets/kolekcije/12-m.png",
+    "bytes": 42140,
+    "sha256": "2752B61935AFB76C49BA1AA9923CA173B58E8FA70172656892FB819ACAB0620E"
+  },
+  {
+    "path": "www/assets/kolekcije/12.png",
+    "bytes": 155278,
+    "sha256": "183F75A6E7BDD76BCA5A87E99F5145A43DFC718DAC1A4CFCEC6FDA55A64F7938"
+  },
+  {
+    "path": "www/assets/kolekcije/13-m.png",
+    "bytes": 40184,
+    "sha256": "992F814975385E78CC7CADA428B209F250986F50146D002CDB08EC9BDC65A485"
+  },
+  {
+    "path": "www/assets/kolekcije/13.png",
+    "bytes": 146592,
+    "sha256": "8D92544EDC2C7E8357D545B30814BDE01AE1D6D2B123E74A60D3BE0F45F81C63"
+  },
+  {
+    "path": "www/assets/kolekcije/14-m.png",
+    "bytes": 41904,
+    "sha256": "86FFCA26FEB021E3F478A8D471AC8BFC51DFAAFE5820DF11AA88FA55B7E8E2CD"
+  },
+  {
+    "path": "www/assets/kolekcije/14.png",
+    "bytes": 158367,
+    "sha256": "27C52F2D621994CE4207497673044CD89AC0288ED12664147FE4C78BC021A08C"
+  },
+  {
+    "path": "www/assets/kolekcije/15-m.png",
+    "bytes": 38998,
+    "sha256": "20889CCBB7B1BCE63630111F00E340A34B790874D4DDCF2720BF04A283FE8F22"
+  },
+  {
+    "path": "www/assets/kolekcije/15.png",
+    "bytes": 147640,
+    "sha256": "523D8B96B1E4C1716CAC6B3B2EC5AF02C2E8723F1B5B0E6D33A7A73654958DD4"
+  },
+  {
+    "path": "www/assets/kolekcije/16-m.png",
+    "bytes": 40185,
+    "sha256": "532DAE42E637FB59D0F80319EB0FADDD69CFCD235FCD333764A17634CC431DB0"
+  },
+  {
+    "path": "www/assets/kolekcije/16.png",
+    "bytes": 149019,
+    "sha256": "F2A35A6CD9A02D8244822862CF7941DF7B7CCC8921AD8B3C7220EF8DF87EF048"
+  },
+  {
+    "path": "www/assets/kolekcije/17-m.png",
+    "bytes": 40922,
+    "sha256": "CD83F4146DF3AA192831CED95BF0046F2AC0A49A3CA73DA55A59C994EC4B014F"
+  },
+  {
+    "path": "www/assets/kolekcije/17.png",
+    "bytes": 148910,
+    "sha256": "121A1D92497754A9403F33BF4F4CB4CB0C54CB075E26C02F7965C4EE99080A8A"
+  },
+  {
+    "path": "www/assets/kolekcije/18-m.png",
+    "bytes": 39400,
+    "sha256": "93FEA4CDE1F9C43F077621EDFC491F87EEAC44A7B488F900482EC083A3C435C9"
+  },
+  {
+    "path": "www/assets/kolekcije/18.png",
+    "bytes": 142826,
+    "sha256": "4E6297F85C376BAB66A31F649CAF2F4DF137541F369B64C3C55527A6DD243ED2"
+  },
+  {
+    "path": "www/assets/kolekcije/19-m.png",
+    "bytes": 42414,
+    "sha256": "FF68CB102BEBFF4B086C714AC717F074D5CD9B3193E6CEA959BDCB6FC607A8FA"
+  },
+  {
+    "path": "www/assets/kolekcije/19.png",
+    "bytes": 157794,
+    "sha256": "1DCA15E3BE0C4CD83C1EDF0DE09EC80C67063CE80B8ECDF4ACAA4FF1F0D6064B"
+  },
+  {
+    "path": "www/assets/kolekcije/2-m.png",
+    "bytes": 41604,
+    "sha256": "94532239C35953897E3552CE8869FCCE5557F25EEBFC9D18CA216D5BC2F26ED4"
+  },
+  {
+    "path": "www/assets/kolekcije/2.png",
+    "bytes": 149209,
+    "sha256": "381229B5392E11CB9E857E791F182055ED76BA46DEBF5CC17ADD87159D6A168D"
+  },
+  {
+    "path": "www/assets/kolekcije/20-m.png",
+    "bytes": 37605,
+    "sha256": "DBF924074C8DC57CF51AC7F2CB401CBBD1ACB237D66B3955DBEBDFF9FD62C032"
+  },
+  {
+    "path": "www/assets/kolekcije/20.png",
+    "bytes": 139658,
+    "sha256": "9996AC9905B15A03CA0821CC471E43C9564794200737B35B69761DADCB9CD9B8"
+  },
+  {
+    "path": "www/assets/kolekcije/21-m.png",
+    "bytes": 39847,
+    "sha256": "BD5E12510A86354F725B3727A6C79B40D3E3077806EC4C3B2955952ADF7820DD"
+  },
+  {
+    "path": "www/assets/kolekcije/21.png",
+    "bytes": 145315,
+    "sha256": "2EB57B580026B193A5D696B6F140C7CE4D66C49F62C388EE64222EE5E36DDDBD"
+  },
+  {
+    "path": "www/assets/kolekcije/22-m.png",
+    "bytes": 36154,
+    "sha256": "08F3B7A5E08114BE58315CEEFB40B9C152A7BFDF30088DDFF3E1FBD921ABEA50"
+  },
+  {
+    "path": "www/assets/kolekcije/22.png",
+    "bytes": 136364,
+    "sha256": "FB77451D72E049E565FFDA5B15BCB99A812EE7654CEAF33788362A1FC3E20D1E"
+  },
+  {
+    "path": "www/assets/kolekcije/23-m.png",
+    "bytes": 40926,
+    "sha256": "368D0E2066418972A999E176EBAEC6E26CD4C7F7569A40E0399B746D4E6F6DB5"
+  },
+  {
+    "path": "www/assets/kolekcije/23.png",
+    "bytes": 149808,
+    "sha256": "47F97A8C7F7906E11F98C969E90991E4627D4BBBB6E1F4ACBBE5547F0A6DDF01"
+  },
+  {
+    "path": "www/assets/kolekcije/24-m.png",
+    "bytes": 37746,
+    "sha256": "E41CB1E63F282F2C4715EBB44C73A209181D95CAEFADBC04DE12E8D4ABB9715D"
+  },
+  {
+    "path": "www/assets/kolekcije/24.png",
+    "bytes": 139121,
+    "sha256": "1264619AA32B6EA5E71976B71E4F7ACABE8340408FAE081EBBB39DE841390A3B"
+  },
+  {
+    "path": "www/assets/kolekcije/25-m.png",
+    "bytes": 39990,
+    "sha256": "C5B146E31AB61AC77B50B9959556E5F13A4946713F4270E53185E89674DA40C6"
+  },
+  {
+    "path": "www/assets/kolekcije/25.png",
+    "bytes": 143507,
+    "sha256": "BC7F511E1A14198DDBC7F910C0AE6C196CB39E1B4F7E7E971575BF7EC42F01F7"
+  },
+  {
+    "path": "www/assets/kolekcije/26-m.png",
+    "bytes": 38962,
+    "sha256": "2DDCF74F80E2EC3292B785AC7AF651A390C6352F1BE5CF608DFB91729701D3A0"
+  },
+  {
+    "path": "www/assets/kolekcije/26.png",
+    "bytes": 141668,
+    "sha256": "C522E526C936C6AB4FA460DFA087036E41B073866A583D28D758DF10E8D7085E"
+  },
+  {
+    "path": "www/assets/kolekcije/27-m.png",
+    "bytes": 37558,
+    "sha256": "7CC2230DB86A87756A5F708B38658C1468DA89817BF8E7E9C5F2540BA81CAD60"
+  },
+  {
+    "path": "www/assets/kolekcije/27.png",
+    "bytes": 143336,
+    "sha256": "D62B65879ED6C59ECDB9F9B5F7132C426184175406F42C2EEB8A141AEC853C56"
+  },
+  {
+    "path": "www/assets/kolekcije/28-m.png",
+    "bytes": 41680,
+    "sha256": "76C77CCB45D41443A4EC698A46AC7CF2FC23EA5BD4E0E041E73765F875660D75"
+  },
+  {
+    "path": "www/assets/kolekcije/28.png",
+    "bytes": 152350,
+    "sha256": "DECE957222199483C9EE900944D53B5F746F24EEA5C05A2EFD84195D84683F0C"
+  },
+  {
+    "path": "www/assets/kolekcije/29-m.png",
+    "bytes": 43237,
+    "sha256": "4A64F7918F41F6C2492B62EBF8EA76B4CF9F5D497E0E7025049B022E168C48B4"
+  },
+  {
+    "path": "www/assets/kolekcije/29.png",
+    "bytes": 161287,
+    "sha256": "4E06579BEAF0376C397552F1DD933EBF96F26C8374E2C06CEEC524FEFA8587D1"
+  },
+  {
+    "path": "www/assets/kolekcije/3-m.png",
+    "bytes": 35827,
+    "sha256": "1A573E299FBF9D555685CED3E0358A8600E3D294818CE2AED4D468C23B39B848"
+  },
+  {
+    "path": "www/assets/kolekcije/3.png",
+    "bytes": 133309,
+    "sha256": "95AB52BC225FB07C41F2AFD57958FE2E2B94D829FA43481A34DFE5DDE3423DB1"
+  },
+  {
+    "path": "www/assets/kolekcije/30-m.png",
+    "bytes": 38024,
+    "sha256": "E26B613F7EEB2FDFB8A253D1E4DCA71B29F24B97B1D385E472B14BAF0F33ED45"
+  },
+  {
+    "path": "www/assets/kolekcije/30.png",
+    "bytes": 142972,
+    "sha256": "3636056923B86ADD9A831FA56BBB959AE6EC0018AD577A36B8CFC1435346920F"
+  },
+  {
+    "path": "www/assets/kolekcije/31-m.png",
+    "bytes": 40928,
+    "sha256": "28D175ACD57DD7C85164FDAE2FC26581F9E6D8FEFB496E71D3694670F9376911"
+  },
+  {
+    "path": "www/assets/kolekcije/31.png",
+    "bytes": 144925,
+    "sha256": "E4E78E14FA759FE5A5AF4AB4D6D03A460D7E42A0FC1E648EA25FE1C9E244D0E6"
+  },
+  {
+    "path": "www/assets/kolekcije/32-m.png",
+    "bytes": 41883,
+    "sha256": "8C4594034A55511902B7173A632B271503EDBC8C11485B5B329164BBB301C61C"
+  },
+  {
+    "path": "www/assets/kolekcije/32.png",
+    "bytes": 151219,
+    "sha256": "DDF1774B2B509E6A685505E7DCF3239A7F71CBFBDDAE3D56615B02B586B0EEA1"
+  },
+  {
+    "path": "www/assets/kolekcije/33-m.png",
+    "bytes": 42598,
+    "sha256": "B999034A8DAA257CC77EF5D6EDE023B0ECB86073B9CD1F400F95B90D7A663C00"
+  },
+  {
+    "path": "www/assets/kolekcije/33.png",
+    "bytes": 150691,
+    "sha256": "02B7AEC12ADA31E54D22CDE2B7D488DD3F092731EE5C6CEAA418978431B40E84"
+  },
+  {
+    "path": "www/assets/kolekcije/34-m.png",
+    "bytes": 42331,
+    "sha256": "7CE9243105CE59737323507582BB47BACDE821D001DF90B773CE07F159B002FB"
+  },
+  {
+    "path": "www/assets/kolekcije/34.png",
+    "bytes": 151001,
+    "sha256": "13E532051186BF98DC56138150E578AD18D72AE64CD67DFC2309FAE89626F286"
+  },
+  {
+    "path": "www/assets/kolekcije/35-m.png",
+    "bytes": 40728,
+    "sha256": "20846D3A770904ACC7FEA57A789F60B6D5E09E4ED0ED3C896314D4A70665ED59"
+  },
+  {
+    "path": "www/assets/kolekcije/35.png",
+    "bytes": 150747,
+    "sha256": "AE024955F68A5560412B460EC291B929DA3AA489EEB39718CF8F2A6A7C118AB0"
+  },
+  {
+    "path": "www/assets/kolekcije/36-m.png",
+    "bytes": 39701,
+    "sha256": "0CC22C7516D231CC26891A427707B41BE0D942EC0CC4C4CF9AE5A3F58A4DC205"
+  },
+  {
+    "path": "www/assets/kolekcije/36.png",
+    "bytes": 146516,
+    "sha256": "4598D60840F6F2EFE40CF4E526AAACED6853D92C9CB220C7CC8376D5F789B522"
+  },
+  {
+    "path": "www/assets/kolekcije/37-m.png",
+    "bytes": 38856,
+    "sha256": "34F4E6CC3A712B7C475CA83EBDD04633A3C6B64DE0F14356C366B5B3F803FA72"
+  },
+  {
+    "path": "www/assets/kolekcije/37.png",
+    "bytes": 144323,
+    "sha256": "8532D5047CD4442015A26631541EEAAC1F6FB4B7BF4E7980F7CC2172B8C3E1CA"
+  },
+  {
+    "path": "www/assets/kolekcije/38-m.png",
+    "bytes": 38090,
+    "sha256": "8BB2E95474AFB54FCC8285E27B39EF2ADDA1812BACC06C95EBC33C1F69C32929"
+  },
+  {
+    "path": "www/assets/kolekcije/38.png",
+    "bytes": 150747,
+    "sha256": "B74D3D044F94B4766F0232BCB792DA797E3F295D36C5E5A309939E01AB041770"
+  },
+  {
+    "path": "www/assets/kolekcije/39-m.png",
+    "bytes": 41797,
+    "sha256": "F41D06BF397E83A8541B4A850F604BEF1934E0940AFD259D31CC8C754FAEF6F9"
+  },
+  {
+    "path": "www/assets/kolekcije/39.png",
+    "bytes": 157243,
+    "sha256": "4AAD934866A549721F0213F41394FDD31CA117591E736EEFA2C6414E10C9DC3C"
+  },
+  {
+    "path": "www/assets/kolekcije/4-m.png",
+    "bytes": 36709,
+    "sha256": "8B481E597CA26A23322CE0595A92E9A33A30505509757130666FBE29A399566C"
+  },
+  {
+    "path": "www/assets/kolekcije/4.png",
+    "bytes": 137410,
+    "sha256": "BC7DDBA824DC0B7F30C518D7F8707B5F535C242802D5C9FADA94684855E0634A"
+  },
+  {
+    "path": "www/assets/kolekcije/40-m.png",
+    "bytes": 41082,
+    "sha256": "1AD29874A679521F3204CD74B2EF83C96DB57CB8A8096C3B6F5C31B2FAEA1BC7"
+  },
+  {
+    "path": "www/assets/kolekcije/40.png",
+    "bytes": 152715,
+    "sha256": "9E496B14F4824A73A9A9CE54146FCAB617D606DFD62C46EF35A538D970936C53"
+  },
+  {
+    "path": "www/assets/kolekcije/41-m.png",
+    "bytes": 42181,
+    "sha256": "86094AD538963EE357855648ACE7D7B0FC51D4CA9E060B022A98DE4C265B8F28"
+  },
+  {
+    "path": "www/assets/kolekcije/41.png",
+    "bytes": 155873,
+    "sha256": "DC1569F811A22F1FEBA55B138D751D9FFDDFBBEB5E607267B0ABD62A2CF97C8E"
+  },
+  {
+    "path": "www/assets/kolekcije/42-m.png",
+    "bytes": 38759,
+    "sha256": "521ADBD0849EBE8593CDA68265C7B01631914B3A41D631D139674EFE336A71B7"
+  },
+  {
+    "path": "www/assets/kolekcije/42.png",
+    "bytes": 143974,
+    "sha256": "111A4AE4D59ACD7F8D781527953C7E5CA3E1A2DF5BD655C2C870351CBA7CE21C"
+  },
+  {
+    "path": "www/assets/kolekcije/43-m.png",
+    "bytes": 39796,
+    "sha256": "B07A1134DCDCA9034DC71683D30CFB7BF9CB8BC572E52444159D352827B7B2BE"
+  },
+  {
+    "path": "www/assets/kolekcije/43.png",
+    "bytes": 144625,
+    "sha256": "8CC6B9AF012A9809CB5139C818CDBEE8A1955EF126EFFF2C5D932E914BB41F8F"
+  },
+  {
+    "path": "www/assets/kolekcije/5-m.png",
+    "bytes": 37654,
+    "sha256": "DC18EE95C9A9115A8159973F2EAE6787245BF8522910D355FC298C03DB9E1AD4"
+  },
+  {
+    "path": "www/assets/kolekcije/5.png",
+    "bytes": 139301,
+    "sha256": "4A05058523F53E783F4495A6C7150C859D1B63FBD9E05E369894187B09F173C1"
+  },
+  {
+    "path": "www/assets/kolekcije/6-m.png",
+    "bytes": 41583,
+    "sha256": "EF0B18753DE1005010688733499F7EC7BB29EFC9452E521A849755B3CAE01882"
+  },
+  {
+    "path": "www/assets/kolekcije/6.png",
+    "bytes": 148237,
+    "sha256": "93A141F9A21F31A46878E71F0AC54F76DB6753B9224F20F9A86FA4AB09865471"
+  },
+  {
+    "path": "www/assets/kolekcije/7-m.png",
+    "bytes": 38713,
+    "sha256": "2C1E337AFE5740E2E2ABEBBD526D954D39C75C4B01D04D239AA444B670C4CA9B"
+  },
+  {
+    "path": "www/assets/kolekcije/7.png",
+    "bytes": 141289,
+    "sha256": "6C373598D1F8E9A070FC857E8543B4B8F75AD99BE12DDE11B158A26B5502D6EB"
+  },
+  {
+    "path": "www/assets/kolekcije/8-m.png",
+    "bytes": 39599,
+    "sha256": "251504EFD30301B660B7F8370EF6523F693827D92DF3EB387C03BB66F02F2FCB"
+  },
+  {
+    "path": "www/assets/kolekcije/8.png",
+    "bytes": 144356,
+    "sha256": "5AF67B8104C4331DA4759FEC6091CB340F584D8BFC7888FF949A9F2232C19EF7"
+  },
+  {
+    "path": "www/assets/kolekcije/9-m.png",
+    "bytes": 39999,
+    "sha256": "358B59F121FE7E78781B94F6B82C27C9DA81062568FD147D2B4C613BFE57026A"
+  },
+  {
+    "path": "www/assets/kolekcije/9.png",
+    "bytes": 148346,
+    "sha256": "4EC230A8EE7968B7A412B47E149BEF97BA933DED9FFFAD612459F173236D05B8"
+  },
+  {
+    "path": "www/assets/kolekcije/album.png",
+    "bytes": 18106,
+    "sha256": "90F967FD82026A9CEED130184C81FE91957B846C7C9C0E2F614A62A31BF4CC03"
+  },
+  {
+    "path": "www/assets/kolekcije/brava.png",
+    "bytes": 37226,
+    "sha256": "B8E8FD3133746D2B9559A8758B22323E89456707EABB18C094DA1371CA654084"
+  },
+  {
+    "path": "www/assets/planina-clay/clouds.png",
+    "bytes": 124312,
+    "sha256": "8AADC18412D7CEAE034D6D1E22E8DE98DC8AC569CA74B75FD293335867852201"
+  },
+  {
+    "path": "www/assets/planina-clay/left.png",
+    "bytes": 389918,
+    "sha256": "AEA665F7B1C8E461FCE47CBDBEE659A90EE96E3A726571DEBC5109F07D19577F"
+  },
+  {
+    "path": "www/assets/planina-clay/middle.png",
+    "bytes": 252908,
+    "sha256": "E8BB159115FFA1E5A97EB6A6F85FFDEFEF47B1E5547235D56ED8AC9F769B4FAD"
+  },
+  {
+    "path": "www/assets/planina-clay/poster.png",
+    "bytes": 1112330,
+    "sha256": "0172B711CBABED0D745BAB395862530524E15CB4861A2B516D79C9F4C53AD62F"
+  },
+  {
+    "path": "www/assets/planina-clay/right.png",
+    "bytes": 405223,
+    "sha256": "53340D5843D856E54606E53EDE05344C45972831553CAAF2B206C66FC003206D"
+  },
+  {
+    "path": "www/assets/planina-clay/valley.png",
+    "bytes": 2165469,
+    "sha256": "50E3AE6414B4214FB094D2E1CD6F1C9B128CC1E6F2F7B63AAF1BAC3189A817CE"
+  },
+  {
+    "path": "www/assets/predmet-clay/compass-source.png",
+    "bytes": 28343,
+    "sha256": "1127A358975AF547C7A77F02C8DB26E0445DC586A9CB4BF6166B8EAF4EAB5192"
+  },
+  {
+    "path": "www/assets/predmet-clay/globe-png.js",
+    "bytes": 563851,
+    "sha256": "7932554671AC0F1D11251C72A85F03ABA9FF24C1D401B8EEB08BBB3408547B46"
+  },
+  {
+    "path": "www/assets/predmet-clay/lamplight.png",
+    "bytes": 37310,
+    "sha256": "D1CD023E3A275D13D5675039D4C085D2183FF72B02CFB0735B7E9394373FA605"
+  },
+  {
+    "path": "www/assets/predmet-clay/shelf-compass.png",
+    "bytes": 444478,
+    "sha256": "EA8BF619E3668346EB236DF3164CBFF4C2D0F326C2B614D13A9BE659F2A7B8D1"
+  },
+  {
+    "path": "www/assets/predmet-clay/shelf-smoke.png",
+    "bytes": 619884,
+    "sha256": "E3CE87F07C4640A5139C035F2ED07911E931224E28D2C37E29920057EC67C4AB"
+  },
+  {
+    "path": "www/assets/predmet-clay/shelf-snow.png",
+    "bytes": 318912,
+    "sha256": "5390EC250FC49E1C7F96D2DE6DAEB6C7DF24ACF211E511E4B22278D71F8962A2"
+  },
+  {
+    "path": "www/assets/predmet-clay/window.png",
+    "bytes": 288514,
+    "sha256": "787EDCFE509D9015CB1D587914CDBDEA2BDD004565DC05C0B18570283A24B642"
+  },
+  {
+    "path": "www/assets/putnici/ada.png",
+    "bytes": 109075,
+    "sha256": "E4ED5E86216A22B4CE881E58C7C607652B2677AD87CC7410997E890323ABC645"
+  },
+  {
+    "path": "www/assets/putnici/andrej.png",
+    "bytes": 92133,
+    "sha256": "453BD9C256E7DB83C1B195A16D20925E4C386D9AE93EB1D9FD3B45D96F66DC89"
+  },
+  {
+    "path": "www/assets/putnici/atlas.png",
+    "bytes": 96639,
+    "sha256": "E8AB5C1747FADFBD2E4B9EF1B9D2EB2DB04AB5C49B566D0E2F10D19F9765C1A7"
+  },
+  {
+    "path": "www/assets/putnici/ema.png",
+    "bytes": 114635,
+    "sha256": "870E198E1968D30928A6FDA9C2F46C15CE2F654179BE6466A15D3295F1957AC5"
+  },
+  {
+    "path": "www/assets/putnici/filip.png",
+    "bytes": 98078,
+    "sha256": "85B0FC1A1DE6493CA9A92C9E09899BE409C4B45A8A160B550730E82F39E8B0D1"
+  },
+  {
+    "path": "www/assets/putnici/hana.png",
+    "bytes": 102990,
+    "sha256": "06B71EDA89B3C6747BDEEE81E8A5881B9F702F158B5C53EEB374A98A6774B401"
+  },
+  {
+    "path": "www/assets/putnici/iris.png",
+    "bytes": 130265,
+    "sha256": "59AE3AE4709FFEC4457650E541D6E2CF19EEBAF463509CF2F3102EB84A6978D6"
+  },
+  {
+    "path": "www/assets/putnici/leo.png",
+    "bytes": 92953,
+    "sha256": "3139D45BAA0C3E847E829F4CD89AC679C1E440ADB539688DA4CA53E7981C1FE2"
+  },
+  {
+    "path": "www/assets/putnici/luka.png",
+    "bytes": 96429,
+    "sha256": "C9E5C38796B23AB8BD70B786FFCB153F717268A744F2371E22C63F6D1B1FEFE0"
+  },
+  {
+    "path": "www/assets/putnici/luna.png",
+    "bytes": 114545,
+    "sha256": "20BA708C026E373B3F76DBD98E49486C83FC89FB63BA4D9974E8E52654F3B0E3"
+  },
+  {
+    "path": "www/assets/putnici/marko.png",
+    "bytes": 97602,
+    "sha256": "DA95D72BB81D65B3B5BBE5E6B920D7EA7A73FE99D050F8B8FCF1D6D923180585"
+  },
+  {
+    "path": "www/assets/putnici/mila.png",
+    "bytes": 98366,
+    "sha256": "27BA3A38F31497409A569ECD78C80490EFCB5DA5404ECC8A4D772B67988CEEE2"
+  },
+  {
+    "path": "www/assets/putnici/mina.png",
+    "bytes": 130105,
+    "sha256": "25352380CB9FD731D8895F59BFF8FB5190ADFCC8EB9446E1DB0BA175A64A1B07"
+  },
+  {
+    "path": "www/assets/putnici/niko.png",
+    "bytes": 98162,
+    "sha256": "30C8260B25F0C29CF29C5B7E73393ED163483D7DD6ACA298F80D87EF3976DFF3"
+  },
+  {
+    "path": "www/assets/putnici/nina.png",
+    "bytes": 98299,
+    "sha256": "7104E7C5C25168C866FA37161CA3A6665AA25FF7346C9E207054AFC99FE6FC19"
+  },
+  {
+    "path": "www/assets/putnici/nova.png",
+    "bytes": 102451,
+    "sha256": "6AF5790A6E75AB4430DA1C4699E53ABCA8F628207C6BAA92141947F65289AE45"
+  },
+  {
+    "path": "www/assets/putnici/orion.png",
+    "bytes": 92328,
+    "sha256": "9BE7E7147A3E732E305EF7E07625028390D8A35FF66AB0156326640676B0EB2B"
+  },
+  {
+    "path": "www/assets/putnici/sava.png",
+    "bytes": 95479,
+    "sha256": "D171163773B805117184ACF6100D644EF282BDD23BD7FA5853AC5AA0922A3C12"
+  },
+  {
+    "path": "www/assets/putnici/sofija.png",
+    "bytes": 98340,
+    "sha256": "9CBD5E4E9B373ED87DC3FCFAD6B18F2C5840040F579EA5E7480A06ED68F4A848"
+  },
+  {
+    "path": "www/assets/putnici/stefan.png",
+    "bytes": 93388,
+    "sha256": "31CEE1AF39F8F7DA28B0F3E3BD897D885FD2CCDE75D0D2DFC0F3A999C922993C"
+  },
+  {
+    "path": "www/assets/putnici/tara.png",
+    "bytes": 106682,
+    "sha256": "FCB6BCBF229AB68BC2F8AE283218983A1F40F7A984733E02116D668F28906A61"
+  },
+  {
+    "path": "www/assets/putnici/viktor.png",
+    "bytes": 94094,
+    "sha256": "9AC8038189FBD09B99255C9362C2EE2C89DFFFE92AF17283E6D0D2865CD53FA2"
+  },
+  {
+    "path": "www/assets/putnici/vuk.png",
+    "bytes": 95029,
+    "sha256": "AE4C62520FA914AE3FEBCA87E95E43ADF95C1302A6207ED991AFD68383DBE736"
+  },
+  {
+    "path": "www/assets/putnici/zara.png",
+    "bytes": 102791,
+    "sha256": "11EAC2C53B75AC66026AB66075B30927648508DCB560E05774976167978A1FC8"
+  },
+  {
+    "path": "www/assets/reka-clay/clouds.png",
+    "bytes": 100379,
+    "sha256": "B6FF3293D784EBDFD074DEB7C563A7BEA18355063B1ADCBDE99D8640D89897E9"
+  },
+  {
+    "path": "www/assets/reka-clay/current.png",
+    "bytes": 728480,
+    "sha256": "0B59AE63CD2BACADCA072E00CE7BFA45712ACCBBB4375B6E8504B3BDA822E920"
+  },
+  {
+    "path": "www/assets/reka-clay/fish.png",
+    "bytes": 75480,
+    "sha256": "1C882CEB9DA601026CEDD09C5E67C8B1ED30958F674927B8238FDE03780F4A39"
+  },
+  {
+    "path": "www/assets/reka-clay/lilies.png",
+    "bytes": 58251,
+    "sha256": "AFC6D2AD091A21090915623486A5C93152B0A075DD3677D429A03B45D7E6D2DB"
+  },
+  {
+    "path": "www/assets/reka-clay/poster.png",
+    "bytes": 1828067,
+    "sha256": "8F299E32787450F6D9FF61120FFD1F8F8323AA5BE5D626FE87295F1E63243FA6"
+  },
+  {
+    "path": "www/assets/reka-clay/reflection.png",
+    "bytes": 5413,
+    "sha256": "F7A231D44CD5CE47266CEA0A649C7AC814BCF687C2434FD068697C1CA821BBE6"
+  },
+  {
+    "path": "www/assets/reka-clay/river.png",
+    "bytes": 1923992,
+    "sha256": "ADD622B89BEDC56B0CA2BCC8E8218990359AF2CA885606807EB67ECBF1BF3248"
+  },
+  {
+    "path": "www/assets/reka-clay/splash.png",
+    "bytes": 55175,
+    "sha256": "E15F1EE9B15E08EB8879044BE4D9AA75AD61C3F95A0971CF5386A933D0A4FC13"
+  },
+  {
+    "path": "www/assets/reka-clay/sun.png",
+    "bytes": 52684,
+    "sha256": "50A3748E1EB7A4AA1D395DDEB291ED2E2DBAA22C46E7F8BC993AFF59797944DD"
+  },
+  {
+    "path": "www/assets/sobe-mat/chat.png",
+    "bytes": 122966,
+    "sha256": "065010005D23F96BACEBEB1D93903C625A3C203AAA43952FE90553BF51AB061F"
+  },
+  {
+    "path": "www/assets/sobe-mat/izazov.png",
+    "bytes": 138178,
+    "sha256": "58C824B86FD4441349CA83C8893FBF12224E4074466BBF75B65216B16D0479C5"
+  },
+  {
+    "path": "www/assets/sobe-mat/kviz.png",
+    "bytes": 137692,
+    "sha256": "89AA985694E02F4FBA3DD4A877A15D6B17236A1E14471F783686DA1C1CA9E832"
+  },
+  {
+    "path": "www/assets/sobe-mat/multi.png",
+    "bytes": 151868,
+    "sha256": "1E6ED7297D1B75DDA6DAF9C3DBFE82611C989C7A9AB1587DB90445DC5E62A114"
+  },
+  {
+    "path": "www/assets/sobe-mat/online.png",
+    "bytes": 121700,
+    "sha256": "61B788C89C839550201BF61B6BB9EB2BD2F8D698D05EEC69C81B0790AD1672D9"
+  },
+  {
+    "path": "www/assets/sobe-mat/podesavanja.png",
+    "bytes": 123208,
+    "sha256": "CAE44CC73E8F4AFF5635B1F4CCC9E5D6F091809DFE72ECA5C08187667AA781B2"
+  },
+  {
+    "path": "www/assets/sobe-mat/poziv.png",
+    "bytes": 133819,
+    "sha256": "8E58D6495E356EFD281F3E5C5A9A733217C527867CFCF73F8A16B67E3B4355A0"
+  },
+  {
+    "path": "www/assets/sobe-mat/prijatelji.png",
+    "bytes": 145673,
+    "sha256": "B189305F17AF9118ADD12D6AEAC4ACA8E5CCFEEEAEB2D761FD4489EAECC52FCB"
+  },
+  {
+    "path": "www/assets/sobe-mat/put.png",
+    "bytes": 145376,
+    "sha256": "64135C69080F0758A4F51A3581A58E7AED4B363EFDBE5783D275C13DA7747F43"
+  },
+  {
+    "path": "www/assets/sobe-mat/rang.png",
+    "bytes": 126988,
+    "sha256": "62ABB928E51486F3DD4EEB6BD93CE00CD71C2BF8E6FCF2B658496E4F844B858D"
+  },
+  {
+    "path": "www/assets/sobe-mat/riznica.png",
+    "bytes": 130806,
+    "sha256": "A938B9FC5DABC8858174A4F056E79FE7D379F3AD4853BBF8A3D7B0AC68A45464"
+  },
+  {
+    "path": "www/assets/sobe-mat/solo.png",
+    "bytes": 141445,
+    "sha256": "1A2589697D292C7A8006CE185401F6D8DAF9C980C55C845D9BD5C987A9DBCFFE"
+  },
+  {
+    "path": "www/assets/sobe-mat/trofeji.png",
+    "bytes": 123834,
+    "sha256": "A9EBD273DE49D0E6431A6433CA8BFA7805FC7E079D103E9D1D4FC167815A8CF9"
+  },
+  {
+    "path": "www/assets/theme-extensions/biljka-bottom.webp",
+    "bytes": 33498,
+    "sha256": "13E14044A30C15C7D9E532C052AD8F006C5FAC06401ECB3C0B6AAC5E155E8BF5"
+  },
+  {
+    "path": "www/assets/theme-extensions/biljka-top.webp",
+    "bytes": 41306,
+    "sha256": "9C0E7FBD689B3E9D7358760160AD0529ACF0EFDAA3EB32FE4211A1C8D0C8DED5"
+  },
+  {
+    "path": "www/assets/theme-extensions/drzava-bottom.webp",
+    "bytes": 50548,
+    "sha256": "D797A433EEA9F127D1810EF8402877F59C47D7CFA7D35A59470ACF1B3E5CC509"
+  },
+  {
+    "path": "www/assets/theme-extensions/grad-bottom.webp",
+    "bytes": 34748,
+    "sha256": "BA269548A4C477B432A77C3FFC3EFA74591866186A7189442A5F417296A8DD02"
+  },
+  {
+    "path": "www/assets/theme-extensions/okean-bottom.webp",
+    "bytes": 34762,
+    "sha256": "569DBFB77274D16FB5CB550AE1C10C7529D05CC7EFC5EEB074FEB54EE2692D9F"
+  },
+  {
+    "path": "www/assets/theme-extensions/planina-bottom.webp",
+    "bytes": 43796,
+    "sha256": "E89D415E250E9B935A8A8F1A7560F793B84432CE9E94878EE934500128428AA5"
+  },
+  {
+    "path": "www/assets/theme-extensions/predmet-bottom.webp",
+    "bytes": 26580,
+    "sha256": "B4AFD100E84FEC66997A2B6F969B0AC3E340D8C604B04693515F8D1B46C9A4DB"
+  },
+  {
+    "path": "www/assets/theme-extensions/predmet-top.webp",
+    "bytes": 30266,
+    "sha256": "C2AD5D63E7A171855B39B7F78AB495D5778839C611B2F4B0D64D917E090C4051"
+  },
+  {
+    "path": "www/assets/theme-extensions/zivotinja-bottom.webp",
+    "bytes": 83794,
+    "sha256": "CCC510E967B6E483D780C4D38EBB3BAED679A13E19BD5355C72B233999D1AC43"
+  },
+  {
+    "path": "www/assets/theme-extensions/zivotinja-top.webp",
+    "bytes": 70802,
+    "sha256": "AF8ED197ECA05841F60C6A98D16B96102D4C4340A3531B7CBEE4520476CEBD22"
+  },
+  {
+    "path": "www/assets/theme-live-v2/biljka-live.png",
+    "bytes": 8632656,
+    "sha256": "54AF3F74B336B352E6AEEF5AB6E1D2CDD25E4D5FFE14260D85A5BD786D1EC2B0"
+  },
+  {
+    "path": "www/assets/theme-live-v2/biljka.png",
+    "bytes": 2405080,
+    "sha256": "0082BC4BB1A1AF9FD9F47EBDB6463D8CD70B02A8128F8DA78D016986726429B4"
+  },
+  {
+    "path": "www/assets/theme-live-v2/predmet.png",
+    "bytes": 2339805,
+    "sha256": "2058E18C06F73EFF691CE2716413B98ED5F70D12A375C1B8B9E2C785915972AB"
+  },
+  {
+    "path": "www/assets/theme-live-v2/zivotinja.png",
+    "bytes": 2624067,
+    "sha256": "AA540A754194F70387416F53E2D1A2A36B6994B1AF560FBD228D408F6526944E"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-base-v5.png",
+    "bytes": 2384604,
+    "sha256": "E96FB0B0A54CF747BE50912091EA1FAB96444DB6FA0973BBF102707CD888CD27"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-live.png",
+    "bytes": 15989306,
+    "sha256": "0B084573B947DD14A10A617988CA44194FD6D9FD8DC10275625B4F63195FF46E"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/cloud-left.png",
+    "bytes": 109402,
+    "sha256": "328F9C2A2294054D3B2E3845B44255A75C9A1CF4159B5042C498D8E0C885566F"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/cloud-middle.png",
+    "bytes": 28084,
+    "sha256": "9CA984871D70883DFF45CFFC1400ADA5272393B2F6BD2A28D348D089F52A9AA0"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/cloud-right.png",
+    "bytes": 74809,
+    "sha256": "351457233E6FF486D17F2CB698EBCFF722AC8FE72FFE6B7C7D06B3497A5AA2B4"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/compass-needle.png",
+    "bytes": 63632,
+    "sha256": "231F76724D5E0008468F35B556980B9D434FFF79E0C8A6963C5BAA8DC49F8BAE"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/pin-africa.png",
+    "bytes": 22571,
+    "sha256": "A67B352B2651E8F7D3580E64EEA70BCB8CBC7E5F7745041987C3A3C31AFF15D5"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/pin-coral.png",
+    "bytes": 23889,
+    "sha256": "A4084AFE22BEF3909DBEF95775B817095A14FCBCB9FAF939E88B82B91D591D5E"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/pin-gold.png",
+    "bytes": 22636,
+    "sha256": "A385D2EE6956207FE2A873AB93D5F5C3E185ABF568CBC24FAE8CFA5E34014C38"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/pin-impact.png",
+    "bytes": 1115,
+    "sha256": "E3E675CB2061F6049D7B90F4645015F3132B00EAA6F1B7039028185765B7F4E0"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/pin-rose.png",
+    "bytes": 24557,
+    "sha256": "D2E2C6806CBD31BA8E29119840A21C5787DE93F3705B0CCC60AF3326B117EC2F"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/pin-shadow.png",
+    "bytes": 641,
+    "sha256": "3E2A83A9A95B1F954B8721040E0171C4E3EB15D6C6273EBCFC8E3D5DB5CE0098"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/plane-atlas.png",
+    "bytes": 1448162,
+    "sha256": "8560B71866B2C2A466E75E78F4B1E19749AAE52D909CDBBE375E34BCE19146B0"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/plane-rotor.png",
+    "bytes": 1130732,
+    "sha256": "345E8221304DE60D434940994BE66B5F10850ACCD401F3C6C4CCFD72F2CB065E"
+  },
+  {
+    "path": "www/assets/theme-live-v3/drzava-sprites/route-stamp.png",
+    "bytes": 223,
+    "sha256": "414436CFF5977316A8FCDA0D8DBEB047D83D692E6035062EEABF37D33B7DB9DE"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/big-cloud.png",
+    "bytes": 637735,
+    "sha256": "95DB012C1C62C9665F53C3534FD412FCEE5EFEA7E05DEDA4C77861DF7B28B77F"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/bluebird.png",
+    "bytes": 244485,
+    "sha256": "CDECAE53F55872F79060C72E2B451ADFD7782E22A1F159C3B19618134F09DEAB"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/deer.png",
+    "bytes": 950020,
+    "sha256": "916FC09778F237C620CB01CC2B82692A18A213BFEC027A4F2992F15DD2FEB446"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/fox-blink.png",
+    "bytes": 19079,
+    "sha256": "267E7912BCDAA955A2067613351392D771B7F4D9857A66DA9CD4AB2C6362C048"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/fox.png",
+    "bytes": 664114,
+    "sha256": "259CA621814CD1C88E440E3C30CD31FC4F3D21C8813ADA2177FE32D73FD3BD8A"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/goldbird.png",
+    "bytes": 243572,
+    "sha256": "C791F2446FFFE7E0AD736F2BBB45D10A591E798F57D66E095A53A0C554B36A7C"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/hedgehog.png",
+    "bytes": 462656,
+    "sha256": "5E6A46C4ACD077505197A8B311EC2059B1DC3613DC1AA4BEC5252EF9B21B10A5"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/layout.js",
+    "bytes": 521,
+    "sha256": "70142035AB073E08CCC14C72CE0AB76A49D5D149063FC914518E3256E512C314"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/left-cloud.png",
+    "bytes": 192395,
+    "sha256": "667E5615E1A6F69DF205AA032B1DB36F99E43C6850C99BEAC401F99A328A478D"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/middle-cloud.png",
+    "bytes": 136912,
+    "sha256": "4D7F73978E67241BDCAA98F72A4059F8AB69648633CC707A0E4F70850AE6E0F8"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/owl-wings.png",
+    "bytes": 1212010,
+    "sha256": "DC9EE3293387F431377776709FEE95C1AB67FB8A5CF7590DBCCAD3FA8EAE80FF"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/owl.png",
+    "bytes": 642399,
+    "sha256": "1366815BADEC2C5CCE9D206331C39AD3823BEA8FAC7E898556B7A4B7ED387233"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/rabbit.png",
+    "bytes": 496144,
+    "sha256": "D90AF8872D412D745727171A471F20C06EBECA34DD85828AAA732B4DC96E8169"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/right-cloud.png",
+    "bytes": 121156,
+    "sha256": "5B75E26C9B69780B6C839CB1120CAF7AB590269600D6115B514351874F550B02"
+  },
+  {
+    "path": "www/assets/zivotinja-clay/waterfall.png",
+    "bytes": 915524,
+    "sha256": "D5F09F5E4971E7E0ED4885F66E90A3724A5F1022E768D82A310FAB7B8B513269"
+  },
+  {
+    "path": "www/fonts/montserrat-cyrillic-900-normal.woff2",
+    "bytes": 10908,
+    "sha256": "D7197257AD3CBC21BF3527E867355206B2399D74652A88372A523E19DF630EDF"
+  },
+  {
+    "path": "www/fonts/montserrat-cyrillic-wght-normal.woff2",
+    "bytes": 23828,
+    "sha256": "A187B077090FE8AE3FD2D7496AABBEAE604819C718A282E0AFC92DF72B450766"
+  },
+  {
+    "path": "www/fonts/montserrat-OFL.txt",
+    "bytes": 4509,
+    "sha256": "F429F739351287574C0C3175A9222BB3E49C7CAD3F568A04F2C08D74C107724E"
+  },
+  {
+    "path": "www/fonts/poppins-latin-400-normal.woff2",
+    "bytes": 7884,
+    "sha256": "7D93459D86585BFCDBB7E0376056226ADB25821EE54B96236FE2123E9560929F"
+  },
+  {
+    "path": "www/fonts/poppins-latin-600-normal.woff2",
+    "bytes": 8000,
+    "sha256": "F4E80D9DFD374D02989B87A27B5ED4CB78FBB177C27F1478E9A8B0AFB7513149"
+  },
+  {
+    "path": "www/fonts/poppins-latin-800-normal.woff2",
+    "bytes": 7824,
+    "sha256": "60BF0ABA6526436F3930C58C12047687FBB6BFF4DD180CCE4613458ED3439EA2"
+  },
+  {
+    "path": "www/fonts/poppins-latin-ext-400-normal.woff2",
+    "bytes": 5644,
+    "sha256": "0B1FCAB42C18B69BCFE9CE4799FCBFF5AF1621C53FFCFDC4723C6F5EC4EE3FFB"
+  },
+  {
+    "path": "www/fonts/poppins-latin-ext-600-normal.woff2",
+    "bytes": 5524,
+    "sha256": "BB1F2D582E7FBA586AB70C91EF062D3BECAF78B887654953863521B73665D171"
+  },
+  {
+    "path": "www/fonts/poppins-latin-ext-800-normal.woff2",
+    "bytes": 5492,
+    "sha256": "A72ECCFA6CFA9C26B4004E98DBF8592EA0FB3704B2FC749E8BD60A996E2E5A7C"
+  },
+  {
+    "path": "www/fonts/poppins-OFL.txt",
+    "bytes": 6175,
+    "sha256": "5C4A92C8F8CE0AB211F4C72889D82383C9644546115D9BA39A4F2D5B8F37014B"
+  },
+  {
+    "path": "www/vendor/maplibre-gl-LICENSE.txt",
+    "bytes": 5984,
+    "sha256": "EE5FC05A0677EAF69601D2C7DB0D9ECD6CC27C3ABC1D0733BC9ED34707CF8EF2"
+  },
+  {
+    "path": "www/vendor/maplibre-gl.css",
+    "bytes": 70024,
+    "sha256": "AB1E70D59EC40465BAE7E7030DA2F3CCF28133FD502E62BD598EEFBADFD7A732"
+  },
+  {
+    "path": "www/vendor/maplibre-gl.js",
+    "bytes": 1060736,
+    "sha256": "E9981D3455AB05BC493F11B7EC16148D4445335722DC1F48EFFB8ABCCF896DB9"
+  },
+  {
+    "path": "www/vendor/socket.io-LICENSE.txt",
+    "bytes": 1113,
+    "sha256": "70AEBB46C7195354683546B0FFEBD5989CB18E726E715D9BA71D964F929F0075"
+  },
+  {
+    "path": "www/vendor/socket.io.min.js",
+    "bytes": 46822,
+    "sha256": "7BCFF1B4F1442787FF11DFC510DEDB8DE16502FF5C987C4BBEB477605F76D9A0"
+  },
+  {
+    "path": "www/vendor/three-LICENSE.txt",
+    "bytes": 1081,
+    "sha256": "852E0E8699169BF9F6FDC6BDA3E682D078DCBC738B5D33E74DF594721BFF271D"
+  },
+  {
+    "path": "www/vendor/three.module.js",
+    "bytes": 1272972,
+    "sha256": "76DEA8151BC9352AEF3528B4262E249B2604F62543828328DB978D060D61A495"
+  },
+  {
+    "path": "android/app/src/main/assets/public/animacije.js",
+    "bytes": 5420,
+    "sha256": "974F8AFDE0D78D01CE41C82F9892E228251ECACE249883290E6B66C863B9C918"
+  },
+  {
+    "path": "android/app/src/main/assets/public/asset-preloader.js",
+    "bytes": 6309,
+    "sha256": "A79E3BFD4CF3E815AA3EEE4EDE6B9D2A5A789DA2F6160C29DCBEA6DC403F1A35"
+  },
+  {
+    "path": "android/app/src/main/assets/public/auth.js",
+    "bytes": 23440,
+    "sha256": "8E15F36552EEB46650E6736B684E02981697CC3955D3A33D516F490D44C7D356"
+  },
+  {
+    "path": "android/app/src/main/assets/public/bazapodataka.js",
+    "bytes": 595795,
+    "sha256": "F2C13B11094844B438EF042EF02204257C6FA8850EC3538FD574DB7846BEBE9E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/bg-music.mp3",
+    "bytes": 744612,
+    "sha256": "63CD43CC5D2C62CF99145F649CD5098DBB6A0EC2D3861FD3411954094F25DB77"
+  },
+  {
+    "path": "android/app/src/main/assets/public/brisanje.html",
+    "bytes": 2588,
+    "sha256": "E28F1DCD4A73805B194643C27872E4E80B7DF3ACB91A07A8C02B4C454DF13A92"
+  },
+  {
+    "path": "android/app/src/main/assets/public/category-icons.js",
+    "bytes": 5804,
+    "sha256": "C3EAB8CFB311E9D33C00094F3C98EBCF003857C47582D49B649993263BDB3BCB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/chat-filter.js",
+    "bytes": 5835,
+    "sha256": "E676ADFECED33DCAA00D3D3761137F11C1F32FF83A2D2ED4FEA532878FB103EE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/clay-props.js",
+    "bytes": 11038,
+    "sha256": "45696CD867BB76C5F43F5D6BCF81B7D808B6C790A4C7816086DA18315D857166"
+  },
+  {
+    "path": "android/app/src/main/assets/public/cordova_plugins.js",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "android/app/src/main/assets/public/cordova.js",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "android/app/src/main/assets/public/dnevniizazov.js",
+    "bytes": 54775,
+    "sha256": "6E4D0D9A66047D5978980B6F65B3462886AFBF05965D9BF78649903F33A62D86"
+  },
+  {
+    "path": "android/app/src/main/assets/public/drzava-live-canvas.js",
+    "bytes": 9522,
+    "sha256": "069909B713EFD686060186A8273D9014F0D720D59D395C54B39EBE2D1F87EF77"
+  },
+  {
+    "path": "android/app/src/main/assets/public/efekti-pobede.js",
+    "bytes": 33993,
+    "sha256": "056350A9D6BAA7BEFB17425BB19F2A497EBD570DE7443CC0E6A3EFEF2D059E03"
+  },
+  {
+    "path": "android/app/src/main/assets/public/ekspedicije.js",
+    "bytes": 7408,
+    "sha256": "453756C00625DB0752C8CD969A0117687F3E56C8223F2D5604C0D251333DF477"
+  },
+  {
+    "path": "android/app/src/main/assets/public/game.js",
+    "bytes": 111185,
+    "sha256": "761234D1AB4049448485414CC9E5E7F76B2C61B56C9EF9B9D8699043035967F6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/globalchat.js",
+    "bytes": 30976,
+    "sha256": "4FB9E994BB8C4CE5A66B98D0B67BB418D57CC390557709749C9952F959C2F375"
+  },
+  {
+    "path": "android/app/src/main/assets/public/grad-live-canvas.js",
+    "bytes": 8122,
+    "sha256": "840A21111A9C6B6ED5179221175C32C9479C51CE34C73AA8060DB0BC3BCE9BC5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/index.html",
+    "bytes": 110934,
+    "sha256": "115E0FD3ACC85DC8021517602743A4C30AF85BF98EBB290AFE481E4B22237063"
+  },
+  {
+    "path": "android/app/src/main/assets/public/keyboard.js",
+    "bytes": 25628,
+    "sha256": "0F872C065F611BCD537F0DB8E6FC6E9988B44C3DAF381A6297A151B876226283"
+  },
+  {
+    "path": "android/app/src/main/assets/public/kolekcije.css",
+    "bytes": 7669,
+    "sha256": "F01797A58477AE7FC479611BA75FA10B9CD14FD65E2036152CEA39667F80DE93"
+  },
+  {
+    "path": "android/app/src/main/assets/public/kolekcije.js",
+    "bytes": 14484,
+    "sha256": "44974A0C71C08DDBAFFBD73D88632CDECBD20EEC2B4768604C51F28CE242728F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/kosovo-poruka.js",
+    "bytes": 9147,
+    "sha256": "305507B178C5E76E2BD141D5112E83BAF4EBA677F5CAB6B0AECD8911065A53CB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/kvartalninivo.js",
+    "bytes": 67146,
+    "sha256": "36AA5E7594F9A412F312E125FDD3C7AB09126DD70A53470045C64E1F5DE9A6EF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/kviz-pozivi.css",
+    "bytes": 3030,
+    "sha256": "5C93E576FCD30C889913126AB124C76AE7408C27BA7FC7BC882F40A2F0EBFB15"
+  },
+  {
+    "path": "android/app/src/main/assets/public/kviz-pozivi.js",
+    "bytes": 10947,
+    "sha256": "CE5E398232E76AA145701A54CCCDA0F888EB7480B4A6424017A623D7BECE138E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/kviz-prikaz.css",
+    "bytes": 16186,
+    "sha256": "D6FA1B758DFD03B63ED6CED311A3E34B233B2D6F40AD7D2E70FF404A342E48C9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/managers.js",
+    "bytes": 40603,
+    "sha256": "940C614DF633AA335BA1C53A255F7D6A6445B564775153836BFCB3B3B4BB7ED2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/menu-cutout.js",
+    "bytes": 3903,
+    "sha256": "16A6CAC82FDC39833C65F52BF640E63BAFC966B1AA7299C3DD9574A9613CB122"
+  },
+  {
+    "path": "android/app/src/main/assets/public/nadimak.js",
+    "bytes": 1207,
+    "sha256": "8539B74E7AD85C2BE47D711E770E2FEDB5688D6106412881C10CB3C61DBEC5D3"
+  },
+  {
+    "path": "android/app/src/main/assets/public/navigacija.js",
+    "bytes": 7585,
+    "sha256": "283E79C657E7209738ED1B9B9390DF61A479D45FD9C5F0FC1F406B5A1AE49EEC"
+  },
+  {
+    "path": "android/app/src/main/assets/public/onlineigraci.js",
+    "bytes": 4290,
+    "sha256": "054382FB2BE0587906EBCC3B12AC8A77B7FFFFED92BE47EABC89C9C59EF31CD6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/pikado.js",
+    "bytes": 5073,
+    "sha256": "B47C9141815EC65BD5AFD028F8A521B3657A8A9E23696EFF37DE7AF19DBE1FDD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/pismo.js",
+    "bytes": 3001,
+    "sha256": "D2502DB93A3F0A18EBBB3E2ABEE97E868A1C966EAC8223A14910547E8B717FE0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/planina-live-canvas.js",
+    "bytes": 4469,
+    "sha256": "8D2ABEF67F6BEA2DA1D74A932640F43635851F91666F96A8F9446ABD1EA144DD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/podesavanja.js",
+    "bytes": 108567,
+    "sha256": "4FCF22640C7A354DF54EAE7CAB225F06A30447E29ACB16EA48B9DB5145F56019"
+  },
+  {
+    "path": "android/app/src/main/assets/public/politika-privatnosti.html",
+    "bytes": 11956,
+    "sha256": "450166BEAD2C95AE324C7262FB2685B0A9D7C8340A42E20909CBC68F9F9DCC06"
+  },
+  {
+    "path": "android/app/src/main/assets/public/pravni-dokumenti.css",
+    "bytes": 2570,
+    "sha256": "402887D8936284653487528F9DBC6218AD354C6895976A3A361DA8AB6E14B535"
+  },
+  {
+    "path": "android/app/src/main/assets/public/pravni-dokumenti.js",
+    "bytes": 6056,
+    "sha256": "1E164FF800828DA1A11B01490C766F5B1DFAB7ED246C51AAD9223E6C3ADC1246"
+  },
+  {
+    "path": "android/app/src/main/assets/public/predmet-live-canvas.js",
+    "bytes": 9272,
+    "sha256": "2F715210A08D5075ADEEF6F631896FF489E70C49188DB44ABA22A9951E9E540A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/privatnost.css",
+    "bytes": 1782,
+    "sha256": "6160CEC31D6A73BE9D193AAE6D73B7076D4FED98274716AF608388FD1BC852DC"
+  },
+  {
+    "path": "android/app/src/main/assets/public/privatnost.js",
+    "bytes": 14397,
+    "sha256": "7EB9A533767EAEA4B4A8D877A7986AAD2C9127C910149A44F2AECF288BC2505B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/putnici.js",
+    "bytes": 8892,
+    "sha256": "E08A122C6713C790368BD55693BCB2342AC3D5A32E9A1E21129020BC0EE518C9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/reka-lily-tracks.js",
+    "bytes": 1612,
+    "sha256": "FE2906712CBAFC9EA77A9D5DDED12F8170F3DFE1D3D93B2FE9FE62DBD57E7C93"
+  },
+  {
+    "path": "android/app/src/main/assets/public/reka-live-canvas.js",
+    "bytes": 7395,
+    "sha256": "9114E33DAC77D91EF94DCAC353D0FF397501CA63E07ACB80309FBA616E7148A9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/riznica.js",
+    "bytes": 24323,
+    "sha256": "1D24A50BAAD3457C492C9160E9E777221E7EB49E96D597EE29E12C8D2ACDBAF2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/sinhronizacija.js",
+    "bytes": 27232,
+    "sha256": "11E33513C5F3BEC74ED536F1B404EBEE096CD5FE1754C9011231C35D4F08A2D9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/sobaprijatelja.js",
+    "bytes": 20138,
+    "sha256": "EDFEE5CFC65EED5A88F7C5353A6BDA902CE6F5F52CA459D07242BB9862C03A31"
+  },
+  {
+    "path": "android/app/src/main/assets/public/splash-live.js",
+    "bytes": 27097,
+    "sha256": "817EE945B7921457815C58802AC00915BB82D66F062BB89A144BA42C7702E302"
+  },
+  {
+    "path": "android/app/src/main/assets/public/splash-logo-3d.js",
+    "bytes": 4503,
+    "sha256": "C3D5D6FF61DE45FD4EAD6089FFA2B745C573945A33345D1862C69873EF08F89E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/style.css",
+    "bytes": 709589,
+    "sha256": "6D62F3001AA1D266162B8A90DC12E24726CECCAC07EA2D09FDBBC7DE4F4EFD47"
+  },
+  {
+    "path": "android/app/src/main/assets/public/termini.js",
+    "bytes": 2584,
+    "sha256": "76D86A5B06213D797BF40211B0C3FC686F2D719A81EDB5CC0B6586BE866AF39B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/theme-live-png.js",
+    "bytes": 11061,
+    "sha256": "FD12C70E8F2A745582A406FC758D663CC68C07EDD0E1462B13ABD5E5EABA5928"
+  },
+  {
+    "path": "android/app/src/main/assets/public/tokeni.js",
+    "bytes": 27375,
+    "sha256": "160F43BFD21027317ABC10035824993779B5664375694F89673DA58CABB54B3F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/toplista.js",
+    "bytes": 13876,
+    "sha256": "91233D9C2115C26B8566FA1CC1A11A6367E4B29CA6382D88AF04306FA83B2E38"
+  },
+  {
+    "path": "android/app/src/main/assets/public/trofeji.js",
+    "bytes": 12000,
+    "sha256": "5FC1FDFD5EA2CF3A7690FC56F3547EBF4F444CD8B418BF65EB77A7EEAD326007"
+  },
+  {
+    "path": "android/app/src/main/assets/public/uslovi.html",
+    "bytes": 9118,
+    "sha256": "0343C56F82135CB1AF219B1B251584EA0319C3435A118D272CAC76935B2219FC"
+  },
+  {
+    "path": "android/app/src/main/assets/public/verzija-uslova.js",
+    "bytes": 216,
+    "sha256": "490497C2567032DB918EB97C61181F14F0F5BDD6D05C8845812872B1116B681F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/zemljopis-kviz.js",
+    "bytes": 78349,
+    "sha256": "3F5C3199E3F4E259C93BA75C1B2C6FB231A4E4AAF79CD72B433137DAC360F1D2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/zivotinja-live-canvas.js",
+    "bytes": 6467,
+    "sha256": "C8E1A2F369AD3E8A693701322CB64D6ECCB3E0263FE196FA0DCB4EE5D4B34BFA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/zvuci.js",
+    "bytes": 9570,
+    "sha256": "8DF47A03D379730EBCEE40FA27EB660F081E0724C9174A3FE7F8CEB129B1006C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/antarktik-led-v2.png",
+    "bytes": 443484,
+    "sha256": "141547EADEF50FDE2EF2AAE41DF39E95D5EB011D1014CE00CF93CE989F380DEE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/antena-clay-3d.png",
+    "bytes": 77604,
+    "sha256": "9BB255F7F1036F5C59988309AEF8B9AB55E4DFAB445C957F6BC463E5C88351DB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/bez-efekta-clay-3d.png",
+    "bytes": 31404,
+    "sha256": "80D09E8BDE38F2B45A5FA0E15ECD309A1C3ACD96D935C3E4B72E1E5FDDCAB572"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/biljka-soft-matte-bg-reka-clean-v2.png",
+    "bytes": 2050563,
+    "sha256": "A0FC0E3C7930E1F502613A41F8F5CB0160BF594FEDC18728AC835645D39E8979"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/biljka-soft-matte-bg.png",
+    "bytes": 2055796,
+    "sha256": "0545447AABC3F8AFFD32DEA69C31FB2FD957E15BA3C0958D1D3F98112F864D41"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/brisanje-clay-3d.png",
+    "bytes": 32669,
+    "sha256": "78D94B9224D19373F5DEF66343299B50E03CC5397F67295FF990498766159957"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-biljka-clay-3d.png",
+    "bytes": 184315,
+    "sha256": "F1A1B7705B9AB46B17DF9362C69D0404909ADF9DBB3FD1157CD5130D773E8EEA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-biljka.svg",
+    "bytes": 1405,
+    "sha256": "0EDBD36BAEE620EB95B5D822467AFF1A48B81B4D23FB3E80B5B66D0C099E6EA4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-drzava-clay-3d.png",
+    "bytes": 209764,
+    "sha256": "BED90DC8D8992DB5A9DB071196638126F1FB9F2C29B4050C5D1E74E25B8E3D17"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-drzava.svg",
+    "bytes": 1340,
+    "sha256": "011B6A6E941F1A28BE5EA6B86F8416FE8A169518935C48447B0FB1A8EBEC8CF6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-grad-clay-3d.png",
+    "bytes": 249800,
+    "sha256": "322E144A447940C4C260F2A3354928EB57EF2A79CDC6E14DB3235A094088DA5E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-grad.svg",
+    "bytes": 1740,
+    "sha256": "5D60496D662B974756DEA24F34CCF74986E7395DCADCFD649D641A80D99158EA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-planina-clay-3d.png",
+    "bytes": 197899,
+    "sha256": "20CC059FEF2243679EBB510E1BE3404F924E2F97499AC97FB7B98162B5D6206E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-planina.svg",
+    "bytes": 1181,
+    "sha256": "521045499E82522553F71804F15B55C82FA5501E4137AE790ECB2FDA1040B1BB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-predmet-clay-3d.png",
+    "bytes": 182095,
+    "sha256": "807008E1250BB6D353F712C873D0773B3894052EFCB7C8DA2488CC4717BFDBF6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-predmet.svg",
+    "bytes": 1755,
+    "sha256": "CEAF6F63CF2A6ADCDAAEEEDCC29CAB2A8DBA194C5FA4B4627C0450BC6E134DED"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-reka-clay-3d.png",
+    "bytes": 229355,
+    "sha256": "92B9892E6A21B66CC1DA112F4AC2B89934B37C9B3BF706973A115829075CC73C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-reka.svg",
+    "bytes": 1343,
+    "sha256": "D6468A92C0E7BCE88AE371E330583720128E022D360D1D7CD5BB5EBF7DBC92AD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-zivotinja-clay-3d.png",
+    "bytes": 231012,
+    "sha256": "7C73F79D5CD87991ED705F75C8EC9AFD7B4396788ABA9CC3BFACB61C8DCAF458"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/category-zivotinja.svg",
+    "bytes": 1652,
+    "sha256": "99432A20EA9F076CB06DC806A3C13F81B693272551F3253A860417BCE7ACF393"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/daily-challenge-clay-3d-navy-v3.png",
+    "bytes": 279018,
+    "sha256": "4F3F1848BBA38870272C6C6AC0CB56E65A9A3762893293D14834CAD7044FBEA1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/dijamant-clay-3d.png",
+    "bytes": 25489,
+    "sha256": "7D8A0106B95ED60C8B343B732643F0D23BF2951876160B9974BADA626DAB7061"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/dnevni-izazov-v2-tex.png",
+    "bytes": 234556,
+    "sha256": "CDBD75976CB053692C55D13B61710C425D10E29F171DD0B6C0FC933FBF34F236"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/dnevni-izazov-v2.svg",
+    "bytes": 4180,
+    "sha256": "F1107A0D5175E14AA08697FC10703F28032E040F0DCB5CC960B48380E6A71BAC"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/dodaj-prijatelja-clay-3d.png",
+    "bytes": 39115,
+    "sha256": "672C6CDFC0C27402C71618C852DD48177127299ADD0E4593BD85D4DE46E837CD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/domacin-clay-3d.png",
+    "bytes": 40414,
+    "sha256": "74C1158D1641DA305BAC01F4BF61B52ADBEAF7FE8FC15FC481FEA03B2A21767A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/dopuni-clay-3d.png",
+    "bytes": 55691,
+    "sha256": "1AF969CCF83F2176772135FFE25E0A0E963A56AD846BE05AE11E44F381EF8846"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/drzava-clouds-without-russia-v1.png",
+    "bytes": 201951,
+    "sha256": "E5F80F8150EC7782749B15E9825E12C53AC5C378681E10D218FE6186CA49C957"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/drzava-globe-continents.svg",
+    "bytes": 2566,
+    "sha256": "107AABFD92B62D10417C08E6BECBE75DA5B3E3BD2A8BBE91E69048F73ACD4392"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/drzava-soft-matte-bg-reka-clean-v2.png",
+    "bytes": 2142954,
+    "sha256": "E67FCE545C333ADE016138AD4D632061B89F4D38211A2B753DA646CC351092E0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/drzava-soft-matte-bg-v3.png",
+    "bytes": 2237479,
+    "sha256": "CF1FFD08C27E3B716F479A7E2281EC9E4418BA1C1D053AFB9ED9D8060EEA6480"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/drzava-static-geo-africa-gold-clean-v3.png",
+    "bytes": 2397370,
+    "sha256": "6CB275B7833A90DEE405BA160BB313806F1D617924875BF6CDDA39D6689551D7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/drzava-static-geo-flags-open-v20.png",
+    "bytes": 2248605,
+    "sha256": "F457CCD0AA955DE42E0C64001A472272AF8354695A8FDC93A89007EA1139379D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/dukat-clay-3d.png",
+    "bytes": 47912,
+    "sha256": "A530220B62C11EC9F33F8882B61D2DEBA0FF6649BD36BA475223E611256828C3"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/dva-igraca-clay-3d.png",
+    "bytes": 39302,
+    "sha256": "39536F662965C932EDF3BB27A28D8649A783987AF60742BC613F2CA24B8D18C6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/dzojstik-clay-3d.png",
+    "bytes": 46248,
+    "sha256": "2A7350F72D933714E03EFA2BC39436D63B87AE3C4C187978A67C8EFDDF852572"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/filmska-klapa-clay-3d.png",
+    "bytes": 46356,
+    "sha256": "83DC1426B8362FD54DE94C5D3FAD6288A97039A7A368EF53D7B04FBDCA05E4CD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/global-chat-clay-3d-navy-v4.png",
+    "bytes": 295349,
+    "sha256": "091BDE22B33D4225E3DC12B179028DCB1AA024EA17F7BFAA94DB9A30FED3AFD8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/globus-clay-3d.png",
+    "bytes": 57065,
+    "sha256": "8F2F821168D51D9D9465834F6A290B0B26CE3A2BA4AAE82C827B1DE0425EBB8E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/google-signin.png",
+    "bytes": 10478,
+    "sha256": "77189D3D322BF41C675D889BC1E64C8E2C6C59648963DE40979803B45283A5A2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clouds-layer-clean-v3.png",
+    "bytes": 83100,
+    "sha256": "253B1FC7FD303232063212CB0FA5366157348505DCD4A19E406DB736EADE3651"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-soft-matte-bg-clean.png",
+    "bytes": 1484972,
+    "sha256": "D2648A39ED82427A12B118D216D3C98D6BF3F111553B7E11AF1379AF88F5664F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-soft-matte-bg-reka-clean-v2.png",
+    "bytes": 1813654,
+    "sha256": "710039413BBA467481DC1829957839DFA31630DCAF9408AD3D9FFA084AD4CEB6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grafikon-clay-3d.png",
+    "bytes": 39444,
+    "sha256": "D6F39A81FC2C1B72742F8732BF4121FC2A5C21485DA2245F359E1ECC875763C8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/igraj-ponovo-clay-3d.png",
+    "bytes": 36919,
+    "sha256": "2FC32EFFD5DD52C822E5D0FF30065D9CF7B744DC50E124173C4CAF8FC5242993"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/istrazivaci-clay-3d.png",
+    "bytes": 37998,
+    "sha256": "7B37E05F6B09B927545763BE497126DAB319279BF1BA25B93E0CA63D5B9F27DE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kalendar-clay-3d.png",
+    "bytes": 57905,
+    "sha256": "4972ABD2FFF703F3221C7685ADF5C22391F0D18690FFD9ECF19458C1A6A2447A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kartica-profila-clay-3d.png",
+    "bytes": 39553,
+    "sha256": "D39C8B2509512AB250D5C8395749CF375315E6404DCFC93FBC2A5032930CC603"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/katanac-clay-3d.png",
+    "bytes": 40562,
+    "sha256": "F14EBFBF62479E626F4E2D7EE4CB067003532A2063762FAF8CA6A706A9942EA0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/klizaci-clay-3d.png",
+    "bytes": 31514,
+    "sha256": "293502A64774E8D1CE641F7046B413217F85202ED587639DCC23692AE845C59A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/knjiga-clay-3d.png",
+    "bytes": 46379,
+    "sha256": "68F260266981F6DC80C203B372C6467FCB528FC41E05345B5EA21150EF88F51F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/konfete-cestice-clay-3d.png",
+    "bytes": 40435,
+    "sha256": "952A1C2FDD60DF1E20A26B511F78179B49E639DB3A52E046F1BF89491B996DCA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/konfete-pobede-clay-3d.png",
+    "bytes": 35953,
+    "sha256": "547A370A018F537A4693607DE996192D34C02D0DBD7BE7D1E070ECD70742A9AE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/korpa-clay-3d.png",
+    "bytes": 50126,
+    "sha256": "9AFC707480307595B26F6447BC20F4EB1125494B7C95F38BE1046243CE598ADF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kruna-clay-3d.png",
+    "bytes": 46294,
+    "sha256": "A5748FF16EC359AB3A52A32F1A5D0694A61768104AAFEF19DCF23E8CD0D97DAB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-duel-clay-3d.png",
+    "bytes": 349485,
+    "sha256": "F0C657CCB1E6E0020AB55F787BAEB257067CA690F6849ACC474DBB05F662DBA0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-emoji-clay-3d.png",
+    "bytes": 37749,
+    "sha256": "ACDBE460A127B0DD23C4384B7D5EBAB7CB359D87EDCB226E4F9E7AEC0BEAC4CF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-austrija.svg",
+    "bytes": 16483,
+    "sha256": "77771B7B454065D4BAC6523EEE2B5F1736F4C972DF274BCD23190EBF64D32D0F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-ceska.svg",
+    "bytes": 14030,
+    "sha256": "D2FEC0F4351C245B6192209CC76D5056CB971D5ABE0E9FEE0F76B7F8AD0E467F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-danska.svg",
+    "bytes": 31018,
+    "sha256": "CBD9D56B795F56D071B378C012986AB7AD693D2B26A6108B6E6575CCFD9DD317"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-europa.svg",
+    "bytes": 301663,
+    "sha256": "952EBAFB8D0A3BC28D1135C291BBD6C0526971A54D00624CEB74F4E4A7CD5ED9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-francuska.svg",
+    "bytes": 2094,
+    "sha256": "1F0C3EABDCD234393CFBCF396BECA684F631540166DF2D7E034CBD6914D716AD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-grcka.svg",
+    "bytes": 86299,
+    "sha256": "DA6B2C25FF49C979C5C0A9682E0B22176F0330EAB3F875F1BB69E84A60EAAB1E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-hrvatska.svg",
+    "bytes": 33848,
+    "sha256": "51D51C20FD5598C537C8D1F508A2C7DFA475DDAC0F0C0DFE6AD7166AB4D46AE0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-irska.svg",
+    "bytes": 34473,
+    "sha256": "9DD081000B51D4D00955FD31E30AAECBA6AF32B938AE8C620522AE18FD4E041E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-italija.svg",
+    "bytes": 2480,
+    "sha256": "C765AA5F86CB7B0C5F0BC13A0B44B8F790C49A2E626066C4FADC3B19C140D097"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-madjarska.svg",
+    "bytes": 12983,
+    "sha256": "24BAFC3A8339F6452B4F86DF18362CF54620433728417E2F07E2D19CB64F2BE7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-nemacka.svg",
+    "bytes": 43107,
+    "sha256": "3CC90B51010BBA50A13CCD071919C0A353D5448234C98651290659CD024DED42"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-poljska.svg",
+    "bytes": 19681,
+    "sha256": "391460CA325DDE45EACDF0799E8DB1809686E765DF3BFD0C0EBB1C49B7DC05A1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-portugal.svg",
+    "bytes": 13701,
+    "sha256": "71E731336DC396A13382FB7255D9816B3F710DA90CA1BD40D09A73F865ADF6F2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-rumunija.svg",
+    "bytes": 17768,
+    "sha256": "69AE057E7B8BBAA1BFAF4E8332A2B68D48FEA0758F89C2ED963CB73EB30CAA10"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-severna-makedonija.svg",
+    "bytes": 6221,
+    "sha256": "19B22B366322CF9B7D099E95AE8F45370D6C9FB5601A2FCF2AD0EE518087F751"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-spanija.svg",
+    "bytes": 36624,
+    "sha256": "0B4319C8B94C2706EDB4A3A49B4F29A23B0A6A562980CE58739D052DB071914E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-srbija.svg",
+    "bytes": 2036,
+    "sha256": "8BB234DFB6A43E5D7A7549AAD9289FB864698554EC55A6ACEC4486B45339F032"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-pikado-ujedinjeno-kraljevstvo.svg",
+    "bytes": 100057,
+    "sha256": "2807DAE9BA76C72AE5094A9E420012B65CB189D6E63A76AB66601211F3667708"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-spojnice-clay-3d.png",
+    "bytes": 28025,
+    "sha256": "EEB61EE39D9496D4FA735659CDF3D2AEF5BBA5B64BFA8BB3B312A2F69A9500D0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kviz-voda-clay-3d.png",
+    "bytes": 42287,
+    "sha256": "0838535A0C9E752A237C7F1D18CCC44B4DEC35146F1DAFAFACD3EE47EF7D83A6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/levo-desno-clay-3d.png",
+    "bytes": 14094,
+    "sha256": "D4B6816EC817AD3DC9886F9DFCA1C6BC7A101FAFABFFFCE6AC374FAAFD5B710B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/linijski-grafikon-clay-3d.png",
+    "bytes": 28543,
+    "sha256": "EAF66B24A68517310F41177919BD202FA8E374CE72615FD5E811302DDCEB8AA6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/lista-pojmova-clay-3d.png",
+    "bytes": 56014,
+    "sha256": "4E213D547DE1C27332DD73C82402F6BBF67D813B8B6A877E7D3A41E165CD8B8F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/medalja-bronzana-clay-3d.png",
+    "bytes": 59438,
+    "sha256": "55EEC641CF8E4A81C6118DBB5E15E31CCE6B0F53CF87774BBEFFA7D99EA06F0D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/medalja-srebrna-clay-3d.png",
+    "bytes": 50879,
+    "sha256": "6FF2843C75A3FB4C1BED044A4CB0802BF4309F1BF4861BE6AB3DC3BF21E28FBE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/medalja-zlatna-clay-3d.png",
+    "bytes": 57760,
+    "sha256": "52DFC874A59A83E895333AE4B00904203BA3ACDE4D8C80E54599CED543EFA3AF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/mode-doors-clay.png",
+    "bytes": 2002074,
+    "sha256": "D25D668F8D4CA61709766F79BB4227CDA91C54D36B4E94FF476E1436252CD8B8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/munja-clay-3d.png",
+    "bytes": 24683,
+    "sha256": "AE507A774E436D55C0EF876706978E341FEE536F4BE4A03F934C6EA00BA39FB6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/munje-cestice-clay-3d.png",
+    "bytes": 19147,
+    "sha256": "54276E1F4E52B9863E2AF0350078045B81731B065468DA86FE02EA9E839863E6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/na-mrezi-clay-3d.png",
+    "bytes": 57977,
+    "sha256": "DF28937C5ACD8B41C34227AE4AA5EB768168EBDE6175DD4261642EED7429D9B7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/nadimak-clay-3d.png",
+    "bytes": 45290,
+    "sha256": "1CBA7549B3FFF58D13BE984F9030E4E3E0585B0D14473B4E2C4B6C016F5ACF62"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/napred-clay-3d.png",
+    "bytes": 22632,
+    "sha256": "FFBE969AD120B56DB1B27D05D022BF63B79D7CE4542362952E036B6A7E172478"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/nazad-clay-3d.png",
+    "bytes": 22237,
+    "sha256": "F18985711A86010B2B68F00AE7ECF9B65E398A93119EFE64C4AF39B5C168A9E5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/novosti-clay-3d.png",
+    "bytes": 49854,
+    "sha256": "A676D68F1BD1A139934BE5BCEF2415F748EECA90689267E5D17FE7FAAD713437"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/odjava-clay-3d.png",
+    "bytes": 42987,
+    "sha256": "22DE2FB82E18154EADE49BAEFCD2767A37319CC325DC13112B46ECE90C0DD5BD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/olovka-clay-3d.png",
+    "bytes": 28074,
+    "sha256": "380466E556166D288F864482D63BDC8334FF794F1E6CABED611526CE47D34BF5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/otkazi-clay-3d.png",
+    "bytes": 57708,
+    "sha256": "B53D1C87C24EC03B83FC6379BF546FF79A43A911072CEDE21EFDE22E383658B1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/papirni-avion-clay-3d.png",
+    "bytes": 34645,
+    "sha256": "AFD7101643969AEA193A189335FFF6179D44EBB3732DD350D3D1F74A9F32D71C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/pehar-clay-3d.png",
+    "bytes": 44795,
+    "sha256": "C1B58FFC80D8D8A71F5CC417A97F9E654A265E7765204CFE68F0B317FF2DB884"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/pescani-sat-clay-3d.png",
+    "bytes": 38319,
+    "sha256": "77EC23BAF04C77EF4F8449E8C449C3471F0FA9371B9059077B542A48FF20F556"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/pin-meta-clay-3d.png",
+    "bytes": 40941,
+    "sha256": "A6D690AC269CF12CB98D690A9AA38A065AFE6AA7BCDD0602B1B93B39304FB698"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/pismo-clay-3d.png",
+    "bytes": 93350,
+    "sha256": "C3855211A48624153B80A3C7926B8BDCDD86A70A0666158B1142E3E60063D642"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/planina-clouds-layer-clean-v3.png",
+    "bytes": 134062,
+    "sha256": "3D30395CF13432B782DE233C48B03079C0F478FE4FA5272DAD3DDA183C954ECD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/planina-soft-matte-bg-reka-clean-v2.png",
+    "bytes": 1839676,
+    "sha256": "6A48134ADF6422FE6DC76B4500D06A426F880815CBB16D06C4C2BF35A4466E42"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/planina-soft-matte-bg-v3.png",
+    "bytes": 1985545,
+    "sha256": "26939BAF5D6B537B4F332491CB6B649F03342CE6B5BD59E4015F034350DFE42D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/play-clay-3d.png",
+    "bytes": 29803,
+    "sha256": "6DAEDFAD6F60F85B25F241E1ED7F4A1FEA0E7819B12FA39867FB517F5A2788F2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/plus-clay-3d.png",
+    "bytes": 39976,
+    "sha256": "3F2F76EC6536A92CFF19BCF3489D77C0B960A724CA46937C680C09B922E42505"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/podesavanja-clay-3d-navy-v3.png",
+    "bytes": 256379,
+    "sha256": "66BC57F5950FBFA5C1CAD89EAB93E8525E6CCE7177A899E670BFA651B0DCE60D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/podesavanja-profil-clay-3d.png",
+    "bytes": 49233,
+    "sha256": "F87DE45756F1C3466F3E962483F05941A347E58162EFB834FB0D6E63F0FB37E3"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/podesavanja-sistem-clay-3d.png",
+    "bytes": 60632,
+    "sha256": "C632360709A78F8FC36C8EF6979EB73027CCDBE6DF7644DBBCF598EBE9AA5A41"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/poklon-clay-3d.png",
+    "bytes": 50416,
+    "sha256": "3CBB15876B38CDE712A0D52F9789BDFCAA49D866E5789CCE4A013664DA57B217"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/poruke-clay-3d.png",
+    "bytes": 50109,
+    "sha256": "CD82680B9A3D1855E0DB61AB558CEB9B8F16FC5F4B36C05E2D23D8E06461FE02"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/potvrdi-clay-3d.png",
+    "bytes": 27143,
+    "sha256": "6A95E7DD562EE6FE1B56CC10A17E34431B57F1A1D7F1B45738B8E2D1A671EBCC"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/predmet-soft-matte-bg-reka-clean-v2.png",
+    "bytes": 1729767,
+    "sha256": "6700C079133FDDC1E1CE3F5A617659FB1C17BAE2B9513C6E3BAE0E26C8455E49"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/predmet-soft-matte-bg.png",
+    "bytes": 1917039,
+    "sha256": "1AA94C1D9A43EBBBCC3700737A23172FDDC95F96E024FE068135FC3B28E382F0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/profil-clay-3d.png",
+    "bytes": 39477,
+    "sha256": "DE46165CC4C1C94A0E0CE6BA74A12089C3AC3C545DEFF360D30DB57AFC775F8F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/put-oko-sveta-clay-3d-navy-v2.png",
+    "bytes": 311504,
+    "sha256": "27B3FD47E23D74CB39473ABE00163BDA121E62D2FC70FD789695BC48B615F40B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/put-rekordi-clay-3d.png",
+    "bytes": 79721,
+    "sha256": "453B2F056E944515BC07681D60F2FBE376C266AE83609E7668731D9803573F54"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-clouds-layer.png",
+    "bytes": 134922,
+    "sha256": "7B0A13D6341365AE2C4E932CD67380C23A92B030C81ADFDEB37BD9EEAE5115F6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-soft-matte-bg-v3.png",
+    "bytes": 2135907,
+    "sha256": "45AC0009231D00C14B67D96ED5C1C96218AA4D556C8735C2D5C21AB02A6C8EEB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-water-flow-texture-v3.png",
+    "bytes": 135843,
+    "sha256": "112697F098DFFD7926AFF6571014DD305EDDEF2EAE0811E7588315EAB9FBD5C8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-water-surface-clean-v2.png",
+    "bytes": 2295326,
+    "sha256": "EF04DD299542DC5ABA9E1F58CD0444655AFA6E91A9207C0A1A2428BC13EA16B4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-avatari-clay-3d-navy-v2.png",
+    "bytes": 49999,
+    "sha256": "9612D3CA2851C80321E2B8986C74EF60E9B9F83BD669F835EA2ED8F9FC9B021D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-clay-3d-navy-v3.png",
+    "bytes": 300654,
+    "sha256": "03C642C9E2CEDF86BAB180FAB4CECFB1E397FC5BBA17CA306094F7E4F0409AD6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-efekat-konfete-clay-3d-v2.png",
+    "bytes": 153836,
+    "sha256": "53C7DEE9DA39243715EE5CE7E199038541183F11284BA494A0D2BA65B2E5F422"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-efekat-munje-clay-3d-v2.png",
+    "bytes": 166226,
+    "sha256": "2062281D3EEC27FE6DA6CA89744C9B67404B9D201A6A63798320AAEBB288993F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-efekat-nista-clay-3d-v2.png",
+    "bytes": 141675,
+    "sha256": "5A6D4433DF2CCFBFB1E7BDFDFFE2A6B26599F46A0BF80623119CCDF691E01687"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-efekat-snezna-mecava-clay-3d-v2.png",
+    "bytes": 165057,
+    "sha256": "159CF69A5AAEB0C305337E2BFFFEC87B72781C49AABFFCBFB45A13029CD9DDA2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-efekat-vatromet-clay-3d-v2.png",
+    "bytes": 157801,
+    "sha256": "CF73579DAD7442DA26A80B1EFF2C193C3F2A80E8FC75F2BC46C5BF3B2980D9F7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-efekat-zvezdana-prasina-clay-3d-v2.png",
+    "bytes": 153499,
+    "sha256": "C7EAC917D9B163DE6E6E5CFCD76F442B8418B35BCAA37B03018954ABF96DC250"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-efekti-clay-3d-navy-v2.png",
+    "bytes": 51148,
+    "sha256": "16E28678C6B20ED73077F04D0749121CE0850CA7A486118FDC01E24FDB176DD8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-tastature-clay-3d-navy-v2.png",
+    "bytes": 48169,
+    "sha256": "5199311096211CF77EB6C61145069555A8B55D1D3F4CD4B1780FF6A2713DFDEB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-tema-biljka-clay-3d.png",
+    "bytes": 76153,
+    "sha256": "AD2FC46B1575B89CF08EA0D3F9759E8C1A9A2A6DEE92CEDB4930E391132C2787"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-tema-drzava-clay-3d.png",
+    "bytes": 79458,
+    "sha256": "7AAC6D06ED92EC2564464D38FC717F33CB94FA365AF0CE92091C4124BE6FFE7E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-tema-grad-clay-3d.png",
+    "bytes": 81734,
+    "sha256": "DC8D1CDEF98E4E22282B93D72A415DE177C87509FDB4AB481308AE8B283B98BB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-tema-planina-clay-3d.png",
+    "bytes": 83475,
+    "sha256": "7F1A3CA18D20D527581234E285B38902C473819AC0479AC0188A42B36018B6CF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-tema-predmet-clay-3d.png",
+    "bytes": 77188,
+    "sha256": "C45D969207323150CD97D409AB41BAFE458CC8446BB76A806AD8C445EDBABA39"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-tema-reka-clay-3d.png",
+    "bytes": 90071,
+    "sha256": "B5F938CF15A503258DBD2E7462972BF61CE4DD0F0207CC06B9E1CDF97587DA9E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-tema-zivotinja-clay-3d.png",
+    "bytes": 80371,
+    "sha256": "CE88D048518D82D0596AE7F2D3C9C5051FF70768A3B2DDFF3D12418A489F2B2E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/riznica-teme-clay-3d-navy-v2.png",
+    "bytes": 51287,
+    "sha256": "1480F7938364E8B2150F23C46BBB8AB84E61661D364745A9E4E3B4E836D346CF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sat-clay-3d.png",
+    "bytes": 50678,
+    "sha256": "1CB1801EC61713DA5BD3250E28233BC37346F5095E441C96DFE7F36983381C54"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sedam-rundi-clay-3d.png",
+    "bytes": 53047,
+    "sha256": "4A28AB986CBE6A31DC663D3A1DDFB92EF607D66C27ECCFF5222AAB80D59A2971"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/serbia-heart-clay-soft-matte-v1.png",
+    "bytes": 64543,
+    "sha256": "E11C8152DD994E1E6FF5B297A339540181AD4DCCF5ACA85BF57F1B0691400D10"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/snezna-mecava-cestice-clay-3d.png",
+    "bytes": 28111,
+    "sha256": "62862C4500D093CB96D126EEE559C31BDCBF97C53E70CAD15916969A08B5B2F2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/soba-prijatelja-menu-clay-soft-3d-v2.png",
+    "bytes": 298407,
+    "sha256": "7B8CE3A03354BB2EC1450748FAD540FFD80B96CA8671216DD32110069C2F57A0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/soba-prijatelja-prijatelji-clay-3d.png",
+    "bytes": 119014,
+    "sha256": "BCF55F3BCBC9C566898454BF2DEB09A47460992CED070CB9BE15FF2F00F08555"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/soba-prijatelja-zahtevi-clay-3d.png",
+    "bytes": 90955,
+    "sha256": "1A11612FFAC9C6AFAB28408033E98CCEFC185165299EA1006245CC9419C98DB1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/soba-trofeja-clay-3d-navy-v4.png",
+    "bytes": 296021,
+    "sha256": "3ABE5D6C58C1DA12B2AB152BC3E01CE61F85CBFDE7BAE008392E65ADCD7829C8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/splash-clouds-layer-clean-v4.png",
+    "bytes": 51253,
+    "sha256": "727D0C744BAE9380FD34D4CDBF3F95522D3D592EF321DE99932429179714B572"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/splash-clouds-layer-landscape-clean-v4.png",
+    "bytes": 66797,
+    "sha256": "833B1236E097EAABD6CB5E03375092694EF5D966F6143DC1E9C726AEBEB9162F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/splash-globe-relief.png",
+    "bytes": 61008,
+    "sha256": "B1D795E45948A4058FAD1EF7C95FC57DA5613DF0E5BC977B8DBEF466F1F036EA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/splash-predmet-detail.png",
+    "bytes": 91389,
+    "sha256": "37A1DBFF252F1B7AB20560E146228D411D6D8D670C340BE6D9088739463370F0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/splash-soft-matte-bg-landscape-reka-master-clean-v6.png",
+    "bytes": 2020622,
+    "sha256": "E7C9BCE4E7AA6F57272A6C945B1133A47BC648933BD898360CE2D883AA7FE88B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/splash-soft-matte-bg-reka-master-clean-v7.png",
+    "bytes": 1811508,
+    "sha256": "319B828C6A2D639E98C537C7634FEF9D3A6DBCD34EA393EC068FDE8C587E4061"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/splash-sun-layer-master-clean-v6.png",
+    "bytes": 21117,
+    "sha256": "FC26127980D3A58B76EEC0E793DCDE03C4A663F00D6DD397A7B99D9F8F23626D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/splash-sun-layer-orange-v7.png",
+    "bytes": 28970,
+    "sha256": "C3371819AA404E76E9A784E7D6F59E1EEAC437496BDD88482C3032E8B7ECB2C3"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/status-tokeni-clay-3d-v2.png",
+    "bytes": 320481,
+    "sha256": "47DFDA6CE2A4730E69257E9F696D8D7C31D5CC4D36B7F5EAA89C207199C0D968"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/stit-clay-3d.png",
+    "bytes": 50765,
+    "sha256": "20A71261CEAC7C8043A3E6DFCDDD684B98EA1EFB4589144AD23084CFB75D2282"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/stoperica-clay-3d.png",
+    "bytes": 56768,
+    "sha256": "3BD9209C28735F85180414AE12D65C8A4E98CBE36F2B59EF47B8C1768A598036"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/top-lista-clay-3d-navy-v3.png",
+    "bytes": 254411,
+    "sha256": "49C7F6E9C30CB1FAA2032927439D1ADD4FD300DD3235D45A1D4C446FC3AC447C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/toplista-globalno-clay-3d.png",
+    "bytes": 80928,
+    "sha256": "94E5AF8F700E401AFE570718F424131FDA9EEED6C6694825750883E61C939FAA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/toplista-prijatelji-clay-3d.png",
+    "bytes": 83991,
+    "sha256": "B65B3A445729D352191FA2F1A0BFDF82F5C7EA2A3DDD0E830E2CDCF614115B9F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/upitnik-clay-3d.png",
+    "bytes": 46789,
+    "sha256": "4FD9E1D04273E9B3B57F1C724DB7E43FBF05CFFA2BBC17913321A75E3659F497"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/upozorenje-clay-3d.png",
+    "bytes": 38970,
+    "sha256": "389CFFD2843525BBFCCAA3001498F89BB78B3A48AB731F86D29281FDF061417C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/vatromet-cestice-clay-3d.png",
+    "bytes": 24370,
+    "sha256": "C29FC2BB54681ECC8E8ABEE65BA9CE7DE6CCDACCB8E080B81BF80B15D6688931"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/vec-prijatelji-clay-3d.png",
+    "bytes": 33978,
+    "sha256": "196E89CB669EA3F33DF93F0B7A07C69D2EBD639222AF81C38D60D899BC0FDB97"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/world-boundaries.geojson",
+    "bytes": 2270500,
+    "sha256": "B214057D2A4E7A42737FD3307DA3569FF20B0D8CFE74A25E2040488788612DFF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/world-boundaries.README.md",
+    "bytes": 524,
+    "sha256": "4D88E7A26903A48EA706672C2AD4E8B765C6ED0C663FD7A53A8B9C25A44ADAF1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zabrana-clay-3d.png",
+    "bytes": 40007,
+    "sha256": "E40F5DC4EEE7E260AEC473EA206F2B4255C1293B370F44770C39F5CF3B72EA8A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-app-icon-512.png",
+    "bytes": 665018,
+    "sha256": "8260388A93EB1BA9CA8537FCFAC78EC6B5D44A9FD95724A4338C36711DD9D95D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-e-clay-3d.png",
+    "bytes": 35047,
+    "sha256": "50D46EAB5E1592E5168914963A1C8B91049577EAEB7C0666778D44155B939665"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-game-icon.png",
+    "bytes": 404209,
+    "sha256": "F0C148E1460EAFA24ACEC2249981166C74814869811574F03148CF9D8E3E92B8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-i-cirilica-clay-3d.png",
+    "bytes": 56645,
+    "sha256": "2564988D4A2287C36C8A4320FCEAB01B465B272C21E041E7EC0374A5218D0846"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-i-latinica-clay-3d.png",
+    "bytes": 24677,
+    "sha256": "A932409E5A117D501E652E20AF2E32087D2C45F4781BAFF54B487A43428FCB49"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-j-latinica-clay-3d.png",
+    "bytes": 36949,
+    "sha256": "E6E5AE3742995E645CAB820260F8162D73F2A38E499DC3E530B4440EFC8AA077"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-l-latinica-clay-3d.png",
+    "bytes": 34949,
+    "sha256": "34AC49766CD9A3E5D84C049B3C293A803D9C4CBAB5B533F6B421561EF35C1790"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-lj-cirilica-clay-3d.png",
+    "bytes": 76335,
+    "sha256": "2073108FF270FBE09F3189C98C8CB0E7882736282C51C56608B2E100C82906D1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-m-clay-3d.png",
+    "bytes": 34858,
+    "sha256": "12DEB0AA753D527F96DB421B4FA02AC4D8932D7FE0AE13C07A6F4BE60A6124EA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-o-clay-3d.png",
+    "bytes": 73042,
+    "sha256": "0E399C880AE9C6A068B95FB887919CB77C8D1B4956A9834CE8043CBE2BC541C7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-p-cirilica-clay-3d.png",
+    "bytes": 49690,
+    "sha256": "1771971082F31583AAE0AAFAB0353D5ABFDDBA3BA5D421568B033220379F6233"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-p-latinica-clay-3d.png",
+    "bytes": 47785,
+    "sha256": "BD287A33D1EC5B3CD0E546D9B3158B17790303F8F9B7073CB64854A7A36796D1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-s-cirilica-clay-3d.png",
+    "bytes": 44440,
+    "sha256": "5427AE35B563C06748AE5766C5A7EB02DD68CB2A5284CD6F57F1833CA38C7BB5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-s-latinica-clay-3d.png",
+    "bytes": 46946,
+    "sha256": "0AC644F01553756BDBE35C73CC119494F6AE89983679C7D10466F185990CA030"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-splash-logo-clay-3d-v5.png",
+    "bytes": 428087,
+    "sha256": "634E83B03675932692A7DFD16795B33F3D7C31C658A6AA449DA812EC1D877828"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-z-cirilica-clay-3d.png",
+    "bytes": 41776,
+    "sha256": "48ADF79F5DE11562491E6FECFA7C7011BA2FA23B1F6A1F7A8C44616B727555AD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zemljopis-z-latinica-clay-3d.png",
+    "bytes": 43972,
+    "sha256": "B592441A9CABCB831F9D194939AD32CA36BCF78EE13FADCAB6EA7E65C547B2F0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-bg-fox-tail-owl-complete-v2.png",
+    "bytes": 2510501,
+    "sha256": "C12478EE27678787083942D686B9B0960884E99EBE1037618C7A4534D2C555FE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clouds-layer-clean-v3.png",
+    "bytes": 93435,
+    "sha256": "3D1C2E5571C5FA9CEDC2DB5822E5E84C7A11E71DB4D22AC166451C412B3077AC"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-soft-matte-bg-clean.png",
+    "bytes": 2144107,
+    "sha256": "2A621681C03F7526782A95D8453157B8E4450365FA53309075D675E5BE819F3F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zupcanik-clay-3d.png",
+    "bytes": 36024,
+    "sha256": "33B1AB89B71FFB50C1EB55B54BA798CE22636C182D0BAA238C399EF578E8D8F3"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zvezda-dostignuca-clay-3d-192.png",
+    "bytes": 35750,
+    "sha256": "42C3BAEE80E8D971DF6E18CFDDEC1FFBBC6CDA7D2D0B010F4617B66F2A58327C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zvono-clay-3d.png",
+    "bytes": 37168,
+    "sha256": "0738A1CE297839416EC95C85B6F9FDD7EAD7E1DBA2DD5AEF7585D300FF216832"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zvuk-clay-3d.png",
+    "bytes": 60695,
+    "sha256": "3977EB8C45047A76267ABF33481D6C3A0658BC0F669B66BA9FF09DB8C8992FA4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/ada-clay-soft-matte-3d.png",
+    "bytes": 218464,
+    "sha256": "959048FA26D8AA8A8C87A744E40256219CAADF5B16C5731DE0C4C901C99E2F0D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/andrej-clay-soft-matte-3d.png",
+    "bytes": 203977,
+    "sha256": "46A3AB0A156D8864F781125E8DE260F5B48F628BCA715DF7D30B1D65C8BC5D83"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/atlas-clay-soft-matte-3d.png",
+    "bytes": 156727,
+    "sha256": "0EAFD60896457126518A7A9FA484FE30A07141694A8A7FC109DB1772F75CFF98"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/ema-clay-soft-matte-3d.png",
+    "bytes": 207780,
+    "sha256": "9403F36EADE986E2A2B851853A7C41E45331B7DFA56507F8D8E8D2AA63596D9B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/filip-clay-soft-matte-3d.png",
+    "bytes": 195006,
+    "sha256": "8735AEFD8D60AE83F1319001BD53ACB728B97DF2ECDE5338AFB719FA4CEE03E4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/hana-clay-soft-matte-3d.png",
+    "bytes": 225624,
+    "sha256": "96DC79E64CBE2C9230854D7A413E933D89FDDCB9FB6376DDDBEC9E90BE822626"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/iris-clay-soft-matte-3d.png",
+    "bytes": 175327,
+    "sha256": "83B4E0A6C08D04221C111EBCAA6BAFB1FEF79B38AB13F93BD8CB1F8250D0EBE3"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/leo-clay-soft-matte-3d.png",
+    "bytes": 153443,
+    "sha256": "18DCD099AD4CEFD18C4B160580AFADA62EA5A4520ABEA45BA2D57D0FAE32EFB5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/luka-clay-soft-matte-3d.png",
+    "bytes": 203269,
+    "sha256": "4FF649D2C92CE1692FBE51236B8DF0D3F2C41DD53518C1DF7726C2CAA23CE1D4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/luna-clay-soft-matte-3d.png",
+    "bytes": 152665,
+    "sha256": "85FE8653A509CD23A58D60DF54FBBD49C5CC4D80B5312E299DBBCFBD2CFA4906"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/marko-clay-soft-matte-3d.png",
+    "bytes": 211544,
+    "sha256": "EEE4A522205510C5FEE7C18840A5D98BC6902A9083EDCED6F91CB6BAEE457ACE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mila-clay-soft-matte-3d.png",
+    "bytes": 173494,
+    "sha256": "26839D4B633609A0F488F1C923A229F6A9F12FF5D3A8F026D4870858513FAB5D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mina-clay-soft-matte-3d.png",
+    "bytes": 232614,
+    "sha256": "ACBFA1E3E2B029DAB5A196E1CCFEAF8DC09422EA8F646C7A02D290E8798310C8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/niko-clay-soft-matte-3d.png",
+    "bytes": 139942,
+    "sha256": "E321370CFC8AAC8DF040F9614B11961A9DE46407C3093A72C1025101058C262A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/nina-clay-soft-matte-3d.png",
+    "bytes": 198004,
+    "sha256": "541FA6D283188F9DCC47B99A11D5FD8768DA815CCE5EABB0BCB7C251CAB2C1AF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/nova-clay-soft-matte-3d.png",
+    "bytes": 171586,
+    "sha256": "27151A3984DDE98E2AB33B4A89EFDC7B8201A64A2472A16DD3187FA76D5D033F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/orion-clay-soft-matte-3d.png",
+    "bytes": 154870,
+    "sha256": "08DF56914A7E29BC955E0A83F038AE32D0C62D404DC734E2331ACE01BE4B225A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/sava-clay-soft-matte-3d.png",
+    "bytes": 140459,
+    "sha256": "49F72736363E977BE674FE55CE9C6D52D8CB310276671FFF470C14B1850EAFAC"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/sofija-clay-soft-matte-3d.png",
+    "bytes": 206649,
+    "sha256": "8DDBD2BD93BCB374345046F68C14C4146CDC76DAAB4C3C70B46316CBDE5D4F41"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/stefan-clay-soft-matte-3d.png",
+    "bytes": 194073,
+    "sha256": "8EAE17ED313BA18141AB84A08B81D52234A81D58BD6B9773EAC086628A53FCB3"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/tara-clay-soft-matte-3d.png",
+    "bytes": 152484,
+    "sha256": "41A21EE98A0F5CA6B6E84B7702A3B68F7C94AD8DC18192FFA1475A811142FC12"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/viktor-clay-soft-matte-3d.png",
+    "bytes": 205691,
+    "sha256": "B5BCFEE4A6ED6411D142ECDE73CECF4C5E5094AE640495F597EB13973A3077A2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/vuk-clay-soft-matte-3d.png",
+    "bytes": 175078,
+    "sha256": "832CD3E961439C0F42ABC23C584FAE309A27667FC4C99D88DB97DE18A7DAEFE5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/zara-clay-soft-matte-3d.png",
+    "bytes": 171501,
+    "sha256": "6A8BE76F39D811DEDD2C2078858BA870823BC57D80C13B0423BF502588358526"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/ada.png",
+    "bytes": 62291,
+    "sha256": "CA81081D58CC74284A1CD22AF937BBC29D5972ED3A745EF9E623533BC28EE25C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/andrej.png",
+    "bytes": 58620,
+    "sha256": "65611493C3D4D5DBCB7E731CB042392A1744273A2D1177FB440187D18B27CCBA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/atlas.png",
+    "bytes": 47090,
+    "sha256": "27CDC239B3870A653B1BEB9C59A081D871D1916D9FA0CFAE37964761C4B54F7E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/ema.png",
+    "bytes": 60671,
+    "sha256": "67DB004658D936B3D945BC069B2B026DCE8B9A7EF75DC1C2D9491FD6BF34F543"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/filip.png",
+    "bytes": 56961,
+    "sha256": "032E437470F304CECE9F9AE470F650916C9187D41B32573464FDF6507BF90B45"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/hana.png",
+    "bytes": 63515,
+    "sha256": "5E1C64BB070BF50A5D470E6C402009DA1FFF4008C2EF31D47F620FCDA29DFA86"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/iris.png",
+    "bytes": 53968,
+    "sha256": "8DB7D684C2DBED98E5950DDC20DE51FEDD06CCFE769EFCA8FCDC3BD2B2562C74"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/leo.png",
+    "bytes": 45692,
+    "sha256": "3CC412F1B117C94AA7C5669D261F667F1800E3323EB41B08E60B4F7CD26FF5AB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/luka.png",
+    "bytes": 57773,
+    "sha256": "9D99F995A709C1F4635385EC9691D00D1207B1EF7A99800C5D49EDFE28EBE90A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/luna.png",
+    "bytes": 46541,
+    "sha256": "EEF69E0C94FAAA4413FE584BF8447C9139BF8350F02F3306FE82E1415B38DE5B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/marko.png",
+    "bytes": 62053,
+    "sha256": "122203E1536D0AF7EDA5DC47BE9472E30071DA354D8FB59E3B8FF44303DB9BCE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/mila.png",
+    "bytes": 52512,
+    "sha256": "62E07A0B43D45949BE19BAE23A0A0BB1FC86EAC39D513B8E88C15027385447B5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/mina.png",
+    "bytes": 65575,
+    "sha256": "FEC4B4914A420A61588562C89D846A37E650870E8537398BE66F601CC01FAD2E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/niko.png",
+    "bytes": 42921,
+    "sha256": "885642746C7B2A2B3B786B1DEA36C24DAFFF199018D2AD2E9DFC60F77B045773"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/nina.png",
+    "bytes": 55178,
+    "sha256": "37101D1B4ABEEC361C8969D30D2BF6C017F46F70524B89FB47124D543F7D0AC0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/nova.png",
+    "bytes": 52149,
+    "sha256": "A380D1698CCF54142079B31CE414F15A9297058A13E9FDB08817CA43EF132C54"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/orion.png",
+    "bytes": 46834,
+    "sha256": "B3E443952D497B623C8DD46268AC3082C3374F145B5805888F7D4FC30FD03157"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/sava.png",
+    "bytes": 41974,
+    "sha256": "305925DEF55A1DBBBE455D169BBFA4EA63F47338D8348C0E6BC470A60644E46C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/sofija.png",
+    "bytes": 58380,
+    "sha256": "CE7839519422368C947B2EE73777A717D143AEEF10C6B9F2CAD03684B8C6512B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/stefan.png",
+    "bytes": 54334,
+    "sha256": "36265AE7D44178407AD41B0896F659D5E2AC50D9B716BB2DEAAFC7987DB45536"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/tara.png",
+    "bytes": 46164,
+    "sha256": "8446F11649754310C556CAABAAB915F3D42C804FE93986266EA8F24B7D3731EF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/viktor.png",
+    "bytes": 59838,
+    "sha256": "9786E2759C4449F88990D39F2A28DF759B46CE7C2206F96E69209A994EAFEFA2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/vuk.png",
+    "bytes": 52557,
+    "sha256": "E1FE4F1A94C347BD2DEA02EADCBDF28B90118EE65361135E7FF4BDD286828A04"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/avatars/mini/zara.png",
+    "bytes": 51816,
+    "sha256": "3313CC559335E4B0CBD0F33E1C858F86E42BE9815636673C7838A542FD0EB854"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/clouds.png",
+    "bytes": 115124,
+    "sha256": "89740D123A2B14BBBFB7A440BF0DA208D6DBD485DF73B05473937D0FAB3BDCFF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/flag.png",
+    "bytes": 29850,
+    "sha256": "EBAC74DF70CADF5F2327849324DCF3F08393038492AA804C63F00C1E510A7444"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/lights.png",
+    "bytes": 48899,
+    "sha256": "88F5C6D1E0940B2B64163E5EA52A12FE2656B019F690058059DAAFC230981E5F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/moon.png",
+    "bytes": 40811,
+    "sha256": "9D37B7F20941DA894E1C8EC2108B4BBA18740223D3A474F525ED28FE2FD08C8C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/night-sky.png",
+    "bytes": 17114,
+    "sha256": "3C3F27275D2C8E66507FB93B9B0981C90118D58AF4513495827F05F97ABE36C6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/paving-moonlight.png",
+    "bytes": 163700,
+    "sha256": "3CFFF0AB7070CF0B46B4ED4DAFD628B06CDCAC43A79DB7563E412E97505CC727"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/poster.png",
+    "bytes": 1164420,
+    "sha256": "084DFD7100F67993B1A2FAA659DEEC063E0E3823456FA01E35C364E8012ADCB8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/river-moonlight.png",
+    "bytes": 190725,
+    "sha256": "63DAD77CF4181D3C717CBF76799E23D7A80E9F3B246FCD34A8A2DEBDDEBAEA94"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/square.png",
+    "bytes": 2149526,
+    "sha256": "CD6FC5719F5746FA6E21CCC2FF4224068222FF4299F214B3E47BADB27EB0AC79"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/star.png",
+    "bytes": 712,
+    "sha256": "0B09CAFCDB800C16E82EAECA96D2191187DCB50A12DCBCB2EA4CC7CF9E1D95BC"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/grad-clay/water.png",
+    "bytes": 933651,
+    "sha256": "5EBA3F4F0AECD3015FFD8F15EDC678C83A69020A49F885B9BA90CDCF5A46C834"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/1-m.png",
+    "bytes": 41127,
+    "sha256": "E39241B540003C7C1EDE6882914C5299084FFB36D4D67ADCBC86373D788B0292"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/1.png",
+    "bytes": 150471,
+    "sha256": "032756E95F24DBB723CE4E5AE7B5357AA74B1FDB20C98A24B066DA3BC5B84B8E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/10-m.png",
+    "bytes": 37910,
+    "sha256": "6EF679394C2916E64974A6EA0AC6739D0700956299867F9EAEAE5F25A9EA4C6B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/10.png",
+    "bytes": 143601,
+    "sha256": "E03DFD12B536797AE07169E77B31C6E5B96AD60BF6D7798ECF336F122F736280"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/11-m.png",
+    "bytes": 41732,
+    "sha256": "072D3EA5632684F8CA15857D021BE2ECFBA1F9BA5E1EDC73F2349CB30E93F7BD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/11.png",
+    "bytes": 154401,
+    "sha256": "7B8F3855A7EE17E7F9A293E9E1BBB047E973C4671BBEF8366146FA7CD29B24A7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/12-m.png",
+    "bytes": 42140,
+    "sha256": "2752B61935AFB76C49BA1AA9923CA173B58E8FA70172656892FB819ACAB0620E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/12.png",
+    "bytes": 155278,
+    "sha256": "183F75A6E7BDD76BCA5A87E99F5145A43DFC718DAC1A4CFCEC6FDA55A64F7938"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/13-m.png",
+    "bytes": 40184,
+    "sha256": "992F814975385E78CC7CADA428B209F250986F50146D002CDB08EC9BDC65A485"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/13.png",
+    "bytes": 146592,
+    "sha256": "8D92544EDC2C7E8357D545B30814BDE01AE1D6D2B123E74A60D3BE0F45F81C63"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/14-m.png",
+    "bytes": 41904,
+    "sha256": "86FFCA26FEB021E3F478A8D471AC8BFC51DFAAFE5820DF11AA88FA55B7E8E2CD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/14.png",
+    "bytes": 158367,
+    "sha256": "27C52F2D621994CE4207497673044CD89AC0288ED12664147FE4C78BC021A08C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/15-m.png",
+    "bytes": 38998,
+    "sha256": "20889CCBB7B1BCE63630111F00E340A34B790874D4DDCF2720BF04A283FE8F22"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/15.png",
+    "bytes": 147640,
+    "sha256": "523D8B96B1E4C1716CAC6B3B2EC5AF02C2E8723F1B5B0E6D33A7A73654958DD4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/16-m.png",
+    "bytes": 40185,
+    "sha256": "532DAE42E637FB59D0F80319EB0FADDD69CFCD235FCD333764A17634CC431DB0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/16.png",
+    "bytes": 149019,
+    "sha256": "F2A35A6CD9A02D8244822862CF7941DF7B7CCC8921AD8B3C7220EF8DF87EF048"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/17-m.png",
+    "bytes": 40922,
+    "sha256": "CD83F4146DF3AA192831CED95BF0046F2AC0A49A3CA73DA55A59C994EC4B014F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/17.png",
+    "bytes": 148910,
+    "sha256": "121A1D92497754A9403F33BF4F4CB4CB0C54CB075E26C02F7965C4EE99080A8A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/18-m.png",
+    "bytes": 39400,
+    "sha256": "93FEA4CDE1F9C43F077621EDFC491F87EEAC44A7B488F900482EC083A3C435C9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/18.png",
+    "bytes": 142826,
+    "sha256": "4E6297F85C376BAB66A31F649CAF2F4DF137541F369B64C3C55527A6DD243ED2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/19-m.png",
+    "bytes": 42414,
+    "sha256": "FF68CB102BEBFF4B086C714AC717F074D5CD9B3193E6CEA959BDCB6FC607A8FA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/19.png",
+    "bytes": 157794,
+    "sha256": "1DCA15E3BE0C4CD83C1EDF0DE09EC80C67063CE80B8ECDF4ACAA4FF1F0D6064B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/2-m.png",
+    "bytes": 41604,
+    "sha256": "94532239C35953897E3552CE8869FCCE5557F25EEBFC9D18CA216D5BC2F26ED4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/2.png",
+    "bytes": 149209,
+    "sha256": "381229B5392E11CB9E857E791F182055ED76BA46DEBF5CC17ADD87159D6A168D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/20-m.png",
+    "bytes": 37605,
+    "sha256": "DBF924074C8DC57CF51AC7F2CB401CBBD1ACB237D66B3955DBEBDFF9FD62C032"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/20.png",
+    "bytes": 139658,
+    "sha256": "9996AC9905B15A03CA0821CC471E43C9564794200737B35B69761DADCB9CD9B8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/21-m.png",
+    "bytes": 39847,
+    "sha256": "BD5E12510A86354F725B3727A6C79B40D3E3077806EC4C3B2955952ADF7820DD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/21.png",
+    "bytes": 145315,
+    "sha256": "2EB57B580026B193A5D696B6F140C7CE4D66C49F62C388EE64222EE5E36DDDBD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/22-m.png",
+    "bytes": 36154,
+    "sha256": "08F3B7A5E08114BE58315CEEFB40B9C152A7BFDF30088DDFF3E1FBD921ABEA50"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/22.png",
+    "bytes": 136364,
+    "sha256": "FB77451D72E049E565FFDA5B15BCB99A812EE7654CEAF33788362A1FC3E20D1E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/23-m.png",
+    "bytes": 40926,
+    "sha256": "368D0E2066418972A999E176EBAEC6E26CD4C7F7569A40E0399B746D4E6F6DB5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/23.png",
+    "bytes": 149808,
+    "sha256": "47F97A8C7F7906E11F98C969E90991E4627D4BBBB6E1F4ACBBE5547F0A6DDF01"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/24-m.png",
+    "bytes": 37746,
+    "sha256": "E41CB1E63F282F2C4715EBB44C73A209181D95CAEFADBC04DE12E8D4ABB9715D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/24.png",
+    "bytes": 139121,
+    "sha256": "1264619AA32B6EA5E71976B71E4F7ACABE8340408FAE081EBBB39DE841390A3B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/25-m.png",
+    "bytes": 39990,
+    "sha256": "C5B146E31AB61AC77B50B9959556E5F13A4946713F4270E53185E89674DA40C6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/25.png",
+    "bytes": 143507,
+    "sha256": "BC7F511E1A14198DDBC7F910C0AE6C196CB39E1B4F7E7E971575BF7EC42F01F7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/26-m.png",
+    "bytes": 38962,
+    "sha256": "2DDCF74F80E2EC3292B785AC7AF651A390C6352F1BE5CF608DFB91729701D3A0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/26.png",
+    "bytes": 141668,
+    "sha256": "C522E526C936C6AB4FA460DFA087036E41B073866A583D28D758DF10E8D7085E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/27-m.png",
+    "bytes": 37558,
+    "sha256": "7CC2230DB86A87756A5F708B38658C1468DA89817BF8E7E9C5F2540BA81CAD60"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/27.png",
+    "bytes": 143336,
+    "sha256": "D62B65879ED6C59ECDB9F9B5F7132C426184175406F42C2EEB8A141AEC853C56"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/28-m.png",
+    "bytes": 41680,
+    "sha256": "76C77CCB45D41443A4EC698A46AC7CF2FC23EA5BD4E0E041E73765F875660D75"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/28.png",
+    "bytes": 152350,
+    "sha256": "DECE957222199483C9EE900944D53B5F746F24EEA5C05A2EFD84195D84683F0C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/29-m.png",
+    "bytes": 43237,
+    "sha256": "4A64F7918F41F6C2492B62EBF8EA76B4CF9F5D497E0E7025049B022E168C48B4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/29.png",
+    "bytes": 161287,
+    "sha256": "4E06579BEAF0376C397552F1DD933EBF96F26C8374E2C06CEEC524FEFA8587D1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/3-m.png",
+    "bytes": 35827,
+    "sha256": "1A573E299FBF9D555685CED3E0358A8600E3D294818CE2AED4D468C23B39B848"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/3.png",
+    "bytes": 133309,
+    "sha256": "95AB52BC225FB07C41F2AFD57958FE2E2B94D829FA43481A34DFE5DDE3423DB1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/30-m.png",
+    "bytes": 38024,
+    "sha256": "E26B613F7EEB2FDFB8A253D1E4DCA71B29F24B97B1D385E472B14BAF0F33ED45"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/30.png",
+    "bytes": 142972,
+    "sha256": "3636056923B86ADD9A831FA56BBB959AE6EC0018AD577A36B8CFC1435346920F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/31-m.png",
+    "bytes": 40928,
+    "sha256": "28D175ACD57DD7C85164FDAE2FC26581F9E6D8FEFB496E71D3694670F9376911"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/31.png",
+    "bytes": 144925,
+    "sha256": "E4E78E14FA759FE5A5AF4AB4D6D03A460D7E42A0FC1E648EA25FE1C9E244D0E6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/32-m.png",
+    "bytes": 41883,
+    "sha256": "8C4594034A55511902B7173A632B271503EDBC8C11485B5B329164BBB301C61C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/32.png",
+    "bytes": 151219,
+    "sha256": "DDF1774B2B509E6A685505E7DCF3239A7F71CBFBDDAE3D56615B02B586B0EEA1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/33-m.png",
+    "bytes": 42598,
+    "sha256": "B999034A8DAA257CC77EF5D6EDE023B0ECB86073B9CD1F400F95B90D7A663C00"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/33.png",
+    "bytes": 150691,
+    "sha256": "02B7AEC12ADA31E54D22CDE2B7D488DD3F092731EE5C6CEAA418978431B40E84"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/34-m.png",
+    "bytes": 42331,
+    "sha256": "7CE9243105CE59737323507582BB47BACDE821D001DF90B773CE07F159B002FB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/34.png",
+    "bytes": 151001,
+    "sha256": "13E532051186BF98DC56138150E578AD18D72AE64CD67DFC2309FAE89626F286"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/35-m.png",
+    "bytes": 40728,
+    "sha256": "20846D3A770904ACC7FEA57A789F60B6D5E09E4ED0ED3C896314D4A70665ED59"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/35.png",
+    "bytes": 150747,
+    "sha256": "AE024955F68A5560412B460EC291B929DA3AA489EEB39718CF8F2A6A7C118AB0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/36-m.png",
+    "bytes": 39701,
+    "sha256": "0CC22C7516D231CC26891A427707B41BE0D942EC0CC4C4CF9AE5A3F58A4DC205"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/36.png",
+    "bytes": 146516,
+    "sha256": "4598D60840F6F2EFE40CF4E526AAACED6853D92C9CB220C7CC8376D5F789B522"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/37-m.png",
+    "bytes": 38856,
+    "sha256": "34F4E6CC3A712B7C475CA83EBDD04633A3C6B64DE0F14356C366B5B3F803FA72"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/37.png",
+    "bytes": 144323,
+    "sha256": "8532D5047CD4442015A26631541EEAAC1F6FB4B7BF4E7980F7CC2172B8C3E1CA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/38-m.png",
+    "bytes": 38090,
+    "sha256": "8BB2E95474AFB54FCC8285E27B39EF2ADDA1812BACC06C95EBC33C1F69C32929"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/38.png",
+    "bytes": 150747,
+    "sha256": "B74D3D044F94B4766F0232BCB792DA797E3F295D36C5E5A309939E01AB041770"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/39-m.png",
+    "bytes": 41797,
+    "sha256": "F41D06BF397E83A8541B4A850F604BEF1934E0940AFD259D31CC8C754FAEF6F9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/39.png",
+    "bytes": 157243,
+    "sha256": "4AAD934866A549721F0213F41394FDD31CA117591E736EEFA2C6414E10C9DC3C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/4-m.png",
+    "bytes": 36709,
+    "sha256": "8B481E597CA26A23322CE0595A92E9A33A30505509757130666FBE29A399566C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/4.png",
+    "bytes": 137410,
+    "sha256": "BC7DDBA824DC0B7F30C518D7F8707B5F535C242802D5C9FADA94684855E0634A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/40-m.png",
+    "bytes": 41082,
+    "sha256": "1AD29874A679521F3204CD74B2EF83C96DB57CB8A8096C3B6F5C31B2FAEA1BC7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/40.png",
+    "bytes": 152715,
+    "sha256": "9E496B14F4824A73A9A9CE54146FCAB617D606DFD62C46EF35A538D970936C53"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/41-m.png",
+    "bytes": 42181,
+    "sha256": "86094AD538963EE357855648ACE7D7B0FC51D4CA9E060B022A98DE4C265B8F28"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/41.png",
+    "bytes": 155873,
+    "sha256": "DC1569F811A22F1FEBA55B138D751D9FFDDFBBEB5E607267B0ABD62A2CF97C8E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/42-m.png",
+    "bytes": 38759,
+    "sha256": "521ADBD0849EBE8593CDA68265C7B01631914B3A41D631D139674EFE336A71B7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/42.png",
+    "bytes": 143974,
+    "sha256": "111A4AE4D59ACD7F8D781527953C7E5CA3E1A2DF5BD655C2C870351CBA7CE21C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/43-m.png",
+    "bytes": 39796,
+    "sha256": "B07A1134DCDCA9034DC71683D30CFB7BF9CB8BC572E52444159D352827B7B2BE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/43.png",
+    "bytes": 144625,
+    "sha256": "8CC6B9AF012A9809CB5139C818CDBEE8A1955EF126EFFF2C5D932E914BB41F8F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/5-m.png",
+    "bytes": 37654,
+    "sha256": "DC18EE95C9A9115A8159973F2EAE6787245BF8522910D355FC298C03DB9E1AD4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/5.png",
+    "bytes": 139301,
+    "sha256": "4A05058523F53E783F4495A6C7150C859D1B63FBD9E05E369894187B09F173C1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/6-m.png",
+    "bytes": 41583,
+    "sha256": "EF0B18753DE1005010688733499F7EC7BB29EFC9452E521A849755B3CAE01882"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/6.png",
+    "bytes": 148237,
+    "sha256": "93A141F9A21F31A46878E71F0AC54F76DB6753B9224F20F9A86FA4AB09865471"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/7-m.png",
+    "bytes": 38713,
+    "sha256": "2C1E337AFE5740E2E2ABEBBD526D954D39C75C4B01D04D239AA444B670C4CA9B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/7.png",
+    "bytes": 141289,
+    "sha256": "6C373598D1F8E9A070FC857E8543B4B8F75AD99BE12DDE11B158A26B5502D6EB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/8-m.png",
+    "bytes": 39599,
+    "sha256": "251504EFD30301B660B7F8370EF6523F693827D92DF3EB387C03BB66F02F2FCB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/8.png",
+    "bytes": 144356,
+    "sha256": "5AF67B8104C4331DA4759FEC6091CB340F584D8BFC7888FF949A9F2232C19EF7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/9-m.png",
+    "bytes": 39999,
+    "sha256": "358B59F121FE7E78781B94F6B82C27C9DA81062568FD147D2B4C613BFE57026A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/9.png",
+    "bytes": 148346,
+    "sha256": "4EC230A8EE7968B7A412B47E149BEF97BA933DED9FFFAD612459F173236D05B8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/album.png",
+    "bytes": 18106,
+    "sha256": "90F967FD82026A9CEED130184C81FE91957B846C7C9C0E2F614A62A31BF4CC03"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/kolekcije/brava.png",
+    "bytes": 37226,
+    "sha256": "B8E8FD3133746D2B9559A8758B22323E89456707EABB18C094DA1371CA654084"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/planina-clay/clouds.png",
+    "bytes": 124312,
+    "sha256": "8AADC18412D7CEAE034D6D1E22E8DE98DC8AC569CA74B75FD293335867852201"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/planina-clay/left.png",
+    "bytes": 389918,
+    "sha256": "AEA665F7B1C8E461FCE47CBDBEE659A90EE96E3A726571DEBC5109F07D19577F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/planina-clay/middle.png",
+    "bytes": 252908,
+    "sha256": "E8BB159115FFA1E5A97EB6A6F85FFDEFEF47B1E5547235D56ED8AC9F769B4FAD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/planina-clay/poster.png",
+    "bytes": 1112330,
+    "sha256": "0172B711CBABED0D745BAB395862530524E15CB4861A2B516D79C9F4C53AD62F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/planina-clay/right.png",
+    "bytes": 405223,
+    "sha256": "53340D5843D856E54606E53EDE05344C45972831553CAAF2B206C66FC003206D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/planina-clay/valley.png",
+    "bytes": 2165469,
+    "sha256": "50E3AE6414B4214FB094D2E1CD6F1C9B128CC1E6F2F7B63AAF1BAC3189A817CE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/predmet-clay/compass-source.png",
+    "bytes": 28343,
+    "sha256": "1127A358975AF547C7A77F02C8DB26E0445DC586A9CB4BF6166B8EAF4EAB5192"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/predmet-clay/globe-png.js",
+    "bytes": 563851,
+    "sha256": "7932554671AC0F1D11251C72A85F03ABA9FF24C1D401B8EEB08BBB3408547B46"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/predmet-clay/lamplight.png",
+    "bytes": 37310,
+    "sha256": "D1CD023E3A275D13D5675039D4C085D2183FF72B02CFB0735B7E9394373FA605"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/predmet-clay/shelf-compass.png",
+    "bytes": 444478,
+    "sha256": "EA8BF619E3668346EB236DF3164CBFF4C2D0F326C2B614D13A9BE659F2A7B8D1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/predmet-clay/shelf-smoke.png",
+    "bytes": 619884,
+    "sha256": "E3CE87F07C4640A5139C035F2ED07911E931224E28D2C37E29920057EC67C4AB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/predmet-clay/shelf-snow.png",
+    "bytes": 318912,
+    "sha256": "5390EC250FC49E1C7F96D2DE6DAEB6C7DF24ACF211E511E4B22278D71F8962A2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/predmet-clay/window.png",
+    "bytes": 288514,
+    "sha256": "787EDCFE509D9015CB1D587914CDBDEA2BDD004565DC05C0B18570283A24B642"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/ada.png",
+    "bytes": 109075,
+    "sha256": "E4ED5E86216A22B4CE881E58C7C607652B2677AD87CC7410997E890323ABC645"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/andrej.png",
+    "bytes": 92133,
+    "sha256": "453BD9C256E7DB83C1B195A16D20925E4C386D9AE93EB1D9FD3B45D96F66DC89"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/atlas.png",
+    "bytes": 96639,
+    "sha256": "E8AB5C1747FADFBD2E4B9EF1B9D2EB2DB04AB5C49B566D0E2F10D19F9765C1A7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/ema.png",
+    "bytes": 114635,
+    "sha256": "870E198E1968D30928A6FDA9C2F46C15CE2F654179BE6466A15D3295F1957AC5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/filip.png",
+    "bytes": 98078,
+    "sha256": "85B0FC1A1DE6493CA9A92C9E09899BE409C4B45A8A160B550730E82F39E8B0D1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/hana.png",
+    "bytes": 102990,
+    "sha256": "06B71EDA89B3C6747BDEEE81E8A5881B9F702F158B5C53EEB374A98A6774B401"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/iris.png",
+    "bytes": 130265,
+    "sha256": "59AE3AE4709FFEC4457650E541D6E2CF19EEBAF463509CF2F3102EB84A6978D6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/leo.png",
+    "bytes": 92953,
+    "sha256": "3139D45BAA0C3E847E829F4CD89AC679C1E440ADB539688DA4CA53E7981C1FE2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/luka.png",
+    "bytes": 96429,
+    "sha256": "C9E5C38796B23AB8BD70B786FFCB153F717268A744F2371E22C63F6D1B1FEFE0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/luna.png",
+    "bytes": 114545,
+    "sha256": "20BA708C026E373B3F76DBD98E49486C83FC89FB63BA4D9974E8E52654F3B0E3"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/marko.png",
+    "bytes": 97602,
+    "sha256": "DA95D72BB81D65B3B5BBE5E6B920D7EA7A73FE99D050F8B8FCF1D6D923180585"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/mila.png",
+    "bytes": 98366,
+    "sha256": "27BA3A38F31497409A569ECD78C80490EFCB5DA5404ECC8A4D772B67988CEEE2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/mina.png",
+    "bytes": 130105,
+    "sha256": "25352380CB9FD731D8895F59BFF8FB5190ADFCC8EB9446E1DB0BA175A64A1B07"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/niko.png",
+    "bytes": 98162,
+    "sha256": "30C8260B25F0C29CF29C5B7E73393ED163483D7DD6ACA298F80D87EF3976DFF3"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/nina.png",
+    "bytes": 98299,
+    "sha256": "7104E7C5C25168C866FA37161CA3A6665AA25FF7346C9E207054AFC99FE6FC19"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/nova.png",
+    "bytes": 102451,
+    "sha256": "6AF5790A6E75AB4430DA1C4699E53ABCA8F628207C6BAA92141947F65289AE45"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/orion.png",
+    "bytes": 92328,
+    "sha256": "9BE7E7147A3E732E305EF7E07625028390D8A35FF66AB0156326640676B0EB2B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/sava.png",
+    "bytes": 95479,
+    "sha256": "D171163773B805117184ACF6100D644EF282BDD23BD7FA5853AC5AA0922A3C12"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/sofija.png",
+    "bytes": 98340,
+    "sha256": "9CBD5E4E9B373ED87DC3FCFAD6B18F2C5840040F579EA5E7480A06ED68F4A848"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/stefan.png",
+    "bytes": 93388,
+    "sha256": "31CEE1AF39F8F7DA28B0F3E3BD897D885FD2CCDE75D0D2DFC0F3A999C922993C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/tara.png",
+    "bytes": 106682,
+    "sha256": "FCB6BCBF229AB68BC2F8AE283218983A1F40F7A984733E02116D668F28906A61"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/viktor.png",
+    "bytes": 94094,
+    "sha256": "9AC8038189FBD09B99255C9362C2EE2C89DFFFE92AF17283E6D0D2865CD53FA2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/vuk.png",
+    "bytes": 95029,
+    "sha256": "AE4C62520FA914AE3FEBCA87E95E43ADF95C1302A6207ED991AFD68383DBE736"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/putnici/zara.png",
+    "bytes": 102791,
+    "sha256": "11EAC2C53B75AC66026AB66075B30927648508DCB560E05774976167978A1FC8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-clay/clouds.png",
+    "bytes": 100379,
+    "sha256": "B6FF3293D784EBDFD074DEB7C563A7BEA18355063B1ADCBDE99D8640D89897E9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-clay/current.png",
+    "bytes": 728480,
+    "sha256": "0B59AE63CD2BACADCA072E00CE7BFA45712ACCBBB4375B6E8504B3BDA822E920"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-clay/fish.png",
+    "bytes": 75480,
+    "sha256": "1C882CEB9DA601026CEDD09C5E67C8B1ED30958F674927B8238FDE03780F4A39"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-clay/lilies.png",
+    "bytes": 58251,
+    "sha256": "AFC6D2AD091A21090915623486A5C93152B0A075DD3677D429A03B45D7E6D2DB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-clay/poster.png",
+    "bytes": 1828067,
+    "sha256": "8F299E32787450F6D9FF61120FFD1F8F8323AA5BE5D626FE87295F1E63243FA6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-clay/reflection.png",
+    "bytes": 5413,
+    "sha256": "F7A231D44CD5CE47266CEA0A649C7AC814BCF687C2434FD068697C1CA821BBE6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-clay/river.png",
+    "bytes": 1923992,
+    "sha256": "ADD622B89BEDC56B0CA2BCC8E8218990359AF2CA885606807EB67ECBF1BF3248"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-clay/splash.png",
+    "bytes": 55175,
+    "sha256": "E15F1EE9B15E08EB8879044BE4D9AA75AD61C3F95A0971CF5386A933D0A4FC13"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/reka-clay/sun.png",
+    "bytes": 52684,
+    "sha256": "50A3748E1EB7A4AA1D395DDEB291ED2E2DBAA22C46E7F8BC993AFF59797944DD"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/chat.png",
+    "bytes": 122966,
+    "sha256": "065010005D23F96BACEBEB1D93903C625A3C203AAA43952FE90553BF51AB061F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/izazov.png",
+    "bytes": 138178,
+    "sha256": "58C824B86FD4441349CA83C8893FBF12224E4074466BBF75B65216B16D0479C5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/kviz.png",
+    "bytes": 137692,
+    "sha256": "89AA985694E02F4FBA3DD4A877A15D6B17236A1E14471F783686DA1C1CA9E832"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/multi.png",
+    "bytes": 151868,
+    "sha256": "1E6ED7297D1B75DDA6DAF9C3DBFE82611C989C7A9AB1587DB90445DC5E62A114"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/online.png",
+    "bytes": 121700,
+    "sha256": "61B788C89C839550201BF61B6BB9EB2BD2F8D698D05EEC69C81B0790AD1672D9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/podesavanja.png",
+    "bytes": 123208,
+    "sha256": "CAE44CC73E8F4AFF5635B1F4CCC9E5D6F091809DFE72ECA5C08187667AA781B2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/poziv.png",
+    "bytes": 133819,
+    "sha256": "8E58D6495E356EFD281F3E5C5A9A733217C527867CFCF73F8A16B67E3B4355A0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/prijatelji.png",
+    "bytes": 145673,
+    "sha256": "B189305F17AF9118ADD12D6AEAC4ACA8E5CCFEEEAEB2D761FD4489EAECC52FCB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/put.png",
+    "bytes": 145376,
+    "sha256": "64135C69080F0758A4F51A3581A58E7AED4B363EFDBE5783D275C13DA7747F43"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/rang.png",
+    "bytes": 126988,
+    "sha256": "62ABB928E51486F3DD4EEB6BD93CE00CD71C2BF8E6FCF2B658496E4F844B858D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/riznica.png",
+    "bytes": 130806,
+    "sha256": "A938B9FC5DABC8858174A4F056E79FE7D379F3AD4853BBF8A3D7B0AC68A45464"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/solo.png",
+    "bytes": 141445,
+    "sha256": "1A2589697D292C7A8006CE185401F6D8DAF9C980C55C845D9BD5C987A9DBCFFE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/sobe-mat/trofeji.png",
+    "bytes": 123834,
+    "sha256": "A9EBD273DE49D0E6431A6433CA8BFA7805FC7E079D103E9D1D4FC167815A8CF9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-extensions/biljka-bottom.webp",
+    "bytes": 33498,
+    "sha256": "13E14044A30C15C7D9E532C052AD8F006C5FAC06401ECB3C0B6AAC5E155E8BF5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-extensions/biljka-top.webp",
+    "bytes": 41306,
+    "sha256": "9C0E7FBD689B3E9D7358760160AD0529ACF0EFDAA3EB32FE4211A1C8D0C8DED5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-extensions/drzava-bottom.webp",
+    "bytes": 50548,
+    "sha256": "D797A433EEA9F127D1810EF8402877F59C47D7CFA7D35A59470ACF1B3E5CC509"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-extensions/grad-bottom.webp",
+    "bytes": 34748,
+    "sha256": "BA269548A4C477B432A77C3FFC3EFA74591866186A7189442A5F417296A8DD02"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-extensions/okean-bottom.webp",
+    "bytes": 34762,
+    "sha256": "569DBFB77274D16FB5CB550AE1C10C7529D05CC7EFC5EEB074FEB54EE2692D9F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-extensions/planina-bottom.webp",
+    "bytes": 43796,
+    "sha256": "E89D415E250E9B935A8A8F1A7560F793B84432CE9E94878EE934500128428AA5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-extensions/predmet-bottom.webp",
+    "bytes": 26580,
+    "sha256": "B4AFD100E84FEC66997A2B6F969B0AC3E340D8C604B04693515F8D1B46C9A4DB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-extensions/predmet-top.webp",
+    "bytes": 30266,
+    "sha256": "C2AD5D63E7A171855B39B7F78AB495D5778839C611B2F4B0D64D917E090C4051"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-extensions/zivotinja-bottom.webp",
+    "bytes": 83794,
+    "sha256": "CCC510E967B6E483D780C4D38EBB3BAED679A13E19BD5355C72B233999D1AC43"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-extensions/zivotinja-top.webp",
+    "bytes": 70802,
+    "sha256": "AF8ED197ECA05841F60C6A98D16B96102D4C4340A3531B7CBEE4520476CEBD22"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v2/biljka-live.png",
+    "bytes": 8632656,
+    "sha256": "54AF3F74B336B352E6AEEF5AB6E1D2CDD25E4D5FFE14260D85A5BD786D1EC2B0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v2/biljka.png",
+    "bytes": 2405080,
+    "sha256": "0082BC4BB1A1AF9FD9F47EBDB6463D8CD70B02A8128F8DA78D016986726429B4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v2/predmet.png",
+    "bytes": 2339805,
+    "sha256": "2058E18C06F73EFF691CE2716413B98ED5F70D12A375C1B8B9E2C785915972AB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v2/zivotinja.png",
+    "bytes": 2624067,
+    "sha256": "AA540A754194F70387416F53E2D1A2A36B6994B1AF560FBD228D408F6526944E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-base-v5.png",
+    "bytes": 2384604,
+    "sha256": "E96FB0B0A54CF747BE50912091EA1FAB96444DB6FA0973BBF102707CD888CD27"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-live.png",
+    "bytes": 15989306,
+    "sha256": "0B084573B947DD14A10A617988CA44194FD6D9FD8DC10275625B4F63195FF46E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/cloud-left.png",
+    "bytes": 109402,
+    "sha256": "328F9C2A2294054D3B2E3845B44255A75C9A1CF4159B5042C498D8E0C885566F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/cloud-middle.png",
+    "bytes": 28084,
+    "sha256": "9CA984871D70883DFF45CFFC1400ADA5272393B2F6BD2A28D348D089F52A9AA0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/cloud-right.png",
+    "bytes": 74809,
+    "sha256": "351457233E6FF486D17F2CB698EBCFF722AC8FE72FFE6B7C7D06B3497A5AA2B4"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/compass-needle.png",
+    "bytes": 63632,
+    "sha256": "231F76724D5E0008468F35B556980B9D434FFF79E0C8A6963C5BAA8DC49F8BAE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/pin-africa.png",
+    "bytes": 22571,
+    "sha256": "A67B352B2651E8F7D3580E64EEA70BCB8CBC7E5F7745041987C3A3C31AFF15D5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/pin-coral.png",
+    "bytes": 23889,
+    "sha256": "A4084AFE22BEF3909DBEF95775B817095A14FCBCB9FAF939E88B82B91D591D5E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/pin-gold.png",
+    "bytes": 22636,
+    "sha256": "A385D2EE6956207FE2A873AB93D5F5C3E185ABF568CBC24FAE8CFA5E34014C38"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/pin-impact.png",
+    "bytes": 1115,
+    "sha256": "E3E675CB2061F6049D7B90F4645015F3132B00EAA6F1B7039028185765B7F4E0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/pin-rose.png",
+    "bytes": 24557,
+    "sha256": "D2E2C6806CBD31BA8E29119840A21C5787DE93F3705B0CCC60AF3326B117EC2F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/pin-shadow.png",
+    "bytes": 641,
+    "sha256": "3E2A83A9A95B1F954B8721040E0171C4E3EB15D6C6273EBCFC8E3D5DB5CE0098"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/plane-atlas.png",
+    "bytes": 1448162,
+    "sha256": "8560B71866B2C2A466E75E78F4B1E19749AAE52D909CDBBE375E34BCE19146B0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/plane-rotor.png",
+    "bytes": 1130732,
+    "sha256": "345E8221304DE60D434940994BE66B5F10850ACCD401F3C6C4CCFD72F2CB065E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/theme-live-v3/drzava-sprites/route-stamp.png",
+    "bytes": 223,
+    "sha256": "414436CFF5977316A8FCDA0D8DBEB047D83D692E6035062EEABF37D33B7DB9DE"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/big-cloud.png",
+    "bytes": 637735,
+    "sha256": "95DB012C1C62C9665F53C3534FD412FCEE5EFEA7E05DEDA4C77861DF7B28B77F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/bluebird.png",
+    "bytes": 244485,
+    "sha256": "CDECAE53F55872F79060C72E2B451ADFD7782E22A1F159C3B19618134F09DEAB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/deer.png",
+    "bytes": 950020,
+    "sha256": "916FC09778F237C620CB01CC2B82692A18A213BFEC027A4F2992F15DD2FEB446"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/fox-blink.png",
+    "bytes": 19079,
+    "sha256": "267E7912BCDAA955A2067613351392D771B7F4D9857A66DA9CD4AB2C6362C048"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/fox.png",
+    "bytes": 664114,
+    "sha256": "259CA621814CD1C88E440E3C30CD31FC4F3D21C8813ADA2177FE32D73FD3BD8A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/goldbird.png",
+    "bytes": 243572,
+    "sha256": "C791F2446FFFE7E0AD736F2BBB45D10A591E798F57D66E095A53A0C554B36A7C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/hedgehog.png",
+    "bytes": 462656,
+    "sha256": "5E6A46C4ACD077505197A8B311EC2059B1DC3613DC1AA4BEC5252EF9B21B10A5"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/layout.js",
+    "bytes": 521,
+    "sha256": "70142035AB073E08CCC14C72CE0AB76A49D5D149063FC914518E3256E512C314"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/left-cloud.png",
+    "bytes": 192395,
+    "sha256": "667E5615E1A6F69DF205AA032B1DB36F99E43C6850C99BEAC401F99A328A478D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/middle-cloud.png",
+    "bytes": 136912,
+    "sha256": "4D7F73978E67241BDCAA98F72A4059F8AB69648633CC707A0E4F70850AE6E0F8"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/owl-wings.png",
+    "bytes": 1212010,
+    "sha256": "DC9EE3293387F431377776709FEE95C1AB67FB8A5CF7590DBCCAD3FA8EAE80FF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/owl.png",
+    "bytes": 642399,
+    "sha256": "1366815BADEC2C5CCE9D206331C39AD3823BEA8FAC7E898556B7A4B7ED387233"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/rabbit.png",
+    "bytes": 496144,
+    "sha256": "D90AF8872D412D745727171A471F20C06EBECA34DD85828AAA732B4DC96E8169"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/right-cloud.png",
+    "bytes": 121156,
+    "sha256": "5B75E26C9B69780B6C839CB1120CAF7AB590269600D6115B514351874F550B02"
+  },
+  {
+    "path": "android/app/src/main/assets/public/assets/zivotinja-clay/waterfall.png",
+    "bytes": 915524,
+    "sha256": "D5F09F5E4971E7E0ED4885F66E90A3724A5F1022E768D82A310FAB7B8B513269"
+  },
+  {
+    "path": "android/app/src/main/assets/public/fonts/montserrat-cyrillic-900-normal.woff2",
+    "bytes": 10908,
+    "sha256": "D7197257AD3CBC21BF3527E867355206B2399D74652A88372A523E19DF630EDF"
+  },
+  {
+    "path": "android/app/src/main/assets/public/fonts/montserrat-cyrillic-wght-normal.woff2",
+    "bytes": 23828,
+    "sha256": "A187B077090FE8AE3FD2D7496AABBEAE604819C718A282E0AFC92DF72B450766"
+  },
+  {
+    "path": "android/app/src/main/assets/public/fonts/montserrat-OFL.txt",
+    "bytes": 4509,
+    "sha256": "F429F739351287574C0C3175A9222BB3E49C7CAD3F568A04F2C08D74C107724E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/fonts/poppins-latin-400-normal.woff2",
+    "bytes": 7884,
+    "sha256": "7D93459D86585BFCDBB7E0376056226ADB25821EE54B96236FE2123E9560929F"
+  },
+  {
+    "path": "android/app/src/main/assets/public/fonts/poppins-latin-600-normal.woff2",
+    "bytes": 8000,
+    "sha256": "F4E80D9DFD374D02989B87A27B5ED4CB78FBB177C27F1478E9A8B0AFB7513149"
+  },
+  {
+    "path": "android/app/src/main/assets/public/fonts/poppins-latin-800-normal.woff2",
+    "bytes": 7824,
+    "sha256": "60BF0ABA6526436F3930C58C12047687FBB6BFF4DD180CCE4613458ED3439EA2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/fonts/poppins-latin-ext-400-normal.woff2",
+    "bytes": 5644,
+    "sha256": "0B1FCAB42C18B69BCFE9CE4799FCBFF5AF1621C53FFCFDC4723C6F5EC4EE3FFB"
+  },
+  {
+    "path": "android/app/src/main/assets/public/fonts/poppins-latin-ext-600-normal.woff2",
+    "bytes": 5524,
+    "sha256": "BB1F2D582E7FBA586AB70C91EF062D3BECAF78B887654953863521B73665D171"
+  },
+  {
+    "path": "android/app/src/main/assets/public/fonts/poppins-latin-ext-800-normal.woff2",
+    "bytes": 5492,
+    "sha256": "A72ECCFA6CFA9C26B4004E98DBF8592EA0FB3704B2FC749E8BD60A996E2E5A7C"
+  },
+  {
+    "path": "android/app/src/main/assets/public/fonts/poppins-OFL.txt",
+    "bytes": 6175,
+    "sha256": "5C4A92C8F8CE0AB211F4C72889D82383C9644546115D9BA39A4F2D5B8F37014B"
+  },
+  {
+    "path": "android/app/src/main/assets/public/vendor/maplibre-gl-LICENSE.txt",
+    "bytes": 5984,
+    "sha256": "EE5FC05A0677EAF69601D2C7DB0D9ECD6CC27C3ABC1D0733BC9ED34707CF8EF2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/vendor/maplibre-gl.css",
+    "bytes": 70024,
+    "sha256": "AB1E70D59EC40465BAE7E7030DA2F3CCF28133FD502E62BD598EEFBADFD7A732"
+  },
+  {
+    "path": "android/app/src/main/assets/public/vendor/maplibre-gl.js",
+    "bytes": 1060736,
+    "sha256": "E9981D3455AB05BC493F11B7EC16148D4445335722DC1F48EFFB8ABCCF896DB9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/vendor/socket.io-LICENSE.txt",
+    "bytes": 1113,
+    "sha256": "70AEBB46C7195354683546B0FFEBD5989CB18E726E715D9BA71D964F929F0075"
+  },
+  {
+    "path": "android/app/src/main/assets/public/vendor/socket.io.min.js",
+    "bytes": 46822,
+    "sha256": "7BCFF1B4F1442787FF11DFC510DEDB8DE16502FF5C987C4BBEB477605F76D9A0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/vendor/three-LICENSE.txt",
+    "bytes": 1081,
+    "sha256": "852E0E8699169BF9F6FDC6BDA3E682D078DCBC738B5D33E74DF594721BFF271D"
+  },
+  {
+    "path": "android/app/src/main/assets/public/vendor/three.module.js",
+    "bytes": 1272972,
+    "sha256": "76DEA8151BC9352AEF3528B4262E249B2604F62543828328DB978D060D61A495"
+  },
+  {
+    "path": "ekonomija.js",
+    "bytes": 10474,
+    "sha256": "6B0DBE086F8F5805E967EF1752EC4E87503576EE3AD002147BF0EC7B6693078C"
+  },
+  {
+    "path": "server.js",
+    "bytes": 468217,
+    "sha256": "385BF6CF43A93F93174BD1A82D949D28936A14839BB75B8494EFBEEC9A688066"
+  },
+  {
+    "path": "android/app/src/main/res/drawable/ic_launcher_background.xml",
+    "bytes": 884,
+    "sha256": "C5CF30847C38C2E617EFD977D815FB8EB2F1E77247A9C97A33E515E1918D2B72"
+  },
+  {
+    "path": "android/app/src/main/res/drawable/splash.png",
+    "bytes": 203028,
+    "sha256": "D82D041300A1A4181A5A6497FF41EBE5359F995CA863FA88F96B5132196864DE"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-land-hdpi/splash.png",
+    "bytes": 486409,
+    "sha256": "12E0E2CF1DCBFC1869664E7E90D0BC26426E023AD70F492AA6F7AA51C600F6B3"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-land-mdpi/splash.png",
+    "bytes": 203028,
+    "sha256": "D82D041300A1A4181A5A6497FF41EBE5359F995CA863FA88F96B5132196864DE"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-land-xhdpi/splash.png",
+    "bytes": 1125028,
+    "sha256": "9DE239F6486D1FE1AA94183E29CD8AF1507043CB56F18609C2B9085C96A3E90F"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-land-xxhdpi/splash.png",
+    "bytes": 1784113,
+    "sha256": "3B1302E48726D3F9680BF2F54623A149754EA6DC4895139A99830EFECC10420C"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-land-xxxhdpi/splash.png",
+    "bytes": 2515571,
+    "sha256": "6FE2110AC751B0CFA162E064BE927B7369B48C5F5642510CC1627F0B20AC7B04"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-port-hdpi/splash.png",
+    "bytes": 486132,
+    "sha256": "57C141E5962651DB18BBC34797F2BB991CC487551DB432D36B66DA6EB7909149"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-port-mdpi/splash.png",
+    "bytes": 207304,
+    "sha256": "EAE4AACB8C4E740F077925CFAFABCED9D34A73C847A33475D54A587A707BC537"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-port-xhdpi/splash.png",
+    "bytes": 1110933,
+    "sha256": "80685EFCE936385E75F769ECB8A4E2BD02E9F4A49CD80A605DFA025FF447B7BB"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-port-xxhdpi/splash.png",
+    "bytes": 1754321,
+    "sha256": "4BCBC7A74CBD44014466A4347965505BF711ECE4F8F9BC49DC3CAD7E841AEEF1"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-port-xxxhdpi/splash.png",
+    "bytes": 2417451,
+    "sha256": "674D6ED323015979BEEB15AAB6854FFF9FE619C8C3C2B3A796C2AE04B5CBEFE0"
+  },
+  {
+    "path": "android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml",
+    "bytes": 1880,
+    "sha256": "A8514094F754B099D3E55CE1D6E0B2DE79DB418B2EEACB0FC2A6BB0BFADEF221"
+  },
+  {
+    "path": "android/app/src/main/res/layout/activity_main.xml",
+    "bytes": 645,
+    "sha256": "240C4D171D356232C44A230107D64E6F1A41D6BCA6B06BFB1767D6A24AC76461"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+    "bytes": 272,
+    "sha256": "DF72602BB30D9708720C28BD5E88F486DD79AAD4A9687719E9B0EBF04F8BE15B"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "bytes": 272,
+    "sha256": "DF72602BB30D9708720C28BD5E88F486DD79AAD4A9687719E9B0EBF04F8BE15B"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp",
+    "bytes": 17518,
+    "sha256": "B387B2E7943492B0406AC0394A765A0834E3F57BA521EBAFE7C13A276D699764"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp",
+    "bytes": 10568,
+    "sha256": "7E0041B1CE6966298DD7EE83301626DF0B9C109E8AFBE88736290456AC7DE736"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher.webp",
+    "bytes": 12898,
+    "sha256": "49153FFAB099D30F40DCFB044EB0096F08A42A0F6D10BA960412B6169252F239"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.webp",
+    "bytes": 9094,
+    "sha256": "E97431E57AC3C47B3D93D598D657710B1EE7C568B7E87926446D7363EC9512B7"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp",
+    "bytes": 5466,
+    "sha256": "42CE2E91B30AED7107792256359BE177E571BE4009DDC894640FB2412BA0297F"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher.webp",
+    "bytes": 6376,
+    "sha256": "A82931A65E97E5DCDEB9314E3ED0119D1DE883A37078F00D8239E526FE1DD078"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.webp",
+    "bytes": 28260,
+    "sha256": "19363AA5B41F528422CDE197606E91BCAE1C72CC9A4848683799F18AF2FC2848"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp",
+    "bytes": 16626,
+    "sha256": "F9DBC86F58867DDA902A34AA3289C926B9C040E307DAE87BA36F890CE01CC05D"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher.webp",
+    "bytes": 20922,
+    "sha256": "61F359B659B607BE7164DE9BF894CF816C6CE96833AF5326E34FE49049FE0A38"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.webp",
+    "bytes": 54758,
+    "sha256": "78A96FAC65FA82840C7941FFBC4C920905BF3066593097ABB1AA33B268C2345E"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp",
+    "bytes": 31326,
+    "sha256": "43C8CCFD4EFF0BA27A4303A830FDE8334897CD48A52079C25832628EF8217C69"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp",
+    "bytes": 41122,
+    "sha256": "CA0416FA99F218A3C64F6ECF8484F23B8DB253260977F3DF440765FACFD1C4AE"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp",
+    "bytes": 89944,
+    "sha256": "AF3E3A914EA6623512A2E85777778D35952E3D660B003BBEEAAE2912631713F2"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp",
+    "bytes": 49272,
+    "sha256": "4D4D285D7F206BE18DE501F5D91A3B4965CAD9CB45AC4769FFB755B7C41B1BF8"
+  },
+  {
+    "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+    "bytes": 65176,
+    "sha256": "B5B58E31AEE815F0881CFA5B223AE610D8899FD05A24819B4E0F1D2367990429"
+  },
+  {
+    "path": "android/app/src/main/res/values/colors.xml",
+    "bytes": 315,
+    "sha256": "AFDA1F2036705F33452A642A575A1AF0285A0742962E2CF7E59689ED60CE8998"
+  },
+  {
+    "path": "android/app/src/main/res/values/ic_launcher_background.xml",
+    "bytes": 121,
+    "sha256": "0F6248273C82307C78B10A38373641378736104CE4431FEB6C5FDE09D4FC5C50"
+  },
+  {
+    "path": "android/app/src/main/res/values/strings.xml",
+    "bytes": 292,
+    "sha256": "A9A675356D628D10416A6120E1929FF471B5120CE3E9CD34C35D6EC8885BA517"
+  },
+  {
+    "path": "android/app/src/main/res/values/styles.xml",
+    "bytes": 2476,
+    "sha256": "E5284655D893E4782EEFAD51888A3D55E939A2C320AB4DFFEF33E95E59E046D4"
+  },
+  {
+    "path": "android/app/src/main/res/xml/backup_rules.xml",
+    "bytes": 485,
+    "sha256": "BCCD14FF374923657A69AF5EBB9AA820C1A3DFF245CC53332D68E17DC48E461C"
+  },
+  {
+    "path": "android/app/src/main/res/xml/config.xml",
+    "bytes": 185,
+    "sha256": "E9DCDA493E663C5C4DB9E3CB3BD968477A6E90AA8840BCBBA40D72ED54B767CE"
+  },
+  {
+    "path": "android/app/src/main/res/xml/data_extraction_rules.xml",
+    "bytes": 1012,
+    "sha256": "B4DEFE43DB74AA11533217A6D86925820FB9DF283BA81361B295C36A8926027D"
+  },
+  {
+    "path": "android/app/src/main/res/xml/file_paths.xml",
+    "bytes": 213,
+    "sha256": "A46ED43EF65C90CB6778F4581DECF3556E3F0055AAD8F36D69DAE16F9A0E99AA"
+  }
+]

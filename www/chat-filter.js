@@ -25,11 +25,11 @@ const OSNOVNI_IZRAZI = [
 ];
 
 const ZAMENE_SLOVA = {
-    a: '[aа@4]', b: '[bб8]', c: '[cсцčć]', d: '[dд]', e: '[eе3]', f: '[fф]',
-    g: '[gг69]', h: '[hн]', i: '[iіи1!|]', j: '[jј]', k: '[kк]', l: '[lл1|]',
+    a: '[aа@4]', b: '[bб8]', c: '[cцčćчћ]', d: '[dд]', e: '[eе3]', f: '[fф]',
+    g: '[gг69]', h: '[hх]', i: '[iіи1!|]', j: '[jј]', k: '[kк]', l: '[lл1|]',
     m: '[mм]', n: '[nн]', o: '[oо0]', p: '[pпр]', q: '[q]', r: '[rр]',
-    s: '[sсш$5]', t: '[tт7+]', u: '[uу]', v: '[vв]', w: '[wш]', x: '[xх]',
-    y: '[yу]', z: '[zз2]'
+    s: '[sсшš$5]', t: '[tт7+]', u: '[uу]', v: '[vв]', w: '[wш]', x: '[xх]',
+    y: '[yу]', z: '[zзжž2]'
 };
 
 const RAZDVAJACI = '[\\s._\\-*!?]*';
@@ -48,8 +48,20 @@ function ukloniDijakritike(tekst) {
         .replace(/Đ/g, 'dj');
 }
 
+const latinica = Object.fromEntries(Array.from('абвгдђежзијклљмнњопрстћуфхцчџш')
+    .map((slovo, i) => [slovo, 'a b v g d đ e ž z i j k l lj m n nj o p r s t ć u f h c č dž š'.split(' ')[i]]));
+
+function kljucPoruke(tekst) {
+    return tekst.normalize('NFKC').toLocaleLowerCase('sr').replace(/[а-яђјљњћџ]/gu, znak => latinica[znak] || znak);
+}
+
+function sadrziLink(tekst) {
+    const unos = tekst.normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/gu, '');
+    return /(?:https?:\/\/|www\.|[a-z][a-z0-9+.-]*:\/\/|(?:^|[^\p{L}\p{N}])(?:[\p{L}\p{N}][\p{L}\p{N}-]*[.。])+(?:[\p{L}]{2,63}|xn--[a-z0-9-]+)(?![\p{L}\p{N}])|(?:\d{1,3}\.){3}\d{1,3}(?:[:/]|$))/iu.test(unos);
+}
+
 function normalizujIzraz(izraz) {
-    return ukloniDijakritike(izraz)
+    return ukloniDijakritike(kljucPoruke(izraz))
         .toLocaleLowerCase('sr')
         .replace(/[^a-z0-9 ]/g, '')
         .replace(/\s+/g, ' ')
@@ -110,6 +122,7 @@ function maskirajNeprimerenTekst(tekst, dodatniIzrazi = []) {
 }
 
 module.exports = {
+    kljucPoruke, sadrziLink,
     maskirajNeprimerenTekst,
     normalizujIzraz,
     napraviPravila

@@ -1,0 +1,167 @@
+[
+  {
+    "path": "scripts/test-ekspedicije.mjs",
+    "bytes": 8471,
+    "sha256": "F1D15D81C5BE3312148B9DB08D4440ADFD560EA52DA2CB3BCBA570C9B95221D8"
+  },
+  {
+    "path": "scripts/test-chat-local.mjs",
+    "bytes": 7466,
+    "sha256": "4CB2B12FF8A84080801645C0A63255C72F24C56E9F98042E8CC5EF588802079D"
+  },
+  {
+    "path": "server.js",
+    "bytes": 468431,
+    "sha256": "96B365E1FD8118CCD7A6A74172B42BDEA84E5CD16E473722FD20423349C648FA"
+  },
+  {
+    "path": "android/app/src/main/java/com/zemljopis/app/MainActivity.java",
+    "bytes": 3717,
+    "sha256": "EB02439731DA63672D19DAEDB523A9D23E4712EFA46579C031335C15CC3AB04C"
+  },
+  {
+    "path": "android/app/src/main/java/com/zemljopis/app/GoogleAuthPlugin.java",
+    "bytes": 5475,
+    "sha256": "C3747EA5D4CBED34CC3FD9895B45953D390BFB1B6D5CD19467774ABC1CBEB309"
+  },
+  {
+    "path": "www/index.html",
+    "bytes": 111615,
+    "sha256": "0D87FA2C527C7DFDE8508BECBB7524BBDF05C5E6D901EF0D97E91F1807116237"
+  },
+  {
+    "path": "www/asset-preloader.js",
+    "bytes": 7635,
+    "sha256": "8F02FF489C1898B76C6B965E794067C37CEA17A0A515736A57600DA47EBC28BA"
+  },
+  {
+    "path": "www/theme-live-png.js",
+    "bytes": 10994,
+    "sha256": "6016282ABEE5699810BB0B9C7BEB89A9AB091C09311CF9E4434FB57B8BC8981A"
+  },
+  {
+    "path": "www/kvartalninivo.js",
+    "bytes": 69708,
+    "sha256": "2A29221C31183D39C09B52954E4A78256168FC27893D5D35A51B1A817CB6BB67"
+  },
+  {
+    "path": "www/putnici.js",
+    "bytes": 8892,
+    "sha256": "E08A122C6713C790368BD55693BCB2342AC3D5A32E9A1E21129020BC0EE518C9"
+  },
+  {
+    "path": "www/splash-logo-3d.js",
+    "bytes": 4503,
+    "sha256": "C3D5D6FF61DE45FD4EAD6089FFA2B745C573945A33345D1862C69873EF08F89E"
+  },
+  {
+    "path": "www/sobaprijatelja.js",
+    "bytes": 20138,
+    "sha256": "EDFEE5CFC65EED5A88F7C5353A6BDA902CE6F5F52CA459D07242BB9862C03A31"
+  },
+  {
+    "path": "www/kviz-pozivi.js",
+    "bytes": 10947,
+    "sha256": "CE5E398232E76AA145701A54CCCDA0F888EB7480B4A6424017A623D7BECE138E"
+  },
+  {
+    "path": "www/game.js",
+    "bytes": 111185,
+    "sha256": "761234D1AB4049448485414CC9E5E7F76B2C61B56C9EF9B9D8699043035967F6"
+  },
+  {
+    "path": "www/dnevniizazov.js",
+    "bytes": 54842,
+    "sha256": "D60926E3DCCE9696709AF9DC63730A876788FF45DEF0B993917B405650D9B6F2"
+  },
+  {
+    "path": "www/zemljopis-kviz.js",
+    "bytes": 78470,
+    "sha256": "8E4132FAF91A708C4FCB8B7CCB9569F27B7B9A3D19750955CC55C263C0FC334A"
+  },
+  {
+    "path": "www/managers.js",
+    "bytes": 40603,
+    "sha256": "940C614DF633AA335BA1C53A255F7D6A6445B564775153836BFCB3B3B4BB7ED2"
+  },
+  {
+    "path": "www/sinhronizacija.js",
+    "bytes": 27232,
+    "sha256": "11E33513C5F3BEC74ED536F1B404EBEE096CD5FE1754C9011231C35D4F08A2D9"
+  },
+  {
+    "path": "www/animacije.js",
+    "bytes": 5420,
+    "sha256": "974F8AFDE0D78D01CE41C82F9892E228251ECACE249883290E6B66C863B9C918"
+  },
+  {
+    "path": "android/app/src/main/assets/public/index.html",
+    "bytes": 111615,
+    "sha256": "0D87FA2C527C7DFDE8508BECBB7524BBDF05C5E6D901EF0D97E91F1807116237"
+  },
+  {
+    "path": "android/app/src/main/assets/public/asset-preloader.js",
+    "bytes": 7635,
+    "sha256": "8F02FF489C1898B76C6B965E794067C37CEA17A0A515736A57600DA47EBC28BA"
+  },
+  {
+    "path": "android/app/src/main/assets/public/theme-live-png.js",
+    "bytes": 10994,
+    "sha256": "6016282ABEE5699810BB0B9C7BEB89A9AB091C09311CF9E4434FB57B8BC8981A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/kvartalninivo.js",
+    "bytes": 69708,
+    "sha256": "2A29221C31183D39C09B52954E4A78256168FC27893D5D35A51B1A817CB6BB67"
+  },
+  {
+    "path": "android/app/src/main/assets/public/putnici.js",
+    "bytes": 8892,
+    "sha256": "E08A122C6713C790368BD55693BCB2342AC3D5A32E9A1E21129020BC0EE518C9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/splash-logo-3d.js",
+    "bytes": 4503,
+    "sha256": "C3D5D6FF61DE45FD4EAD6089FFA2B745C573945A33345D1862C69873EF08F89E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/sobaprijatelja.js",
+    "bytes": 20138,
+    "sha256": "EDFEE5CFC65EED5A88F7C5353A6BDA902CE6F5F52CA459D07242BB9862C03A31"
+  },
+  {
+    "path": "android/app/src/main/assets/public/kviz-pozivi.js",
+    "bytes": 10947,
+    "sha256": "CE5E398232E76AA145701A54CCCDA0F888EB7480B4A6424017A623D7BECE138E"
+  },
+  {
+    "path": "android/app/src/main/assets/public/game.js",
+    "bytes": 111185,
+    "sha256": "761234D1AB4049448485414CC9E5E7F76B2C61B56C9EF9B9D8699043035967F6"
+  },
+  {
+    "path": "android/app/src/main/assets/public/dnevniizazov.js",
+    "bytes": 54842,
+    "sha256": "D60926E3DCCE9696709AF9DC63730A876788FF45DEF0B993917B405650D9B6F2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/zemljopis-kviz.js",
+    "bytes": 78470,
+    "sha256": "8E4132FAF91A708C4FCB8B7CCB9569F27B7B9A3D19750955CC55C263C0FC334A"
+  },
+  {
+    "path": "android/app/src/main/assets/public/managers.js",
+    "bytes": 40603,
+    "sha256": "940C614DF633AA335BA1C53A255F7D6A6445B564775153836BFCB3B3B4BB7ED2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/sinhronizacija.js",
+    "bytes": 27232,
+    "sha256": "11E33513C5F3BEC74ED536F1B404EBEE096CD5FE1754C9011231C35D4F08A2D9"
+  },
+  {
+    "path": "android/app/src/main/assets/public/animacije.js",
+    "bytes": 5420,
+    "sha256": "974F8AFDE0D78D01CE41C82F9892E228251ECACE249883290E6B66C863B9C918"
+  }
+]

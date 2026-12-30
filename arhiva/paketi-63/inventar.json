@@ -1,0 +1,664 @@
+{
+  "verzija": "1.0.16",
+  "kod": "16",
+  "sdk": {
+    "minSdk": "24",
+    "targetSdk": "36",
+    "compileSdk": "36"
+  },
+  "izvori": [],
+  "web": 519,
+  "paketi": [
+    {
+      "verzija": "1.0.16",
+      "kod": "16",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 16,
+        "razlicito": 44,
+        "visak": 30
+      },
+      "sha256": "993497b5f976e0966eea981a4804cfc5279c15e3ddbe23eb5f81a18f2351765f",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "medjupaket",
+      "potpis": "UNSIGNED",
+      "putanja": "android/app/build/intermediates/intermediary_bundle/release/packageReleaseBundle/intermediary-bundle.aab",
+      "odbijanje": [
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web",
+        "nije_release_AAB",
+        "potpis_UNSIGNED"
+      ]
+    },
+    {
+      "verzija": null,
+      "kod": null,
+      "identitet": false,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": false,
+      "udaljeno": false,
+      "isto_release_poreklo": false,
+      "problemi": [
+        "identitet",
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "cordova.js",
+        "cordova_plugins.js",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 519,
+        "razlicito": 0,
+        "visak": 0
+      },
+      "sha256": "fe6f40bd0ec0ec8a42e4dce0997225e10dce0699df47cb26dd11bcd79c52c363",
+      "vrsta": "apk",
+      "varijanta": "debug",
+      "uloga": "test",
+      "potpis": "APK_NOT_CHECKED",
+      "putanja": "android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "odbijanje": [
+        "identitet",
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "cordova.js",
+        "cordova_plugins.js",
+        "web",
+        "nije_release_AAB",
+        "potpis_APK_NOT_CHECKED"
+      ]
+    },
+    {
+      "verzija": "1.0.13",
+      "kod": "13",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "udaljeno_odrediste",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 18,
+        "razlicito": 48,
+        "visak": 30
+      },
+      "sha256": "b554aab1a02fe2826e46b469efc3d41f50e9b86c16c9a4a4e702bd472b9d8ee9",
+      "vrsta": "apk",
+      "varijanta": "debug",
+      "uloga": "izlaz",
+      "potpis": "APK_NOT_CHECKED",
+      "putanja": "android/app/build/outputs/apk/debug/app-debug.apk",
+      "odbijanje": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "udaljeno_odrediste",
+        "web",
+        "nije_release_AAB",
+        "potpis_APK_NOT_CHECKED"
+      ]
+    },
+    {
+      "verzija": "1.0.13",
+      "kod": "13",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": false,
+      "isto_release_poreklo": false,
+      "problemi": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 18,
+        "razlicito": 48,
+        "visak": 30
+      },
+      "sha256": "afa90e88ea4db46551e36dee8583f35035a4185a8ed8437476a2db46d5de572f",
+      "vrsta": "apk",
+      "varijanta": "qaLocal",
+      "uloga": "izlaz",
+      "potpis": "APK_NOT_CHECKED",
+      "putanja": "android/app/build/outputs/apk/qaLocal/app-qaLocal.apk",
+      "odbijanje": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "web",
+        "nije_release_AAB",
+        "potpis_APK_NOT_CHECKED"
+      ]
+    },
+    {
+      "verzija": "1.0",
+      "kod": "1",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": false,
+      "isto_release_poreklo": false,
+      "problemi": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 501,
+        "razlicito": 17,
+        "visak": 16
+      },
+      "sha256": "ba6e37c9635487d2cd582e3f4ee977a50475fbfa116875d145d95a3085cff565",
+      "vrsta": "aab",
+      "varijanta": "debug",
+      "uloga": "izlaz",
+      "potpis": "VERIFIED",
+      "putanja": "android/app/build/outputs/bundle/debug/app-debug.aab",
+      "odbijanje": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "web",
+        "nije_release_AAB"
+      ]
+    },
+    {
+      "verzija": "1.0.9",
+      "kod": "9",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 435,
+        "razlicito": 42,
+        "visak": 230
+      },
+      "sha256": "791a70d7ef0ad2b5997313821675ee8165e5ec100a25c59e953182feb01a1fac",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "VERIFIED",
+      "putanja": "android/app/build/outputs/bundle/previous-signed.aab",
+      "odbijanje": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "ekran_greske",
+        "web"
+      ]
+    },
+    {
+      "verzija": "1.0.16",
+      "kod": "16",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 16,
+        "razlicito": 44,
+        "visak": 30
+      },
+      "sha256": "87356850919ee4cf641d68b8fd09b540f1b3968404adc31cf4b964e0bb06f331",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "UNSIGNED",
+      "putanja": "android/app/build/outputs/bundle/release/app-release.aab",
+      "odbijanje": [
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web",
+        "potpis_UNSIGNED"
+      ]
+    },
+    {
+      "verzija": "1.0.16",
+      "kod": "16",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 16,
+        "razlicito": 44,
+        "visak": 30
+      },
+      "sha256": "0717f386297b703ee7f4789f6c9135d15e77cc4640a58d9fc72dc3dc2aec8b8f",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "VERIFIED",
+      "putanja": "android/app/release/app-release.aab",
+      "odbijanje": [
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ]
+    },
+    {
+      "verzija": "1.0.10",
+      "kod": "10",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 138,
+        "razlicito": 63,
+        "visak": 26
+      },
+      "sha256": "5b3c0fc924b8c3d8d2e856f1e0cb564a1b5841008e917e8d13e9ffcb2859a920",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "VERIFIED",
+      "putanja": "android/app/release/Zemljopis-1.0.10-10.aab",
+      "odbijanje": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "ekran_greske",
+        "web"
+      ]
+    },
+    {
+      "verzija": "1.0.11",
+      "kod": "11",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 137,
+        "razlicito": 64,
+        "visak": 372
+      },
+      "sha256": "f40e41bb61453a0a3e0a40794eed7bfb013c01fe674450fe8798cde2c6f29a15",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "VERIFIED",
+      "putanja": "android/app/release/Zemljopis-1.0.11-11.aab",
+      "odbijanje": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "ekran_greske",
+        "web"
+      ]
+    },
+    {
+      "verzija": "1.0.12",
+      "kod": "12",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 43,
+        "razlicito": 139,
+        "visak": 372
+      },
+      "sha256": "11bb6a283bbf8828a6f2fa66ab253559fb801b0b04af9a88540a720e3246bf59",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "VERIFIED",
+      "putanja": "android/app/release/Zemljopis-1.0.12-12.aab",
+      "odbijanje": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "ekran_greske",
+        "web"
+      ]
+    },
+    {
+      "verzija": "1.0.13",
+      "kod": "13",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 29,
+        "razlicito": 50,
+        "visak": 30
+      },
+      "sha256": "4f801289a6e7275403ba9183ea6f6f6df649d2670359f9dcedfafb7a53f1b21a",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "VERIFIED",
+      "putanja": "android/app/release/Zemljopis-1.0.13-13.aab",
+      "odbijanje": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "most_i_dodaci",
+        "ekran_greske",
+        "web"
+      ]
+    },
+    {
+      "verzija": "1.0.14",
+      "kod": "14",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 18,
+        "razlicito": 48,
+        "visak": 30
+      },
+      "sha256": "487baa527bc410c3251a9aac1822a4ff717345f2f451b74ff4abc81a0af91b53",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "VERIFIED",
+      "putanja": "android/app/release/Zemljopis-1.0.14-14.aab",
+      "odbijanje": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ]
+    },
+    {
+      "verzija": "1.0.15",
+      "kod": "15",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 16,
+        "razlicito": 44,
+        "visak": 30
+      },
+      "sha256": "72688bcd9eea0c8983cdc7e2ca1462cee25699b32a19dd5c48b4511fc8b6a678",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "VERIFIED",
+      "putanja": "android/app/release/Zemljopis-1.0.15-15.aab",
+      "odbijanje": [
+        "verzija",
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ]
+    },
+    {
+      "verzija": "1.0.16",
+      "kod": "16",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 16,
+        "razlicito": 44,
+        "visak": 30
+      },
+      "sha256": "87356850919ee4cf641d68b8fd09b540f1b3968404adc31cf4b964e0bb06f331",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "UNSIGNED",
+      "putanja": "android/app/release/Zemljopis-1.0.16-16-UNSIGNED.aab",
+      "odbijanje": [
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web",
+        "potpis_UNSIGNED"
+      ]
+    },
+    {
+      "verzija": "1.0.16",
+      "kod": "16",
+      "identitet": true,
+      "SDK": [
+        24,
+        36
+      ],
+      "backup": true,
+      "udaljeno": true,
+      "isto_release_poreklo": true,
+      "problemi": [
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ],
+      "web": {
+        "nedostaje": 16,
+        "razlicito": 44,
+        "visak": 30
+      },
+      "sha256": "0717f386297b703ee7f4789f6c9135d15e77cc4640a58d9fc72dc3dc2aec8b8f",
+      "vrsta": "aab",
+      "varijanta": "release",
+      "uloga": "izlaz",
+      "potpis": "VERIFIED",
+      "putanja": "android/app/release/Zemljopis-1.0.16-16.aab",
+      "odbijanje": [
+        "backup",
+        "cleartext",
+        "konfiguracija",
+        "ekran_greske",
+        "web"
+      ]
+    }
+  ],
+  "duplikati": [
+    [
+      "android/app/build/outputs/bundle/release/app-release.aab",
+      "android/app/release/Zemljopis-1.0.16-16-UNSIGNED.aab"
+    ],
+    [
+      "android/app/release/app-release.aab",
+      "android/app/release/Zemljopis-1.0.16-16.aab"
+    ]
+  ]
+}

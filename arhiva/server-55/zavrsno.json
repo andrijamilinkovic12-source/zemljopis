@@ -1,0 +1,107 @@
+[
+  {
+    "path": "server.js",
+    "bytes": 473163,
+    "sha256": "17727b31ea9d4b24232846a7ec0fad11e61865e1892dcc908ab673c2c753a581"
+  },
+  {
+    "path": "scripts/test-chat-local.mjs",
+    "bytes": 7850,
+    "sha256": "1ddf1f44a6da91cfb705af43794a0002b9bef984fcc98ca29315e1b415740832"
+  },
+  {
+    "path": "www/game.js",
+    "bytes": 112055,
+    "sha256": "3d3126651071cc5134413832b12e1bc4b4e00fe47bc0e37978e32e2370a28f8c"
+  },
+  {
+    "path": "www/globalchat.js",
+    "bytes": 31867,
+    "sha256": "007831ae219be88e07890e7520afd42b6d5953e559a14593e7b04723683bb44f"
+  },
+  {
+    "path": "www/sobaprijatelja.js",
+    "bytes": 21042,
+    "sha256": "b041ffe4025139d7e12673925ee4021891e18adbff89736262bbed69c01028d1"
+  },
+  {
+    "path": "android/app/src/main/assets/public/game.js",
+    "bytes": 112055,
+    "sha256": "3d3126651071cc5134413832b12e1bc4b4e00fe47bc0e37978e32e2370a28f8c"
+  },
+  {
+    "path": "android/app/src/main/assets/public/globalchat.js",
+    "bytes": 31867,
+    "sha256": "007831ae219be88e07890e7520afd42b6d5953e559a14593e7b04723683bb44f"
+  },
+  {
+    "path": "android/app/src/main/assets/public/sobaprijatelja.js",
+    "bytes": 21042,
+    "sha256": "b041ffe4025139d7e12673925ee4021891e18adbff89736262bbed69c01028d1"
+  },
+  {
+    "path": "ekonomija.js",
+    "bytes": 10474,
+    "sha256": "6b0dbe086f8f5805e967ef1752ec4e87503576ee3ad002147bf0ec7b6693078c"
+  },
+  {
+    "path": "povratak.js",
+    "bytes": 9696,
+    "sha256": "6a5d7d392eff3d94ca9fabdeec04a1ba594bc3cf0a704bd8f0d602db917df67c"
+  },
+  {
+    "path": "sobe.js",
+    "bytes": 10950,
+    "sha256": "81530b2235d43781aa5da597b781143669dfb3bd700edcb0276b67504fcbcbe5"
+  },
+  {
+    "path": "dnevnik-puta.js",
+    "bytes": 3558,
+    "sha256": "c10f54106aaecd241c4e2cae849473bcedbfa44a841c4799ec5edc9230357a08"
+  },
+  {
+    "path": "kes-resursa.js",
+    "bytes": 1523,
+    "sha256": "6e99e8a9b3b3962999c00b072b8d56286ec8c145135f558185db9168a7cc4847"
+  },
+  {
+    "path": "kviz-pozivi.js",
+    "bytes": 7269,
+    "sha256": "17e60f6c5da1c60095b1678d5d8055224227869ec573c0b7dbf316935edb8f79"
+  },
+  {
+    "path": "prijateljstva.js",
+    "bytes": 5851,
+    "sha256": "ff60a6e9a3401dfa45ce9e6db9001379749345c39b8267446fdd652b33c52aa4"
+  },
+  {
+    "path": "SERVER-55.md",
+    "bytes": 5865,
+    "sha256": "2c90cae417e509f94bf9f1bc05439a278b7399e13ce051d8f4590cc9064f2b85"
+  },
+  {
+    "path": "scripts/izolacija-55.cjs",
+    "bytes": 478,
+    "sha256": "8f217a5aae44020b5706baf28293ef00a5f4262b3b8f3036beb1ae235907ddf9"
+  },
+  {
+    "path": "scripts/test-server-55.cjs",
+    "bytes": 4650,
+    "sha256": "bb200573b86e7bdc83d3acd7f3734dc020ba272b8cef0180053b047e957c5390"
+  },
+  {
+    "path": "scripts/test-stabilnost-55.cjs",
+    "bytes": 4230,
+    "sha256": "de959353c9fff4580d0ee3e9b1465bcb0aaac123393bbe52cad41e2317f0e663"
+  },
+  {
+    "path": "arhiva/server-55/pocetno.json",
+    "bytes": 2205,
+    "sha256": "d13c954f1b45360e3543e50e876aefe8c8b2cd5ed597a31b8050d84338cdd12b"
+  },
+  {
+    "path": "arhiva/server-55/merenja.jsonl",
+    "bytes": 1502,
+    "sha256": "6b13e4642cf6a1e41d7349a533ae087872403df29994c483cbb3700bb1f3ff0f"
+  }
+]

@@ -295,3 +295,74 @@ Po pet novih zadataka u svih sedam rundi podiglo je ukupan broj sa 530 na 565.
 Dodato je 80 osnovnih naziva i 12 prihvaćenih varijanti. Broj predmeta je porastao sa 1.099 na 1.179, a spisak alijasa sa 148 na 160. [Pregled po slovima, izvori i odluke](PREDMETI-2026-12-18.md) obuhvata i razloge za izostavljanje duplikata. Svako slovo dobilo je najmanje dva nova predmeta. Najmanje osnovnih naziva i dalje ima Nj (3).
 
 Ostale kategorije ostaju na 199 država, 6.742 grada, 7.277 reka, 6.441 planini, 1.160 biljaka i 807 životinja. Kviz ostaje na 565 zadataka (82, 78, 82, 81, 82, 82 i 78 redom). Prošlo je svih 27 pokrenutih testova, uključujući `scripts/test-predmeti.mjs` za oba pisma, početna slova, dijakritike, sinonime i toleranciju grešaka.
+
+## 31/65 — Integritet kategorija, opcija B
+
+Stanje posle kontrole rečnika u `www/bazapodataka.js`. Brojevi su po kategoriji. Referentne veze obuhvataju i dozvoljene varijante. Za bodovanje su merodavni osnovni nazivi i izričito dozvoljeni oblici, uz postojeću proveru greške.
+
+| Kategorija | Osnovni | Dozvoljene varijante | Sve veze | Puno preslovljavanje | Ostaju strana slova |
+|---|---:|---:|---:|---:|---:|
+| Država | 199 | 12 | 12 | 211 | 0 |
+| Grad | 6.644 | 138 | 2.615 | 6.161 | 621 |
+| Reka | 6.952 | 0 | 3.554 | 4.992 | 1.960 |
+| Planina | 6.283 | 0 | 128 | 5.147 | 1.136 |
+| Biljka | 1.156 | 140 | 141 | 1.293 | 3 |
+| Životinja | 807 | 74 | 75 | 881 | 0 |
+| Predmet | 1.179 | 12 | 160 | 1.191 | 0 |
+| Ukupno | 23.220 | 376 | 6.685 | 19.876 | 3.720 |
+
+### Poreklo i očuvanje podataka
+
+[Arhiva 31](INTEGRITET-31.json) čuva 580 izvornih naziva sa nedostupnim početnim znakom i svih 188 povezanih izvornih veza za reke. Izvan aktivnog izbora ostaju 95 gradova, 325 reka i 158 planina do potvrde identiteta i srpskog oblika. Dve potvrđene zamene su upisane u odeljku `potvrdjeni`.
+
+- Wrexham → Reksam. [Britanska lista gradova](https://www.gov.uk/government/publications/list-of-cities/list-of-cities-html) potvrđuje status, a [RTS](https://rts.rs/magazin/svet-poznatih/5121170/zasto-holivudski-glumci-hrle-u-velski-gradic-reksam.html) naziv.
+- Wisconsin → Viskonsin. [Wisconsin DNR](https://dnr.wisconsin.gov/topic/lands/lowerwisconsin/about) opisuje reku, a [Poreklo](https://www.poreklo.rs/2024/01/24/poreklo-naziva-50-saveznih-drzava-sad-deo-drugi/?script=lat) izričito navodi srpski naziv reke.
+
+Odvojeni spisak `stranaSlova` evidentira 3.669 ranije dostupnih osnovnih zapisa i 51 varijantu sa slovima van srpske latinice. Radi očuvanja odgovora ostaju dostupni u izvornom zapisu. Mešoviti unos ne dokazuje potpunu ćiriličku dostupnost. Ni potpuno preslovljavanje samo po sebi ne potvrđuje pravopis ili identitet. Sedam varijanti turskih gradova na Y ostaje u referentnoj mapi, uz postojeće osnovne nazive na J.
+
+### Bodovni ključevi i izuzeci
+
+- MEXICO CITY vodi direktno na MEKSIKO u kategoriji Grad. MEKSIKO SITI ostaje prihvaćen pod istim ključem. [Ministarstvo spoljnih poslova](https://mfa.gov.rs/en/node/11790) koristi oblik Meksiko Siti. Kategorija Država je zasebna.
+- ABBOTSFORD deli ključ sa postojećim ABOTSFORD. Uklonjena je veza PRINCE GEORGE → ABBOTSFORD jer su to različiti gradovi prema izvorima [Abotsforda](https://www.abbotsford.ca/people-community/diversity) i [Prins Džordža](https://www.princegeorge.ca/sites/default/files/2023-01/SGOG_Downtown%20Prince%20George_CP_lowres_web.pdf). Izvorni odnos ostaje u arhivi, bez novog odgovora.
+- UMÁN vodi na UMAN. UMANJ ostaje samostalan. [Jukatan](https://www.yucatan.gob.mx/estado/ver_municipio.php?id=101) i [ukrajinski grad](https://uman-rada.gov.ua/index.php/nashe-misto?print=1&tmpl=component) dokumentuju različita mesta. Nema spajanja po sličnosti.
+- NJUKASL ostaje varijanta za NJUKASL NA TAJNU. Neodređeni NEWCASTLE sačuvan je za proveru. Hibiskus, nolina slonova noga, tegavac i zmijska biljka zadržavaju prethodne ključeve kao varijante. To je odluka o postojećem bodovanju, bez novog taksonomskog zaključka.
+- U referentnim mapama uklonjeno je 30 ponovljenih parova sa identičnim ciljem (27 gradova, dve biljke, jedna životinja). Uklonjena su i dva ponovljena zapisa u izvedenoj mapi dozvoljenih biljaka. Sačuvani su izuzeci za NERČ i RUŽMARIN.
+- Poređenje pre i posle pokazuje 23.594 očuvana dostupna oblika, dva nova i dve promene ključa (MEKSIKO SITI, ABBOTSFORD). Pravila slova, tolerancije, bodova i balansa C ostaju ista.
+
+Kontrole su u `scripts/test-kategorije-integritet.mjs` i `scripts/test-validacija-odgovora.mjs`. Arhiva se ne učitava u igri. Pri potvrdi novog oblika sačuvati original i ažurirati evidenciju i kontrolne brojeve.
+
+## 32/65 — Integritet kviza
+
+Fond ostaje 250 osnovnih i 315 dopunskih zadataka. Po rundama ima 82, 78, 82, 81, 82, 82 i 78 zadataka. Partija zadržava 4 + 2 + 4 + 4 + 4 + 4 + 6 pitanja. Nisu menjani balans C, trajanja, nagrade, bodovi, pragovi, karte ili ciljevi.
+
+### Evidencija 18 ranijih primera Trojki
+
+Svih 428 primera iz 70 pitanja povezanih sa rečnikom sada ima tačan zapis u osnovnim ili dozvoljenim oblicima. Preostalih 12 pitanja ima 36 primera iz posebnih oblasti. Glavni rečnik ostaje nepromenjen. Početno slovo obavezno je za unos. Varijanta može imati bodovni ključ na drugom slovu. Ključ sam po sebi ne daje pravo na unos pod pogrešnim slovom.
+
+| Raniji primer | Sadašnji primer | Postupak u kvizu |
+|---|---|---|
+| Kordiljeri, Dolomiti, Toros, Sijera Nevada, Srednji Atlas, Pind | Kablar, Devica, Trebević, Sinjajevina, Suva planina, Papuk | Šest ranijih odgovora ostaje prihvatljivo u svom pitanju. Novi primeri su druge planine. |
+| Tajo | Težo | Taho, Tajo i Težo imaju jedan ključ. Sačuvani izbor Tajo važi za ranije dnevne spojnice. |
+| Tian Šan, Arkansas, Kuban, Pirineji, Hindu Kuš, Rukavice | Tjan Šan, Arkanzas, Kubanj, Pireneji, Hindukuš, Rukavica | Raniji oblici dele ključ sa oblicima iz rečnika. |
+| Araguaja, Mobilni telefon, Merdevine | Amu Darja, Magnet, Majica | Raniji unosi ostaju vezani za ARAGUAIA, TELEFON i LESTVE. Prikazani primeri su drugi pojmovi. |
+| Zurih | Zvornik | Cirih je na C. Zurih se čuva ovde kao raniji zapis, izvan ponuđenih primera i izuzetaka na Z. |
+| Pribor | Periskop | Opšti zbirni naziv sačuvan ovde za proveru, bez posebnog odobrenja u Trojkama. |
+
+Ovo je usklađivanje sa postojećim ključevima igre. Zadržavanje ranijih unosa ne potvrđuje pravopis svih varijanti. Posebno ostaju za lektorsku proveru Toros, Araguaja i izbor između Pireneji i Pirineji. Nema automatskog proširenja kategorija. U Ko sam ja slovo je pomoć za glavni naziv, a duži dozvoljeni odgovori ostaju važeći.
+
+### Izvori i Pikado
+
+[MSP Srbije za Cirih](https://www.mfa.gov.rs/predstavnistva/predstavnistva-srbije-u-svetu/konzulati/generalni-konzulat-republike-srbije-u-cirihu), [Zavod za vrednovanje kvaliteta obrazovanja i vaspitanja za Kordiljere](https://ceo.edu.rs/wp-content/uploads/2025/06/3%202025_ZI_Geografija_Uputstvo%20za%20pregledanje.pdf#page=3) i [RTS za Težo kod Lisabona](https://www.rts.rs/vesti/svet/5951538/ekspo-gradovi-transformacija.html) potvrđuju upotrebu ovih oblika.
+
+Od 71 gradskog cilja 68 ima direktan zapis. Tri veze za proveru su [Marsej](https://mfa.gov.rs/gradjani/putovanje-u-inostranstvo/vize-i-informacije-o-drzavama/francuska) → MARSELJ, [Klermon-Feran](https://www.rts.rs/upload/storyBoxFileData/2015/10/13/6930977/RTS%20LJUBA.pdf#page=32) → KLERMON FERAN i [Kaljari](https://oko.rts.rs/kultura/4408628/pjer-andjeli-velika-ljubav-dzejmsa-dina-sta-biva-kad-mama-kaze-ne.html) → CAGLIARI. Srpski natpisi ostaju na kartama. Veze se koriste u kontroli podataka, bez menjanja pravila Gradova. Preostalih sedam ciljeva uključuje Prizren pod oznakom Naselja · Srbija.
+
+### Provere i kompatibilnost
+
+- `INTEGRITET-32.json` evidentira 56 grupa ponovljenih parova među 468 veza (405 različitih, smer zanemaren) i osam grupa ponovljenih rešenja Uljeza. Različiti kompleti ostaju u igri.
+- Javna oznaka je nasumična za kopiju pitanja u meču. Interni ID i dnevna šifra ostaju isti. Za isti objekat i svako ponovno slanje koristi se ista oznaka.
+- Anagrami koriste zajedničko mešanje uz proveru gotovog rešenja. Spojene pločice troše isti broj izvlačenja generatora kao ranije. U sadašnjem fondu digrafi se javljaju u Zrmanji, Mljetu i Zrenjaninu. Za buduće pojmove sa razdvojenim slovima unutar reči proveriti granice digrafa pre uvođenja.
+- `scripts/test-kviz-integritet.mjs` proverava fond, početni snimak trajanja i ciljeva, 366 rasporeda od 1. januara 2026, ceo ciklus svake dnevne runde, ponavljanja, oznake i obnovu starih i novih anagrama u simuliranom prikazu. Ostale izolovane provere su `test-kviz-pitanja`, `test-kviz-prikaz`, `test-kviz-potvrde`, `test-kviz-vreme`, `test-dnevni-local` i `test-validacija-odgovora` u direktorijumu scripts.
+
+## 33/65 — Koordinate, kružne zone i prihvaćeni odgovori
+
+[Odluke, izvori i ograničenja](KVIZ-33.md) dopunjuju korak 32. [Registar lokacija](PIKADO-33.json) obuhvata svih 78 ciljeva na 17 aktivnih karata. [Prethodni oblici](KVIZ-33-arhiva.json) ostaju dostupni za ranije započete dnevne izazove. Kontrola u scripts/test-kviz-pikado.mjs koristi isti fond od 565 zadataka i čuva pragove balansa C.

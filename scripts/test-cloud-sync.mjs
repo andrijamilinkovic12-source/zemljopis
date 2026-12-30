@@ -1,41 +1,31 @@
+import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
+import izoluj from './izolacija-57.cjs';
 import mongoose from "mongoose";
 
-dotenv.config();
+import { okruzenje, klijent } from './integracije-pomoc.mjs';
+const izolacija = izoluj();
+const lab = okruzenje(izolacija, mongoose, async () => { await izolacija.povezi(mongoose); });
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = String(3400 + Math.floor(Math.random() * 500));
-const spoljasnjiServer = process.env.TEST_SERVER_URL || "";
-const url = spoljasnjiServer || `http://127.0.0.1:${port}`;
-const profilKljuc = `profil_test_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
-const drugiProfilKljuc = `profil_test_drugi_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
+const url = `http://127.0.0.1:${port}`;
+const kljuc = () => randomBytes(32).toString('hex');
+const profilKljuc = 'g2_' + kljuc();
+const drugiProfilKljuc = 'g2_' + kljuc();
 const googleUid = `google_test_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
 const nadimak = `Test${Date.now().toString(36).slice(-6)}`;
 const promenjenNadimak = `${nadimak}X`;
-const drugiNadimak = `${nadimak}Drugi`;
-
-function sacekaj(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
+const drugiNadimak = nadimak + "Y";
 
 function pokreniServer() {
     return spawn(process.execPath, ["server.js"], {
         cwd: rootDir,
-        env: { ...process.env, PORT: port, GOOGLE_AUTH_DEV_MODE: "true" },
-        stdio: ["ignore", "pipe", "pipe"]
+        env: { ...izolacija.env, PORT: port, GOOGLE_AUTH_DEV_MODE: "true" },
+        stdio: ['ignore','ignore','ignore','ipc'], windowsHide: true
     });
-}
-
-async function ucitajSocketKlijent() {
-    const izvor = path.join(rootDir, "node_modules", "socket.io", "client-dist", "socket.io.esm.min.js");
-    const kopija = path.join(os.tmpdir(), `socket-io-client-${Date.now()}.mjs`);
-    fs.copyFileSync(izvor, kopija);
-    return import(pathToFileURL(kopija).href);
 }
 
 function povezi(io) {
@@ -78,16 +68,15 @@ let drugiSocket;
 let treciSocket;
 
 try {
-    if (!spoljasnjiServer) {
-        serverProces = pokreniServer();
-        await sacekaj(3500);
-    }
+    await lab.pocni();
+    serverProces = await lab.start(pokreniServer);
+    await izolacija.spreman(serverProces);
 
-    const { io } = await ucitajSocketKlijent();
+    const io = lab.io((await klijent()).io);
     socket = await povezi(io);
 
     const registracija = await emitAck(socket, "registrujProfil", {
-        nadimak,
+        nadimak, uredjaj:kljuc(),
         avatar: "atlas",
         profilKljuc
     });
@@ -120,7 +109,7 @@ try {
 
     proveri(konflikt.uspeh === false && konflikt.kod === "SUKOB_REVIZIJE", "Server nije odbio zastarelu reviziju.");
 
-    const promenaImena = await emitAck(socket, "registrujProfil", {
+    const promenaImena = await emitAck(socket, "izmeniNadimak", { izmenaPlayerId:playerId,
         nadimak: promenjenNadimak,
         avatar: "luna",
         profilKljuc
@@ -129,9 +118,8 @@ try {
     proveri(promenaImena.uspeh === true, "Promena nadimka nije uspela.");
     proveri(promenaImena.profil.playerId === playerId, "Promena nadimka je promenila playerId.");
 
-    const povezivanjeGoogleNaloga = await emitAck(socket, "poveziGoogleNalog", {
-        googleUid,
-        profilKljuc,
+    const drugiUpis = await emitAck(socket, "sacuvajCloudNapredak", { revizija:prviNapredak.sinhronizacija.revizija,
+
         napredak: {
             verzija: 1,
             podesavanja: { zvuk: true, tema: "zlatna", pismo: "latinica" },
@@ -154,20 +142,33 @@ try {
         }
     });
 
-    proveri(povezivanjeGoogleNaloga.uspeh === true, "Povezivanje Google naloga nije uspelo.");
-    proveri(povezivanjeGoogleNaloga.profil.googlePovezan === true, "Profil nije označen kao Google profil.");
-    proveri(povezivanjeGoogleNaloga.profil.googleUid === googleUid, "Server nije vratio povezani Google UID.");
-    proveri(povezivanjeGoogleNaloga.profil.playerId === playerId, "Prvo Google povezivanje ne sme promeniti playerId.");
-    proveri(
-        povezivanjeGoogleNaloga.profil.sinhronizacija.napredak.riznica.dukati === 1200,
-        "Dukati iz lokalne migracije nisu završili u Google cloudu."
-    );
-    proveri(
-        povezivanjeGoogleNaloga.profil.sinhronizacija.napredak.riznica.podaci.teme.some(t => t.id === "tema_zlatna" && t.kupljeno),
-        "Kupovine iz Riznice nisu migrirane na Google profil."
-    );
+    proveri(drugiUpis.uspeh, "Drugi upis nije uspeo.");
+    async function poveziGoogle(gost, spajanje) {
+        const ponuda = await emitAck(gost, "pripremiGooglePovezivanje", {googleUid});
+        proveri(ponuda.uspeh && !!ponuda.cilj === spajanje, "Pogrešna ponuda.");
+        const izbor = (izbor,potvrda) => emitAck(gost, "poveziGoogleNalog", {id:ponuda.id,izbor,potvrda});
+        const rezultat = spajanje ? await izbor("potvrdi",(await izbor("spoji")).potvrda) : await izbor("povezi");
+        proveri(rezultat.uspeh && rezultat.pristup, "Veza nije potvrđena.");
+        gost.disconnect();
+        const nova = await povezi(io);
+        try {
+            const r = await emitAck(nova, "preuzmiGoogleProfil", {pristup:rezultat.pristup});
+            proveri(r.uspeh && r.profil.googlePovezan && !("googleUid" in r.profil), "Pogrešan prikaz profila.");
+            const ponovljeno = await povezi(io);
+            const odbijen = await emitAck(ponovljeno,'preuzmiGoogleProfil',{pristup:rezultat.pristup});
+            ponovljeno.disconnect();
+            proveri(odbijen.uspeh===false,'Pristup mora biti jednokratan.');
+            return r.profil;
+        } finally { nova.disconnect(); }
+    }
+    const vezan = await poveziGoogle(socket,false);
+    proveri(vezan.playerId === playerId && vezan.dukati === registracija.profil.dukati, "Promenjen profil ili saldo.");
+    proveri(JSON.stringify(vezan.sinhronizacija.napredak.riznica) === JSON.stringify(drugiUpis.sinhronizacija.napredak.riznica), "Riznica nije sačuvana.");
 
-    socket.disconnect();
+    await lab.stop();
+    serverProces = await lab.start(pokreniServer);
+    await izolacija.spreman(serverProces);
+    proveri((await lab.igrac(playerId)).cloudRevizija >= 2, 'Nedostaje trajan upis.');
     drugiSocket = await povezi(io);
 
     // Lokalni ključ nije zamena za Google identitet: posle reinstalacije mora Google prijava.
@@ -190,20 +191,21 @@ try {
     proveri(prijava.uspeh === true, "Google prijava posle reinstalacije nije uspela.");
     proveri(prijava.profil.playerId === playerId, "Google prijava nije vratila isti playerId.");
     proveri(prijava.profil.googlePovezan === true, "Google prijava nije vratila Google profil.");
-    proveri(prijava.profil.googleUid === googleUid, "Google prijava nije vratila Google UID.");
-    proveri(prijava.profil.sinhronizacija.napredak.podesavanja.tema === "zlatna", "Cloud napredak nije učitan.");
-    proveri(prijava.profil.sinhronizacija.napredak.riznica.dukati === 1200, "Cloud riznica nije vratila tačno stanje dukata.");
-    proveri(prijava.profil.dukati === 1200, "Profil nije uskladio dukate sa cloud riznicom.");
-    proveri(prijava.profil.tokeni === 3, "Tokeni moraju ostati serverski autoritativni, nezavisno od cloud paketa.");
+    proveri(!("googleUid" in prijava.profil), "Google identitet ne sme biti u prikazu profila.");
+    proveri(prijava.profil.sinhronizacija.napredak.podesavanja.tema === vezan.sinhronizacija.napredak.podesavanja.tema, "Cloud napredak nije učitan.");
+    proveri(prijava.profil.sinhronizacija.napredak.riznica.dukati === vezan.dukati, "Cloud riznica nije vratila tačno stanje dukata.");
+    proveri(prijava.profil.dukati === vezan.dukati, "Profil nije uskladio dukate sa cloud riznicom.");
+    proveri(prijava.profil.tokeni === vezan.tokeni, "Tokeni moraju ostati serverski autoritativni, nezavisno od cloud paketa.");
     proveri(
-        prijava.profil.sinhronizacija.napredak.tokeni?.stanje === 3,
+        prijava.profil.sinhronizacija.napredak.tokeni?.stanje === vezan.tokeni,
         "Cloud odgovor nije vratio kanonsko serversko stanje tokena."
     );
 
     // Drugi gost profil na istom Google nalogu ne sme obrisati prva ostvarenja.
+    drugiSocket.disconnect();
     treciSocket = await povezi(io);
     const drugaRegistracija = await emitAck(treciSocket, "registrujProfil", {
-        nadimak: drugiNadimak,
+        nadimak: drugiNadimak, uredjaj:kljuc(),
         avatar: "orion",
         profilKljuc: drugiProfilKljuc
     });
@@ -221,52 +223,26 @@ try {
     });
     proveri(drugiNapredak.uspeh === true, "Drugi lokalni napredak nije sačuvan.");
 
-    const drugoPovezivanje = await emitAck(treciSocket, "poveziGoogleNalog", {
-        googleUid,
-        profilKljuc: drugiProfilKljuc,
-        napredak: {
-            verzija: 1,
-            trofeji: [{ id: "t2", napredak: 4, preuzeto: true }],
-            riznica: { dukati: 900, podaci: { teme: [{ id: "tema_zelena", kupljeno: true }] } },
-            tokeni: { stanje: 3, datum: "test-drugi" },
-            kvartal: { sezonskiPojmovi: 9, svaVremenaPojmovi: 31 },
-            prijatelji: { lista: [], zahtevi: [] }
-        }
-    });
-    proveri(
-        drugoPovezivanje.uspeh === true,
-        `Spajanje drugog gost profila nije uspelo: ${JSON.stringify(drugoPovezivanje)}`
-    );
-    proveri(drugoPovezivanje.migracija.spojenoSaPostojecimGoogleProfilom === true, "Drugi profil nije označen kao spojena migracija.");
-    const trofeji = drugoPovezivanje.profil.sinhronizacija.napredak.trofeji || [];
-    proveri(trofeji.some(t => t.id === "t1" && t.preuzeto), "Prvo ostvarenje je izgubljeno pri spajanju.");
-    proveri(trofeji.some(t => t.id === "t2" && t.napredak === 4), "Drugo ostvarenje nije sačuvano pri spajanju.");
-
-    console.log("OK: cloud sync, bezbedna Google migracija, oporavak posle reinstalacije i spajanje napretka rade.");
+    const spojen = await poveziGoogle(treciSocket,true);
+    proveri(spojen.playerId === playerId, "Pogrešan cilj spajanja.");
+    const prviTrofeji = vezan.sinhronizacija.napredak.trofeji;
+    const drugiTrofeji = drugiNapredak.sinhronizacija.napredak.trofeji;
+    proveri([prviTrofeji,drugiTrofeji].every(lista => lista.some(t=>t.id==='d1' && t.napredak>0)),
+        'Nema merljivog napretka za dukate.');
+    const trofeji = spojen.sinhronizacija.napredak.trofeji || [];
+    for (const t of [...vezan.sinhronizacija.napredak.trofeji || [], ...drugiNapredak.sinhronizacija.napredak.trofeji || []])
+        proveri(trofeji.some(x => x.id === t.id && x.napredak >= t.napredak), "Izgubljeno ostvarenje.");
+    const spojeniGost = await lab.igrac(drugaRegistracija.profil.playerId);
+    proveri(spojeniGost.spojenUPlayerId === playerId, 'Veza spojenog gosta nije trajna.');
+    await lab.stop();
+    serverProces = await lab.start(pokreniServer);
+    await izolacija.spreman(serverProces);
+    const ponovo = await emitAck(await povezi(io),'prijavaGoogleNaloga',{googleUid});
+    proveri(ponovo.uspeh && ponovo.profil.playerId===playerId && ponovo.profil.dukati===spojen.dukati &&
+        ponovo.profil.tokeni===spojen.tokeni, 'Ponovljena prijava menja saldo.');
+    const odbijen = await emitAck(await povezi(io),'prijavaProfila',{profilKljuc:drugiProfilKljuc});
+    proveri(!odbijen.uspeh && odbijen.kod==='GOOGLE_PRIJAVA_OBAVEZNA','Spojeni gost je ponovo otvoren.');
 } finally {
-    if (socket) socket.disconnect();
-    if (drugiSocket) drugiSocket.disconnect();
-    if (treciSocket) treciSocket.disconnect();
-
-    if (process.env.MONGO_URI) {
-        try {
-            await mongoose.connect(process.env.MONGO_URI);
-            await mongoose.connection.collection("igracs").deleteMany({
-                $or: [
-                    { profilKljuc },
-                    { povezaniProfilKljucevi: profilKljuc },
-                    { profilKljuc: drugiProfilKljuc },
-                    { povezaniProfilKljucevi: drugiProfilKljuc },
-                    { googleUid }
-                ]
-            });
-            await mongoose.disconnect();
-        } catch (error) {
-            console.error("Čišćenje test profila nije uspelo:", error.message);
-        }
-    }
-
-    if (serverProces) {
-        serverProces.kill();
-    }
+    await lab.kraj();
 }
+console.log('OK_INTEGRACIJA');

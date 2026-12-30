@@ -6,12 +6,27 @@ const UIManager = {
         return BazaPodataka.nazivGradaZaPrikaz(unos, slovo);
     },
 
+    resenjeZaPrikaz(naziv) {
+        return typeof PodesavanjaManager !== 'undefined' && PodesavanjaManager.postavke?.pismo === 'cirilica'
+            ? SrpskoPismo.odgovor(naziv) : naziv;
+    },
+
+    nazivIzBaze(kategorija, tacno, unos, slovo) {
+        if (!tacno || !Array.isArray(BazaPodataka.reci[kategorija])) return '';
+        const pojam = BazaPodataka.pronadjiOdgovor(kategorija, unos, slovo);
+        if (!pojam) return '';
+        const naziv = kategorija === 'grad'
+            ? BazaPodataka.nazivGradaZaPrikaz(pojam.kljuc) : pojam.kljuc;
+        return this.resenjeZaPrikaz(naziv);
+    },
+
     oznakaGradaHtml(kategorija, tacno, odgovor, slovo) {
         if (!tacno || kategorija !== 'grad') return '';
         const oznaka = BazaPodataka.oznakaDrzaveGrada(odgovor, slovo);
         return oznaka ? ` <small class="grad-oznaka" data-zadrzi-izvorno-pismo="true">(${oznaka})</small>` : '';
     },
 
+    povratniFokus: new WeakMap(),
     prikaziEkran: function(ekranId, preskociProveruProfila = false) {
         if (ekranId === 'main-menu' && typeof Game !== 'undefined' && Game.preuzmiOdlozenMec?.()) return;
         const ekran = document.getElementById(ekranId);
@@ -27,16 +42,27 @@ const UIManager = {
             return;
         }
 
+        if (ekranId !== 'riznica-screen' && typeof RiznicaManager !== 'undefined') RiznicaManager.zatvoriPregled?.();
         if (ekranId !== 'tokeni-screen' && typeof TokeniManager !== 'undefined') {
             TokeniManager.otkaziNastavak();
         }
-        if (ekranId !== 'kvartalni-nivo-screen' && typeof KvartalniNivoManager !== 'undefined'
-            && KvartalniNivoManager.mapLibreInstanca) {
-            KvartalniNivoManager.mapLibreInstanca.remove();
+        if (ekranId !== 'kvartalni-nivo-screen' && typeof KvartalniNivoManager !== 'undefined') {
+            KvartalniNivoManager.otpustiGranice?.();
+            KvartalniNivoManager.mapLibreInstanca?.remove();
             KvartalniNivoManager.mapLibreInstanca = null;
+        }
+        const promena = !ekran.classList.contains('active');
+        if (promena) {
+            this.skloniIshod();
+            if (typeof KvartalniNivoManager !== 'undefined') KvartalniNivoManager.prekiniDolazak?.();
         }
         document.querySelectorAll('.screen.active').forEach(el => {
             if (el === ekran) return;
+            const dugme = document.activeElement?.closest?.('button:enabled');
+            if (dugme && el.contains(dugme) && !dugme.matches('.nazad-ikona, .btn-close, .btn-finish') &&
+                !dugme.closest('#game-board, #dnevni-izazov-screen, #zemljopis-kviz-screen, .modal-overlay, dialog')) {
+                this.povratniFokus.set(el, dugme);
+            }
             if (el.contains(document.activeElement)) document.activeElement.blur();
             el.classList.remove('active');
         });
@@ -75,6 +101,28 @@ const UIManager = {
         window.scrollTo(0, 0);
         document.body.scrollTop = 0;
         document.documentElement.scrollTop = 0;
+        if (promena) {
+            const povratak = this.povratniFokus.get(ekran);
+            this.povratniFokus.delete(ekran);
+            requestAnimationFrame(() => {
+                // Ne preuzimaj fokus od unosa, poziva ili dijaloga koji se upravo otvorio.
+                if (!ekran.classList.contains('active') || document.activeElement !== document.body ||
+                    document.querySelector('dialog[open], .modal-overlay.active') || ekran.inert) return;
+                if (povratak && ekran.contains(povratak) && povratak.matches(':enabled') &&
+                    !povratak.closest('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"]') &&
+                    povratak.getClientRects().length && getComputedStyle(povratak).visibility === 'visible') {
+                    povratak.focus({preventScroll:true});
+                    povratak.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+                    return;
+                }
+                const naslov = [...ekran.querySelectorAll('.page-heading .page-title, h1, h2, .game-header, .kviz-active-brand')]
+                    .find(el => el.getClientRects().length && !el.closest('[inert], dialog'));
+                const cilj = ekranId === 'main-menu' ? ekran : naslov;
+                if (!cilj?.getClientRects().length) return;
+                cilj.tabIndex = -1;
+                cilj.focus({preventScroll:true});
+            });
+        }
     },
 
     podesiTranzicijuVrata: function(mod = 'solo', tipOnlineModa = '') {
@@ -87,15 +135,15 @@ const UIManager = {
         const podaciModa = {
             solo: {
                 ikona: 'assets/sobe-mat/solo.png',
-                naziv: 'SOLO IGRA'
+                naziv: Termini.rezimi.solo.naziv.toUpperCase()
             },
             multi: {
                 ikona: 'assets/sobe-mat/multi.png',
-                naziv: 'MULTIPLAYER'
+                naziv: Termini.rezimi.multi.naziv.toUpperCase()
             },
             prijatelji: {
                 ikona: 'assets/sobe-mat/poziv.png',
-                naziv: 'SA PRIJATELJIMA'
+                naziv: Termini.rezimi.prijatelji.naziv.toUpperCase()
             }
         }[prikazModa];
 
@@ -120,6 +168,10 @@ const UIManager = {
 
     resetujSesiju() {
         this.sesija = {};
+        this.vidjeniIshodi?.clear();
+        this.skloniIshod();
+        this.prekiniVrata?.();
+        this.prekiniVrata = null;
         this.zaustaviProslavu();
         const vrata = document.getElementById('door-transition');
         if (vrata) {
@@ -168,6 +220,7 @@ const UIManager = {
                 zavrseno = true;
                 element.removeEventListener('transitionend', obradiKraj);
                 clearTimeout(rezervniTajmer);
+                this.prekiniVrata = null;
                 if (sesija === this.sesija) callback();
             };
 
@@ -176,6 +229,7 @@ const UIManager = {
             };
 
             element.addEventListener('transitionend', obradiKraj);
+            this.prekiniVrata = zavrsi;
             rezervniTajmer = setTimeout(zavrsi, rezervnoVreme);
         };
 
@@ -193,15 +247,17 @@ const UIManager = {
                 callbackNaZatvaranju();
             }
 
-            setTimeout(() => {
+            if (sesija !== this.sesija) return;
+            const cekanje = setTimeout(() => {
                 if (sesija !== this.sesija) return;
                 overlay.classList.add('opening');
 
-                setTimeout(() => {
+                const izlazak = setTimeout(() => {
                     if (sesija !== this.sesija) return;
                     if (typeof opcije.onPocetakOtvaranja === 'function') {
                         opcije.onPocetakOtvaranja();
                     }
+                    if (sesija !== this.sesija) return;
                     overlay.classList.remove('active', 'holding');
 
                     cekajTransformaciju(levaVrata, klizanje + 120, () => {
@@ -214,8 +270,32 @@ const UIManager = {
                         }
                     });
                 }, izlaz);
+                this.prekiniVrata = () => clearTimeout(izlazak);
             }, zadrzavanje);
+            this.prekiniVrata = () => clearTimeout(cekanje);
         });
+    },
+
+    prviPrikaz(vrsta, id) {
+        if (id == null || id === '') return true;
+        const vidjeni = this.vidjeniIshodi ??= new Set();
+        const kljuc = JSON.stringify([vrsta, id]);
+        if (vidjeni.has(kljuc)) return false;
+        vidjeni.add(kljuc);
+        if (vidjeni.size > 512) vidjeni.delete(vidjeni.values().next().value);
+        return true;
+    },
+
+    skloniIshod() {
+        this.stopIshoda?.();
+        this.stopIshoda = null;
+    },
+
+    proslaviIshod(el, vrsta, id) {
+        if (!el || !this.prviPrikaz(vrsta, id)) return;
+        this.skloniIshod();
+        const efekat = typeof RiznicaManager === 'undefined' ? null : RiznicaManager.vratiOpremljeniEfekatId();
+        if (efekat) this.stopIshoda = window.EfektiPobede?.pokreni(el, [{ efekat }]);
     },
 
     zaustaviProslavu: function() {
@@ -231,7 +311,7 @@ const UIManager = {
         }
     },
 
-    prikaziEfekatPobednikaRunde: function(pobednici, brojRunde, callback) {
+    prikaziEfekatPobednikaRunde: function(pobednici, brojRunde, callback, rundaId) {
         const overlay = document.getElementById('round-winner-effect');
         const naslov = document.getElementById('round-winner-title');
         const oznakaRunde = document.getElementById('round-winner-round');
@@ -242,8 +322,12 @@ const UIManager = {
             return;
         }
 
+        if (!this.prviPrikaz('runda', rundaId)) {
+            if (!overlay.classList.contains('active')) callback?.();
+            return;
+        }
         this.zaustaviProslavu();
-        window.Zvuci?.pusti(pobednici.some(p => p.isMe) ? 'poen' : 'kraj');
+        window.Zvuci?.pusti(pobednici.some(p => p.isMe) ? 'poen' : 'kraj', ['runda', rundaId]);
         naslov.textContent = pobednici.length > 1 ? 'DELE PRVO MESTO' : 'NAJBOLJI U RUNDI';
         oznakaRunde.textContent = `RUNDA ${brojRunde}`;
         lista.replaceChildren();
@@ -259,7 +343,7 @@ const UIManager = {
 
             const poeni = document.createElement('span');
             poeni.className = 'round-winner-score';
-            poeni.textContent = `+${Math.max(0, Number(pobednik.poeni) || 0)} POENA`;
+            poeni.textContent = `+${Termini.broj(Math.max(0, Number(pobednik.poeni) || 0), 'poen').toUpperCase()}`;
             igrac.append(ime, poeni);
             lista.appendChild(igrac);
         }
@@ -282,9 +366,11 @@ const UIManager = {
         }, trajanjePrikaza);
     },
 
-    prikaziKrajTreninga: function(ime, tacni, efekat, zavrsi) {
+    prikaziKrajTreninga: function(ime, tacni, efekat, zavrsi, rundaId) {
+        const prvi = this.prviPrikaz('solo', rundaId);
+        if (!prvi && document.getElementById('final-ranking-overlay')?.classList.contains('active')) return;
         this.zaustaviProslavu();
-        window.Zvuci?.pusti(tacni === 42 ? 'pobeda' : 'kraj');
+        window.Zvuci?.pusti(tacni === 42 ? 'pobeda' : 'kraj', ['solo-kraj', rundaId]);
         const overlay = document.getElementById('final-ranking-overlay');
         overlay.classList.add('solo-finale');
         const rezultat = overlay.querySelector('.solo-finale-rezultat');
@@ -297,7 +383,12 @@ const UIManager = {
         };
         overlay.setAttribute('aria-hidden', 'false');
         overlay.classList.add('active');
-        this.zaustaviCestice = window.EfektiPobede?.pokreni(overlay, [{ ime, efekat }]);
+        if (prvi && tacni === 42) this.zaustaviCestice = window.EfektiPobede?.pokreni(overlay, [{ ime, efekat }]);
+    },
+
+    zvukPlasmana(pobednici, ucesnici) {
+        if (pobednici.some(p => p.isMe)) return 'pobeda';
+        return pobednici.length && ucesnici === 2 ? 'poraz' : 'kraj';
     },
 
     prikaziKonacniPlasman: function(igraci, brojRundi, mojiTacniPojmovi, akcije = {}) {
@@ -305,17 +396,19 @@ const UIManager = {
         const lista = document.getElementById('final-ranking-list');
         const osnovica = document.getElementById('final-base-concepts');
         const brojRundiEl = document.getElementById('final-round-count');
-        const ukupno5x = document.getElementById('final-total-5x');
-        const ukupno10x = document.getElementById('final-total-10x');
-        const btn5x = document.getElementById('btn-final-5x');
-        const btn10x = document.getElementById('btn-final-10x');
+        const ukupno2x = document.getElementById('final-total-2x');
+        const ukupno3x = document.getElementById('final-total-3x');
+        const btn2x = document.getElementById('btn-final-2x');
+        const btn3x = document.getElementById('btn-final-3x');
         const btnZavrsi = document.getElementById('btn-final-finish');
 
-        if (!overlay || !lista || !osnovica || !brojRundiEl || !ukupno5x || !ukupno10x || !btn5x || !btn10x || !btnZavrsi) {
+        if (!overlay || !lista || !osnovica || !brojRundiEl || !ukupno2x || !ukupno3x || !btn2x || !btn3x || !btnZavrsi) {
             if (typeof akcije.onZavrsi === 'function') akcije.onZavrsi();
             return;
         }
 
+        const prvi = this.prviPrikaz('mec', akcije.partijaId);
+        if (!prvi && overlay.classList.contains('active')) return;
         this.zaustaviProslavu();
         overlay.classList.remove('solo-finale');
         const pobednici = [];
@@ -370,10 +463,10 @@ const UIManager = {
             statistika.className = 'final-ranking-stats';
 
             const poeni = document.createElement('span');
-            poeni.innerHTML = `<i class="zvezda-ikona" aria-hidden="true"></i> ${Math.max(0, Number(igrac.poeni) || 0)} poena`;
+            poeni.innerHTML = `<i class="zvezda-ikona" aria-hidden="true"></i> ${Termini.broj(Math.max(0, Number(igrac.poeni) || 0), 'poen')}`;
 
             const pojmovi = document.createElement('span');
-            pojmovi.innerHTML = `<i class="potvrdi-ikona" aria-hidden="true"></i> ${Math.max(0, Number(igrac.tacniPojmovi) || 0)} tačnih`;
+            pojmovi.innerHTML = `<i class="potvrdi-ikona" aria-hidden="true"></i> ${Termini.broj(Math.max(0, Number(igrac.tacniPojmovi) || 0), 'tacan')}`;
 
             statistika.append(poeni, pojmovi);
             podaci.append(ime, statistika);
@@ -382,25 +475,36 @@ const UIManager = {
             lista.appendChild(red);
         });
 
-        window.Zvuci?.pusti(pobednici.some(p => p.isMe) ? 'pobeda' : 'kraj');
+        const ishod = this.zvukPlasmana(pobednici, akcije.ucesnici || igraci.length);
+        window.Zvuci?.pusti(ishod, ['mec', akcije.partijaId]);
         const baza = Math.max(0, Math.floor(Number(mojiTacniPojmovi) || 0));
         osnovica.textContent = String(baza);
         brojRundiEl.textContent = String(Math.max(1, Number(brojRundi) || 6));
-        ukupno5x.textContent = `${baza} → ${baza * 5} pojmova`;
-        ukupno10x.textContent = `${baza} → ${baza * 10} pojmova`;
+        document.getElementById('final-concepts-label').textContent = Termini.oblik(baza, 'pojam');
+        document.getElementById('final-round-label').textContent = Termini.oblik(brojRundiEl.textContent, 'kroz');
+        ukupno2x.textContent = `${baza} → ${Termini.broj(baza * 2, 'korak')}`;
+        ukupno3x.textContent = `${baza} → ${Termini.broj(baza * 3, 'korak')}`;
 
-        btn5x.disabled = baza <= 0;
-        btn10x.disabled = baza <= 0;
+        this.dostupanMnozilac = m => baza > 0 && !!akcije.dostupan?.(m);
         btnZavrsi.disabled = false;
         btnZavrsi.textContent = baza > 0 ? 'ZAVRŠI BEZ BONUSA' : 'NAZAD U MENI';
         btnZavrsi.classList.toggle('nazad-ikona', baza === 0);
 
-        btn5x.onclick = () => {
-            if (typeof akcije.onPomnozi === 'function') akcije.onPomnozi(5, 'interstitial');
+        btn2x.onclick = () => {
+            if (typeof akcije.onPomnozi === 'function') akcije.onPomnozi(2, 'rewarded');
         };
-        btn10x.onclick = () => {
-            if (typeof akcije.onPomnozi === 'function') akcije.onPomnozi(10, 'rewarded');
+        btn3x.onclick = () => {
+            if (typeof akcije.onPomnozi === 'function') akcije.onPomnozi(3, 'rewarded');
         };
+        const ponovo = document.getElementById('btn-final-pozovi');
+        if (ponovo) {
+            ponovo.hidden = !akcije.onPonovo;
+            ponovo.onclick = () => {
+                if (btnZavrsi.disabled || !akcije.onPonovo) return;
+                this.sakrijKonacniPlasman();
+                akcije.onPonovo();
+            };
+        }
         btnZavrsi.onclick = () => {
             this.sakrijKonacniPlasman();
             if (typeof akcije.onZavrsi === 'function') akcije.onZavrsi();
@@ -413,42 +517,58 @@ const UIManager = {
         overlay.setAttribute('aria-hidden', 'false');
         void overlay.offsetWidth;
         overlay.classList.add('active');
-        if (pobednici.length) this.zaustaviCestice = window.EfektiPobede?.pokreni(overlay, pobednici);
+        if (prvi && pobednici.length) this.zaustaviCestice = window.EfektiPobede?.pokreni(overlay, pobednici);
+    },
+
+    osveziDostupnostBonusa() {
+        const panel = document.querySelector('#final-ranking-overlay.active .final-bonus-panel');
+        if (panel?.dataset.status === 'spreman') this.azurirajKonacniBonus({ status: 'spreman' });
     },
 
     azurirajKonacniBonus: function(podaci = {}) {
         const status = document.getElementById('final-bonus-status');
-        const btn5x = document.getElementById('btn-final-5x');
-        const btn10x = document.getElementById('btn-final-10x');
+        const btn2x = document.getElementById('btn-final-2x');
+        const btn3x = document.getElementById('btn-final-3x');
         const btnZavrsi = document.getElementById('btn-final-finish');
-        if (!status || !btn5x || !btn10x || !btnZavrsi) return;
+        if (!status || !btn2x || !btn3x || !btnZavrsi) return;
 
         status.closest('.final-bonus-panel').dataset.status = podaci.status || 'spreman';
         if (podaci.status === 'reklama' || podaci.status === 'upis') {
-            btn5x.disabled = true;
-            btn10x.disabled = true;
+            btn2x.disabled = true;
+            btn3x.disabled = true;
             btnZavrsi.disabled = true;
             status.className = 'is-loading';
-            status.textContent = podaci.status === 'upis' ? 'Čekam potvrdu upisa…' : 'Reklama je u toku.';
+            status.textContent = podaci.status === 'upis' ? 'Čekamo potvrdu upisa…' : 'Reklama je u toku.';
+            return;
+        }
+
+        if (podaci.status === 'odbijen') {
+            btn2x.disabled = btn3x.disabled = true;
+            btnZavrsi.disabled = false;
+            btnZavrsi.textContent = 'NAZAD U MENI';
+            status.className = 'is-error';
+            status.textContent = podaci.poruka;
             return;
         }
 
         if (podaci.status === 'preuzet') {
-            btn5x.disabled = true;
-            btn10x.disabled = true;
+            document.getElementById('final-base-concepts').textContent = podaci.osnovica;
+            btn2x.disabled = true;
+            btn3x.disabled = true;
             btnZavrsi.disabled = false;
             btnZavrsi.textContent = 'NAZAD U MENI';
             btnZavrsi.classList.add('nazad-ikona');
-            status.className = 'is-success';
-            status.textContent = podaci.bonus
-                ? `Bonus +${podaci.bonus} · Ukupno ${podaci.ukupno} pojmova`
-                : `Bonus je već preuzet · Ukupno ${podaci.ukupno} pojmova`;
+            status.className = podaci.bonus ? 'is-success' : 'is-success vec-preuzet';
+            const opis = podaci.bonus ? 'Bonus +' + podaci.bonus : 'Bonus je već preuzet';
+            status.textContent = podaci.samoUkupno
+                ? opis + ' · Samo za sva vremena, bez promene tekuće sezone.'
+                : opis + ' · Ukupno ' + Termini.broj(podaci.ukupno, 'korak');
             return;
         }
 
         if (podaci.status === 'greska') {
-            btn5x.disabled = podaci.ponovi === 10;
-            btn10x.disabled = podaci.ponovi === 5;
+            btn2x.disabled = podaci.ponovi ? ![2,5].includes(podaci.ponovi) : !this.dostupanMnozilac?.(2);
+            btn3x.disabled = podaci.ponovi ? ![3,10].includes(podaci.ponovi) : !this.dostupanMnozilac?.(3);
             btnZavrsi.disabled = false;
             status.className = 'is-error';
             status.textContent = podaci.poruka || 'Reklama nije završena. Pokušaj ponovo.';
@@ -456,15 +576,19 @@ const UIManager = {
         }
 
         if (podaci.status === 'bez_pojmova') {
-            btn5x.disabled = true;
-            btn10x.disabled = true;
+            btn2x.disabled = true;
+            btn3x.disabled = true;
             status.className = '';
-            status.textContent = 'Nema tačnih pojmova za uvećanje u ovom meču.';
+            status.textContent = 'Za bonus je potreban bar jedan tačan pojam u ovom meču.';
             return;
         }
 
+        btn2x.disabled = !this.dostupanMnozilac?.(2);
+        btn3x.disabled = !this.dostupanMnozilac?.(3);
+        const dostupno = !btn2x.disabled || !btn3x.disabled;
         status.className = '';
-        status.textContent = 'Izaberi jedan bonus uz reklamu.';
+        status.textContent = dostupno ? 'Izaberi jedan bonus uz reklamu.' : 'Bonus trenutno nije dostupan.';
+        btnZavrsi.textContent = dostupno ? 'ZAVRŠI BEZ BONUSA' : 'NAZAD U MENI';
     },
 
     sakrijKonacniPlasman: function() {
@@ -488,10 +612,10 @@ const UIManager = {
 
         if (mod === 'solo') {
             gameBoard.classList.add('solo-mode-active');
-            modeIndicator.textContent = 'SOLO';
+            modeIndicator.textContent = Termini.rezimi.solo.kratko.toUpperCase();
             modeIndicator.className = 'mode-badge badge-solo';
-            modeIndicator.title = 'Solo';
-            modeIndicator.setAttribute('aria-label', 'Solo mod');
+            modeIndicator.title = Termini.rezimi.solo.naziv;
+            modeIndicator.setAttribute('aria-label', modeIndicator.title);
             if (liveStatsPanel) liveStatsPanel.style.display = 'block'; 
             if (antiCheatStatus) antiCheatStatus.style.display = 'none'; 
             // Dinamički menjamo naslov za Solo
@@ -499,14 +623,15 @@ const UIManager = {
         } else {
             const jeSobaPrijatelja = tipOnlineModa === 'prijatelji';
             gameBoard.classList.add(jeSobaPrijatelja ? 'friends-mode-active' : 'multi-mode-active');
-            modeIndicator.textContent = jeSobaPrijatelja ? 'PRIJATELJI' : 'MULTI';
+            const rezim = Termini.rezimi[jeSobaPrijatelja ? 'prijatelji' : 'multi'];
+            modeIndicator.textContent = rezim.kratko.toUpperCase();
             modeIndicator.className = jeSobaPrijatelja ? 'mode-badge badge-friends' : 'mode-badge badge-multi';
-            modeIndicator.title = jeSobaPrijatelja ? 'Prijatelji' : 'Multiplayer';
-            modeIndicator.setAttribute('aria-label', jeSobaPrijatelja ? 'Prijatelji mod' : 'Multiplayer mod');
+            modeIndicator.title = rezim.naziv;
+            modeIndicator.setAttribute('aria-label', rezim.naziv);
             if (liveStatsPanel) liveStatsPanel.style.display = 'none'; 
             if (antiCheatStatus) antiCheatStatus.style.display = 'block'; 
             // Vraćamo naslov za Multiplayer
-            if (statsHeader) statsHeader.innerHTML = '<i class="grafikon-ikona" aria-hidden="true"></i> Uživo rezultati';
+            if (statsHeader) statsHeader.innerHTML = '<i class="grafikon-ikona" aria-hidden="true"></i> Rezultati uživo';
         }
 
         document.getElementById('target-letter').innerText = slovo;
@@ -519,18 +644,42 @@ const UIManager = {
         }
     },
 
-    azurirajTajmer(sekunde, id = 'timer-display') {
+    najaveTajmera: new WeakMap(),
+    najaviVreme(prikaz, vreme, runda) {
+        const poruka = document.getElementById('najava-vremena');
+        if (!poruka || document.hidden || !prikaz.closest('.screen.active')) return;
+        let stanje = this.najaveTajmera.get(prikaz);
+        if (!stanje || stanje.runda !== runda) {
+            stanje = { runda, prvo: vreme, najavljeno: new Set() };
+            this.najaveTajmera.set(prikaz, stanje);
+        }
+        const pocetak = !stanje.najavljeno.size;
+        if (!pocetak && ![30, 10, 5, 0].includes(vreme)) return;
+        if (stanje.najavljeno.has(vreme) || (vreme === 30 && !pocetak && stanje.prvo <= 30)) return;
+        stanje.najavljeno.add(vreme);
+        const tekst = !vreme ? 'Vreme je isteklo.' :
+            (pocetak ? 'Vreme za odgovor ' : 'Još ') + vreme + ' ' + Termini.oblik(vreme, 'sekunda') + '.';
+        poruka.replaceChildren(PodesavanjaManager.formatirajTekst(tekst));
+    },
+
+    azurirajTajmer(sekunde, id = 'timer-display', runda) {
         const prikaz = document.getElementById(id);
         if (!prikaz) return;
         const vreme = Math.max(0, Math.ceil(sekunde));
         const tekst = id === 'kviz-tajmer' ? String(vreme)
             : String(Math.floor(vreme / 60)).padStart(2, '0') + ':' + String(vreme % 60).padStart(2, '0');
+        if (vreme > 0 && vreme <= 5 && prikaz.getClientRects().length) {
+            window.Zvuci?.pusti('vreme', ['vreme', id, runda]);
+            if (runda != null) window.Haptika?.igra('vreme', [id, runda]);
+        } else if (vreme === 0 && runda != null && prikaz.getClientRects().length) {
+            window.Haptika?.igra('istek', [id, runda]);
+        }
         if (prikaz.textContent !== tekst) {
-            if (vreme === 5 && prikaz.getClientRects().length) window.Zvuci?.pusti('vreme');
             prikaz.textContent = tekst;
         }
         prikaz.classList.toggle('vreme-istice', vreme > 0 && vreme <= 5);
         prikaz.classList.toggle('vreme-isteklo', vreme === 0);
+        if (runda != null) this.najaviVreme(prikaz, vreme, runda);
     },
 
     pripremiPolja: function() {
@@ -539,17 +688,31 @@ const UIManager = {
             input.value = '';
             input.disabled = false;
             input.classList.remove('input-correct', 'input-wrong');
+            input.removeAttribute('aria-description');
+            input.parentElement.querySelector('.ishod-polja')?.remove();
             if (typeof KosovoPorukaManager !== 'undefined') KosovoPorukaManager.osveziZaUnos(input);
         });
     },
 
-    zakljucajIObojiPolje: function(inputElement, isCorrect) {
+    zakljucajIObojiPolje: function(inputElement, isCorrect, odgovor = inputElement.value) {
         inputElement.disabled = true;
         if (isCorrect) {
             inputElement.classList.add('input-correct');
         } else {
             inputElement.classList.add('input-wrong');
         }
+        const nula = inputElement.dataset.kategorija === 'drzava' &&
+            typeof KosovoPorukaManager !== 'undefined' && KosovoPorukaManager.jeKosovoOdgovor(odgovor);
+        const [znak, tekst] = nula ? ['0', '0 poena'] : isCorrect ? ['✓', 'Tačno'] :
+            odgovor?.trim() ? ['✗', 'Netačno'] : ['—', 'Bez odgovora'];
+        inputElement.setAttribute('aria-description', PodesavanjaManager.formatirajTekst(tekst));
+        const grupa = inputElement.closest('.input-group');
+        if (!grupa) return;
+        const oznaka = grupa.querySelector('.ishod-polja') || document.createElement('span');
+        oznaka.className = 'ishod-polja';
+        oznaka.setAttribute('aria-hidden', 'true');
+        oznaka.textContent = znak;
+        grupa.append(oznaka);
     },
 
     prikaziObavestenje: function(naslov, poruka, akcijaNakonKlika, tekstDugmeta = "U redu", ishod = '') {
@@ -611,6 +774,7 @@ const UIManager = {
 
         // Kloniramo dugmiće da bismo očistili stare Event Listenere
         const novoDugmePotvrdi = btnPotvrdi.cloneNode(true);
+        novoDugmePotvrdi.toggleAttribute('data-nazad-zvuk', !!opcije.povratak);
         novoDugmePotvrdi.innerText = tekstPotvrde;
         btnPotvrdi.parentNode.replaceChild(novoDugmePotvrdi, btnPotvrdi);
 
@@ -693,7 +857,7 @@ const UIManager = {
                 for (let i = 1; i < brojIgraca; i++) {
                     opponentsContainer.innerHTML += `
                         <div class="player-stat opponent-player">
-                            <span class="player-name">Čeka se igrač...</span>
+                            <span class="player-name">Čekamo igrača…</span>
                             <span class="player-score">0</span>
                         </div>
                     `;

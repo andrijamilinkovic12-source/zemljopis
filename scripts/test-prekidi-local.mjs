@@ -87,7 +87,7 @@ for (const drugi of [false,true]) {
         assert.equal(r,'anti_cit');kazne++;
     });
     promeni(true);dalje(6999);assert.equal(kazne,0);
-    if (drugi) { promeni(false); promeni(true); } else dalje(1);
+    if (drugi) { promeni(false); promeni(true); dalje(1999); assert.equal(kazne,0); dalje(1); } else dalje(1);
     assert.equal(kazne,1);
 }
 {
@@ -96,6 +96,64 @@ for (const drugi of [false,true]) {
     s.status='zavrsena';s.pobednikPlayerIds=['A'];api.kraj(s);
     assert.match(vrati().poruka,/pobedom/);
     dalje(21000);
+}
+
+// Isti pragovi u obe igre, bez sabiranja dva različita kratka izlaska.
+for (const kviz of [false,true]) {
+    function primer() {
+        const t=pripremi(kviz);
+        const {s,api,a}=t;
+        s.paketPitanja={runda:{id:'p1'}};
+        s.pocetakPitanjaAt=vreme;
+        t.kazne=[];
+        t.pozadina=skriven=>api.pozadina(a,{skriven,sobaId:s.id,rundaId:kviz?'p1':s.rundaId},r=>t.kazne.push(r));
+        return t;
+    }
+    {
+        const {s,pozadina,kazne}=primer();
+        for(const ms of [1999,100,2000]) {
+            pozadina(true);pozadina(true);dalje(ms);pozadina(false);
+            assert.equal(s.igraci[0].upozorenja||0,ms===2000?1:0);
+        }
+        pozadina(true);dalje(1999);pozadina(false);
+        assert.deepEqual(kazne,[]);
+        pozadina(true);dalje(2000);dalje(5000);
+        assert.deepEqual(kazne,['anti_cit']);
+    }
+    {
+        const {s,pozadina,kazne,api}=primer();
+        pozadina(true);dalje(3000);
+        api.pauziraj(s.igraci[0]);
+        dalje(15000);
+        s.pocetakPitanjaAt=s.pocetakRundeAt=vreme;
+        api.nastavi(s,s.igraci[0]);
+        dalje(3999);assert.equal(kazne.length,0);
+        dalje(1);assert.deepEqual(kazne,['anti_cit']);
+    }
+    {
+        const {s,a,pozadina,kazne,api,vrati}=primer();
+        pozadina(true);dalje(1000);
+        api.prekini(a,r=>kazne.push(r));dalje(8000);
+        assert.equal(vrati().mod,kviz?'kviz':'multi');
+        dalje(20000);assert.equal(kazne.length,0);
+        assert.equal(s.igraci[0].upozorenja,undefined);
+    }
+    {
+        const {s,a,pozadina,kazne,api}=primer();
+        s.rundaZakljucena=true;pozadina(true);dalje(7200);
+        s.rundaZakljucena=false;
+        if(kviz) s.odgovori={[a.id]:{poslat:true}};
+        else s.igraci[0].spremniOdgovori=true;
+        pozadina(true);dalje(7200);
+        assert.equal(kazne.length,0);
+        assert.equal(s.igraci[0].upozorenja,undefined);
+        api.kraj(s);
+    }
+    if (kviz) {
+        const {s,pozadina,kazne}=primer();
+        s.vrstaMeca='trening';
+        pozadina(true);dalje(7500);assert.equal(kazne.length,0);
+    }
 }
 
 const izvor = ime => readFileSync(new URL('../www/'+ime+'.js', import.meta.url),'utf8');
@@ -116,6 +174,22 @@ function klijent() {
     Object.assign(g,{socket:{id:'posle'},azurirajAntiCheatUI:noop,prikaziRezimeRunde:()=>pregled++,
         nazivKategorije:()=> 'Grad',porukaVeze:noop});
     return g;
+}
+{
+    let pokusaji=0, poruka;
+    const c=klijent();
+    const paket={kodSobe:'s',rundaId:'r'};
+    Object.assign(c,{onlineMec:true,trenutnaSoba:'s',aktivnaRundaId:'r',porukaVeze:x=>poruka=x});
+    c.socket={connected:true,timeout(){return this;},emit(k,p,cb){
+        assert.equal(k,'posaljiOdgovore');assert.equal(p,paket);
+        if (++pokusaji===1) cb(Error('istek'));
+        else cb(null,{...p,uspeh:true,duplikat:true});
+    }};
+    c.posaljiSaPotvrdom(paket);
+    assert.equal(pokusaji,2);assert.match(poruka,/primljeni/);
+    c.aktivnaRundaId='nova';
+    c.posaljiSaPotvrdom(paket);
+    assert.equal(pokusaji,2);
 }
 let g=klijent();
 Object.assign(g,{trenutniMod:'solo',partijaId:'solo_test1234',aktivnaRundaId:'r2',trenutnaRunda:2,

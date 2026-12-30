@@ -1,0 +1,23 @@
+{
+  "scripts/test-sesije-local.mjs": "71591ad90b161d2bd034ec3ecc106e7937cfe41cef1117cd18d88ee408226c79",
+  "scripts/test-dnevni-socket.mjs": "dfbf3f72addb4baeea04b88aeae73a4a5808652f7a2d9842823b6acc0297b9bc",
+  "server.js": "3b3e1778b3b8bca32c8ebb7611d24278660f483f91b6d579cc2704384128d329",
+  "ekonomija.js": "cdd423f13065ad0e04a420477851110a90532b0734dbd1a4162d933635b1c8f8",
+  "www/game.js": "d2c5563cfe25d69ecca839c0b1255ca50bf6386c939a1ad1680229d27cdc1635",
+  "www/index.html": "efdf19423dae9a70a29f635e7d7368306898a6f19597b6a77dad520d3eca6c81",
+  "android/app/src/main/assets/public/game.js": "d2c5563cfe25d69ecca839c0b1255ca50bf6386c939a1ad1680229d27cdc1635",
+  "android/app/src/main/assets/public/index.html": "efdf19423dae9a70a29f635e7d7368306898a6f19597b6a77dad520d3eca6c81",
+  "scripts/test-ekonomija-local.mjs": "e3f21b9ab1e2d458b2ca11a3456a5f40cebb463fef3599fd129d46be9a117058",
+  "CHAT_MODERATION_SETUP.md": "3bf2460f561f1ee326aadeb65a2a43c6929411dab659e417271571d622d03be0",
+  "scripts/test-cloud-sync.mjs": "84d4b36dab51426c27114d3f8d6a47fe4157efd25b85f45e0f63a456a1bcbfd4",
+  "scripts/test-friends-persistence.mjs": "4a4f771c9f86a3d7e1ad39b2301ee7e1c78835bb14f0f00af36b75b07546cb79",
+  "scripts/test-global-chat.mjs": "480bfb63391e280dadf9b3a15ef575adc08d1fce44fcafdc3c6707fb7a398277",
+  "scripts/test-quarterly-level.mjs": "d2af71805ba661399e21f7a24eda0cc441f089526d0d31b93cee0c0c268e7593",
+  "scripts/test-room-notifications.mjs": "565304f88f252aeddb864757325187ad7303a9389908ae8feecef767b86d3b5b",
+  "scripts/test-token-room.mjs": "b93c1f022e6647b3de236b0d951b6d0fecc2cb5a2a88dc93c52d60a8ed2d1c72",
+  "rezimi.js": "0afa5767ab0d4c1118e7f40dfb84445109605177b5fa578b4b99373ef1a26c3a",
+  "scripts/izolacija-57.cjs": "86976fad230ee2c8e1c49b2045b4e48e1802a393eab09e324c15706488e01b87",
+  "scripts/test-rezimi-57.cjs": "20bb779d1cffd4006591a7fff4e588f37d2d2cfc440cc6254eedd344c54f2fbc",
+  "android/app/src/debug/assets/capacitor.config.json": "9799a9f6fb1d54eb1e9346015f736782874858aa5753c93772ca0a055bf76688",
+  "REZIMI-57.md": "487a39fd1b6074c9583c838187783d7cf013d5f32493bb3e9679a24bd732eace"
+}

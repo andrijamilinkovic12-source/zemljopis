@@ -10,10 +10,17 @@ process.env.ZEMLJOPIS_TEST_MODE = 'true';
 process.env.MONGO_URI = 'mongodb://127.0.0.1/synthetic';
 const { duelTestApi: { io, onlineIgraci } } = (await import('../server.js')).default;
 assert.equal(mongoose.connection.readyState, 0);
+mongoose.model('ZastitaBrisanja').exists=async()=>false;
 const socket = Object.assign(new EventEmitter(), { id: 'synthetic', data: {}, use(fn) { this.filter = fn; } });
 for (const init of io.of('/').listeners('connection')) init(socket);
 const Igrac = mongoose.model('Igrac');
-const key = 'synthetic-guest-key';
+Igrac.init = async () => {}; // Model ostaje isključen sa mreže.
+const pocetni = new Igrac();
+assert.deepEqual([pocetni.dukati,pocetni.tokeni],[500,5]);
+assert.equal(pocetni.dokazGosta,undefined);
+for (const polje of ['dokazGosta','uredjajGosta','rezervacijaImena'])
+    assert.ok(Igrac.schema.indexes().some(([k,o])=>k[polje]===1 && o.unique && o.sparse));
+const key = 'g2_' + 'a'.repeat(64);
 const google = { playerId: 'A', googleUid: 'synthetic', nadimak: 'Alpha' };
 Igrac.findOne = Igrac.findById = async () => google;
 onlineIgraci[socket.id] = { playerId: 'A', bazaId: 'A' };
@@ -32,16 +39,14 @@ assert.equal((await zahtev('registrujProfil', podaci)).kod, 'GOOGLE_PRIJAVA_OBAV
 assert.equal((await zahtev('prijavaProfila', podaci)).kod, 'GOOGLE_PRIJAVA_OBAVEZNA');
 assert.equal(google.nadimak, 'Alpha');
 
-// Odjava dok se čeka podatak o vlasniku ključa mora prekinuti povezivanje.
-onlineIgraci[socket.id] = { playerId: 'N', bazaId: 'N' };
+// Povezivanje proizvoljnog ključa je uklonjeno. Odjava tokom prijave prekida pristup.
+assert.equal(socket.listenerCount('poveziProfilKljuc'),0);
 let nastaviProveru, brojUpisa = 0;
-Igrac.findById = async () => ({_id:'N', save() { brojUpisa++; }});
 Igrac.findOne = () => new Promise(resolve => nastaviProveru = resolve);
-const povezivanje = zahtev('poveziProfilKljuc', podaci);
-await new Promise(resolve => setImmediate(resolve));
+const prijava = zahtev('prijavaProfila', podaci);
 await zahtev('odjaviProfil');
-nastaviProveru(null);
-assert.equal((await povezivanje).kod,'POGRESAN_PROFIL');
+nastaviProveru({_id:'N', save() { brojUpisa++; }});
+assert.equal((await prijava).kod,'POGRESAN_PROFIL');
 assert.equal(brojUpisa,0);
 assert.equal(onlineIgraci[socket.id], undefined);
 socket.odjavljen = false;
@@ -52,17 +57,17 @@ const storage = m => ({
 });
 const noop = () => {};
 const read = f => readFileSync(new URL('../www/' + f + '.js', import.meta.url), 'utf8');
-const src = ['podesavanja','auth','riznica','trofeji','tokeni','dnevniizazov','sinhronizacija',
+const src = ['nadimak','podesavanja','auth','riznica','trofeji','tokeni','dnevniizazov','sinhronizacija',
     'kvartalninivo','ekspedicije','sobaprijatelja','globalchat','toplista'].map(f => read(f).split('TopListaManager.init();')[0]).join('\n')
     + '\n' + read('game').split('Game.init();')[0];
 function uredjaj() {
     let raw, odjava;
     const elementi = { 'chat-messages': {}, 'prijatelji-sadrzaj': {}, 'trofeji-sadrzaj': {} };
     const ctx = {
-        localStorage: storage(local), sessionStorage: storage(session), window: {location:{}},
+        localStorage: storage(local), sessionStorage: storage(session), window: {location:{protocol:'http:',hostname:'127.0.0.1',origin:'http://127.0.0.1:3000'}},
         document: {addEventListener: noop, getElementById: id => elementi[id] || null,
             querySelector: () => null, querySelectorAll: () => []},
-        UIManager: { prikaziEkran: noop, prikaziObavestenje: (_, __, fn) => { odjava = fn?.(); } },
+        UIManager: { prikaziEkran: noop, prikaziObavestenje: noop, prikaziPotvrdu: (_, __, fn) => { odjava = fn?.(); } },
         setTimeout: noop, clearTimeout: noop, clearInterval: noop, noop,
         io: () => raw = Object.assign(new EventEmitter(), {
             connected: true, timeout() {return this;}, disconnect() {this.connected = false;},
@@ -78,13 +83,13 @@ function uredjaj() {
         const p=PodesavanjaManager,a=GoogleAuthManager,r=RiznicaManager,t=TrofejiManager,
             s=SinhronizacijaManager,k=TokeniManager,d=DnevniIzazovManager,q=KvartalniNivoManager,
             chat=GlobalChatManager, friends=SobaPrijateljaManager, top=TopListaManager;
-        p.generisiProfilKljuc=()=> 'synthetic-new-key';
+        p.generisiProfilKljuc=()=> 'g2_' + 'b'.repeat(64);
         p.primeniPostavkeGlobalno=p.azurirajProfilOpcije=p.azurirajAvatarPreview=p.postaviSetupPoruku=
             a.odjaviNativniNalog=r.primeniSkinTastature=r.azurirajPrikazDukata=k.azurirajPrikaz=q.azurirajBedzUMeniju=noop;
         Object.assign(p.postavke,JSON.parse(localStorage.getItem('zemljopis_postavke')||'{}'));
         p.ucitajUredjaj(); r.init(); t.init(); Game.poveziSeNaServer();
         ({p,a,r,t,s,k,d,q,chat,friends,top,game:Game})`, ctx);
-    return { ...moduli, elementi, get raw() {return raw;},
+    return { ...moduli, elementi, ctx, get raw() {return raw;},
         logout() {moduli.p.odjaviProfil(); return odjava;},
         login(x) {
             raw.primi('podaciProfila',x);
@@ -94,7 +99,7 @@ function uredjaj() {
     };
 }
 function profil(id, dukati, kupljeno = false, nov = false) {
-    return { playerId:id, googlePovezan:id !== 'N', nadimak:'Test'+id, avatar:'atlas', dukati, tokeni:nov?3:1,
+    return { playerId:id, googlePovezan:id !== 'N', nadimak:'Test'+id, avatar:'atlas', dukati, tokeni:nov?5:1,
         sinhronizacija:{imaPodatke:!nov, revizija:nov?0:2, napredak:nov?{}:{
             riznica:{dukati,podaci:{efekti:[{id:'ef_konfete',kupljeno}]}},
             trofeji:[{id:'r1',preuzeto:kupljeno}], tokeni:{stanje:1}
@@ -125,8 +130,9 @@ u.q.posaljiDogadjajeNaCekanju();
 const stara=u.raw;
 let kasni=0, zavrsi;
 u.game.socket.timeout(7000).emit('traziTopListu',()=>kasni++);
-u.k.postaviAdapterReklama({prikaziRewarded:()=>new Promise(resolve=>zavrsi=resolve)});
-u.k.prikaziReklamu('rewarded',{onUspeh:()=>kasni++});
+u.k.postaviAdapterReklama({privatnostSpremna:()=>true,prikaziRewarded:()=>new Promise(resolve=>zavrsi=resolve)});
+u.k.reklameDostupne=true;
+u.k.prikaziReklamu('rewarded',{vrsta:'mec3',cilj:'stari',onUspeh:()=>kasni++});
 await Promise.resolve();
 u.p.postavke.tema='zivotinja';
 stara.connected=false;
@@ -138,7 +144,7 @@ assert.equal(u.chat.poruke.length+u.friends.zahtevi.length+Object.keys(u.top.pod
 for (const el of Object.values(u.elementi)) assert.equal(el.textContent,'');
 u.login(N);
 assert.deepEqual(saldo(),[500,false,false]);
-assert.equal(u.k.tokeni,3);
+assert.equal(u.k.tokeni,5);
 const prvi=u.raw.paketi.find(([ime])=>ime==='sacuvajCloudNapredak')[1];
 assert.equal(prvi.playerId,'N');
 assert.equal(u.q.dogadjajiNaCekanju.length,0);
@@ -174,7 +180,7 @@ assert.equal(u.p.postavke.tema,'zivotinja');
 assert.ok(u.raw.paketi.some(x=>x[1]?.playerId==='A'));
 assert.equal(JSON.parse(session.get(u.d.kljucSesije)).odgovori.test,'A');
 assert.ok(u.chat.utisaniPlayerIds.has('X'));
-for (const ime of ['podaciProfila','tokeniAzurirani','sinhronizacijaPrijatelja','noviOfflineZahtev',
+for (const ime of ['podaciProfila','tokeniAzurirani','sinhronizacijaPrijatelja','zahtevZaPrijateljstvo',
     'kvartalnaTopListaServer','osveziMojeKvartalnePodatke','novaGlobalnaPoruka','igraPocela']) {
     assert.ok(stara.listenerCount(ime));
     stara.primi(ime,B);
@@ -189,7 +195,7 @@ assert.equal(u.p.postavke.playerId,'A');
 assert.deepEqual(saldo(),[1234,true,true]);
 await u.logout();
 u=uredjaj();
-u.p.osigurajStabilniProfilKljuc=async()=> 'synthetic-google-key';
+u.p.dohvatiOznakuUredjaja=async()=> 'synthetic-google-key';
 const povratak=u.p.prijaviSeKaoGost();
 await new Promise(resolve=>setImmediate(resolve));
 const zahtevGosta=u.raw.paketi.find(x=>x[0]==='prijavaProfila');
@@ -201,17 +207,21 @@ await povratak;
 proveriUredjaj();
 assert.equal(u.p.postavke.playerId,'N');
 assert.deepEqual(saldo(),[610,false,false]);
-assert.equal(u.p.postavke.odvojeniGost,true);
+assert.equal(u.p.postavke.profilKljuc,key);
 assert.equal(mongoose.connection.readyState,0);
 // Google prijava direktno posle restarta, uz zasebnog gosta na uređaju.
 u=uredjaj();
 u.a.zahtevajGoogleNonce=async()=> 'test';
 u.a.dohvatiGoogleIdentitet=async()=> ({});
+let obradeGoogle=0;
+const obradiGoogle=u.s.obradiProfil.bind(u.s);
+u.s.obradiProfil=(...args)=>{obradeGoogle++;return obradiGoogle(...args);};
 u.a.posaljiPrijavuServeru=async()=> {
     u.raw.primi('podaciProfila',A);
     return {uspeh:true,profil:A};
 };
 await u.a.prijaviPostojeciProfil();
+assert.equal(obradeGoogle,1);
 assert.deepEqual(saldo(),[1234,true,true]);
 assert.equal(local.get('zemljopis_gost_kljuc'),key);
 let dnevni, primene=0;
@@ -229,25 +239,80 @@ await otvaranje;
 assert.equal(primene,0);
 assert.equal(u.p.postavke.playerId,null);
 
-// Nema zasebnog gosta, Android ključ pripada Google profilu.
+// Uređaj bez sačuvanog pristupa ne može da otvori profil preko oznake.
 local.delete('zemljopis_gost_kljuc');
-const stabilni='synthetic-android-key';
-u.p.preuzmiAndroidProfilKljuc=async()=>stabilni;
-const ulaz=u.p.prijaviSeKaoGost();
-await new Promise(resolve=>setImmediate(resolve));
-const provera=u.raw.paketi.find(x=>x[0]==='prijavaProfila');
-assert.equal(provera[1].profilKljuc,stabilni);
-provera[2](null,{uspeh:false,kod:'GOOGLE_PRIJAVA_OBAVEZNA'});
-await ulaz;
-await u.p.osigurajStabilniProfilKljuc();
-u.p.posaljiProfilServeru('Test','atlas',noop);
+const stabilni='c'.repeat(64);
+u.p.dohvatiOznakuUredjaja=async()=>stabilni;
+await u.p.prijaviSeKaoGost();
+assert.ok(!u.raw.paketi.some(x=>x[0]==='prijavaProfila'));
+u.elementi['profil-setup-nadimak']={
+    value:'Test',
+    removeAttribute(ime) { delete this[ime]; },
+    setAttribute(ime, vrednost) { this[ime]=String(vrednost); }
+};
+u.elementi['profil-setup-submit']={disabled:false};
+u.p.postavke.avatar='atlas';
+await u.p.registrujObavezniProfil();
 const registracija=u.raw.paketi.find(x=>x[0]==='registrujProfil');
 assert.notEqual(registracija[1].profilKljuc,stabilni);
-assert.equal(registracija[1].izmenaPlayerId,null);
+assert.equal(registracija[1].uredjaj,stabilni);
+assert.equal(registracija[1].profilKljuc,local.get('zemljopis_gost_ceka'));
 const istekla=u.raw;
 registracija[2](new Error('istek'));
 istekla.primi('podaciProfila',A);
 assert.notEqual(u.raw,istekla);
 assert.equal(u.p.postavke.playerId,null);
 assert.deepEqual(saldo(),[500,false,false]);
+assert.equal(u.elementi['profil-setup-submit'].disabled,false);
+u.p.postavke.avatar='atlas';
+u.elementi['profil-setup-nadimak'].value='Test';
+await u.p.registrujObavezniProfil();
+const ponavljanje=u.raw.paketi.find(x=>x[0]==='registrujProfil');
+assert.equal(ponavljanje[1].profilKljuc,registracija[1].profilKljuc);
+ponavljanje[2](null,{uspeh:true,profil:gost});
+assert.equal(local.get('zemljopis_gost_ceka'),undefined);
+assert.equal(local.get('zemljopis_gost_kljuc'),registracija[1].profilKljuc);
+await u.logout();
+u.p.pripremiPristup=()=>{ throw new Error('simulacija'); };
+u.p.postavke.avatar='atlas';
+u.elementi['profil-setup-nadimak'].value='Test';
+await u.p.registrujObavezniProfil();
+assert.equal(u.elementi['profil-setup-submit'].disabled,false);
+assert.ok(!u.raw.paketi.some(x=>x[0]==='registrujProfil'));
+// Otkazivanje, ponovna potvrda kada lokalno čuvanje zakaže i istek Google sesije.
+u=uredjaj();
+u.login(A);
+const preOdjave=u.raw;
+let dugmad, potvrdi, poruka, ekran;
+u.ctx.UIManager.prikaziPotvrdu=(_,opis,fn,da,ne)=>{dugmad=[da,ne];potvrdi=fn;};
+u.ctx.UIManager.prikaziEkran=id=>ekran=id;
+u.p.postaviSetupPoruku=t=>poruka=t;
+u.p.odjaviProfil();
+assert.deepEqual(dugmad,['Odjavi se','Odustani']);
+assert.equal(u.raw,preOdjave);
+assert.equal(u.p.postavke.playerId,'A');
+const evidentiraj=u.s.evidentiraj;
+u.s.evidentiraj=()=>{throw new Error('pun prostor');};
+await potvrdi();
+assert.deepEqual(dugmad,['Odjavi se ipak','Odustani']);
+assert.equal(u.raw,preOdjave);
+assert.equal(u.p.postavke.playerId,'A');
+u.s.evidentiraj=evidentiraj;
+u.a.odjaviNativniNalog=async()=>false;
+u.p.odjaviProfil();
+await potvrdi();
+assert.equal(ekran,'splash-screen');
+assert.equal(u.p.odjavaUToku,false);
+assert.match(poruka,/Google odjava/);
+assert.equal(preOdjave.connected,false);
+u.login(A);
+ekran=null;
+u.game.dokazVeze='test';
+u.game.obnoviVezu();
+u.raw.paketi.find(x=>x[0]==='obnoviVezu')[2](null,{istek:true});
+await new Promise(resolve=>setImmediate(resolve));
+assert.equal(ekran,'splash-screen');
+assert.match(poruka,/Sesija je istekla/);
+assert.equal(u.p.postavke.playerId,null);
+assert.equal(u.game.profilPrijavljen,false);
 console.log('OK izolacija, odjava, restart, gost, redovi i zakasneli odgovori');

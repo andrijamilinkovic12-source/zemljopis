@@ -90,7 +90,7 @@ for (
             const {x, y} = istekli[i].cilj;
             odgovori[z.kljuc] = x + ',' + y;
             for (const dist of [15, 15.01]) {
-                const pin = (x + (x > 50 ? -dist : dist)).toFixed(2) + ',' + y;
+                const pin = (x + (x > 50 ? -dist : dist) * Math.sqrt(0.62)) + ',' + y;
                 assert.equal(dnevni.proveriDnevneZadatke([z], { [z.kljuc]: pin })[0].tacno, dist === 15);
             }
         } else odgovori[z.kljuc] = istekli[i].resenje;
@@ -115,13 +115,13 @@ for (
 assert.deepEqual(tipovi, new Set(kvizTestApi.KVIZ_RUNDE.map(r => r.tip)));
 assert.equal(fond.size, kvizTestApi.KVIZ_RUNDE.reduce((n, r) => n + r.pitanja.length, 0));
 assert.equal(dnevni.bonusZaDnevniNiz(2), 0);
-assert.equal(dnevni.bonusZaDnevniNiz(3), 50);
-assert.equal(dnevni.bonusZaDnevniNiz(7), 150);
-assert.equal(dnevni.bonusZaDnevniNiz(14), 300);
+assert.equal(dnevni.bonusZaDnevniNiz(3), 30);
+assert.equal(dnevni.bonusZaDnevniNiz(7), 75);
+assert.equal(dnevni.bonusZaDnevniNiz(14), 150);
 
 assert.deepEqual(
     dnevni.izracunajDnevniNiz({ dnevniNiz: { poslednjiDatum: '2026-07-01', brojDana: 6 } }, datumId),
-    { poslednjiDatum: datumId, brojDana: 7, bonusDukata: 150 }
+    { poslednjiDatum: datumId, brojDana: 7, bonusDukata: 75 }
 );
 assert.deepEqual(
     dnevni.izracunajDnevniNiz({ dnevniNiz: { poslednjiDatum: '2026-06-30', brojDana: 9 } }, datumId),

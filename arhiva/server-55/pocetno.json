@@ -1,0 +1,77 @@
+[
+  {
+    "path": "server.js",
+    "bytes": 469227,
+    "sha256": "6b9d206f0dbef6cc7f0144fab3067456debe7f0effb9db70b580bb94b3240333"
+  },
+  {
+    "path": "scripts/test-chat-local.mjs",
+    "bytes": 7803,
+    "sha256": "7f940e6c163cfa59494e55136f8f9dd431835ff17ea2caab4c477dbdaa7e13f5"
+  },
+  {
+    "path": "www/game.js",
+    "bytes": 111609,
+    "sha256": "f9262f1981b0305891181aae639fa48f3e39e548146a3afecbf0242d48b94d95"
+  },
+  {
+    "path": "www/globalchat.js",
+    "bytes": 30995,
+    "sha256": "5eea33d68cf685989d5f3713b537ee4c1ee5419c262538b83369164e379b49aa"
+  },
+  {
+    "path": "www/sobaprijatelja.js",
+    "bytes": 20708,
+    "sha256": "b41fccbd13b638240bca118dcf43170505909cd85fbf8bafc930bce0e399b6f7"
+  },
+  {
+    "path": "android/app/src/main/assets/public/game.js",
+    "bytes": 111609,
+    "sha256": "f9262f1981b0305891181aae639fa48f3e39e548146a3afecbf0242d48b94d95"
+  },
+  {
+    "path": "android/app/src/main/assets/public/globalchat.js",
+    "bytes": 30995,
+    "sha256": "5eea33d68cf685989d5f3713b537ee4c1ee5419c262538b83369164e379b49aa"
+  },
+  {
+    "path": "android/app/src/main/assets/public/sobaprijatelja.js",
+    "bytes": 20708,
+    "sha256": "b41fccbd13b638240bca118dcf43170505909cd85fbf8bafc930bce0e399b6f7"
+  },
+  {
+    "path": "ekonomija.js",
+    "bytes": 10474,
+    "sha256": "6b0dbe086f8f5805e967ef1752ec4e87503576ee3ad002147bf0ec7b6693078c"
+  },
+  {
+    "path": "povratak.js",
+    "bytes": 9696,
+    "sha256": "6a5d7d392eff3d94ca9fabdeec04a1ba594bc3cf0a704bd8f0d602db917df67c"
+  },
+  {
+    "path": "sobe.js",
+    "bytes": 10950,
+    "sha256": "81530b2235d43781aa5da597b781143669dfb3bd700edcb0276b67504fcbcbe5"
+  },
+  {
+    "path": "dnevnik-puta.js",
+    "bytes": 3558,
+    "sha256": "c10f54106aaecd241c4e2cae849473bcedbfa44a841c4799ec5edc9230357a08"
+  },
+  {
+    "path": "kes-resursa.js",
+    "bytes": 1523,
+    "sha256": "6e99e8a9b3b3962999c00b072b8d56286ec8c145135f558185db9168a7cc4847"
+  },
+  {
+    "path": "kviz-pozivi.js",
+    "bytes": 7269,
+    "sha256": "17e60f6c5da1c60095b1678d5d8055224227869ec573c0b7dbf316935edb8f79"
+  },
+  {
+    "path": "prijateljstva.js",
+    "bytes": 5851,
+    "sha256": "ff60a6e9a3401dfa45ce9e6db9001379749345c39b8267446fdd652b33c52aa4"
+  }
+]

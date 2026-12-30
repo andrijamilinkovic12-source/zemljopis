@@ -5,10 +5,10 @@ Ovaj plan proveriti pre svake promene Puta oko sveta, kvartala i kolekcija.
 ## Pravila igre
 
 - Svi igrači imaju jednu zajedničku aktivnu ekspediciju i rang-listu. Svako kreće od nule, uključujući igrače koji se priključe usred kvartala. Prijatelji se vide na istoj ruti.
-- Put ima 12.000 koraka i završava se na Antarktiku. Jedan tačan pojam donosi jedan korak, a u kvizu važi konačan broj poena sa bonusima. Posle cilja poeni ostaju za rangiranje. Ne prenose se u novi kvartal.
+- Put ima 12.000 koraka i završava se na Antarktiku. Jedan tačan pojam donosi jedan korak, a u kvizu se konačan zbir sa bonusima deli sa dva i zaokružuje naviše. Posle cilja poeni ostaju za rangiranje. Ne prenose se u novi kvartal.
 - Putnički dnevnik čuva ranije mape, pređeni put, osvojene kartice, plasman, dolazak na cilj i rezultate prijatelja. Završene ekspedicije mogu samo da se pregledaju. Nema paralelnog putovanja, nadoknade ni nagrada za gledanje istorije.
 - Kartica je trajna i ima jedan stabilan ID kroz sve ekspedicije. Nedostajuću karticu igrač može osvojiti kada na aktivnoj mapi ponovo stigne do te lokacije. Isti ID u dve etape broji se jednom.
-- Prvi dolazak donosi karticu. Za ranije osvojenu karticu igrač dobija 5 dukata jednom u kvartalu, po prelasku njenog praga. Polazna tačka na nultom koraku nema novčanu nagradu. Iznos je početna vrednost u www/ekspedicije.js.
+- Prvi dolazak donosi karticu. Za ranije osvojenu karticu igrač dobija 10 dukata jednom u kvartalu, po prelasku njenog praga. Polazna tačka na nultom koraku nema novčanu nagradu. Svaka završena etapa donosi 50 dukata, a Antarktik dodatnih 500. Obračun je u www/ekspedicije.js.
 - Trofej za završetak je jedinstven za kvartal. Dodeljuje se na 12.000 koraka u aktivnom kvartalu i ostaje u Sobi trofeja. Ponavljanje rute ne otključava stare trofeje.
 
 ## Plan sadržaja

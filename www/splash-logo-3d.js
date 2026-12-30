@@ -30,7 +30,7 @@ function napraviReljef() {
     return geometry;
 }
 
-async function initSplashLogo() {
+async function initSplashLogo(signal) {
     const mark = document.querySelector('.splash-brand-mark-3d');
     const image = mark?.querySelector('.splash-brand-fallback');
     const canvas = mark?.querySelector('.splash-logo-canvas');
@@ -39,10 +39,12 @@ async function initSplashLogo() {
     // PNG ostaje vidljiv i ako WebGL nije podržan ili se kontekst izgubi.
     let renderer, bitmap;
     try {
-        await image.decode();
+        await (window.RitamUredjaja?.dekodiraj(image) ?? image.decode());
+        if (signal.aborted) return;
         // Three.js čita width i height DOM slike u CSS pikselima. Bitmapa
         // zadržava punu rezoluciju teksture i pri promeni veličine ekrana.
         bitmap = await createImageBitmap(image, { imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+        if (signal.aborted) { bitmap.close(); return; }
         renderer = new THREE.WebGLRenderer({ canvas, alpha: true, powerPreference: 'low-power' });
     } catch {
         bitmap?.close();
@@ -62,7 +64,8 @@ async function initSplashLogo() {
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 5);
     camera.position.z = 2;
     const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.86 });
-    scene.add(new THREE.Mesh(napraviReljef(), material));
+    const geometry = napraviReljef();
+    scene.add(new THREE.Mesh(geometry, material));
 
     // Ilustracija već sadrži senke. Blago bočno svetlo samo naglašava reljef.
     const light = new THREE.DirectionalLight(0xffffff, 0.18 * Math.PI);
@@ -70,10 +73,19 @@ async function initSplashLogo() {
     scene.add(new THREE.AmbientLight(0xffffff, 0.91 * Math.PI), light);
 
     // Lebdenje pomera ceo medaljon. Reljef se ponovo iscrtava samo za promene svetla i obnovu konteksta.
-    let frame = 0;
+    let frame = 0, pointer = null;
     function render() {
         frame = 0;
-        if (renderer.getContext().isContextLost()) return;
+        if (signal.aborted || renderer.getContext().isContextLost()) return;
+        if (pointer) {
+            const rect = mark.getBoundingClientRect();
+            if (rect.width && rect.height) {
+                const x = (pointer.x - rect.left) / rect.width - 0.5;
+                const y = (pointer.y - rect.top) / rect.height - 0.5;
+                light.position.set(-1 + x, 1 - y, 2);
+            }
+            pointer = null;
+        }
         renderer.render(scene, camera);
         mark.classList.add('is-ready');
     }
@@ -81,22 +93,59 @@ async function initSplashLogo() {
         if (!frame) frame = requestAnimationFrame(render);
     }
 
-    canvas.addEventListener('webglcontextlost', () => mark.classList.remove('is-ready'));
-    canvas.addEventListener('webglcontextrestored', scheduleRender);
+    canvas.addEventListener('webglcontextlost', event => {
+        event.preventDefault();
+        mark.classList.remove('is-ready');
+    }, {signal});
+    canvas.addEventListener('webglcontextrestored', scheduleRender, {signal});
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     mark.addEventListener('pointermove', event => {
         if (reducedMotion.matches) return;
-        const rect = mark.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-        light.position.set(-1 + x, 1 - y, 2);
+        pointer = {x:event.clientX, y:event.clientY};
         scheduleRender();
-    });
+    }, {signal});
     mark.addEventListener('pointerleave', () => {
+        pointer = null;
         light.position.set(-1, 1, 2);
         scheduleRender();
-    });
+    }, {signal});
+    signal.addEventListener('abort', () => {
+        cancelAnimationFrame(frame);
+        mark.classList.remove('is-ready');
+        geometry.dispose();
+        material.dispose();
+        texture.dispose();
+        renderer.dispose();
+        bitmap.close();
+        // Povratak dobija novo platno, nezavisno od obnove starog konteksta.
+        canvas.replaceWith(canvas.cloneNode(false));
+        renderer.forceContextLoss();
+    }, {once:true});
     scheduleRender();
 }
 
-initSplashLogo();
+const splash = document.getElementById('splash-screen');
+if (splash) {
+    let posao, skriven = false;
+    function osveziLogo() {
+        if (!splash.classList.contains('active') || skriven) {
+            posao?.abort();
+            posao = null;
+        } else if (!posao && !document.hidden && !window.Animacije?.neaktivna) {
+            posao = new AbortController();
+            initSplashLogo(posao.signal);
+        }
+    }
+    new MutationObserver(osveziLogo).observe(splash, {attributes:true, attributeFilter:['class']});
+    window.addEventListener('zemljopis-otpusti-resurse', () => {
+        if (document.hidden || window.Animacije?.neaktivna) {
+            posao?.abort();
+            posao = null;
+        }
+    });
+    window.addEventListener('pagehide', () => { skriven = true; osveziLogo(); });
+    window.addEventListener('pageshow', () => { skriven = false; osveziLogo(); });
+    window.addEventListener('zemljopis-animacije', osveziLogo);
+    document.addEventListener('visibilitychange', osveziLogo);
+    osveziLogo();
+}

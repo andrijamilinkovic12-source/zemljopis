@@ -28,8 +28,8 @@
         'middle-cloud': t => wave(t,50),
         'right-cloud': t => wave(t,100),
         owl: t => gesture(t,25,.8,4.6)-.8*gesture(t,25,13,3.5),
-        bluebird: t => gesture(t,10,2.5,1.5)-.5*gesture(t,10,4.4,1.2),
-        goldbird: t => -gesture(t,15,3.1,1.9)+.65*gesture(t,15,9.6,1.6),
+        bluebird: t => .9*gesture(t,15,2.5,1.5)-.5*gesture(t,15,4.4,1.2),
+        goldbird: t => -.9*gesture(t,15,6.1,1.9)+.65*gesture(t,15,9.6,1.6),
         deer: t => gesture(t,30,5.8,5.4)-.78*gesture(t,30,19.4,4.6),
         fox: t => gesture(t,20,6.4,5.6)*Math.sin((t-6.4)*2*Math.PI/4)
             +.7*gesture(t,20,15,3.2),
@@ -56,12 +56,14 @@
     }
 
     function load() {
+        if (!Array.isArray(parts)) return Promise.resolve(false);
         if (!loading) {
             const layers = parts.map(([name]) =>
-                loadImage(name, 'assets/zivotinja-clay/'+name+'.png'+(name==='owl-wings'?'?v=5':'')));
-            layers.push(loadImage('forest','assets/theme-live-v2/zivotinja.png'));
-            layers.push(loadImage('waterfall','assets/zivotinja-clay/waterfall.png'));
-            loading = Promise.all(layers).then(() => true).catch(() => { loading = null; return false; });
+                () => loadImage(name, 'assets/zivotinja-clay/'+name+'.png'+(name==='owl-wings'?'?v=5':'')));
+            layers.push(() => loadImage('forest','assets/theme-live-v2/zivotinja.png'));
+            layers.push(() => loadImage('waterfall','assets/zivotinja-clay/waterfall.png'));
+            const posao = window.RitamUredjaja?.slike(layers) ?? Promise.all(layers.map(fn => fn()));
+            loading = posao.then(() => true).catch(() => { loading = null; return false; });
         }
         return loading;
     }
@@ -107,7 +109,7 @@
     }
 
     function tick(now) {
-        if (previous === null || now-previous >= 1000/30-1) {
+        if (previous === null || now-previous >= (window.RitamUredjaja?.korak(now) ?? 1000/30) - 1) {
             if (previous !== null) seconds = (seconds+(now-previous)/1000)%300;
             previous = now;
             render();
@@ -136,7 +138,8 @@
         }
         screen.appendChild(canvas);
         load().then(ready => {
-            if (!ready || generation !== current) return;
+            if (generation !== current) return;
+            if (!ready) { hide(); window.dispatchEvent(new Event('theme-live-failed')); return; }
             render();
             canvas.hidden = false;
             if (animate) request = requestAnimationFrame(tick);

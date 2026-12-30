@@ -1,0 +1,10 @@
+{
+  "scripts/test-kosovo-poruka.mjs": "f1911b3b66621da555d1a903974d2a5b0ac8d25395974d26c350726685f2905e",
+  "scripts/test-tolerancija.mjs": "5f9795b78b66b3efb98d8459ec164bc2635c939d8aa2e53da0250985fa7caae4",
+  "scripts/test-ui-41.cjs": "65620d4c74d7048b52316990d5d85f890a987b0dad55e7e8f7dc250ef7162ba5",
+  "scripts/test-ui-42.cjs": "2756d822d67bd8580352d23652fc9df0d3901805a3f7553df1299cf7b148dda2",
+  "scripts/regresija-61.cjs": null,
+  "scripts/izolacija-61.cjs": null,
+  "scripts/skup-61.json": null,
+  "REGRESIJA-61.md": null
+}

@@ -1,0 +1,247 @@
+[
+  {
+    "path": "www/index.html",
+    "bytes": 111617,
+    "sha256": "6cc71c61cb0bb13a1be0228eb9682eeb0818aa30dd5a475370d5e792b56bf7b2"
+  },
+  {
+    "path": "www/animacije.js",
+    "bytes": 9193,
+    "sha256": "f94a599c628c9a7c52395ccb2253328dd358f9ca3ec4bfec5f25d431e48f1a22"
+  },
+  {
+    "path": "www/asset-preloader.js",
+    "bytes": 8003,
+    "sha256": "f6a3dd8bf48621f769333565b9b8b09b9754260abd83eccfb24fb6bd4c6bb0e0"
+  },
+  {
+    "path": "www/splash-logo-3d.js",
+    "bytes": 6440,
+    "sha256": "ca2e0b0c913263a236ebd281d836a4211bd3f5609cc943b10df827ee654ff18b"
+  },
+  {
+    "path": "www/splash-live.js",
+    "bytes": 27270,
+    "sha256": "c606566236332266ba1f63a2717aecd4279ee70a7f55d0d5c8ba3e4911fc9822"
+  },
+  {
+    "path": "www/clay-props.js",
+    "bytes": 12804,
+    "sha256": "2e9c4c8809a27d52b9ff3629cdb689bb2d14a1a567ae8f7aae6c2ed7177d2a7f"
+  },
+  {
+    "path": "www/menu-cutout.js",
+    "bytes": 4047,
+    "sha256": "819be8f4abe00f95bb79a7b3f337ef400e2d2dc94706cb778384e172fff55ebe"
+  },
+  {
+    "path": "www/keyboard.js",
+    "bytes": 26289,
+    "sha256": "b4db92674ec95c60e8fa89e70f3fe6e028159b1cc19a8e8a5fd8420a1c0e796c"
+  },
+  {
+    "path": "www/theme-live-png.js",
+    "bytes": 11758,
+    "sha256": "7f28f88016b65e7b1d0d58478fa0311f67db11ec20799747e8e79476783fd60f"
+  },
+  {
+    "path": "www/drzava-live-canvas.js",
+    "bytes": 9784,
+    "sha256": "12730ee895b9c510bee07be08e328187b4038d62669208105ee740266c339bfb"
+  },
+  {
+    "path": "www/grad-live-canvas.js",
+    "bytes": 8292,
+    "sha256": "91c5188470d6d7b11a738458974fd96cdbd7f7300235305dd98f8b31c635db5a"
+  },
+  {
+    "path": "www/planina-live-canvas.js",
+    "bytes": 4641,
+    "sha256": "1a5cdb0167aa7cdc4b8259a2b5b685dea5ba5b878440d7b9bb507ea91f0f6270"
+  },
+  {
+    "path": "www/reka-live-canvas.js",
+    "bytes": 7567,
+    "sha256": "7c5ae2e5af75806cad1f8d0f7bba7278d8a68075fc1484c55604e0ccc5119d55"
+  },
+  {
+    "path": "www/zivotinja-live-canvas.js",
+    "bytes": 6613,
+    "sha256": "eb00d1710d9d8221c70a55ab4e9ebe477e4bca83cc5598921ec8dafc936b0b34"
+  },
+  {
+    "path": "www/predmet-live-canvas.js",
+    "bytes": 9601,
+    "sha256": "886757c28c7af3518b6a10ac08cb24a35f5290def081fbec4a2ec48e1ec35012"
+  },
+  {
+    "path": "android/app/src/main/assets/public/index.html",
+    "bytes": 111617,
+    "sha256": "6cc71c61cb0bb13a1be0228eb9682eeb0818aa30dd5a475370d5e792b56bf7b2"
+  },
+  {
+    "path": "android/app/src/main/assets/public/animacije.js",
+    "bytes": 9193,
+    "sha256": "f94a599c628c9a7c52395ccb2253328dd358f9ca3ec4bfec5f25d431e48f1a22"
+  },
+  {
+    "path": "android/app/src/main/assets/public/asset-preloader.js",
+    "bytes": 8003,
+    "sha256": "f6a3dd8bf48621f769333565b9b8b09b9754260abd83eccfb24fb6bd4c6bb0e0"
+  },
+  {
+    "path": "android/app/src/main/assets/public/splash-logo-3d.js",
+    "bytes": 6440,
+    "sha256": "ca2e0b0c913263a236ebd281d836a4211bd3f5609cc943b10df827ee654ff18b"
+  },
+  {
+    "path": "android/app/src/main/assets/public/splash-live.js",
+    "bytes": 27270,
+    "sha256": "c606566236332266ba1f63a2717aecd4279ee70a7f55d0d5c8ba3e4911fc9822"
+  },
+  {
+    "path": "android/app/src/main/assets/public/clay-props.js",
+    "bytes": 12804,
+    "sha256": "2e9c4c8809a27d52b9ff3629cdb689bb2d14a1a567ae8f7aae6c2ed7177d2a7f"
+  },
+  {
+    "path": "android/app/src/main/assets/public/menu-cutout.js",
+    "bytes": 4047,
+    "sha256": "819be8f4abe00f95bb79a7b3f337ef400e2d2dc94706cb778384e172fff55ebe"
+  },
+  {
+    "path": "android/app/src/main/assets/public/keyboard.js",
+    "bytes": 26289,
+    "sha256": "b4db92674ec95c60e8fa89e70f3fe6e028159b1cc19a8e8a5fd8420a1c0e796c"
+  },
+  {
+    "path": "android/app/src/main/assets/public/theme-live-png.js",
+    "bytes": 11758,
+    "sha256": "7f28f88016b65e7b1d0d58478fa0311f67db11ec20799747e8e79476783fd60f"
+  },
+  {
+    "path": "android/app/src/main/assets/public/drzava-live-canvas.js",
+    "bytes": 9784,
+    "sha256": "12730ee895b9c510bee07be08e328187b4038d62669208105ee740266c339bfb"
+  },
+  {
+    "path": "android/app/src/main/assets/public/grad-live-canvas.js",
+    "bytes": 8292,
+    "sha256": "91c5188470d6d7b11a738458974fd96cdbd7f7300235305dd98f8b31c635db5a"
+  },
+  {
+    "path": "android/app/src/main/assets/public/planina-live-canvas.js",
+    "bytes": 4641,
+    "sha256": "1a5cdb0167aa7cdc4b8259a2b5b685dea5ba5b878440d7b9bb507ea91f0f6270"
+  },
+  {
+    "path": "android/app/src/main/assets/public/reka-live-canvas.js",
+    "bytes": 7567,
+    "sha256": "7c5ae2e5af75806cad1f8d0f7bba7278d8a68075fc1484c55604e0ccc5119d55"
+  },
+  {
+    "path": "android/app/src/main/assets/public/zivotinja-live-canvas.js",
+    "bytes": 6613,
+    "sha256": "eb00d1710d9d8221c70a55ab4e9ebe477e4bca83cc5598921ec8dafc936b0b34"
+  },
+  {
+    "path": "android/app/src/main/assets/public/predmet-live-canvas.js",
+    "bytes": 9601,
+    "sha256": "886757c28c7af3518b6a10ac08cb24a35f5290def081fbec4a2ec48e1ec35012"
+  },
+  {
+    "path": "server.js",
+    "bytes": 473163,
+    "sha256": "17727b31ea9d4b24232846a7ec0fad11e61865e1892dcc908ab673c2c753a581"
+  },
+  {
+    "path": "ekonomija.js",
+    "bytes": 10474,
+    "sha256": "6b0dbe086f8f5805e967ef1752ec4e87503576ee3ad002147bf0ec7b6693078c"
+  },
+  {
+    "path": "povratak.js",
+    "bytes": 9696,
+    "sha256": "6a5d7d392eff3d94ca9fabdeec04a1ba594bc3cf0a704bd8f0d602db917df67c"
+  },
+  {
+    "path": "sobe.js",
+    "bytes": 10950,
+    "sha256": "81530b2235d43781aa5da597b781143669dfb3bd700edcb0276b67504fcbcbe5"
+  },
+  {
+    "path": "www/game.js",
+    "bytes": 112055,
+    "sha256": "3d3126651071cc5134413832b12e1bc4b4e00fe47bc0e37978e32e2370a28f8c"
+  },
+  {
+    "path": "www/kvartalninivo.js",
+    "bytes": 71416,
+    "sha256": "d5dfbe3ec1ddd2618d08800aadd748b48d8faed12db54b22c626dd6398721917"
+  },
+  {
+    "path": "www/putnici.js",
+    "bytes": 9149,
+    "sha256": "9277c2dbd0eb5cbcb8a9f0545e639110519bd01f4222ea4af7d17ab4a1475c78"
+  },
+  {
+    "path": "www/dnevniizazov.js",
+    "bytes": 55187,
+    "sha256": "93c26751c98a2ed9fa559acd6ff2f9d8b71f7eba036b7a7c1600dcd4e548e1bf"
+  },
+  {
+    "path": "www/zemljopis-kviz.js",
+    "bytes": 78628,
+    "sha256": "2da43c8580f3c7c5b00b51f0d130f35f1641ee41433b7ae4b899071005fac80f"
+  },
+  {
+    "path": "www/pikado.js",
+    "bytes": 6767,
+    "sha256": "50ff03442c183638b01e4a80b45bd23d7f28db4087db8c2e6dd8564d07f50aae"
+  },
+  {
+    "path": "www/zvuci.js",
+    "bytes": 9570,
+    "sha256": "8df47a03d379730ebcee40fa27eb660f081e0724c9174a3fe7f8ceb129b1006c"
+  },
+  {
+    "path": "www/podesavanja.js",
+    "bytes": 108567,
+    "sha256": "4fcf22640c7a354df54eae7cab225f06a30447e29acb16ea48b9db5145f56019"
+  },
+  {
+    "path": "UREDJAJI-56.md",
+    "bytes": 5566,
+    "sha256": "cc40223c82290400289774f87253420ca98242e193c32dc72ce516953fb305d0"
+  },
+  {
+    "path": "scripts/test-uredjaji-56.cjs",
+    "bytes": 3312,
+    "sha256": "f1bc7674da87f3710ee3f6bfb1d22e24cb494f1292a05c18a5cd410cb6df1b29"
+  },
+  {
+    "path": "scripts/test-webview-56.cjs",
+    "bytes": 4052,
+    "sha256": "ba6e8b1d35bf07d2dff9995ef080a7399238aa931d0a22b06be9cf35c1db0500"
+  },
+  {
+    "path": "scripts/usporenje-56.cjs",
+    "bytes": 767,
+    "sha256": "70d7bbcc48fcfbf2b95da3e74ed52d630c3d94d88038df984ec82574a05779dd"
+  },
+  {
+    "path": "arhiva/uredjaji-56/pocetno.json",
+    "bytes": 6533,
+    "sha256": "cd7d7a5b5910db2c02044f5e6a0c78cb4c0f09d0bb9c121c04a7a91584c98afc"
+  },
+  {
+    "path": "arhiva/uredjaji-56/ritam--pre.json",
+    "bytes": 233,
+    "sha256": "231de745fd2614add9d7e01a6c721ca7d7c3ad3864aee190bc6d56828479d920"
+  },
+  {
+    "path": "arhiva/uredjaji-56/ritam--posle.json",
+    "bytes": 225,
+    "sha256": "5e85505010a8e6813179125f273f14feb1790f72bd40e19dc81a9b7d0738ec17"
+  }
+]

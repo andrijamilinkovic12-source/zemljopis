@@ -115,6 +115,9 @@ const soba = {
     rezultati: { a: { ukupnoPoena: 75 }, b: { ukupnoPoena: 38 } }
 };
 const upisi = new Map();
+Igrac.collection.findOne = async ({_id}) => ({ kvizTopLista: {
+    topListaObradjeniMecevi: upisi.has(_id + ':kvizTopLista.topListaObradjeniMecevi:kviz-test') ? ['kviz-test'] : []
+} });
 Igrac.collection.updateOne = async (filter, pipeline) => {
     const [polje] = Object.keys(filter).filter(k => k.endsWith('topListaObradjeniMecevi'));
     const id = filter[polje].$ne;
@@ -142,10 +145,11 @@ for (const i of ucesniciMeca) {
     const set = upisi.get(i.bazaId + ':kvizTopLista.topListaObradjeniMecevi:kviz-test');
     assert(Object.keys(set).every(k => k.startsWith('kvizTopLista.')));
     for (const ime of ['nedeljniPoeni','mesecniPoeni','svaVremenaPoeni']) {
-        assert.equal(set['kvizTopLista.' + ime].$add[1], soba.rezultati[i.playerId].ukupnoPoena);
+        const izraz = set['kvizTopLista.' + ime];
+        assert.equal((izraz.$cond?.[2] || izraz).$add[1], soba.rezultati[i.playerId].ukupnoPoena);
     }
-    assert.equal(set['kvizTopLista.topListaNedeljniPeriod'], period.nedeljni);
-    assert.equal(set['kvizTopLista.topListaMesecniPeriod'], period.mesecni);
+    assert.equal(set['kvizTopLista.topListaNedeljniPeriod'].$cond[2], period.nedeljni);
+    assert.equal(set['kvizTopLista.topListaMesecniPeriod'].$cond[2], period.mesecni);
 }
 assert.equal(await api.upisiPoeneTopListe(ucesniciMeca[0], {tipSobe:'solo', partijaId:'solo'}, 90), false);
 assert.equal(await api.upisiPoeneTopListe(ucesniciMeca[0], {tipSobe:'poziv', partijaId:'online'}, 90), true);
@@ -160,6 +164,7 @@ assert.equal(nalog.svaVremenaPoeni, 0);
 
 Igrac.collection.findOne = async () => ({playerId:'a', prijatelji:['b']});
 Igrac.collection.find = (filter, options) => {
+    if (filter.prijatelji === 'a') return {toArray:async()=>[{playerId:'b'}]};
     const putanja = Object.keys(options.sort)[0];
     assert.deepEqual(filter[putanja], { $gt: 0 });
     assert.equal(options.sort[putanja], -1);

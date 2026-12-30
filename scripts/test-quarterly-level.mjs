@@ -1,29 +1,22 @@
 import { spawn } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
+import izoluj from './izolacija-57.cjs';
 import mongoose from "mongoose";
 
-dotenv.config();
+import { okruzenje, klijent, gost, prijavi } from './integracije-pomoc.mjs';
+const izolacija = izoluj();
+const lab = okruzenje(izolacija, mongoose, async () => { await izolacija.povezi(mongoose); });
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const oznaka = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const ligaKljuc = `kvartal_test_${oznaka}`;
-const stariCiklus = `test_${oznaka}_Q1`;
-const noviCiklus = `test_${oznaka}_Q2`;
-const profilPrefiks = `profil_kvartal_${oznaka}_`;
-const profili = [
-    { profilKljuc: `${profilPrefiks}a`, nadimak: `Kva${oznaka.slice(-5)}A`, avatar: "atlas", sezona: 120, svaVremena: 120 },
-    { profilKljuc: `${profilPrefiks}b`, nadimak: `Kva${oznaka.slice(-5)}B`, avatar: "luna", sezona: 80, svaVremena: 90 },
-    { profilKljuc: `${profilPrefiks}c`, nadimak: `Kva${oznaka.slice(-5)}C`, avatar: "orion", sezona: 40, svaVremena: 50 }
-];
+const stariCiklus = '2026-Q1';
+const noviCiklus = '2026-Q2';
+const profili = [[120,120],[80,90],[40,50]].map(([sezona,svaVremena],i)=>({
+    ...gost('Kva'+oznaka.slice(-5)+i,['atlas','luna','orion'][i]), sezona, svaVremena
+}));
 let sledeciPort = 4200 + Math.floor(Math.random() * 300);
-
-function sacekaj(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
 
 function proveri(uslov, poruka) {
     if (!uslov) throw new Error(poruka);
@@ -31,34 +24,17 @@ function proveri(uslov, poruka) {
 
 function pokreniServer() {
     const port = String(sledeciPort++);
-    const izlaz = [];
     const proces = spawn(process.execPath, ["server.js"], {
         cwd: rootDir,
         env: {
-            ...process.env,
+            ...izolacija.env,
             PORT: port,
             KVARTALNI_LIGA_KLJUC: ligaKljuc,
-            KVARTALNI_TEST_CIKLUS: noviCiklus,
-            KVARTALNI_TEST_PROFIL_PREFIX: profilPrefiks
+            KVARTALNI_TEST_CIKLUS: noviCiklus
         },
-        stdio: ["ignore", "pipe", "pipe"]
+        stdio: ['ignore','ignore','ignore','ipc'], windowsHide: true
     });
-    proces.stdout.on("data", podatak => izlaz.push(podatak.toString()));
-    proces.stderr.on("data", podatak => izlaz.push(podatak.toString()));
-    return { proces, url: `http://127.0.0.1:${port}`, izlaz };
-}
-
-async function zaustaviServer(server) {
-    if (!server || !server.proces) return;
-    server.proces.kill();
-    await sacekaj(1200);
-}
-
-async function ucitajSocketKlijent() {
-    const izvor = path.join(rootDir, "node_modules", "socket.io", "client-dist", "socket.io.esm.min.js");
-    const kopija = path.join(os.tmpdir(), `socket-io-quarterly-${Date.now()}.mjs`);
-    fs.copyFileSync(izvor, kopija);
-    return import(pathToFileURL(kopija).href);
+    return { proces, url: `http://127.0.0.1:${port}` };
 }
 
 function povezi(io, url) {
@@ -114,77 +90,40 @@ function sacekajDogadjaj(socket, dogadjaj, provera) {
 }
 
 async function pripremiPrethodniCiklus() {
-    await mongoose.connect(process.env.MONGO_URI);
-    const Igrac = mongoose.models.KvartalTestIgrac || mongoose.model(
-        "KvartalTestIgrac",
-        new mongoose.Schema({}, { strict: false }),
-        "igracs"
-    );
-    const LigaStanje = mongoose.models.KvartalTestLigaStanje || mongoose.model(
-        "KvartalTestLigaStanje",
-        new mongoose.Schema({}, { strict: false }),
-        "ligastanjes"
-    );
-
-    await Promise.all(profili.map(profil => Igrac.updateOne(
-        { profilKljuc: profil.profilKljuc },
-        {
-            $set: {
-                sezonskiCiklus: stariCiklus,
-                sezonskiPojmovi: profil.sezona,
-                svaVremenaPojmovi: profil.svaVremena,
-                kvartalniObradjeniDogadjaji: []
-            }
-        }
-    )));
-    await LigaStanje.updateOne(
-        { kljuc: ligaKljuc },
-        { $set: { aktivniCiklus: stariCiklus } },
-        { upsert: true }
-    );
-    await mongoose.disconnect();
-}
-
-async function ocistiTestPodatke() {
-    if (!process.env.MONGO_URI) return;
-    await mongoose.connect(process.env.MONGO_URI);
-    await mongoose.connection.collection("igracs").deleteMany({
-        profilKljuc: { $in: profili.map(profil => profil.profilKljuc) }
-    });
-    await mongoose.connection.collection("ligastanjes").deleteMany({ kljuc: ligaKljuc });
-
-    const kolekcije = await mongoose.connection.db.listCollections().toArray();
-    const istorija = kolekcije.find(kolekcija => kolekcija.name.startsWith("kvartalniciklus"));
-    if (istorija) {
-        await mongoose.connection.collection(istorija.name).deleteMany({
-            ciklus: { $in: [stariCiklus, noviCiklus] }
-        });
+    const baza = mongoose.connection.db;
+    proveri(await baza.collection('igracs').countDocuments({})===3,'Pogresan broj profila.');
+    for (const p of profili) {
+        const r = await baza.collection('igracs').updateOne({playerId:p.playerId},{
+            $set:{sezonskiCiklus:stariCiklus,sezonskiPojmovi:p.sezona,
+                  svaVremenaPojmovi:p.svaVremena,kvartalniObradjeniDogadjaji:[]}});
+        proveri(r.matchedCount===1,'Promasen kvartalni profil.');
     }
-    await mongoose.disconnect();
+    await baza.collection('ligastanjes').updateOne({kljuc:ligaKljuc},
+        {$set:{aktivniCiklus:stariCiklus},$unset:{prelazNa:1}},{upsert:true});
 }
 
 let server;
 let socket;
 
 try {
-    proveri(Boolean(process.env.MONGO_URI), "MONGO_URI nije podešen.");
-    const { io } = await ucitajSocketKlijent();
+    await lab.pocni();
+    const io = lab.io((await klijent()).io);
 
-    server = pokreniServer();
-    await sacekaj(3500);
-    socket = await povezi(io, server.url);
-
+    server = await lab.start(pokreniServer);
+    await izolacija.spreman(server.proces);
     for (const profil of profili) {
-        const odgovor = await emitAck(socket, "registrujProfil", {
-            nadimak: profil.nadimak,
-            avatar: profil.avatar,
-            profilKljuc: profil.profilKljuc
-        });
-        proveri(odgovor.uspeh, `Profil ${profil.nadimak} nije registrovan.`);
+        const s=await povezi(io,server.url);
+        const {profilKljuc,uredjaj,nadimak,avatar}=profil;
+        const r=await emitAck(s,'registrujProfil',{profilKljuc,uredjaj,nadimak,avatar});
+        proveri(r.uspeh && r.profil.playerId,'Registracija za ligu.');
+        profil.playerId=r.profil.playerId;
     }
-
-    await sacekaj(800);
+    await lab.stop();
     await pripremiPrethodniCiklus();
+    server = await lab.start(pokreniServer);
+    await izolacija.spreman(server.proces);
+    socket = await povezi(io,server.url);
+    await prijavi(emitAck,socket,profili[0],profili[0].playerId);
 
     const listaPoslePreseka = sacekajDogadjaj(
         socket,
@@ -195,13 +134,12 @@ try {
     proveri(odgovorListe.uspeh, "Kvartalne liste nisu učitane.");
     const presek = await listaPoslePreseka;
 
-    proveri(
-        presek.sezona[0].length === profili.length &&
-        profili.every(profil => presek.sezona[0].some(igrac =>
-            igrac.ime === profil.nadimak && igrac.pojmovi === 0)) &&
-        presek.sezona.slice(1).every(nivo => nivo.length === 0),
-        `Sezonski poeni nisu resetovani: ${JSON.stringify(presek.sezona)}`
-    );
+    proveri(presek.sezona.length===6 && presek.sezona.every(n=>n.length===0),'Nule se ne rangiraju.');
+    for (const p of profili) {
+        const upis=await lab.igrac(p.playerId);
+        proveri(upis.sezonskiCiklus===noviCiklus && upis.sezonskiPojmovi===0 &&
+            upis.svaVremenaPojmovi===p.svaVremena,'Neispravan reset.');
+    }
     proveri(presek.svaVremena[0].ime === profili[0].nadimak, "Lista svih vremena nije sačuvala rezultate.");
     proveri(presek.medalje.length === 3, "Medalje za TOP 3 nisu formirane.");
     proveri(presek.medalje[0].zlato === 1, "Zlatna medalja nije upisana.");
@@ -215,7 +153,14 @@ try {
     });
     proveri(prijava.uspeh, "Test profil nije ponovo prijavljen.");
 
-    const dogadjajId = `test_${oznaka}:r1`;
+    const los = await emitAck(socket,'dodajPojmove',{broj:5,dogadjajId:'test_'+oznaka+':r1'});
+    proveri(!los.uspeh && los.kod==='NEISPRAVAN_DOGADJAJ','Proizvoljan upis.');
+    const solo={playerId:profili[0].playerId,partijaId:'solo_'+oznaka};
+    const dogadjajId=solo.partijaId+':r1';
+    const besplatan=await emitAck(socket,'dodajPojmove',{broj:5,dogadjajId});
+    proveri(!besplatan.uspeh && besplatan.kod==='NEPLACENA_PARTIJA','Nema naplate.');
+    proveri((await emitAck(socket,'potrosiTokenZaSolo',solo)).rezervisano,'Rezervacija.');
+    proveri((await emitAck(socket,'potvrdiSoloPocetak',solo)).uspeh,'Potvrda.');
     const prviUpis = await emitAck(socket, "dodajPojmove", { broj: 5, dogadjajId });
     const ponovljeniUpis = await emitAck(socket, "dodajPojmove", { broj: 5, dogadjajId });
     proveri(prviUpis.uspeh && !prviUpis.duplikat, "Prvi upis pojmova nije prihvaćen.");
@@ -238,9 +183,9 @@ try {
     proveri(svaVremenaIgrac.pojmovi === 125, "Sva vremena nisu sinhronizovana sa novim upisom.");
 
     socket.disconnect();
-    await zaustaviServer(server);
-    server = pokreniServer();
-    await sacekaj(3500);
+    await lab.stop();
+    server = await lab.start(pokreniServer);
+    await izolacija.spreman(server.proces);
     socket = await povezi(io, server.url);
 
     const sinhronizacija = sacekajDogadjaj(
@@ -255,20 +200,11 @@ try {
     });
     proveri(ponovnaPrijava.uspeh, "Ponovna prijava posle restarta nije uspela.");
     await sinhronizacija;
+    const zapis=await lab.igrac(profili[0].playerId);
+    proveri(zapis.kvartalniObradjeniDogadjaji.filter(x=>x===dogadjajId).length===1 &&
+        zapis.sezonskiPojmovi===5 && zapis.svaVremenaPojmovi===125,'Trajnost kvartala.');
 
-    console.log("OK: kvartalna liga, sva vremena, medalje i šampioni su trajno sinhronizovani.");
-} catch (error) {
-    if (server && server.izlaz.length > 0) {
-        console.error(server.izlaz.join("").slice(-4000));
-    }
-    throw error;
 } finally {
-    if (socket) socket.disconnect();
-    await zaustaviServer(server);
-    try {
-        if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
-        await ocistiTestPodatke();
-    } catch (error) {
-        console.error("Čišćenje kvartalnih test podataka nije uspelo:", error.message);
-    }
+    await lab.kraj();
 }
+console.log('OK_INTEGRACIJA');

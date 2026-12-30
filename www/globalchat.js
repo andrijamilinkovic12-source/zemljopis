@@ -13,6 +13,91 @@ const GlobalChatManager = {
     poruke: [],
     neprocitane: new Set(),
     utisaniPlayerIds: new Set(),
+    imenaUtisanih: new Map(),
+
+    sesija: 0,
+    zahtev(dogadjaj, podaci, odgovor) {
+        const sesija = this.sesija, id = this.mojPlayerId();
+        const veza = Game.socket;
+        if (!veza?.connected) return odgovor(true);
+        const istorija = dogadjaj === 'traziIstorijuChata';
+        const prethodni = this.istorijaUToku;
+        if (istorija && prethodni?.veza === veza && prethodni.socketId === veza.id &&
+            prethodni.sesija === sesija && prethodni.id === id) {
+            prethodni.odgovori.add(odgovor);
+            return;
+        }
+        const red = istorija ? { veza, socketId:veza.id, sesija, id, odgovori:new Set([odgovor]) } : null;
+        if (red) this.istorijaUToku = red;
+        veza.timeout(8000).emit(dogadjaj, podaci, (greska, rezultat) => {
+            if (red) {
+                if (this.istorijaUToku !== red) return;
+                this.istorijaUToku = null;
+            }
+            if (sesija !== this.sesija || id !== this.mojPlayerId() || veza !== Game.socket) return;
+            if (rezultat?.status?.playerId === id) this.primeniStatus(rezultat.status);
+            if (!red) return odgovor(greska, rezultat);
+            for (const fn of red.odgovori) {
+                if (sesija !== this.sesija || id !== this.mojPlayerId() || veza !== Game.socket) break;
+                fn(greska, rezultat);
+            }
+        });
+    },
+
+    ocistiSesiju() {
+        this.sesija++;
+        this.istorijaUToku = null;
+        clearTimeout(this.sat);
+        globalThis.window?.Animacije?.prekini(this);
+        const intro = document.getElementById('global-chat-intro-overlay');
+        intro?.classList.remove('active', 'closing');
+        intro?.setAttribute('aria-hidden', 'true');
+        document.getElementById('chat-panel')?.close();
+        document.querySelector('#chat-panel section')?.replaceChildren();
+        document.getElementById('chat-messages')?.replaceChildren?.();
+        this.imenaUtisanih.clear();
+        this.utisaniPlayerIds.clear();
+        this.poruke = [];
+        this.oznaciProcitano();
+        this.status = null;
+        this.slanjeUToku = this.proveraUToku = this.otvaranjeUToku = this.prihvatanjeUToku = false;
+        this.obnovaNijeUspela = false;
+    },
+
+    primeniStatus(status) {
+        if (!status || status.playerId !== this.mojPlayerId()) return;
+        this.status = status;
+        this.razlika = status.sada - Date.now();
+        if (status.banovan || !status.pravilaPrihvacena) {
+            this.poruke = [];
+            this.oznaciProcitano();
+            document.getElementById('chat-messages')?.replaceChildren();
+            document.getElementById('chat-panel')?.close();
+            if (this.jeChatOtvoren()) UIManager.prikaziEkran('main-menu');
+        }
+        this.azurirajStanjePisanja();
+    },
+
+    obnovi() {
+        if (!Game.socket?.connected || !this.jeChatOtvoren()) return;
+        this.cekaProfil = true;
+        this.obnovaNijeUspela = false;
+        this.azurirajStanjePisanja();
+        this.zahtev('traziIstorijuChata', {}, (greska, odgovor) => {
+            this.obnovaNijeUspela = Boolean(greska || !odgovor?.uspeh);
+            this.cekaProfil = this.obnovaNijeUspela;
+            if (!this.obnovaNijeUspela) this.ucitajUtisaneIgrace();
+            else {
+                this.poruke = [];
+                this.oznaciProcitano();
+            }
+            this.azurirajStanjePisanja();
+            if (this.chatJeVidljiv()) {
+                this.prikaziSvePoruke();
+                this.oznaciProcitano();
+            }
+        });
+    },
 
     init: function() {
         this.ucitajUtisaneIgrace();
@@ -54,39 +139,45 @@ const GlobalChatManager = {
 
     poveziSokete: function(socket) {
         if (!socket || this.socket === socket) return;
+        if (this.socket) this.ocistiSesiju();
         this.socket = socket;
         socket.on('disconnect', () => {
+            if (socket !== this.socket) return;
+            this.ocistiSesiju();
             this.cekaProfil = true;
             this.azurirajStanjePisanja();
         });
-        socket.on('connect', () => {
-            if (this.cekaProfil) this.azurirajStanjePisanja();
-        });
-        socket.on('podaciProfila', () => {
-            if (!this.cekaProfil) return;
-            this.cekaProfil = false;
-            this.azurirajStanjePisanja();
-            if (this.jeChatOtvoren()) {
-                socket.timeout(8000).emit('traziIstorijuChata', (greska, odgovor) => {
-                    if (greska || !odgovor?.uspeh || !this.jeChatOtvoren()) return;
-                    this.status = odgovor.status || this.status;
-                    this.azurirajStanjePisanja();
-                });
+        socket.on('podaciProfila', () => Promise.resolve().then(() => {
+            if (socket !== this.socket || !socket.connected) return;
+            if (this.status && this.status.playerId !== this.mojPlayerId()) this.ocistiSesiju();
+            this.ucitajUtisaneIgrace();
+            if (this.jeChatOtvoren()) this.obnovi();
+            else {
+                this.cekaProfil = false;
+                this.azurirajStanjePisanja();
             }
-        });
+        }));
 
+        socket.on('uklonjenaChatPoruka', id => {
+            if (socket !== this.socket) return;
+            this.poruke = this.poruke.filter(p => p.id !== id);
+            this.neprocitane.delete(id);
+            this.osveziBrojPoruka();
+            this.prikaziSvePoruke();
+        });
         socket.off('istorijaChata');
         socket.off('novaGlobalnaPoruka');
         socket.off('chatStatusAzuriran');
 
         socket.on('istorijaChata', (poruke) => {
+            if (socket !== this.socket) return;
             this.poruke = Array.isArray(poruke) ? poruke : [];
             this.potrebanPrikaz = true;
             if (this.chatJeVidljiv()) this.prikaziSvePoruke();
         });
 
         socket.on('novaGlobalnaPoruka', (poruka) => {
-            if (!poruka || !poruka.id || !poruka.playerId) return;
+            if (socket !== this.socket || !poruka || !poruka.id || !poruka.playerId) return;
             if (this.poruke.some(postojeca => postojeca.id === poruka.id)) return;
             this.poruke.push(poruka);
             if (this.poruke.length > 75) {
@@ -107,23 +198,22 @@ const GlobalChatManager = {
         });
 
         socket.on('chatStatusAzuriran', (status) => {
-            this.status = status || null;
-            this.azurirajStanjePisanja();
-            if (status && (status.banovan || status.umutan) && this.jeChatOtvoren()) {
-                UIManager.prikaziObavestenje('Globalni čet', status.poruka || 'Slanje poruka je trenutno onemogućeno.', null, 'U redu');
-            }
+            if (socket !== this.socket || status?.playerId !== this.mojPlayerId()) return;
+            const otvoren = this.jeChatOtvoren();
+            this.primeniStatus(status);
+            if (status.banovan && otvoren) UIManager.prikaziObavestenje('Globalni čet', status.poruka, null, 'U redu');
         });
     },
 
     proveriIPrikazi: function() {
         if (this.proveraUToku || this.otvaranjeUToku || this.prihvatanjeUToku) return;
         if (!Game.socket || !Game.socket.connected) {
-            UIManager.prikaziObavestenje('Nema konekcije', 'Povezivanje na server je u toku, molim te sačekaj par sekundi...', null, 'Zatvori');
+            UIManager.prikaziObavestenje('Nema veze sa serverom', 'Povezujemo se sa serverom. Sačekaj nekoliko sekundi…', null, 'Zatvori');
             return;
         }
 
         this.proveraUToku = true;
-        Game.socket.timeout(8000).emit('traziChatStatus', (greska, odgovor) => {
+        this.zahtev('traziChatStatus', {}, (greska, odgovor) => {
             this.proveraUToku = false;
             if (!this.mozeOtvaranje()) return;
             if (greska || !odgovor || !odgovor.uspeh) {
@@ -132,9 +222,10 @@ const GlobalChatManager = {
             }
 
             this.status = odgovor.status || null;
+            this.obnovaNijeUspela = false;
             this.cekaProfil = false;
             this.azurirajStanjePisanja();
-            if (this.status?.banovan || this.status?.umutan) {
+            if (this.status?.banovan) {
                 UIManager.prikaziObavestenje('Globalni čet', this.status.poruka || 'Slanje poruka je trenutno onemogućeno.', null, 'U redu');
                 return;
             }
@@ -160,7 +251,7 @@ const GlobalChatManager = {
             return;
         }
         this.prihvatanjeUToku = true;
-        Game.socket.timeout(8000).emit('prihvatiChatPravila', (greska, odgovor) => {
+        this.zahtev('prihvatiChatPravila', {}, (greska, odgovor) => {
             this.prihvatanjeUToku = false;
             if (!document.querySelector('#chat-rules-modal.active')) return;
             if (greska || !odgovor || !odgovor.uspeh) {
@@ -171,6 +262,7 @@ const GlobalChatManager = {
             this.azurirajStanjePisanja();
             const modal = document.getElementById('chat-rules-modal');
             if (modal) modal.classList.remove('active');
+            if (this.status?.banovan) return UIManager.prikaziObavestenje('Globalni čet', this.status.poruka);
             if (this.mozeOtvaranje()) this.otvoriChat();
         });
     },
@@ -181,7 +273,7 @@ const GlobalChatManager = {
 
         if (typeof KeyboardManager !== 'undefined') KeyboardManager.hideKeyboard();
 
-        Game.socket.timeout(8000).emit('traziIstorijuChata', (greska, odgovor) => {
+        this.zahtev('traziIstorijuChata', {}, (greska, odgovor) => {
             if (!this.mozeOtvaranje()) {
                 this.otvaranjeUToku = false;
                 return;
@@ -195,7 +287,12 @@ const GlobalChatManager = {
                 UIManager.prikaziObavestenje('Globalni čet', odgovor?.poruka || 'Istoriju poruka trenutno nije moguće učitati.', null, 'U redu');
                 return;
             }
+            const sesija = this.sesija;
             this.prikaziIntro(() => {
+                if (sesija !== this.sesija || this.status?.banovan || !this.status?.pravilaPrihvacena) {
+                    this.otvaranjeUToku = false;
+                    return;
+                }
                 UIManager.prikaziEkran('global-chat-screen');
                 this.prikaziSvePoruke();
                 if (this.chatJeVidljiv()) this.oznaciProcitano();
@@ -209,29 +306,7 @@ const GlobalChatManager = {
 
     prikaziIntro: function(callback) {
         const overlay = document.getElementById('global-chat-intro-overlay');
-        const smanjeniPokret = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const trajanje = smanjeniPokret ? 420 : this.introTrajanjeMs;
-        const trajanjeZatvaranja = smanjeniPokret ? 160 : Math.min(420, trajanje);
-
-        if (!overlay) {
-            setTimeout(callback, trajanje);
-            return;
-        }
-
-        clearTimeout(this.introTajmer);
-        overlay.style.setProperty('--global-chat-intro-ms', `${trajanje}ms`);
-        overlay.classList.remove('closing');
-        overlay.classList.add('active');
-        overlay.setAttribute('aria-hidden', 'false');
-
-        this.introTajmer = setTimeout(() => {
-            callback();
-            requestAnimationFrame(() => overlay.classList.add('closing'));
-            setTimeout(() => {
-                overlay.classList.remove('active', 'closing');
-                overlay.setAttribute('aria-hidden', 'true');
-            }, trajanjeZatvaranja);
-        }, Math.max(0, trajanje - trajanjeZatvaranja));
+        window.Animacije.soba(this, overlay, '--global-chat-intro-ms', callback);
     },
 
     pokreniBlagiUlazakUSobu: function() {
@@ -254,7 +329,7 @@ const GlobalChatManager = {
 
         this.slanjeUToku = true;
         this.azurirajStanjePisanja();
-        Game.socket.timeout(8000).emit('posaljiGlobalnuPoruku', { tekst }, (greska, odgovor) => {
+        this.zahtev('posaljiGlobalnuPoruku', { tekst }, (greska, odgovor) => {
             this.slanjeUToku = false;
             this.azurirajStanjePisanja();
             if (greska || !odgovor || !odgovor.uspeh) {
@@ -329,8 +404,7 @@ const GlobalChatManager = {
             akcije.appendChild(this.napraviAkcijuPoruke('Prijavi', 'chat-report-btn', () => this.potvrdiPrijavuPoruke(poruka)));
             akcije.appendChild(this.napraviAkcijuPoruke('Utišaj', 'chat-mute-btn', () => this.utisajIgraca(poruka)));
             if (this.status?.moderator) {
-                akcije.appendChild(this.napraviAkcijuPoruke('Utišaj 24 h', 'chat-moderate-btn', () => this.potvrdiModeraciju(poruka, 'mute24h')));
-                akcije.appendChild(this.napraviAkcijuPoruke('Blokiraj trajno', 'chat-moderate-btn chat-ban-btn', () => this.potvrdiModeraciju(poruka, 'ban')));
+                akcije.appendChild(this.napraviAkcijuPoruke('Moderiraj', 'chat-moderate-btn', () => this.izborMere(poruka)));
             }
             porukaEl.appendChild(akcije);
         }
@@ -348,61 +422,165 @@ const GlobalChatManager = {
         return dugme;
     },
 
-    potvrdiPrijavuPoruke: function(poruka) {
-        UIManager.prikaziPotvrdu(
-            'Prijavi poruku',
-            `Da li želiš da prijaviš poruku igrača ${this.escapeTekstZaPotvrdu(poruka.ime)}?`,
-            () => this.prijaviPoruku(poruka),
-            'Prijavi',
-            'Odustani',
-            { oprez: true }
-        );
+    panel(naslov, nazad) {
+        const dialog = document.getElementById('chat-panel');
+        dialog.querySelector('h2').textContent = naslov;
+        const sadrzaj = document.createElement('section');
+        dialog.querySelector('section').replaceWith(sadrzaj);
+        const zatvori = dialog.querySelector('header button');
+        zatvori.disabled = false;
+        dialog.oncancel = e => {
+            if (sadrzaj.inert) { e.preventDefault(); return; }
+            if (sadrzaj.nazad || nazad) {
+                e.preventDefault();
+                const korak = sadrzaj.nazad;
+                (korak || nazad)();
+                if (korak !== sadrzaj.nazad || dialog.querySelector('section') !== sadrzaj)
+                    window.Zvuci?.potvrdiPovratak?.();
+            }
+        };
+        dialog.onclose = () => { if (!dialog.open) dialog.querySelector('section').replaceChildren(); };
+        if (!dialog.open) dialog.showModal();
+        dialog.scrollTop = 0;
+        return sadrzaj;
     },
 
-    prijaviPoruku: function(poruka) {
-        if (!Game.socket || !Game.socket.connected || !poruka?.id) return;
-        Game.socket.timeout(8000).emit('prijaviChatPoruku', { porukaId: poruka.id, razlog: 'drugo' }, (greska, odgovor) => {
-            UIManager.prikaziObavestenje(
-                odgovor?.uspeh ? 'Prijava je poslata' : 'Prijava nije poslata',
-                odgovor?.uspeh ? 'Hvala što pomažeš da čet ostane bezbedan.' : (odgovor?.poruka || 'Pokušaj ponovo malo kasnije.'),
-                null,
-                'U redu'
-            );
-        });
+    stavka(roditelj, tekst, klik, izvorno = false) {
+        const el = document.createElement(klik ? 'button' : 'p');
+        if (izvorno) el.setAttribute('data-zadrzi-izvorno-pismo', 'true');
+        el.textContent = tekst;
+        if (klik) {
+            el.type = 'button';
+            el.onclick = klik;
+        }
+        roditelj.appendChild(el);
+        return el;
     },
 
-    utisajIgraca: function(poruka) {
+    razlozi: { uvrede: 'Vređanje i uznemiravanje', mrznja: 'Govor mržnje', spam: 'Spam i reklamiranje', drugo: 'Drugo' },
+    akcije: { mute24h: 'Utišaj 24 h', ban: 'Blokiraj trajno', ukini: 'Ukini meru', ukloni: 'Ukloni poruku', odbaci: 'Odbaci prijavu' },
+
+    potvrdiPrijavuPoruke(poruka) {
+        const deo = this.panel('Prijavi poruku');
+        this.stavka(deo, poruka.ime + ' · ' + poruka.tekst, null, true);
+        this.stavka(deo, 'Izaberi razlog prijave');
+        const izbor = document.createElement('div');
+        for (const [razlog, naziv] of Object.entries(this.razlozi)) {
+            this.stavka(deo, naziv, () => {
+                deo.nazad = () => { izbor.replaceChildren(); delete deo.nazad; };
+                izbor.replaceChildren();
+                this.stavka(izbor, naziv);
+                this.stavka(izbor, 'Pošalji prijavu', () => {
+                    deo.closest('dialog').close();
+                    this.zahtev('prijaviChatPoruku', { porukaId: poruka.id, razlog }, (greska, odgovor) => {
+                        UIManager.prikaziObavestenje('Prijava', odgovor?.uspeh ? 'Prijava je poslata.' :
+                            (odgovor?.poruka || 'Prijava nije potvrđena.'), null, 'U redu');
+                    });
+                });
+            });
+        }
+        deo.appendChild(izbor);
+    },
+
+    utisajIgraca(poruka) {
         if (!poruka?.playerId) return;
-        this.utisaniPlayerIds.add(poruka.playerId);
-        this.sacuvajUtisaneIgrace();
+        if (this.utisaniPlayerIds.size >= 200) return UIManager.prikaziObavestenje('Utišani igrači', 'Već imaš 200 utišanih igrača. Prvo ukloni nekoga sa liste.');
+        const id = poruka.playerId;
+        this.utisaniPlayerIds.add(id);
+        this.imenaUtisanih.set(id, poruka.ime);
+        if (!this.sacuvajUtisaneIgrace()) return;
+        for (const p of this.poruke) if (p.playerId === id) this.neprocitane.delete(p.id);
+        this.osveziBrojPoruka();
         this.prikaziSvePoruke();
-        UIManager.prikaziObavestenje('Igrač je utišan', `Više nećeš videti poruke igrača ${this.escapeTekstZaPotvrdu(poruka.ime)} na ovom uređaju.`, null, 'U redu');
+        UIManager.prikaziObavestenje('Igrač je utišan', 'Poruke su skrivene na ovom uređaju. Možeš ih vratiti na listi „Utišani igrači“.', null, 'U redu');
     },
 
-    potvrdiModeraciju: function(poruka, akcija) {
-        const trajno = akcija === 'ban';
-        UIManager.prikaziPotvrdu(
-            trajno ? 'Trajna blokada' : 'Utišavanje na 24 sata',
-            trajno
-                ? `Trajno blokirati igrača ${this.escapeTekstZaPotvrdu(poruka.ime)} iz globalnog četa?`
-                : `Utišati igrača ${this.escapeTekstZaPotvrdu(poruka.ime)} na 24 sata?`,
-            () => this.moderirajIgraca(poruka.playerId, akcija),
-            trajno ? 'Blokiraj' : 'Utišaj',
-            'Odustani',
-            { oprez: true }
-        );
+    listaUtisanih() {
+        const deo = this.panel('Utišani igrači');
+        if (!this.utisaniPlayerIds.size) this.stavka(deo, 'Nema utišanih igrača na ovom uređaju.');
+        let i = 0;
+        for (const id of this.utisaniPlayerIds) {
+            i++;
+            const ime = this.poruke.find(p => p.playerId === id)?.ime || this.imenaUtisanih.get(id);
+            this.stavka(deo, ime || 'Igrač ' + i, null, !!ime);
+            this.stavka(deo, 'Vrati prikaz poruka', () => {
+                this.utisaniPlayerIds.delete(id);
+                this.imenaUtisanih.delete(id);
+                if (!this.sacuvajUtisaneIgrace()) return;
+                this.prikaziSvePoruke();
+                this.listaUtisanih();
+            });
+        }
     },
 
-    moderirajIgraca: function(playerId, akcija) {
-        if (!Game.socket || !Game.socket.connected) return;
-        Game.socket.timeout(8000).emit('moderirajChatIgraca', { playerId, akcija }, (greska, odgovor) => {
-            UIManager.prikaziObavestenje(
-                odgovor?.uspeh ? 'Moderacija je primenjena' : 'Moderacija nije uspela',
-                odgovor?.uspeh ? 'Igrač je obavešten o ograničenju četa.' : (odgovor?.poruka || 'Pokušaj ponovo malo kasnije.'),
-                null,
-                'U redu'
-            );
+    pregled(vrsta = 'otvorene', strana = 0) {
+        const nazivi = { otvorene: 'Prijave', resene: 'Rešene', mere: 'Aktivne mere', odluke: 'Evidencija' };
+        const deo = this.panel(nazivi[vrsta]);
+        for (const [tip, naziv] of Object.entries(nazivi)) this.stavka(deo, naziv, () => this.pregled(tip));
+        const info = this.stavka(deo, 'Učitavanje…');
+        this.zahtev('pregledModeracije', { vrsta, strana }, (greska, odgovor) => {
+            if (!deo.isConnected || !deo.closest('dialog')?.open) return;
+            if (!odgovor?.uspeh) { info.textContent = odgovor?.poruka || 'Pregled nije dostupan.'; return; }
+            info.textContent = odgovor.redovi.length ? 'Strana ' + (strana + 1) : 'Nema stavki.';
+            for (const red of odgovor.redovi) {
+                const kartica = document.createElement('article');
+                deo.appendChild(kartica);
+                const vreme = t => new Date(t).toLocaleString('sr-Latn');
+                if (vrsta === 'odluke') {
+                    if (red.nadimak) this.stavka(kartica, red.nadimak, null, true);
+                    this.stavka(kartica, vreme(red.vreme) + ' · ' + this.akcije[red.akcija] + ' · ' + red.stanje);
+                    this.stavka(kartica, red.razlog, null, true);
+                    continue;
+                }
+                const p = { id: red.porukaId, playerId: red.prijavljeniPlayerId || red.playerId, ime: red.prijavljeniNadimak || red.nadimak, tekst: red.tekst };
+                this.stavka(kartica, p.ime, null, true);
+                if (vrsta === 'mere') {
+                    this.stavka(kartica, red.chatBanovanAt ? 'Trajna zabrana' : 'Utišan do ' + vreme(red.chatUmutkanDo));
+                } else {
+                    this.stavka(kartica, this.razlozi[red.razlog] + ' · ' + vreme(red.prijavljenoAt));
+                    this.stavka(kartica, red.tekst, null, true);
+                    this.stavka(kartica, red.resenoAt ? 'Rešeno · ' + this.akcije[red.odluka] : 'Otvoreno');
+                }
+                if (p.playerId !== this.mojPlayerId()) this.stavka(kartica, 'Moderiraj', () => this.izborMere(p, vrsta, strana));
+            }
+            if (strana) this.stavka(deo, 'Prethodna', () => this.pregled(vrsta, strana - 1));
+            if (odgovor.dalje) this.stavka(deo, 'Sledeća', () => this.pregled(vrsta, strana + 1));
         });
+    },
+
+    izborMere(p, vrsta, strana) {
+        const deo = this.panel('Odluka moderatora', vrsta ? () => this.pregled(vrsta, strana) : null);
+        this.stavka(deo, p.ime, null, true);
+        if (p.tekst) this.stavka(deo, p.tekst, null, true);
+        const akcije = vrsta === 'mere' ? ['ukini'] : ['mute24h','ban','ukloni'];
+        if (vrsta === 'otvorene') akcije.push('odbaci');
+        const forma = document.createElement('div');
+        for (const akcija of akcije) {
+            this.stavka(deo, this.akcije[akcija], () => {
+                deo.nazad = () => { forma.replaceChildren(); delete deo.nazad; };
+                forma.replaceChildren();
+                const unos = document.createElement('textarea');
+                unos.placeholder = 'Obrazloženje odluke';
+                unos.maxLength = 180;
+                forma.appendChild(unos);
+                const potvrdi = this.stavka(forma, 'Potvrdi · ' + this.akcije[akcija], () => {
+                    const razlog = unos.value.trim();
+                    if (!razlog) return unos.focus();
+                    deo.inert = true;
+                    deo.closest('dialog').querySelector('header button').disabled = true;
+                    deo.querySelectorAll('button').forEach(b => b.disabled = true);
+                    this.zahtev('moderirajChatIgraca', { playerId: p.playerId, porukaId: p.id, razlog, akcija }, (greska, odg) => {
+                        if (!deo.isConnected || !deo.closest('dialog')?.open) return;
+                        const rezultat = this.panel('Moderacija', () => this.pregled(vrsta, strana));
+                        this.stavka(rezultat, odg?.uspeh ? 'Odluka je primenjena.' : odg?.poruka || 'Odluka nije potvrđena. Osveži pregled.');
+                        this.stavka(rezultat, 'Pregled', () => this.pregled(vrsta, strana));
+                    });
+                });
+                if (akcija === 'ban') potvrdi.setAttribute('data-oprez', '');
+            });
+        }
+        deo.appendChild(forma);
+        if (vrsta) this.stavka(deo, 'Nazad', () => window.zemljopisNazad()).setAttribute('data-nazad-zvuk', '');
     },
 
     get kljucUtisanih() {
@@ -411,11 +589,14 @@ const GlobalChatManager = {
     },
 
     ucitajUtisaneIgrace: function() {
+        this.imenaUtisanih = new Map();
         this.utisaniPlayerIds.clear();
         if (!this.kljucUtisanih) return;
         try {
             const sacuvano = JSON.parse(localStorage.getItem(this.kljucUtisanih));
             if (Array.isArray(sacuvano)) {
+                const imena = JSON.parse(localStorage.getItem(this.kljucUtisanih + '_imena') || '[]');
+                if (Array.isArray(imena)) this.imenaUtisanih = new Map(imena.filter(Array.isArray));
                 this.utisaniPlayerIds = new Set(sacuvano.filter(playerId => typeof playerId === 'string' && playerId.length <= 100).slice(-200));
             }
         } catch (error) {
@@ -424,7 +605,17 @@ const GlobalChatManager = {
     },
 
     sacuvajUtisaneIgrace: function() {
-        if (this.kljucUtisanih) localStorage.setItem(this.kljucUtisanih, JSON.stringify([...this.utisaniPlayerIds].slice(-200)));
+        try {
+            if (!this.kljucUtisanih) throw Error();
+            localStorage.setItem(this.kljucUtisanih + '_imena', JSON.stringify([...this.imenaUtisanih]));
+            localStorage.setItem(this.kljucUtisanih, JSON.stringify([...this.utisaniPlayerIds]));
+            return true;
+        } catch {
+            this.ucitajUtisaneIgrace();
+            document.getElementById('chat-panel')?.close();
+            UIManager.prikaziObavestenje('Utišani igrači', 'Lista nije sačuvana na uređaju.');
+            return false;
+        }
     },
 
     jeIgracUtisan: function(playerId) {
@@ -440,16 +631,35 @@ const GlobalChatManager = {
     azurirajStanjePisanja: function() {
         const input = document.getElementById('chat-input');
         const dugme = document.querySelector('.global-chat-send');
-        const zakljucano = this.slanjeUToku || Boolean(this.status?.banovan || this.status?.umutan);
+        clearTimeout(this.sat);
+        const mod = document.getElementById('chat-moderator');
+        if (mod) mod.hidden = !this.status?.moderator || this.status.banovan || this.cekaProfil;
+        const obnovi = document.getElementById('chat-obnovi');
+        if (obnovi) obnovi.hidden = !this.obnovaNijeUspela;
+        const zakljucano = this.cekaProfil || this.slanjeUToku || Boolean(this.status?.banovan || this.status?.umutan);
         if (input) {
             input.disabled = zakljucano;
             input.placeholder = this.status?.banovan || this.status?.umutan
                 ? (this.status.poruka || 'Slanje poruka je trenutno onemogućeno.')
-                : 'Unesi poruku...';
+                : 'Unesi poruku…';
         }
         if (dugme) dugme.disabled = zakljucano || this.cekaProfil;
         const veza = document.getElementById('chat-veza');
         if (veza) {
+            if (this.obnovaNijeUspela) {
+                veza.hidden = false;
+                veza.textContent = 'Čet nije osvežen. Pokušaj ponovo.';
+                return;
+            }
+            if (this.status?.umutan && !this.cekaProfil && this.jeChatOtvoren()) {
+                const ms = Date.parse(this.status.umutanDo) - Date.now() - this.razlika;
+                veza.hidden = false;
+                const sek = Math.max(0, Math.ceil(ms / 1000));
+                const vreme = [Math.floor(sek / 3600), Math.floor(sek / 60) % 60, sek % 60];
+                veza.textContent = 'Pisanje je onemogućeno još ' + vreme.map(n => String(n).padStart(2, '0')).join(':');
+                this.sat = setTimeout(() => ms <= 1000 ? this.obnovi() : this.azurirajStanjePisanja(), Math.min(1000, Math.max(100, ms + 50)));
+                return;
+            }
             veza.hidden = !this.cekaProfil;
             veza.textContent = !this.cekaProfil ? '' : this.socket?.connected
                 ? 'Čekamo potvrdu profila. Ako je potrebno, prijavi se ponovo.'
@@ -473,18 +683,13 @@ const GlobalChatManager = {
 
         input.style.height = 'auto';
         const maksimalnaVisina = 128;
-        input.style.height = `${Math.min(input.scrollHeight, maksimalnaVisina)}px`;
-        input.style.overflowY = input.scrollHeight > maksimalnaVisina ? 'auto' : 'hidden';
+        const visina = input.scrollHeight;
+        input.style.height = `${Math.min(visina, maksimalnaVisina)}px`;
+        input.style.overflowY = visina > maksimalnaVisina ? 'auto' : 'hidden';
     },
 
     jeChatOtvoren: function() {
         return document.getElementById('global-chat-screen')?.classList.contains('active');
-    },
-
-    escapeTekstZaPotvrdu: function(tekst) {
-        return String(tekst || 'ovog igrača').replace(/[&<>'"]/g, znak => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-        })[znak]);
     },
 
     skrolujDole: function() {

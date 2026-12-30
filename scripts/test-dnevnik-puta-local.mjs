@@ -41,6 +41,7 @@ if (!faza) {
         await assert.rejects(api.sacuvajRezultatPuta(runda));
         assert.equal(pokusaji,3);
         assert.equal(red.poslovi().length,2);
+        assert.ok(red.poslovi().every(p=>p.ciklus==='2026-Q4'));
     } else if (faza === 'obnova') {
         assert.equal(red.poslovi().length,2);
         assert.throws(()=>api.objediniProfile({},gost),/Sačekaj upis Puta/);
@@ -52,6 +53,7 @@ if (!faza) {
         I.updateOne=async(f,u,opts)=>{
             if (u.$addToSet) {
                 assert.equal(f.playerId,'A');
+                assert.equal(u.$addToSet.redPuta.ciklus,'2026-Q4');
                 assert.equal(f._id,'test');
                 assert.equal(opts.writeConcern.w,'majority');
                 p.redPuta.push(u.$addToSet.redPuta);
@@ -67,11 +69,11 @@ if (!faza) {
             return structuredClone(p);
         };
         await Promise.all([api.obnoviRedPuta(),api.obnoviRedPuta()]);
-        assert.equal(p.svaVremenaPojmovi,19);
+        assert.equal(p.svaVremenaPojmovi,12);
         assert.equal(red.ceka('A'),false);
         assert.ok((await api.sacuvajRezultatPuta(runda)).duplikat);
         assert.ok((await kviz.upisiPutZaKviz(soba,gost)).duplikat);
-        assert.equal(p.svaVremenaPojmovi,19);
+        assert.equal(p.svaVremenaPojmovi,12);
         assert.equal(p.redPuta.length,0);
     } else assert.equal(red.poslovi().length,0);
 }

@@ -44,6 +44,12 @@ public class MainActivity extends BridgeActivity {
 
                 @Override
                 public void handleOnBackPressed() {
+                    // Lokalni ekran greške ne učitava JavaScript igre.
+                    String errorUrl = getBridge().getErrorUrl();
+                    if (errorUrl != null && errorUrl.equals(webView.getUrl())) {
+                        if (!isFinishing() && !isDestroyed()) moveTaskToBack(true);
+                        return;
+                    }
                     if (pending) return;
                     pending = true;
                     webView.evaluateJavascript("window.zemljopisNazad?.()", result -> {
@@ -56,6 +62,38 @@ public class MainActivity extends BridgeActivity {
                 }
             });
         }
+    }
+
+    // Ne zavisi od opcionog dodatka App. Ako JS još učitava podešavanja,
+    // zastavica ostaje dostupna i pri prvom pokušaju reprodukcije.
+    private void setGameAudioPaused(boolean paused) {
+        WebView view = getBridge() == null ? null : getBridge().getWebView();
+        if (view == null || isDestroyed()) return;
+        view.evaluateJavascript("window.zemljopisZvukPauza=" + paused
+            + ";window.dispatchEvent(new Event('zemljopis-zvuk-stanje'));", null);
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        // UI_HIDDEN je običan izlazak. Za njega web sloj već ima odloženo čišćenje.
+        if (level < TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_UI_HIDDEN) return;
+        WebView view = getBridge() == null ? null : getBridge().getWebView();
+        if (view != null && !isDestroyed()) {
+            view.evaluateJavascript("window.dispatchEvent(new Event('zemljopis-memorija'));", null);
+        }
+    }
+
+    @Override
+    public void onPause() {
+        setGameAudioPaused(true);
+        super.onPause();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        setGameAudioPaused(false);
     }
 
     @Override

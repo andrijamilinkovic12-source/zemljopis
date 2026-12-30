@@ -1,7 +1,7 @@
 .album-ulaz, #album, #album button {
     color: #fff9df;
     font: inherit;
-    font-weight: 800;
+    font-weight: var(--tezina-jaka);
     text-align: center;
     box-sizing: border-box;
 }
@@ -14,7 +14,7 @@
 .put-izbor, .put-izbor-akcije button, #put-arhiva button {
     font: inherit;
     font-size: clamp(11px,3vw,14px);
-    font-weight: 800;
+    font-weight: var(--tezina-jaka);
     color: white;
     background: linear-gradient(#285784,#113254);
     border: 1px solid #b8dcff66;
@@ -33,7 +33,7 @@
     background: #133657;
     color: #fff;
     border-radius: 9px;
-    font-weight: 700;
+    font-weight: var(--tezina-jaka);
 }
 .put-pregled {
     display: grid;
@@ -101,9 +101,11 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px 8px;
     font-size: 12px;
-    font-weight: bold;
+    font-weight: var(--tezina-jaka);
 }
 .put-uspomene img {
+    aspect-ratio: 1;
+    object-fit: contain;
     display: block;
     width: 100%;
     margin-bottom: 4px;
@@ -122,7 +124,7 @@
     background: #102952ef;
     color: #ffe6a0;
     font-size: 13px;
-    font-weight: 800;
+    font-weight: var(--tezina-jaka);
     white-space: pre-line;
 }
 #put-trofeji img { width: 48px; }
@@ -174,7 +176,7 @@
 #album small { color: #ffde84; letter-spacing: .6px; font-size: 13px; }
 #album h2 { font-size: clamp(21px,6.3vw,29px); margin: 3px 0; line-height: 1.12; }
 #album-lista { overflow-y: auto; overscroll-behavior: contain; padding: 4px 2px 8px; scrollbar-width: none; }
-#album p { font-size: 14px; line-height: 1.35; font-weight: 600; margin: 0 auto 12px; text-wrap: balance; }
+#album p { font-size: 14px; line-height: 1.35; font-weight: var(--tezina-srednja); margin: 0 auto 12px; text-wrap: balance; }
 .album-korice, .album-gradovi {
     display: grid;
     grid-template-columns: repeat(2,minmax(0,1fr));
@@ -194,8 +196,8 @@
     color: #18375a;
 }
 #album-lista button:disabled { color: #cfdff2; background: #335680; box-shadow: 0 4px #091d39; cursor: default; }
-#album-lista img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 12px; }
-#album-lista .album-korice img { height: clamp(80px,14dvh,142px); object-position: center 43%; }
+#album-lista img { width: 100%; aspect-ratio: 1; object-fit: contain; object-position: center; display: block; border-radius: 12px; }
+#album-lista .album-korice img { height: clamp(80px,14dvh,142px); background: #112844; }
 #album-lista button:disabled img { opacity: .94; }
 #album-lista strong { margin: auto; padding: 6px 0 3px; font-size: clamp(12px,3.6vw,15px); line-height: 1.1; }
 #album-lista .album-gradovi strong { font-size: clamp(11px,3.3vw,14px); }

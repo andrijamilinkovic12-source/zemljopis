@@ -20,7 +20,7 @@
 
     function load() {
         if (!loading) {
-            loading = Promise.all(['valley','clouds',...peaks.map(p => p.name)].map(name =>
+            const slojevi = ['valley','clouds',...peaks.map(p => p.name)].map(name => () =>
                 new Promise((resolve,reject) => {
                     const image = new Image();
                     image.onload = async () => {
@@ -33,7 +33,9 @@
                     image.onerror = reject;
                     image.src = root + name + '.png';
                 })
-            )).then(() => true).catch(() => { loading = null; return false; });
+            );
+            const posao = window.RitamUredjaja?.slike(slojevi) ?? Promise.all(slojevi.map(fn => fn()));
+            loading = posao.then(() => true).catch(() => { loading = null; return false; });
         }
         return loading;
     }
@@ -71,7 +73,7 @@
     }
 
     function tick(now) {
-        if (previous === null || now-previous >= 1000/30-1) {
+        if (previous === null || now-previous >= (window.RitamUredjaja?.korak(now) ?? 1000/30) - 1) {
             if (previous !== null) seconds += (now-previous)/1000;
             previous = now;
             render();
@@ -100,7 +102,8 @@
         }
         screen.appendChild(canvas);
         load().then(ready => {
-            if (generation !== current || !ready) return;
+            if (generation !== current) return;
+            if (!ready) { hide(); window.dispatchEvent(new Event('theme-live-failed')); return; }
             render();
             canvas.hidden = false;
             if (animate) request = requestAnimationFrame(tick);

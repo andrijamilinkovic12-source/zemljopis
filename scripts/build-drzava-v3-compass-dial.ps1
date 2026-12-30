@@ -4,7 +4,8 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
 $source = Join-Path $ProjectRoot 'background-concepts/drzava-live-v3-base-blank-compass.png'
-$assetRoot = Join-Path $ProjectRoot 'www/assets/theme-live-v3'
+$assetRoot = Join-Path $ProjectRoot 'background-concepts/izvori-51/assets/theme-live-v3'
+[System.IO.Directory]::CreateDirectory($assetRoot) | Out-Null
 $original = [System.Drawing.Image]::FromFile($source)
 try {
     $dial = [System.Drawing.Bitmap]::new($original.Width, $original.Height,

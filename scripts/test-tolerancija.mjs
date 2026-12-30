@@ -42,22 +42,41 @@ assert.equal(baza.proveriPojam('drzava', 'Skotska', 'S'), false);
 assert.equal(baza.proveriPojam('drzava', 'Sjedinjene   Americke Drzave', 'S'), false);
 assert.equal(baza.proveriPojam('drzava', 'Sjedinjene   Američke Drzave', 'S'), true);
 assert.equal(baza.proveriPojam('reka', 'Duna', 'D'), false);
-const trojke = (kategorija, prihvaceni, stavke) => kviz.proceniKvizOdgovor(
-    'brzopotezne', { kategorija, trazeno: 3, prihvaceni }, { stavke });
-assert.deepEqual(trojke('DRŽAVE', ['Srbija'], ['Srbij', 'Srbija', 'Srbijaa']).tacniPojmovi, ['srbija']);
-assert.equal(trojke('GRADOVI', ['Beograd'], ['Beogra', 'Beograd', 'Beograadd']).poeni, 1);
-assert.equal(trojke('REKE', ['Dunav', 'Dubna'], ['Duna']).poeni, 0);
-assert.equal(trojke('GRADOVI', ['Beograd'], ['Bor', 'Borr', 'Beograd']).poeni, 2);
+const trojke = (slovo, kategorija, prihvaceni, stavke) => kviz.proceniKvizOdgovor(
+    'brzopotezne', { pitanje: slovo && 'Na slovo ' + slovo, kategorija, trazeno: 3, prihvaceni }, { stavke });
+assert.deepEqual(trojke('S','DRŽAVE', ['Srbija'], ['Srbij', 'Srbija', 'Srbijaa']).tacniPojmovi, ['srbija']);
+assert.equal(trojke('B','GRADOVI', ['Beograd'], ['Beogra', 'Beograd', 'Beograadd']).poeni, 1);
+assert.equal(trojke('D','REKE', ['Dunav', 'Dubna'], ['Duna']).poeni, 0);
+assert.equal(trojke('B','GRADOVI', ['Beograd'], ['Bor', 'Borr', 'Beograd']).poeni, 2);
+for (const slovo of [undefined,'Š','B']) {
+    assert.equal(trojke(slovo,'DRŽAVE',['Srbija'],['Srbija','Srbij','Србија']).poeni,0);
+}
+const pitanjaTrojki = new Set();
+let primera=0, spornih=0;
 for (const unos of ['Duna', 'Dunva', 'Dunavv']) assert.equal(oceni('anagram', 'Dunav', unos), false);
 assert.ok(oceni('anagram', 'Dunav', 'ДУНАВ'));
 for (const runda of kviz.KVIZ_RUNDE) {
     for (const p of runda.pitanja) {
         const ocena = tekst => kviz.proceniKvizOdgovor(runda.tip, p, { tekst, stavke: [tekst] });
         if (runda.tip === 'brzopotezne') {
-            for (const primer of p.prihvaceni) assert.ok(ocena(primer).tacno, p.id + ' ' + primer);
+            assert.ok(p.id && !pitanjaTrojki.has(p.id));
+            pitanjaTrojki.add(p.id);
+            assert.match(p.pitanje,/na slovo [A-ZČĆŽŠĐ]+/i);
+            assert.ok(p.prihvaceni.length >= 3);
+            for (const primer of p.prihvaceni) {
+                assert.ok(ocena(primer).tacno, p.id + ' ' + primer);
+                assert.equal(ocena(primer).poeni,1);
+                primera++;
+            }
+            for (const unos of p.bezIspravke || []) {
+                assert.equal(ocena(unos).poeni,0,p.id);
+                spornih++;
+            }
             for (const unos of ['Njujork', 'Njemen', 'Ljubljana', 'Filipini']) {
-                if (['gradovi-n', 'reke-n', 'plus-gradovi-l', 'drzave-p'].includes(p.id))
+                if (['gradovi-n', 'reke-n', 'plus-gradovi-l', 'drzave-p'].includes(p.id)) {
                     assert.equal(ocena(unos).tacno, false, p.id + ' ' + unos);
+                    spornih++;
+                }
             }
         }
         if (['misterija', 'emoji', 'anagram'].includes(runda.tip)) {
@@ -72,4 +91,6 @@ for (const runda of kviz.KVIZ_RUNDE) {
         }
     }
 }
-console.log('Provereni su tolerancija, osnovna rešenja i primeri za trojke.');
+assert.equal(pitanjaTrojki.size,82);
+assert.ok(spornih>=16);
+console.log('Trojke',pitanjaTrojki.size,primera,spornih);

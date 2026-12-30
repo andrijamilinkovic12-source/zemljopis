@@ -1,0 +1,15 @@
+IZDVOJENO test-cloud-sync.mjs test-friends-persistence.mjs test-global-chat.mjs test-quarterly-level.mjs test-room-notifications.mjs test-token-room.mjs
+OK test-animacije-50.cjs
+OK test-grafika-44.cjs
+OK test-grafika-45.cjs
+OK test-live-teme.cjs
+OK test-odziv-54.cjs
+OK test-odziv-tastature.cjs
+OK test-resursi-53.cjs
+OK test-ucitavanje-52.cjs
+OK test-ui-41.cjs
+OK test-ui-42.cjs
+OK test-ui-43.cjs
+OK test-webview-56.cjs
+OK test-webview-56.cjs --legacy
+browser 12/12 varijante 1/1

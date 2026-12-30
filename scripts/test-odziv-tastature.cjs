@@ -13,6 +13,7 @@ async function test() {
         page.on('pageerror', e => errors.push(e.message));
         await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><input class="game-input"><div id="custom-keyboard"></div><button id="btn-haptika"><span></span></button>');
         await page.addStyleTag({ content: 'button{height:42px;width:30px;touch-action:none;padding:0}img{width:15px}' });
+        await page.addScriptTag({ path: path.join(www, 'pismo.js') });
         await page.addScriptTag({ path: path.join(www, 'podesavanja.js') });
         await page.addScriptTag({ content: fs.readFileSync(path.join(www, 'keyboard.js'), 'utf8') });
         await page.evaluate(() => {
@@ -21,10 +22,12 @@ async function test() {
             window.Capacitor = { Plugins: { DisplayLayout: {
                 keyboardTap: async ({medium}) => pulses.push(medium)
             } } };
-            PodesavanjaManager.snimiULokalnuMemoriju = () => {};
+            Object.defineProperty(window, 'localStorage', {value: {setItem() {}}});
             KeyboardManager.init();
             const field = document.querySelector('input');
-            field.focus();
+            // Fokus sa fizičke tastature ne otvara panel. Dodirni polje pre provere tastera.
+            field.click();
+            if (document.querySelector('#custom-keyboard').inert) throw Error('Tastatura se nije otvorila');
             let start;
             document.addEventListener('pointerdown', () => { start = performance.now(); }, true);
             field.addEventListener('input', () => samples.push(performance.now() - start));

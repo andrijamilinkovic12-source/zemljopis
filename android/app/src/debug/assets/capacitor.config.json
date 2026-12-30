@@ -1,0 +1,17 @@
+{
+  "appId": "com.zemljopis.app",
+  "appName": "Zemljopis",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": {
+      "hidden": true
+    }
+  },
+  "server": {
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": true
+  }
+}

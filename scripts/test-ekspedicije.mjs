@@ -49,6 +49,16 @@ assert.equal(E.dodaj(predMadrid, 1).nagrada, 0);
 const povratak = E.dodaj({ ...andrija, sezonskiPojmovi: pragMadrid - 1 }, 1);
 assert.deepEqual(povratak.ponovljene, ['grad-2']);
 assert.equal(povratak.nagrada, E.dukataZaPonavljanje);
+assert.equal(E.dukataZaPonavljanje,10);
+const pred = n => ({ciklus:stara,sezonskiPojmovi:n});
+for(const prag of [1000,2500,5000,7500,9500]) {
+    assert.equal(E.dodaj(pred(prag-1),1).nagrada,50);
+    assert.equal(E.dodaj(pred(prag),1).nagrada,0);
+}
+assert.equal(E.dodaj(pred(11999),1).nagrada,550);
+assert.equal(E.dodaj(pred(12000),1).nagrada,0);
+assert.equal(E.dodaj(pred(0),12000).nagrada,800);
+assert.equal(E.dodaj({...pred(0),kartice:[...E.ruta(stara).pragovi.keys()]},12000).nagrada,1220);
 assert.deepEqual(andrija.arhiva, { [stara]: 900 });
 assert.equal(E.dodaj({ ...andrija, sezonskiPojmovi: pragMadrid }, 1).nagrada, 0);
 assert.equal(E.istorijaLokacija(naredna).get('grad-2').poslednjiPut, nova);
@@ -58,9 +68,27 @@ assert.deepEqual(api.stanjePuta({ sezonskiCiklus: nova, sezonskiPojmovi: 12000 }
 // Izdvojena provera MongoDB upita bez povezivanja sa stvarnom bazom.
 const liga = mongoose.model('LigaStanje'), igraci = mongoose.model('Igrac');
 const stanje = { aktivniCiklus: stara };
-liga.findOne = async () => stanje;
-liga.updateOne = async () => {};
-mongoose.model('KvartalniCiklus').findOneAndUpdate = async () => {};
+liga.findOne = async () => ({...stanje});
+liga.updateOne = async (f,u) => {
+    if (f.aktivniCiklus!==stanje.aktivniCiklus || (f.prelazNa===null && stanje.prelazNa)) return {matchedCount:0};
+    Object.assign(stanje,u.$set);
+    if(u.$unset) delete stanje.prelazNa;
+    return {matchedCount:1};
+};
+let rep=Promise.resolve(), brojArhiva=0, prekid=true;
+mongoose.connection.transaction=fn=>{
+    const posao=rep.then(async()=>{
+        const pre={...stanje};
+        try {await fn({});} catch(e){ Object.assign(stanje,pre); throw e; }
+    });
+    rep=posao.catch(()=>{});
+    return posao;
+};
+mongoose.model('KvartalniCiklus').findOneAndUpdate = async (f,u,o) => {
+    assert.ok(o.session);
+    if(prekid) throw Error('simuliran prekid');
+    brojArhiva++;
+};
 let reset;
 igraci.updateMany = async (filter, update, opcije) => {
     if (!Array.isArray(update)) return;
@@ -69,13 +97,30 @@ igraci.updateMany = async (filter, update, opcije) => {
     reset = update[0].$set;
 };
 function upit(rezultat) {
-    return { select() { return this; }, sort() { return this; }, limit() { return this; }, lean() { return { then: (resolve) => resolve(rezultat), cursor: () => rezultat }; } };
+    return { collation(c) { assert.equal(c.locale,"sr_Latn"); return this; }, session(s) { assert.ok(s); return this; }, select() { return this; }, sort() { return this; }, limit() { return this; }, lean() { return { then: (resolve) => resolve(rezultat), cursor: () => rezultat }; } };
 }
 igraci.find = () => upit([{ _id: '1', nadimak: 'Andrija', sezonskiPojmovi: 12000 },
     { _id: '2', nadimak: 'Sara', sezonskiPojmovi: 900 }]);
 let dnevnik;
 igraci.bulkWrite = async ops => { dnevnik = ops.map(op => op.updateOne.update); };
-await api.osigurajAktivniKvartal();
+const produkcija={NODE_ENV:'production',KVARTALNI_TEST_CIKLUS:'2099-Q1',ZEMLJOPIS_TEST_MODE:'true'};
+assert.equal(api.oznakaKvartala('2026-12-31T22:59:59Z',produkcija),stara);
+assert.equal(api.oznakaKvartala('2026-12-31T23:00:00Z',produkcija),nova);
+assert.equal(api.oznakaKvartala('2027-03-31T22:00:00Z',produkcija),naredna);
+assert.equal(api.testKvartala(produkcija),false);
+await assert.rejects(api.osigurajAktivniKvartal(),/simuliran prekid/);
+assert.equal(stanje.aktivniCiklus,stara);
+assert.equal(stanje.fazaPrelaza,'priprema');
+assert.equal(reset,undefined);
+prekid=false;
+await Promise.all([api.proveriAktivniKvartal(),api.proveriAktivniKvartal()]);
+assert.equal(stanje.aktivniCiklus,nova);
+assert.equal(brojArhiva,1);
+assert.equal(stanje.fazaPrelaza,'zavrseno');
+process.env.KVARTALNI_TEST_CIKLUS=stara;
+assert.equal(await api.osigurajAktivniKvartal(),nova);
+process.env.KVARTALNI_TEST_CIKLUS=nova;
+assert.equal(api.stanjePuta({arhiva:{[stara]:12000},dnevnikPuta:{[stara]:{poeni:15730}}}).arhiva[stara],15730);
 assert.equal(dnevnik[0].$addToSet.trofejiPuta, stara);
 assert.equal(dnevnik[1].$set['dnevnikPuta.' + stara].pozicija, 2);
 assert.equal(dnevnik[1].$set['dnevnikPuta.' + stara].kartice.length, 12);
@@ -94,4 +139,37 @@ igraci.find = filter => {
 assert.equal((await api.prijateljiNaPutu('sara'))[0].pojmovi, 75);
 assert.equal((await api.prijateljiNaPutu('sara', stara))[0].pojmovi, 900);
 assert.deepEqual(await api.prijateljiNaPutu('sara', naredna), []);
+// Prikaz pune arhive, ograničenje mape i proslava posle dijaloga.
+mapa.statistika={ciklus:nova,arhiva:{[stara]:12000},dnevnikPuta:{[stara]:{poeni:15730}}};
+mapa.pregledArhive=stara;
+assert.equal(mapa.koraciMape,12000);
+assert.equal(mapa.rezultatArhive(stara),15730);
+const red=[],sync={playerId:'A',generacijaProfila:1,spreman:true};
+let modal=true,prikaza=0,zahteva=0;
+const g={rundaUToku:true,socket:{connected:true,timeout(){return this;},emit(ime,p,cb){
+    assert.equal(ime,'potvrdiProslavuPuta');
+    zahteva++; cb(null,{uspeh:true});
+}}};
+const manager=vm.runInNewContext(fs.readFileSync(new URL('../www/kvartalninivo.js', import.meta.url),'utf8')+
+    '\nKvartalniNivoManager',{Ekspedicije:E,SinhronizacijaManager:sync,Game:g,
+    setTimeout(f){const poziv=()=>f();red.push(poziv);return poziv;},
+    clearTimeout(poziv){const i=red.indexOf(poziv);if(i>=0)red.splice(i,1);},
+    document:{addEventListener(){},querySelector:s=>s.startsWith('#main-menu')||modal}});
+manager.statistika={ciklus:nova};
+manager.prikaziDolazakNaAntarktik=()=>prikaza++;
+manager.zakaziProslavu(nova);
+manager.zakaziProslavu(nova);
+red.shift()();
+modal=false;
+red.shift()();
+assert.equal(zahteva,0);
+g.rundaUToku=false;
+red.shift()();
+assert.equal(prikaza,1);
+assert.equal(red.length,0);
+manager.statistika.ciklus=naredna;
+manager.zakaziProslavu(naredna);
+sync.generacijaProfila++;
+red.shift()();
+assert.equal(prikaza,1);
 console.log('OK — prelaz kvartala, dva profila, kartice, dnevnik, nagrade i prijatelji.');

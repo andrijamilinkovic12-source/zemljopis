@@ -1,0 +1,29 @@
+{
+  "tip": "debug",
+  "verzija": "1.0.16",
+  "kod": 16,
+  "gradle": "8.14.3 --offline :app:assembleDebug",
+  "sha256": "0CD321C74F5ADA0773BFAEA780643E9F33D686281438B69E9BB1B6B066819CA2",
+  "web": 519,
+  "podudarno": 519,
+  "udaljeniServer": false,
+  "androidApi": 34,
+  "webView": 113,
+  "memorijaMiB": 2048,
+  "jezgra": 2,
+  "mreza": "restrict=on, avionski režim, bez spoljne podrazumevane rute",
+  "fizickiUredjaji": 0,
+  "stariPaketi": 14,
+  "uskladjeniStari": 0,
+  "aktivniPosrednik": false,
+  "pristupPostojecemProfilu": false,
+  "hladniStartovi": [
+    4,
+    0,
+    3,
+    3
+  ],
+  "jedinica": "poruke Error injecting safe area CSS po uzorku pokretanja",
+  "anrIliPadovi": 0,
+  "emulator": "zaseban prazan privremeni, zatvoren"
+}

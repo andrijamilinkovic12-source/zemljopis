@@ -1,0 +1,75 @@
+{
+  "bytes": 161281674,
+  "files": [
+    539,
+    541
+  ],
+  "cssOriginalLines": [
+    [
+      2662,
+      2689
+    ],
+    [
+      3112,
+      3118
+    ],
+    [
+      3138,
+      3318
+    ],
+    [
+      3431,
+      3437
+    ],
+    [
+      3458,
+      3548
+    ],
+    [
+      3569,
+      3569
+    ],
+    [
+      11582,
+      11582
+    ],
+    [
+      11669,
+      11670
+    ],
+    [
+      20518,
+      20518
+    ],
+    [
+      20521,
+      20525
+    ]
+  ],
+  "changed": {
+    "package.json": {
+      "bytes": 2228,
+      "sha256": "678b90be6d932698a29cc61ea0623b44684d5fe4c53ccfd8cba15d9e9b0d1ec0"
+    },
+    "package-lock.json": {
+      "bytes": 97915,
+      "sha256": "82b366d1970abe95efaba1bb830e1315361ccb1f32d86a7aa75229de41767eaa"
+    },
+    "www/index.html": {
+      "bytes": 110934,
+      "sha256": "115e0fd3acc85dc8021517602743a4c30af85bf98ebb290afe481e4b22237063"
+    },
+    "www/style.css": {
+      "bytes": 709589,
+      "sha256": "6d62f3001aa1d266162b8a90dc12e24726ceccac07ea2d09fdbbc7de4f4efd47"
+    },
+    "android/app/src/main/assets/public/index.html": {
+      "bytes": 110934,
+      "sha256": "115e0fd3acc85dc8021517602743a4c30af85bf98ebb290afe481e4b22237063"
+    },
+    "android/app/src/main/assets/public/style.css": {
+      "bytes": 709589,
+      "sha256": "6d62f3001aa1d266162b8a90dc12e24726ceccac07ea2d09fdbbc7de4f4efd47"
+    }
+  }
+}

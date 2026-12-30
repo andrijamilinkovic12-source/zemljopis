@@ -3,10 +3,17 @@
   "appName": "Zemljopis",
   "webDir": "www",
   "plugins": {
-    "SystemBars": { "hidden": true }
+    "SystemBars": {
+      "hidden": true
+    }
   },
   "server": {
     "url": "https://zemljopis.onrender.com",
-    "cleartext": false
+    "cleartext": false,
+    "errorPath": "veza-nedostupna.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
   }
 }

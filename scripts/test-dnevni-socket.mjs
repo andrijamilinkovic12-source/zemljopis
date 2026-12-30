@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 process.env.ZEMLJOPIS_TEST_MODE = 'true';
+process.env.NODE_ENV = 'test';
 const trening = !process.argv.includes('--produkcija');
 process.env.DNEVNI_TEST_PONAVLJANJE = String(trening);
 process.env.KVARTALNI_TEST_CIKLUS = '2026-Q4';
@@ -59,7 +60,15 @@ Igrac.findOneAndUpdate = async (filter, update) => {
 assert.equal((await pozovi('Pokreni')).kod, 'PROFIL_NIJE_PRIJAVLJEN');
 onlineIgraci[socket.id] = { bazaId: profil._id, playerId: 'test' };
 assert.equal((await pozovi('Zavrsi', {datumId: dnevni.datumIdBeograd(new Date())})).kod, 'DNEVNI_NIJE_POKRENUT');
-const start = await pozovi('Pokreni');
+for (const [env, ok] of [[{},false],[{NODE_ENV:'development'},false],
+    [{NODE_ENV:'production',DNEVNI_TEST_PONAVLJANJE:'true',ZEMLJOPIS_TEST_MODE:'true'},false],
+    [{NODE_ENV:'development',DNEVNI_TEST_PONAVLJANJE:'true'},true]])
+    assert.equal(dnevni.dozvoliDnevniTrening(env),ok);
+assert.equal((await pozovi('Pokreni',{trening:true})).uspeh,false);
+const [start, paralelni] = await Promise.all([pozovi('Pokreni'),pozovi('Pokreni')]);
+assert.equal(paralelni.nastavak,true);
+assert.equal(paralelni.pocetakIgreAt,start.pocetakIgreAt);
+assert.equal(paralelni.rokAt,start.rokAt);
 assert.equal(start.zadaci.length, 7);
 assert.equal(start.rokAt - start.pocetakIgreAt, 60000);
 const nastavak = await pozovi('Pokreni');
@@ -102,7 +111,7 @@ const upis = Igrac.findOneAndUpdate;
 let pokusaji = 0;
 Igrac.findOneAndUpdate = async (filter, update) => {
     pokusaji++;
-    assert.equal(update.$inc.dukati, 900);
+    assert.equal(update.$inc.dukati, 300);
     assert.equal(update.$inc.sezonskiPojmovi, 7);
     assert.equal(update.$inc.svaVremenaPojmovi, 7);
     assert.equal(update.$inc.cloudRevizija, 1);
@@ -119,7 +128,9 @@ Igrac.findOneAndUpdate = upis;
 assert.equal(kraj.bonusMs, 18000);
 assert.equal((await potvrdi(1)).uspeh, false);
 assert.equal(kraj.rezultat.tacniPojmovi, 7);
-assert.equal(kraj.rezultat.osvojenoDukata, 900);
+assert.equal(kraj.rezultat.osnovnaNagrada, 245);
+assert.equal(kraj.rezultat.bonusPerfektno, 55);
+assert.equal(kraj.rezultat.osvojenoDukata, 300);
 assert.equal(profil.sezonskiPojmovi, 7);
 const saldo = profil.dukati;
 const ponovo = await pozovi('Zavrsi', {datumId, odgovori});
@@ -127,17 +138,19 @@ assert.equal(ponovo.duplikat, true);
 assert.equal(ponovo.dukati, saldo);
 assert.equal(ponovo.kvartal.sezonskiPojmovi, 7);
 const ponovoOtvoren = await pozovi('Pokreni', { kljucPokusaja: datumId + ':' + profil.dnevniIzazov.pocetakIgreAt });
-assert.equal(ponovoOtvoren.rezultat.osvojenoDukata, 900);
+assert.equal(ponovoOtvoren.rezultat.osvojenoDukata, 300);
 assert.equal(ponovoOtvoren.duplikat, true);
 assert.equal(kraj.ponavljanjeDozvoljeno, trening);
-if (!trening) assert.equal((await pozovi('Pokreni')).kod, 'VEC_ODIGRANO');
+const vezbaj = () => pozovi('Pokreni',{trening:true,datumTreninga:datumId});
+assert.deepEqual((await pozovi('Pokreni')).rezultat,kraj.rezultat);
+if (!trening) assert.equal((await vezbaj()).kod,'DNEVNI_TRENING_NEVAZECI');
 for (const nagradaDodeljena of [undefined, false, 'true']) {
     assert.equal((await pozovi('DuplirajNagradu', {datumId, nagradaDodeljena})).uspeh, false);
     assert.equal(profil.dukati, saldo);
 }
-assert.equal((await pozovi('DuplirajNagradu', {datumId, nagradaDodeljena: true, potvrda: {id:'test-dnevni',test:true}})).dukati, saldo + 900);
+assert.equal((await pozovi('DuplirajNagradu', {datumId, nagradaDodeljena: true, potvrda: {id:'test-dnevni',test:true}})).dukati, saldo + 300);
 assert.equal((await pozovi('DuplirajNagradu', {datumId})).duplikat, true);
-assert.equal(profil.dukati, saldo + 900);
+assert.equal(profil.dukati, saldo + 300);
 assert.equal(profil.cloudRevizija, 2);
 const sacuvajStariSaldo = async revizija => {
     let rezultat;
@@ -148,27 +161,31 @@ const sacuvajStariSaldo = async revizija => {
 };
 assert.equal((await sacuvajStariSaldo(1)).kod, 'SUKOB_REVIZIJE');
 assert.equal((await sacuvajStariSaldo(2)).uspeh, true);
-assert.equal(profil.dukati, saldo + 900);
+assert.equal(profil.dukati, saldo + 300);
 assert.equal(profil.sezonskiPojmovi, 7);
 if (trening) {
     const prethodno = structuredClone(profil);
     let stariId;
     for (let i = 0; i < 10; i++) {
-        const ponavljanje = await pozovi('Pokreni');
+        const ponavljanje = await vezbaj();
         const { treningId, zadaci } = ponavljanje;
         assert.ok(treningId && treningId !== stariId);
         assert.equal(zadaci.length, 7);
         assert.equal(ponavljanje.rokAt - ponavljanje.pocetakIgreAt, 60000);
         assert.ok(zadaci.every(z => !start.zadaci.some(p => p.sifra === z.sifra)));
-        assert.equal((await pozovi('Pokreni')).treningId, treningId);
+        assert.equal((await vezbaj()).treningId, treningId);
+        assert.equal((await pozovi('Pokreni')).rezultat.x2Preuzet,true);
+        const sutra = dnevni.napraviDnevneZadatke(dnevni.pomeriDatumId(datumId,1));
+        assert.ok(zadaci.every(z => !sutra.some(p => p.sifra === z.sifra)));
         if (stariId) assert.equal((await pozovi('Zavrsi', {datumId, treningId: stariId})).uspeh, false);
         stariId = treningId;
         profil.dnevniTrening.pocetakIgreAt = Date.now() - 10000;
         if (i === 0) {
             profil.dnevniTrening.rokAt = Date.now() - 10;
-            assert.equal((await pozovi('Pokreni', { kljucPokusaja: treningId })).samoPredaja, true);
+            assert.equal((await pozovi('Pokreni', { kljucPokusaja: treningId })).rezultat.x2Preuzet,true);
+            assert.equal((await pozovi('Pokreni', { trening:true, datumTreninga:datumId, kljucPokusaja: treningId })).samoPredaja, true);
             profil.dnevniTrening.rokAt = Date.now() - 11000;
-            const istekao = await pozovi('Pokreni', { kljucPokusaja: treningId });
+            const istekao = await pozovi('Pokreni', { trening:true, datumTreninga:datumId, kljucPokusaja: treningId });
             assert.equal(istekao.rezultat.trening, true);
             assert.equal(istekao.rezultat.osvojenoDukata, 0);
             continue;
@@ -216,7 +233,7 @@ const deo = await pozovi('Zavrsi', {datumId, odgovori: {
     kviz_brzopotezne: odgovori.kviz_brzopotezne.slice(0,2),
     kviz_spojnice: odgovori.kviz_spojnice.slice(0,3)
 }});
-assert.equal(deo.rezultat.osnovnaNagrada, 117);
+assert.equal(deo.rezultat.osnovnaNagrada, 41);
 assert.equal(deo.rezultat.bonusPerfektno, 0);
 assert.equal(deo.rezultat.tacniPojmovi, 0);
 assert.equal(profil.dnevniNiz, undefined);
@@ -235,7 +252,7 @@ pokreniSat();
 await potvrdi(6);
 profil.dnevniIzazov.rokAt = Date.now() - 9000;
 assert.equal((await pozovi('Pokreni')).samoPredaja, true);
-assert.equal((await pozovi('Zavrsi', { datumId, odgovori })).rezultat.osvojenoDukata, 900);
+assert.equal((await pozovi('Zavrsi', { datumId, odgovori })).rezultat.osvojenoDukata, 300);
 
 for (const dogadjaj of ['Zavrsi', 'Pokreni', 'Stanje']) {
     reset();
@@ -245,13 +262,13 @@ for (const dogadjaj of ['Zavrsi', 'Pokreni', 'Stanje']) {
     profil.dnevniIzazov.rokAt = Date.now() - 11000;
     const oporavak = await pozovi(dogadjaj, { datumId, odgovori });
     assert.equal(oporavak.rezultat.tacniPojmovi, 6);
-    assert.equal(oporavak.rezultat.osvojenoDukata, 600);
+    assert.equal(oporavak.rezultat.osvojenoDukata, 210);
     assert.equal(oporavak.rezultat.razlog, 'isteklo_vreme');
     assert.equal((await pozovi('Zavrsi', {datumId, odgovori})).duplikat, true);
-    assert.equal(profil.dukati, 1100);
+    assert.equal(profil.dukati, 710);
     assert.equal(profil.sezonskiPojmovi, 6);
     assert.equal(profil.dnevniNiz.brojDana, 1);
-    assert.equal(Boolean((await pozovi('Pokreni')).treningId), trening);
+    assert.equal(Boolean((await vezbaj()).treningId), trening);
 }
 // Pravi klijentski tajmer i potvrde, bez mreže i bez čekanja 60 sekundi.
 reset();
@@ -267,7 +284,7 @@ const elementi = {
     'dnevni-potvrdi-unos': { setAttribute() {} }
 };
 let sesija;
-const igra = runInNewContext(readFileSync(new URL('../www/managers.js', import.meta.url), 'utf8')
+const igra = runInNewContext(readFileSync(new URL('../www/termini.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../www/managers.js', import.meta.url), 'utf8')
     + '\n' + readFileSync(new URL('../www/dnevniizazov.js', import.meta.url), 'utf8')
     + '\nDnevniIzazovManager', {
     document: {
@@ -327,9 +344,61 @@ const preX2=profil.dukati;
 const sadasnji=structuredClone(profil.dnevniIzazov);
 const ponoviX2=()=>pozovi('DuplirajNagradu',{datumId:stariDan,nagradaDodeljena:true,
     potvrda:{id:'naknadno-test',test:true}});
-await Promise.all([ponoviX2(),ponoviX2()]);
+const kasne=await Promise.all([ponoviX2(),ponoviX2()]);
+assert.ok(kasne.every(o=>o.prethodniDan && o.rezultat.x2BonusDukata===60 && o.datumId===stariDan));
+assert.equal(kasne.filter(o=>o.duplikat).length,1);
 assert.equal(profil.dukati,preX2+60);
 assert.equal((await ponoviX2()).duplikat,true);
 assert.deepEqual(profil.dnevniIzazov,sadasnji);
+reset();
+await pozovi('Pokreni');
+pokreniSat();
+profil.dnevniNiz={poslednjiDatum:dnevni.pomeriDatumId(datumId,-1),brojDana:13};
+const savrsen=await pozovi('Zavrsi',{datumId,odgovori});
+assert.equal(savrsen.rezultat.osvojenoDukata,450);
+assert.match(igra.napraviRezultatPoruku(savrsen.rezultat),/15\. dan \(\+30\)/);
+const zahtev={datumId,nagradaDodeljena:true,potvrda:{id:'test-niz-14',test:true}};
+assert.equal((await pozovi('DuplirajNagradu',{...zahtev,playerId:'drugi'})).uspeh,false);
+assert.equal((await pozovi('DuplirajNagradu',{...zahtev,treningId:'test'})).trajno,true);
+assert.equal((await pozovi('DuplirajNagradu',{...zahtev,potvrda:null})).trajno,true);
+const dupla=await Promise.all([pozovi('DuplirajNagradu',zahtev),pozovi('DuplirajNagradu',zahtev)]);
+assert.ok(dupla.every(o=>o.rezultat.ukupnoDukata===900 && o.dukati===1400));
+assert.equal(dupla.filter(o=>o.duplikat).length,1);
+assert.equal(profil.sezonskiPojmovi,7);
+profil.dnevniIzazov.rezultat.x2Preuzet=false;
+assert.equal((await pozovi('Pokreni')).rezultat.x2Preuzet,true);
+profil.dnevneNagrade[datumId].preuzeto=false;
+assert.equal((await pozovi('DuplirajNagradu',zahtev)).duplikat,true);
+assert.equal(profil.dnevneNagrade[datumId].preuzeto,true);
+assert.equal(profil.dukati,1400);
+reset();
+await pozovi('Pokreni');
+pokreniSat();
+profil.dnevniNiz={poslednjiDatum:dnevni.pomeriDatumId(datumId,-1),brojDana:6};
+const prekid=await pozovi('Zavrsi',{datumId,odgovori:{}});
+assert.equal(prekid.rezultat.prekinutNiz,true);
+assert.equal(prekid.rezultat.dnevniNiz,0);
+assert.match(igra.napraviRezultatPoruku(prekid.rezultat),/prekinut/);
+reset();
+await pozovi('Pokreni');
+pokreniSat();
+profil.dnevniIzazov.kvartalPuta='2026-Q3';
+profil.sezonskiPojmovi=11999;
+const stariPut=await pozovi('Zavrsi',{datumId,odgovori});
+assert.equal(stariPut.rezultat.samoUkupno,true);
+assert.equal(profil.sezonskiPojmovi,11999);
+assert.equal(profil.svaVremenaPojmovi,7);
+assert.equal(profil.dukati,800);
+assert.equal(stariPut.kvartal.trofejiPuta.length,0);
+assert.ok((await pozovi('Zavrsi',{datumId,odgovori})).duplikat);
+assert.equal(profil.svaVremenaPojmovi,7);
+reset();
+await pozovi('Pokreni');
+pokreniSat();
+profil.sezonskiPojmovi=11999;
+const antarktik=await pozovi('Zavrsi',{datumId,odgovori});
+assert.equal(antarktik.kvartal.noviTrofejPuta,'2026-Q4');
+assert.equal(profil.dukati,1350);
+assert.equal((await pozovi('Zavrsi',{datumId,odgovori})).kvartal.noviTrofejPuta,undefined);
 console.log(trening ? 'Neograničen trening radi.' : 'Dozvoljen je jedan dnevni pokušaj.');
 console.log('Dnevni izazov: početak, nastavak, put, nagrade, ponovljena predaja, 2× i istek rade.');

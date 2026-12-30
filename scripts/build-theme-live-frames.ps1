@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
 $assetRoot = Join-Path $ProjectRoot 'www/assets/theme-live-v2'
+$sourceRoot = Join-Path $ProjectRoot 'background-concepts/izvori-51/assets/theme-live-v2'
 New-Item -ItemType Directory -Path $frameRoot -Force | Out-Null
 
 function New-Brush([System.Drawing.Color]$color, [int]$alpha) {
@@ -103,7 +104,8 @@ foreach ($name in @('plane', 'boat', 'butterfly', 'cloud')) {
 
 foreach ($theme in $Themes) {
     $count = if ($theme -eq 'biljka' -and -not $PSBoundParameters.ContainsKey('FrameCount')) { 240 } else { $FrameCount }
-    $source = Join-Path $assetRoot "$theme.png"
+    $root = if ($theme -in 'drzava', 'okean', 'grad', 'planina') { $sourceRoot } else { $assetRoot }
+    $source = Join-Path $root "$theme.png"
     $themeDir = Join-Path $frameRoot $theme
     New-Item -ItemType Directory -Path $themeDir -Force | Out-Null
     $poses = $null

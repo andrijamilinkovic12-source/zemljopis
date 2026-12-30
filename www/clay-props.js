@@ -168,17 +168,64 @@
         disc(c,89,shade(c,'#ac4e08','#ed9d22','#ffe791'));
         c.restore();
     }
+    // Stariji WebView bez izvornog posmatraca vidljivosti.
+    const IntersectionObserver = window.IntersectionObserver || class {
+        constructor(fn) {
+            this.items = new Set();
+            let pending = false;
+            this.update = () => {
+                if (pending || !this.items.size) return;
+                pending = true;
+                requestAnimationFrame(() => {
+                    pending = false;
+                    fn([...this.items].map(target => {
+                        const r = target.getBoundingClientRect();
+                        const isIntersecting = r.width > 0 && r.height > 0 && r.bottom > 0 &&
+                            r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+                        return {target,isIntersecting};
+                    }));
+                });
+            };
+            window.addEventListener('resize',this.update);
+            document.addEventListener('scroll',this.update,true);
+            new MutationObserver(this.update).observe(document.body,
+                {subtree:true,attributes:true,attributeFilter:['class','hidden']});
+        }
+        observe(el) { this.items.add(el); this.update(); }
+        unobserve(el) { this.items.delete(el); }
+    };
     let world=dial;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const visible=new Set();
-    let timer;
+    let frame, due;
+    const step=1000/30;
+    function tick(now) {
+        if(document.hidden || window.Animacije?.neaktivna || !visible.size) return;
+        const interval=window.RitamUredjaja?.korak(now) ?? step;
+        if(now+0.5<due) {
+            frame=requestAnimationFrame(tick);
+            return;
+        }
+        due=(now-due>=interval?now:due)+interval;
+        draw();
+    }
     function refresh() {
-        clearTimeout(timer);
-        if(document.hidden || !visible.size) return;
+        cancelAnimationFrame(frame);
+        due=performance.now()+step;
+        draw();
+    }
+    function draw() {
+        if(document.hidden || window.Animacije?.neaktivna || !visible.size) return;
         const t=performance.now()*tau/12000;
         const angle=reduced.matches?0:(18*Math.sin(t)+5*Math.sin(2*t))*Math.PI/180;
-        for(const item of visible) item.paint(angle);
-        if(!reduced.matches) timer=setTimeout(refresh,1000/30);
+        let nacrtano=false;
+        for(const item of visible) {
+            // Kompasi na samim vratima ostaju vidljivi preko prekrivene scene.
+            if(window.Animacije?.pauza && !item.closest('.door-overlay.active')) continue;
+            item.paint(angle);
+            nacrtano=true;
+        }
+        if(nacrtano && !reduced.matches) frame=requestAnimationFrame(tick);
     }
     const observer=new IntersectionObserver(entries=>{
         for(const {target,isIntersecting} of entries){
@@ -188,6 +235,7 @@
         refresh();
     });
     reduced.addEventListener('change',refresh);
+    window.addEventListener('zemljopis-animacije',refresh);
     document.addEventListener('visibilitychange',refresh);
 
     class ClayCompass extends HTMLElement {
@@ -263,7 +311,7 @@
     const texture=new Image();
     let lens;
     texture.src='assets/splash-predmet-detail.png';
-    const ready=texture.decode().then(()=>{
+    const ready=(window.RitamUredjaja?.dekodiraj(texture) ?? texture.decode()).then(()=>{
         lens=deskLens(texture);
         document.addEventListener('load',event=>applyLens(event.target),true);
         for(const img of document.images) if(img.complete) applyLens(img);

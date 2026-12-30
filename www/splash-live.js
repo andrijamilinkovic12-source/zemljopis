@@ -23,7 +23,7 @@
         const img = new Image();
         img.decoding = 'async';
         img.src = 'assets/splash-'+name+'.png';
-        return img.decode().then(()=>img);
+        return (window.RitamUredjaja?.dekodiraj(img) ?? img.decode()).then(()=>img);
     }
 
     // Orthographic projection. Cache longitude, latitude and diffuse lighting
@@ -499,7 +499,7 @@
     let frame=0, last=0, seconds=0, render, loading, orientation, size, suspended=false;
     let revision=0;
     function tick(now) {
-        if (!last || now-last>=1000/30-1) {
+        if (!last || now-last>=(window.RitamUredjaja?.korak(now) ?? 1000/30) - 1) {
             if(last) seconds+=Math.min(100,now-last)/1000;
             last=now;
             render(seconds,false);
@@ -510,7 +510,7 @@
         const current=++revision;
         cancelAnimationFrame(frame);
         frame=last=0;
-        if(!screen.classList.contains('active') || document.hidden || suspended || !screen.clientWidth) {
+        if(!screen.classList.contains('active') || document.hidden || suspended || window.Animacije?.pauza || !screen.clientWidth) {
             if(!screen.classList.contains('active')) {
                 render=loading=size=null;
                 canvas.hidden=true;
@@ -534,7 +534,7 @@
         const request=loading;
         const next=screen.clientWidth+'x'+screen.clientHeight;
         request.then(art=>{
-            if(current!==revision || loading!==request || suspended || document.hidden || !screen.classList.contains('active')) return;
+            if(current!==revision || loading!==request || suspended || window.Animacije?.pauza || document.hidden || !screen.classList.contains('active')) return;
             cancelAnimationFrame(frame);
             if(!render || size!==next) {
                 render=compose(wide,art);
@@ -551,8 +551,10 @@
             }
         });
     }
-    new ResizeObserver(sync).observe(screen);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(sync).observe(screen);
+    else window.addEventListener('resize',sync);
     new MutationObserver(sync).observe(screen,{attributes:true,attributeFilter:['class']});
+    window.addEventListener('zemljopis-animacije',sync);
     document.addEventListener('visibilitychange',sync);
     reduced.addEventListener('change',sync);
     window.addEventListener('pagehide',()=>{suspended=true;sync();});

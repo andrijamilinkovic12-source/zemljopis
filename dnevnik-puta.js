@@ -47,7 +47,7 @@ module.exports = function otvoriDnevnik(direktorijum, javni, mecevi = false) {
         ceka: id => [...red.values()].some(p => mecevi ? p.ucesniciMeca.some(i => i.playerId === id) : p.playerId === id),
         dodaj(podaci) {
             const { bazaId, playerId, id, broj } = podaci;
-            const p = mecevi ? JSON.parse(JSON.stringify(podaci)) : { bazaId: String(bazaId), playerId, id, broj };
+            const p = mecevi ? JSON.parse(JSON.stringify(podaci)) : { bazaId: String(bazaId), playerId, id, broj, ciklus: podaci.ciklus || null };
             const k = kljuc(p);
             if (red.has(k)) return red.get(k);
             if (put) {

@@ -1,0 +1,37 @@
+{
+  "isporuka": {
+    "scripts/test-cloud-sync.mjs": "f42eca8777545da9aafb74e8c10b49bbccf354ad648019c3dbe081ee32d1d2a0",
+    "scripts/test-friends-persistence.mjs": "5ab53a39adafea9a53353cd6298f24fe3e7ff3cd8daae8bd6af0d67c027866aa",
+    "scripts/test-global-chat.mjs": "ebfb09c058335f77c3199b067ce26e75dd19ef58ee2892f072968ce520854a86",
+    "scripts/test-quarterly-level.mjs": "85a5b36c2d0310559623103e6edf3bcc177702c13236670d8f697e9bfc41e639",
+    "scripts/test-room-notifications.mjs": "f647d69435c011326749c71bb5bad3e93a284e98d8dbec4a8fdc1d02c6e06ea6",
+    "scripts/test-token-room.mjs": "9f2709c1147057ca569d95fc761609fac4743d9d72a07dc6ac14202aae47407e",
+    "scripts/integracije-pomoc.mjs": "1df2a4c5d0bfe410917b92c4ac0689bc7859c5ad752140aa27892968462e69b4",
+    "scripts/integracije.mjs": "6f15b9f65771173a547ce0d28f6d2a279370a29dc6ff9c7734db89846a829b75",
+    "scripts/provera-integracija.mjs": "d09774a476fae45a41ad2353c27706f0d4664c8e7c6f2d5b2edfd61f35cc1fde",
+    "scripts/presek-integracija.py": "70d181e18589137234bf5aa0cd1a32f10089c5aff0afb8320ed2c3b44b9c34db",
+    "INTEGRACIJE-1.md": "f1d0cc3fb0b1ff1a182e5e53a4f6c39733a0b052510a335f0a7722a68f7cda9b"
+  },
+  "pocetno": "596ed01edb0a671ab80911ec8dc3ea77cde383230a0e5a1fdde61762694c2d60",
+  "izvrseno": 0,
+  "integracije": {
+    "scripts/test-cloud-sync.mjs": "NEIZVRSENO",
+    "scripts/test-friends-persistence.mjs": "NEIZVRSENO",
+    "scripts/test-global-chat.mjs": "NEIZVRSENO",
+    "scripts/test-quarterly-level.mjs": "NEIZVRSENO",
+    "scripts/test-room-notifications.mjs": "NEIZVRSENO",
+    "scripts/test-token-room.mjs": "NEIZVRSENO"
+  },
+  "kanali": {
+    "interni": "BLOKIRANO",
+    "zatvoreni": "BLOKIRANO",
+    "produkcija": "BLOKIRANO"
+  },
+  "verzija": "1.0.16 (16)",
+  "zadatak62": "otvoren",
+  "sintaksa": 9,
+  "analiza_vezivanja": 9,
+  "samoprovera": "OK",
+  "informativni_kod": 2,
+  "nepoznata_opcija": 1
+}

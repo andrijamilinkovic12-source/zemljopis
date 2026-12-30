@@ -1,0 +1,30 @@
+{
+  "isporuka": {
+    "play-64/inventar.json": "905e3803768a6fa4d495a300b2e54dab6181695271df1fbe68744203906503bf",
+    "play-64/LICENCE.txt": "b2a3661198bc1b49b1b1ac26c15ffbc65dac2bed4879bd394996deaf03f9442d",
+    "play-64/podaci.md": "490402405bdfe027ae7119141bddaa052b8f82c70bd40e0fd7e268d4a7de7632",
+    "play-64/prava.md": "f6488219b4da9d03e5051c1ec7b7b5c4d42a8437a3c7f8637344d99c895af752",
+    "play-64/prodavnica.md": "68f3260d2708c0a4cb46fd21724820cb235c1373c7f9ed150d16fac2a559a94a",
+    "play-64/README.md": "808e88ad32a6e39848915de081e0e3e0621d611bd0e34a734c5b8b07423ffa83",
+    "play-64/snimci.md": "bf21ad8a043722f3babe705f0bcd9b988b182ba0117385c47b633eb919d66fa7",
+    "scripts/play-64.py": "c2e7dd2ee09a486167bff95a4a4536972b9a519790c446edf0192cf99ca09a9a"
+  },
+  "arhiva": {
+    "arhiva/play-64/kontrole.json": "62d0f14ded70e3896f3753b51d63573f72633a49fa2377cdb710c3ab4bf9f353",
+    "arhiva/play-64/originali.zip": "788bd45791bfe2a0207f28cc4e5090e392f28c109449b0a776e822899269411f",
+    "arhiva/play-64/pocetno.json": "f621fc89e806dce54fda667d058098bdd63bbe66dacd932a6ec6158abc5a39af"
+  },
+  "kontrole": 552,
+  "promenjeno": 0,
+  "provera": 0,
+  "blokada_objave": 2,
+  "odbijeno_u_memoriji": [
+    "spremno_za_objavu",
+    "odobreno",
+    "status",
+    "format",
+    "sha256"
+  ],
+  "odobreno": 0,
+  "zadatak_62": "otvoren"
+}

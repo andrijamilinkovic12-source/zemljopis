@@ -26,7 +26,7 @@
             document.head.append(font);
         })();
     </script>
-    <link rel="stylesheet" href="style.css?v=197">
+    <link rel="stylesheet" href="style.css?v=198">
     <link rel="stylesheet" href="kviz-pozivi.css?v=7">
     <link rel="stylesheet" href="kviz-prikaz.css?v=13">
     <link rel="stylesheet" href="kolekcije.css?v=8">
@@ -308,7 +308,13 @@
         </div>
         
         <div class="online-igraci-content">
-            <p class="online-igraci-info-card">Pošalji zahtev igraču koji je na mreži.</p>
+            <div class="online-igraci-info-card online-pretraga" role="search">
+                <input id="online-upit" type="text" inputmode="search" enterkeyhint="search" maxlength="40"
+                    placeholder="Pretraži po nadimku…" aria-label="Pretraži po nadimku" aria-controls="online-igraci-lista"
+                    autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+                <button id="online-obrisi" type="button" aria-label="Obriši pretragu" hidden>×</button>
+                <span id="online-broj" role="status" aria-live="polite" aria-atomic="true"></span>
+            </div>
             
             <div id="online-igraci-lista" class="online-igraci-lista"></div>
             
@@ -1451,7 +1457,7 @@
     <script src="riznica.js?v=30"></script>
     <script src="trofeji.js?v=17"></script>
     <script src="tokeni.js?v=20"></script>
-    <script src="onlineigraci.js?v=10"></script>
+    <script src="onlineigraci.js?v=11"></script>
     <script src="sobaprijatelja.js?v=12"></script>
     <script src="category-icons.js?v=6"></script>
     <script src="ekspedicije.js?v=3"></script>
@@ -1464,12 +1470,12 @@
     <script src="vendor/socket.io.min.js?v=4.8.3"></script>
     <script src="keyboard.js?v=23"></script>
     <script src="efekti-pobede.js?v=7"></script>
-    <script src="managers.js?v=48"></script>
+    <script src="managers.js?v=49"></script>
     <script src="globalchat.js?v=10"></script>
     <script src="verzija-uslova.js"></script>
     <script src="pravni-dokumenti.js?v=3"></script>
     <script src="privatnost.js?v=5"></script>
-    <script src="sinhronizacija.js?v=26"></script>
+    <script src="sinhronizacija.js?v=27"></script>
     <script src="asset-preloader.js?v=28"></script>
     <script>
         window.ZemljopisIntroQuotes = [
@@ -1520,7 +1526,7 @@
     <script src="theme-live-png.js?v=35"></script>
     <script type="module" src="splash-logo-3d.js?v=8"></script>
     <script src="game.js?v=50"></script>
-    <script src="navigacija.js?v=6"></script>
+    <script src="navigacija.js?v=7"></script>
 
     <script>
         let izabraniPrijateljiZaSobu = [];

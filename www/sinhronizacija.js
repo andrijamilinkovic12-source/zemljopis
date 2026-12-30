@@ -146,7 +146,10 @@ const SinhronizacijaManager = {
         if (typeof SobaPrijateljaManager !== "undefined")
             resetuj(SobaPrijateljaManager, { potvrdaVeza:null, stanjeListe:null, citanje:null, onlinePrimljeno:null, vezePrimljene:null, prijatelji: [], zahtevi: [], poslati: [], red: [], otvoren: null, obrada: new Set(), brisanjeUToku: new Set() });
         if (typeof TopListaManager !== 'undefined') resetuj(TopListaManager, { podaci: {}, strana: null, mojRed: null });
-        if (typeof OnlineIgraciManager !== 'undefined') resetuj(OnlineIgraciManager, { igraci: [], ceka:false, poruka:'', redni:OnlineIgraciManager.redni + 1 });
+        if (typeof OnlineIgraciManager !== 'undefined') {
+            OnlineIgraciManager.izlaz?.();
+            resetuj(OnlineIgraciManager, { igraci: [], ceka:false, poruka:'' });
+        }
         if (typeof KvizManager !== 'undefined') {
             clearTimeout(KvizManager.tajmerPuta);
             resetuj(KvizManager);

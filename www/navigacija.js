@@ -117,6 +117,10 @@
         }
         const ekran = document.querySelector('.screen.active');
         if (!ekran) return true;
+        if (ekran.id === 'online-igraci-screen' && document.activeElement?.id === 'online-upit') {
+            document.activeElement.blur();
+            return true;
+        }
         if (ekran.querySelector('#postavke-avatar-picker.active')) {
             PodesavanjaManager.zatvoriAvatarPicker();
             ekran.querySelector('#postavke-avatar-preview')?.focus({preventScroll:true});

@@ -1,5 +1,26 @@
 // onlineigraci.js - Menadžer za prikaz igrača na mreži i dodavanje prijatelja
 
+// Samo pretraga koristi ovaj oblik nadimka. Registracija zadržava svoj ključ.
+const PretragaNadimka = {
+    kljuc(tekst) {
+        return PravilaNadimka.kljuc(tekst).normalize('NFD')
+            .replace(/\p{M}/gu, '').replace(/đ/g, 'dj');
+    },
+
+    filtriraj(uredjeni, tekst) {
+        const upit = this.kljuc(tekst);
+        if (!upit) return uredjeni;
+        // Stabilne grupe čuvaju redosled dostupnosti i imena iz cele liste.
+        const grupe = [[], [], []];
+        for (const p of uredjeni) {
+            const ime = this.kljuc(p.ime);
+            const indeks = ime.indexOf(upit);
+            if (indeks >= 0) grupe[ime === upit ? 0 : indeks === 0 ? 1 : 2].push(p);
+        }
+        return grupe.flat();
+    }
+};
+
 const OnlineIgraciManager = {
     introTrajanjeMs: 5200,
     introTajmer: null,
@@ -8,7 +29,45 @@ const OnlineIgraciManager = {
 
     igraci: [],
     redni: 0,
-    init() {},
+    init() {
+        const polje = document.getElementById('online-upit');
+        const obrisi = document.getElementById('online-obrisi');
+        if (!polje || !obrisi || this.polje) return;
+        this.polje = polje;
+        polje.value = '';
+        const promena = () => {
+            obrisi.hidden = !polje.value;
+            this.osvezi(true);
+        };
+        polje.addEventListener('input', promena);
+        polje.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.isComposing) {
+                e.preventDefault();
+                polje.blur();
+            }
+        });
+        obrisi.addEventListener('pointerdown', e => e.preventDefault());
+        obrisi.addEventListener('click', () => {
+            polje.value = '';
+            promena();
+            polje.focus({ preventScroll:true });
+        });
+    },
+
+    izlaz() {
+        if (this.polje) {
+            this.polje.blur();
+            this.polje.value = '';
+            document.getElementById('online-obrisi').hidden = true;
+        }
+        this.redni++;
+        this.ceka = false;
+        this.igraci = [];
+        this.poruka = '';
+        document.getElementById('online-igraci-lista')?.replaceChildren?.();
+        const broj = document.getElementById('online-broj');
+        if (broj) broj.textContent = '';
+    },
 
     ponisti(poruka = '') {
         this.redni++;
@@ -75,26 +134,35 @@ const OnlineIgraciManager = {
     },
 
     renderLista(igraci) {
-        this.igraci = igraci.sort(SobaPrijateljaManager.poredak);
+        const moj = PodesavanjaManager.postavke.playerId;
+        this.igraci = igraci.filter(p => p.playerId && p.playerId !== moj && !p.sakrivenNaMrezi && p.online !== false)
+            .sort(SobaPrijateljaManager.poredak);
         this.osvezi();
     },
 
-    osvezi() {
+    osvezi(noviUpit = false) {
         const lista = document.getElementById('online-igraci-lista');
         if (!lista) return;
         const soba = SobaPrijateljaManager;
-        const vrh = lista.scrollTop;
+        const vrh = noviUpit ? 0 : lista.scrollTop;
+        const rezultat = PretragaNadimka.filtriraj(this.igraci, this.polje?.value || '');
         lista.replaceChildren();
-        const info = document.querySelector('#online-igraci-screen .online-igraci-info-card');
-        if (info) info.textContent = PodesavanjaManager.formatirajTekst(this.poruka ?
-            'Igrači na mreži' : 'Drugi vidljivi igrači (' + this.igraci.length + ')');
-        if (!this.igraci.length) {
+        const info = document.getElementById('online-broj');
+        const stanje = this.poruka || (!this.igraci.length ? 'Trenutno nema drugih vidljivih igrača.' :
+            !rezultat.length ? 'Nema rezultata za ovu pretragu.' : '');
+        if (info) {
+            const broj = this.poruka ? '' : rezultat.length + ' / ' + this.igraci.length;
+            if (info.textContent !== broj) info.textContent = broj;
+            info.setAttribute('aria-label', PodesavanjaManager.formatirajTekst(stanje ||
+                'Pronađeno ' + rezultat.length + ' od ' + this.igraci.length + ' vidljivih igrača'));
+        }
+        if (stanje) {
             const p = document.createElement('p');
             p.className = 'online-igraci-empty';
-            p.textContent = PodesavanjaManager.formatirajTekst(this.poruka || 'Trenutno nema drugih vidljivih igrača.');
+            p.textContent = PodesavanjaManager.formatirajTekst(stanje);
             lista.append(p);
         }
-        for (const p of this.igraci) {
+        for (const p of rezultat) {
             const isti = z => z.playerId === p.playerId;
             const primljen = soba.zahtevi.find(isti);
             const poslat = soba.poslati.some(isti);

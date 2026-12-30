@@ -58,6 +58,7 @@ const UIManager = {
         }
         document.querySelectorAll('.screen.active').forEach(el => {
             if (el === ekran) return;
+            if (el.id === 'online-igraci-screen') OnlineIgraciManager.izlaz();
             const dugme = document.activeElement?.closest?.('button:enabled');
             if (dugme && el.contains(dugme) && !dugme.matches('.nazad-ikona, .btn-close, .btn-finish') &&
                 !dugme.closest('#game-board, #dnevni-izazov-screen, #zemljopis-kviz-screen, .modal-overlay, dialog')) {

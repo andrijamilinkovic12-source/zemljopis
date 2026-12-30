@@ -8115,7 +8115,9 @@ io.on('connection', (socket) => {
                 }
                 const registracija = crypto.randomUUID();
                 delete socket.data.googleNonce;
-                socket.data.noviGoogle = { uid:googleUid, id:registracija, istice:zahtev?.isticeAt ?? Date.now()+120000 };
+                // Identitet je već potvrđen. Za nadimak i avatar važi zaseban rok
+                // na istoj vezi, bez produženja ili ponovne upotrebe nonce-a.
+                socket.data.noviGoogle = { uid:googleUid, id:registracija, istice:Date.now() + 5 * 60 * 1000 };
                 return callback({ uspeh:false, kod:'GOOGLE_PROFIL_NIJE_PRONADJEN', registracija });
             }
 

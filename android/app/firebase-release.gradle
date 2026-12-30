@@ -1,0 +1,30 @@
+// Firebase konfiguracija pripada samo release varijanti, izvan assets i Git-a.
+import groovy.json.JsonSlurper
+
+def configFile = file('src/release/google-services.json')
+def packageName = android.defaultConfig.applicationId
+def webId = (project.findProperty('GOOGLE_WEB_CLIENT_ID') ?: System.getenv('GOOGLE_WEB_CLIENT_ID') ?: '').toString().trim()
+def verifyConfig = tasks.register('verifyReleaseFirebase') {
+    doLast {
+        if (!configFile.isFile()) throw new GradleException('Nedostaje release Firebase konfiguracija.')
+        def valid = false
+        try {
+            def json = new JsonSlurper().parse(configFile, 'UTF-8')
+            def one = { items -> items.size() == 1 ? items[0] : null }
+            def client = one(json.client)
+            def androidId = one(client.oauth_client.findAll { it.client_type == 1 })
+            def web = one(client.oauth_client.findAll { it.client_type == 3 })
+            valid = json.project_info.project_id == 'zemljopis-igra' &&
+                client.client_info.android_client_info.package_name == packageName &&
+                client.client_info.mobilesdk_app_id.startsWith("1:${json.project_info.project_number}:android:") &&
+                androidId.android_info.package_name == packageName &&
+                androidId.android_info.certificate_hash ==~ /[a-fA-F0-9]{40}/ &&
+                web.client_id ==~ /[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com/ &&
+                (!webId || webId == web.client_id) && client.api_key.any { it.current_key }
+        } catch (Exception ignored) {
+            // Parser može prikazati sadržaj lokalnog fajla u poruci greške.
+        }
+        if (!valid) throw new GradleException('Proveri release Firebase projekat, paket i OAuth klijente.')
+    }
+}
+tasks.named('checkReleaseGoogle').configure { dependsOn verifyConfig }

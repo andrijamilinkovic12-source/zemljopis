@@ -3,15 +3,34 @@ apply plugin: 'com.android.application'
 def oauth = { key ->
     (project.findProperty(key) ?: System.getenv(key) ?: '').toString().trim()
 }
-def productionId = oauth('GOOGLE_WEB_CLIENT_ID')
+def releaseConfig = file('src/release/google-services.json')
 def validId = { value -> value ==~ /[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com/ }
+// Web OAuth klijent iz iste konfiguracije iz koje nastaje default_web_client_id.
+// Ručna vrednost je samo dodatna provera. Ne može zameniti drugi projekat.
+def configuredId = oauth('GOOGLE_WEB_CLIENT_ID')
+def productionId = ''
+if (releaseConfig.isFile()) {
+    try {
+        def json = new groovy.json.JsonSlurper().parse(releaseConfig, 'UTF-8')
+        def client = json.client.find { it.client_info.android_client_info.package_name == 'com.zemljopis.app' }
+        def web = client?.oauth_client?.findAll { it.client_type == 3 }
+        if (json.project_info.project_id == 'zemljopis-igra' && web?.size() == 1 && validId(web[0].client_id)) {
+            productionId = web[0].client_id
+        }
+    } catch (Exception ignored) {
+        // verifyReleaseFirebase prijavljuje grešku bez prikazivanja sadržaja fajla.
+    }
+}
 def localId = { key ->
     def value = oauth(key)
-    validId(value) && value != productionId ? value : ''
+    if (!(validId(value) && value != productionId && value != configuredId)) return ''
+    if (releaseConfig.isFile() && !productionId) return ''
+    return value
 }
 def checkReleaseGoogle = tasks.register('checkReleaseGoogle') {
     doLast {
-        if (!validId(productionId)) throw new GradleException('Release zahteva ispravan GOOGLE_WEB_CLIENT_ID.')
+        if (!validId(productionId) || (configuredId && configuredId != productionId))
+            throw new GradleException('Proveri Web OAuth klijent u release konfiguraciji.')
     }
 }
 tasks.matching { it.name in ['preReleaseBuild','generateReleaseBuildConfig','packageRelease','bundleRelease'] }
@@ -83,11 +102,15 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
+apply from: 'firebase-release.gradle'
+apply plugin: 'com.google.gms.google-services'
+
+tasks.withType(com.google.gms.googleservices.GoogleServicesTask).configureEach { task ->
+    if (task.name == 'processReleaseGoogleServices') {
+        task.googleServicesJsonFiles.set([releaseConfig])
+        task.dependsOn('verifyReleaseFirebase')
+    } else {
+        task.googleServicesJsonFiles.set([])
+        task.enabled = false
     }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }

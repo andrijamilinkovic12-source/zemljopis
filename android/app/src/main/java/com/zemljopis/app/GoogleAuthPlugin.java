@@ -84,6 +84,12 @@ public class GoogleAuthPlugin extends Plugin {
             return;
         }
 
+        // Server šalje ID samo radi poređenja. Za prijavu se koristi ID iz aplikacije.
+        String expectedId = call.getString("webId", "").trim();
+        if (!expectedId.isEmpty() && !serverClientId.equals(expectedId)) {
+            call.reject("Podešavanja prijave se ne podudaraju.", "GOOGLE_KLIJENT_RAZLICIT");
+            return;
+        }
         final CancellationSignal signal = beginRequest(call, 110000L);
         if (signal == null) return;
         try {

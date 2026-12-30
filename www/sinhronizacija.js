@@ -143,8 +143,10 @@ const SinhronizacijaManager = {
             });
             KvartalniNivoManager.azurirajBedzUMeniju();
         }
-        if (typeof SobaPrijateljaManager !== "undefined")
+        if (typeof SobaPrijateljaManager !== "undefined") {
+            SobaPrijateljaManager.ocistiPretragu?.();
             resetuj(SobaPrijateljaManager, { potvrdaVeza:null, stanjeListe:null, citanje:null, onlinePrimljeno:null, vezePrimljene:null, prijatelji: [], zahtevi: [], poslati: [], red: [], otvoren: null, obrada: new Set(), brisanjeUToku: new Set() });
+        }
         if (typeof TopListaManager !== 'undefined') resetuj(TopListaManager, { podaci: {}, strana: null, mojRed: null });
         if (typeof OnlineIgraciManager !== 'undefined') {
             OnlineIgraciManager.izlaz?.();

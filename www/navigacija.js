@@ -117,7 +117,8 @@
         }
         const ekran = document.querySelector('.screen.active');
         if (!ekran) return true;
-        if (ekran.id === 'online-igraci-screen' && document.activeElement?.id === 'online-upit') {
+        if ((ekran.id === 'online-igraci-screen' && document.activeElement?.id === 'online-upit') ||
+            (ekran.id === 'soba-prijatelja-screen' && document.activeElement?.id === 'prijatelji-upit')) {
             document.activeElement.blur();
             return true;
         }

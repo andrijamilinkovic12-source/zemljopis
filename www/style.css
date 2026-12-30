@@ -13655,6 +13655,7 @@ body[data-tema] #soba-prijatelja-screen .soba-prijatelja-pattern-icon {
 }
 
 body[data-tema] #soba-prijatelja-screen .soba-prijatelja-add-card,
+body[data-tema] #soba-prijatelja-screen #prijatelji-pretraga,
 body[data-tema] #soba-prijatelja-screen .prijatelj-kartica,
 body[data-tema] #soba-prijatelja-screen .online-igrac-red {
     background: linear-gradient(145deg, rgba(7, 29, 67, 0.97), rgba(10, 48, 91, 0.95)) !important;
@@ -14787,6 +14788,11 @@ body[data-tema] #global-chat-screen .chat-msg-actions {
     margin-top: 0.48rem;
 }
 
+#prijatelji-pretraga {
+    margin-bottom: 8px;
+    border-radius: var(--oblik-red);
+}
+#prijatelji-pretraga:not([hidden]),
 body[data-tema] #online-igraci-screen .online-pretraga {
     display: flex;
     align-items: center;
@@ -14794,11 +14800,12 @@ body[data-tema] #online-igraci-screen .online-pretraga {
     gap: 4px;
     padding: 2px 10px;
 }
+#prijatelji-pretraga:focus-within,
 body[data-tema] #online-igraci-screen .online-pretraga:focus-within {
     border-color: var(--polje-fokus, #8bdfff) !important;
     box-shadow: 0 0 0 3px #57bbff24 !important;
 }
-#online-upit {
+#prijatelji-upit, #online-upit {
     flex: 1;
     min-width: 0;
     height: 42px;
@@ -14810,8 +14817,8 @@ body[data-tema] #online-igraci-screen .online-pretraga:focus-within {
     font-size: 16px;
     outline: none;
 }
-#online-upit::placeholder { font-size: 14px; color: #d6e4f3; opacity: 1; }
-#online-obrisi {
+#prijatelji-upit::placeholder, #online-upit::placeholder { font-size: 14px; color: #d6e4f3; opacity: 1; }
+#prijatelji-obrisi, #online-obrisi {
     width: 42px;
     height: 42px;
     padding: 0;
@@ -14822,9 +14829,9 @@ body[data-tema] #online-igraci-screen .online-pretraga:focus-within {
     font-size: 24px;
     line-height: 1;
 }
-#online-obrisi[hidden] { display: none; }
-#online-obrisi:focus-visible { outline: 2px solid currentColor; }
-#online-broj { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 13px; }
+#prijatelji-obrisi[hidden], #online-obrisi[hidden] { display: none; }
+#prijatelji-obrisi:focus-visible, #online-obrisi:focus-visible { outline: 2px solid currentColor; }
+#prijatelji-broj, #online-broj { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 13px; }
 body[data-tema] #global-chat-screen .chat-msg-action {
     min-height: 1.55rem;
     padding: 0.19rem 0.38rem;

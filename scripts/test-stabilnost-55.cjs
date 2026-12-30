@@ -9,8 +9,17 @@ async function main(){
  const ctx={Game:{socket},PodesavanjaManager:{postavke:{playerId:'a'}},window:{location:{protocol:'test:'},addEventListener(){}},
    document:{hidden:false,addEventListener(){},querySelector:()=>true},
    setInterval(fn){period=fn;return 1},clearTimeout(){},performance:{now:()=>now}};
+ // Online lista odvojeno traži igrače, a soba osvežava veze iste sesije.
+ ctx.OnlineIgraciManager={ucitaj:()=>socket.emit('traziOnlineIgrace')};
+ ctx.SinhronizacijaManager={generacijaProfila:1};
  const friends=vm.runInNewContext(read('www/sobaprijatelja.js')+';SobaPrijateljaManager',ctx);
  friends.init();period();assert.equal(requests.length,2);
+ if(!pre){
+   const osvezi=requests.find(([ime])=>ime==='traziOsvezenjePrijatelja');
+   assert.ok(osvezi);
+   friends.potvrdaVeza={veza:socket,socketId:socket.id,profil:'a'};
+   osvezi.at(-1)(null,{uspeh:true});
+ }
  friends.onlinePrimljeno=friends.vezePrimljene=9900;now=10000;period();
  now=15000;period();report.polls=requests.length;assert.equal(requests.length,pre?6:4);
  ctx.document.hidden=true;period();assert.equal(requests.length,report.polls);

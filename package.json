@@ -1,6 +1,6 @@
 {
   "name": "zemljopis_android",
-  "version": "1.0.16",
+  "version": "1.0.17",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

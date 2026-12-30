@@ -24,8 +24,8 @@ android {
         applicationId "com.zemljopis.app"
         minSdk = rootProject.ext.minSdkVersion
         targetSdk = rootProject.ext.targetSdkVersion
-        versionCode 16
-        versionName "1.0.16"
+        versionCode 17
+        versionName "1.0.17"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         androidResources {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -48,6 +48,12 @@ android {
             buildConfigField "String", "GOOGLE_WEB_CLIENT_ID", '"' + (validId(productionId) ? productionId : '') + '"'
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        // Play internal testing only. Remote game, no OAuth or debug credentials.
+        internalGuest {
+            initWith release
+            matchingFallbacks = ['release']
+            buildConfigField "String", "GOOGLE_WEB_CLIENT_ID", '""'
+        }
         // Exercise the release optimizer with local web assets and a debug signature.
         qaLocal {
             initWith release
@@ -57,6 +63,7 @@ android {
             matchingFallbacks = ['release']
         }
     }
+    sourceSets.internalGuest.assets.srcDir 'src/release/assets'
 }
 
 dependencies {

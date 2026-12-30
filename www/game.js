@@ -312,8 +312,8 @@ const Game = {
                 const id = PodesavanjaManager.postavke.playerId;
                 this.osvezavanjeProfila = setTimeout(() => {
                     if (!socket.connected || socket !== this.socket || !this.profilPrijavljen || id !== PodesavanjaManager.postavke.playerId) return;
-                    if (document.querySelector('#online-igraci-screen.active')) socket.emit('traziOnlineIgrace');
-                    if (document.querySelector('#soba-prijatelja-screen.active')) socket.emit('traziOsvezenjePrijatelja');
+                    if (document.querySelector('#online-igraci-screen.active')) OnlineIgraciManager.ucitaj(true);
+                    if (document.querySelector('#soba-prijatelja-screen.active')) SobaPrijateljaManager.ucitajVeze();
                     if (document.querySelector('#toplista-screen.active')) TopListaManager.ucitajListu(TopListaManager.strana?.od);
                     if (document.querySelector('#kvartalni-nivo-screen.active') && KvartalniNivoManager.aktivniTab !== 'sezona' && KvartalniNivoManager.strana)
                         KvartalniNivoManager.ucitajListu(KvartalniNivoManager.strana.od);
@@ -389,6 +389,10 @@ const Game = {
                     UIManager.osveziDostupnostBonusa?.();
                     if (typeof GlobalChatManager !== 'undefined') GlobalChatManager.ucitajUtisaneIgrace();
                 }
+                if (typeof OnlineIgraciManager !== 'undefined' && document.querySelector('#online-igraci-screen.active'))
+                    OnlineIgraciManager.ucitaj(true);
+                if (typeof SobaPrijateljaManager !== 'undefined' && document.querySelector('#soba-prijatelja-screen.active'))
+                    SobaPrijateljaManager.ucitajVeze();
                 if (typeof RiznicaManager !== 'undefined') RiznicaManager.postaviTest?.(podaci.testRiznica);
                 if (podaci.potrebniUslovi && typeof ZemljopisLegal!=='undefined')
                     void ZemljopisLegal.proveri(podaci,novaVeza);
@@ -430,13 +434,6 @@ const Game = {
             this.socket.on('azurirajBrojOnline', (broj) => {
                 const el = document.getElementById('meni-online');
                 if (el) el.innerText = broj;
-            });
-
-            this.socket.on('listaOnlineIgraca', (lista) => {
-                if (typeof OnlineIgraciManager !== 'undefined') {
-                    if (typeof SobaPrijateljaManager !== 'undefined') SobaPrijateljaManager.onlinePrimljeno = performance.now();
-                    OnlineIgraciManager.renderLista(lista);
-                }
             });
 
             this.socket.on('zahtevZaPrijateljstvo', p => {
@@ -779,7 +776,9 @@ const Game = {
 
     prekinutaVeza() {
         if (typeof SobaPrijateljaManager !== 'undefined') SobaPrijateljaManager.prekidVeze();
-        if (typeof OnlineIgraciManager !== 'undefined') OnlineIgraciManager.igraci = [];
+        if (typeof OnlineIgraciManager !== 'undefined') OnlineIgraciManager.ponisti('Čekamo vezu sa serverom.');
+        const brojOnline = document.getElementById('meni-online');
+        if (brojOnline) brojOnline.innerText = '…';
         this.obnovaUToku = this.prijavaProfilaUToku = false;
         this.odlozenMec = null;
         clearTimeout(this.novaPrijava);

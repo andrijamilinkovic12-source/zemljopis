@@ -7,7 +7,36 @@ const OnlineIgraciManager = {
     otvaranjeUToku: false,
 
     igraci: [],
+    redni: 0,
     init() {},
+
+    ponisti(poruka = '') {
+        this.redni++;
+        this.ceka = false;
+        this.igraci = [];
+        this.poruka = poruka;
+        this.osvezi();
+    },
+
+    ucitaj(novo = false) {
+        const socket = Game.socket, id = socket?.id;
+        const playerId = PodesavanjaManager.postavke.playerId;
+        if (!socket?.connected || !playerId) return this.ponisti('Čekamo vezu sa serverom.');
+        if (this.ceka && !novo) return;
+        if (novo || this.poruka === undefined) this.ponisti('Učitavanje igrača…');
+        const redni = ++this.redni;
+        this.ceka = true;
+        socket.timeout(8000).emit('traziOnlineIgrace', { playerId, redni }, (greska, o) => {
+            if (redni !== this.redni || socket !== Game.socket || socket.id !== id ||
+                !socket.connected || playerId !== PodesavanjaManager.postavke.playerId) return;
+            this.ceka = false;
+            if (greska || !o?.uspeh || o.playerId !== playerId || o.redni !== redni || !Array.isArray(o.igraci))
+                return this.ponisti('Lista nije učitana. Pokušavamo ponovo…');
+            SobaPrijateljaManager.onlinePrimljeno = performance.now();
+            this.poruka = '';
+            this.renderLista(o.igraci);
+        });
+    },
 
     otvoriEkran: function() {
         if (!Game.socket || !Game.socket.connected) {
@@ -20,7 +49,7 @@ const OnlineIgraciManager = {
         if (typeof KeyboardManager !== 'undefined') KeyboardManager.hideKeyboard();
 
         // Tražimo najsvežiju listu od servera
-        Game.socket.emit('traziOnlineIgrace');
+        this.ucitaj(true);
 
         this.prikaziIntro(() => {
             UIManager.prikaziEkran('online-igraci-screen');
@@ -56,10 +85,13 @@ const OnlineIgraciManager = {
         const soba = SobaPrijateljaManager;
         const vrh = lista.scrollTop;
         lista.replaceChildren();
+        const info = document.querySelector('#online-igraci-screen .online-igraci-info-card');
+        if (info) info.textContent = PodesavanjaManager.formatirajTekst(this.poruka ?
+            'Igrači na mreži' : 'Drugi vidljivi igrači (' + this.igraci.length + ')');
         if (!this.igraci.length) {
             const p = document.createElement('p');
             p.className = 'online-igraci-empty';
-            p.textContent = PodesavanjaManager.formatirajTekst('Trenutno nema drugih igrača na mreži.');
+            p.textContent = PodesavanjaManager.formatirajTekst(this.poruka || 'Trenutno nema drugih vidljivih igrača.');
             lista.append(p);
         }
         for (const p of this.igraci) {
@@ -75,16 +107,18 @@ const OnlineIgraciManager = {
             red.querySelector('small').textContent = soba.status(p);
             const dugme = document.createElement('button');
             dugme.className = 'btn-prijatelj';
-            const naslov = prijatelj ? (prijatelj.obostrano === false ? 'Veza nije potvrđena' : 'Već ste prijatelji') :
-                primljen ? 'Odgovori na zahtev' : poslat ? 'Zahtev na čekanju' : 'Dodaj za prijatelja';
+            const nepotvrdjen = prijatelj?.obostrano === false;
+            const potvrdjen = prijatelj && !nepotvrdjen;
+            const naslov = potvrdjen ? 'Već ste prijatelji' : primljen ? 'Odgovori na zahtev' :
+                poslat ? 'Zahtev na čekanju' : nepotvrdjen ? 'Potvrdi prijateljstvo' : 'Dodaj za prijatelja';
             dugme.title = PodesavanjaManager.formatirajTekst(naslov);
             dugme.setAttribute('aria-label', dugme.title);
-            const ikona = prijatelj ? 'vec-prijatelji' : primljen ? 'soba-prijatelja-zahtevi' :
+            const ikona = potvrdjen ? 'vec-prijatelji' : primljen ? 'soba-prijatelja-zahtevi' :
                 poslat ? 'pescani-sat' : 'dodaj-prijatelja';
             dugme.innerHTML = '<img width="28" height="28" src="assets/'+ikona+'-clay-3d.png" alt="">';
-            dugme.disabled = !!prijatelj || (poslat && !primljen);
+            dugme.disabled = !!potvrdjen || (poslat && !primljen);
             dugme.classList.toggle('disabled',dugme.disabled);
-            dugme.onclick = () => primljen ? soba.prikaziZahtev(primljen) :
+            dugme.onclick = () => nepotvrdjen ? soba.potvrdiVezu(p.playerId) : primljen ? soba.prikaziZahtev(primljen) :
                 soba.posalji('posaljiZahtevZaPrijateljstvo',{playerId:p.playerId});
             red.append(dugme);
             lista.append(red);

@@ -144,9 +144,9 @@ const SinhronizacijaManager = {
             KvartalniNivoManager.azurirajBedzUMeniju();
         }
         if (typeof SobaPrijateljaManager !== "undefined")
-            resetuj(SobaPrijateljaManager, { prijatelji: [], zahtevi: [], poslati: [], red: [], otvoren: null, obrada: new Set(), brisanjeUToku: new Set() });
+            resetuj(SobaPrijateljaManager, { potvrdaVeza:null, stanjeListe:null, citanje:null, onlinePrimljeno:null, vezePrimljene:null, prijatelji: [], zahtevi: [], poslati: [], red: [], otvoren: null, obrada: new Set(), brisanjeUToku: new Set() });
         if (typeof TopListaManager !== 'undefined') resetuj(TopListaManager, { podaci: {}, strana: null, mojRed: null });
-        if (typeof OnlineIgraciManager !== 'undefined') resetuj(OnlineIgraciManager, { igraci: [] });
+        if (typeof OnlineIgraciManager !== 'undefined') resetuj(OnlineIgraciManager, { igraci: [], ceka:false, poruka:'', redni:OnlineIgraciManager.redni + 1 });
         if (typeof KvizManager !== 'undefined') {
             clearTimeout(KvizManager.tajmerPuta);
             resetuj(KvizManager);
@@ -189,6 +189,8 @@ const SinhronizacijaManager = {
             el.classList.remove('active','closing');
             el.setAttribute('aria-hidden','true');
         });
+        document.getElementById('izbor-prijatelja')?.remove();
+        document.getElementById('friends-dropdown')?.replaceChildren?.();
         const bedz = document.getElementById('main-badge-zahtevi');
         if (bedz) bedz.style.display = 'none';
         const broj = document.getElementById('broj-zahteva');

@@ -15,7 +15,7 @@ function napravi({ Igrac, transakcija, sat = Date.now }) {
         zahteviPrijateljstva: { $elemMatch: { playerId: id, poslatoAt: { $gt: granica(sada) } } }
     });
     async function promeni(ja, cilj, akcija, zahtevId, vazi) {
-        if (!ja?.playerId || !cilj || !['posalji','prihvati','odbij','povuci','obrisi'].includes(akcija))
+        if (!ja?.playerId || !cilj || !['posalji','potvrdi','prihvati','odbij','povuci','obrisi'].includes(akcija))
             return nedostupan();
         return transakcija(async session => {
             const ucitaj = filter => Igrac.findOne({ ...filter, spojenUPlayerId: null }).select(polja).session(session).lean();
@@ -37,21 +37,30 @@ function napravi({ Igrac, transakcija, sat = Date.now }) {
             };
             const rezultat = { uspeh: true, cilj: b.playerId, imePrijatelja: b.nadimak };
             const limit = () => odbij('LIMIT_PRIJATELJA','Dostignut je limit od 200 prijatelja.');
-            if (akcija === 'posalji') {
-                if (ima(a,b) || ima(b,a)) return odbij('VEC_PRIJATELJI','Veza već postoji. Proveri listu prijatelja.');
+            if (akcija === 'posalji' || akcija === 'potvrdi') {
+                const postoji = ima(a,b) || ima(b,a);
+                if (ima(a,b) && ima(b,a)) return odbij('VEC_PRIJATELJI','Već ste prijatelji.');
+                if (postoji && akcija === 'posalji') return {
+                    ...odbij('POTVRDI_VEZU','Veza nije obostrana. Pošalji zahtev za potvrdu?'), cilj:b.playerId
+                };
+                if (!postoji && akcija === 'potvrdi') return odbij('VEZA_PROMENJENA','Veza je promenjena. Osveži listu.');
                 if (zahtev(a,b)) return { ...rezultat, kod: 'PRIMLJEN', zahtevId: identitet(zahtev(a,b)) };
                 if (zahtev(b,a)) return { ...rezultat, kod: 'ZAHTEV_VEC_POSLAT', poruka: 'Zahtev je već na čekanju.' };
-                if (a.prijatelji.length >= 200 || b.prijatelji.length >= 200) return limit();
-                if (a.pauzeZahteva.some(z => z.playerId === b.playerId))
-                    return odbij('PAUZA','Sačekaj 24 sata od odbijanja ili povlačenja zahteva.');
-                if (sada - +new Date(a.poslednjiZahtevAt || 0) < 3000 && a.poslednjiZahtevAt)
-                    return odbij('PREBRZO','Sačekaj 3 sekunde između novih zahteva.');
+                if ((!ima(a,b) && a.prijatelji.length >= 200) || (!ima(b,a) && b.prijatelji.length >= 200)) return limit();
+                const pauza = Math.max(0,...a.pauzeZahteva.filter(z => z.playerId === b.playerId).map(z => +new Date(z.doAt)));
+                const razmak = +new Date(a.poslednjiZahtevAt || 0) + 3000;
+                if (pauza > sada || (a.poslednjiZahtevAt && razmak > sada)) {
+                    const doAt = Math.max(pauza,razmak);
+                    const sek = Math.ceil((doAt - sada)/1000);
+                    return { ...odbij(pauza > sada ? 'PAUZA' : 'PREBRZO', 'Pokušaj ponovo za ' + sek + ' s.'), doAt, sada };
+                }
                 if (b.zahteviPrijateljstva.length >= 100) return odbij('PUN','Igrač već ima 100 primljenih zahteva.');
                 if (await Igrac.countDocuments(poslati(a.playerId, sada)).session(session) >= 50)
                     return odbij('LIMIT_POSLATIH','Već imaš 50 poslatih zahteva.');
                 a.poslednjiZahtevAt = new Date(sada);
                 const z = { playerId:a.playerId, poslatoAt:new Date(sada), zahtevId:randomUUID() };
                 b.zahteviPrijateljstva.push(z);
+                if (postoji) rezultat.poruka = 'Zahtev za potvrdu veze je poslat.';
                 rezultat.kod = 'ZAHTEV_POSLAT';
                 rezultat.zahtevId = z.zahtevId;
             } else if (akcija === 'obrisi') {

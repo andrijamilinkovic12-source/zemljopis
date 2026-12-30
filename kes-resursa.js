@@ -27,8 +27,21 @@ function verzije(root) {
 
 function javniKes(root) {
     const lista = verzije(root);
-    return (url, file) => {
+    // Isti sadržaj zadržava ETag i kada deploy promeni vreme fajla.
+    const oznake = new Map();
+    for (const ime of fs.readdirSync(root)) {
+        if (!/\.(js|css)$/i.test(ime)) continue;
+        const put = path.join(root, ime);
+        const stat = fs.statSync(put);
+        if (!stat.isFile()) continue;
+        oznake.set(ime, { vreme:stat.mtimeMs, velicina:stat.size,
+            etag:'"' + createHash('sha256').update(fs.readFileSync(put)).digest('hex') + '"' });
+    }
+    return (url, file, stat, res) => {
         const ime = path.relative(root, file).split(path.sep).join('/');
+        const o = oznake.get(ime);
+        if (o && stat && o.vreme === stat.mtimeMs && o.velicina === stat.size)
+            res?.setHeader('ETag',o.etag);
         const rev = lista.get(ime);
         if (!rev) return null;
         return url === '/' + ime + '?rev=' + rev

@@ -40,3 +40,16 @@ keystore.properties
 signing.properties
 /tmp/
 android/local.properties
+
+# MongoDB — lokalne kopije i materijal za oporavak
+*.bson
+*.bson.gz
+*.archive
+*.archive.gz
+*.metadata.json
+*.metadata.json.gz
+*.zmbak
+*.zmkey
+*.zmbak.partial
+dump/
+mongo-backups/

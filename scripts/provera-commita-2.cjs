@@ -9,6 +9,8 @@ const git = (...args) => execFileSync('git', args, {
 
 function poverljivaPutanja(ime) {
     const deo = path.posix.basename(ime);
+    if (/(^|\/)(dump|mongo-backups)\//i.test(ime) ||
+        /\.(?:(?:bson|archive|metadata\.json)(?:\.gz)?|zmbak(?:\.partial)?|zmkey)$/i.test(deo)) return true;
     return /^zemljopis$/i.test(ime) || /(^|\/)secrets\//i.test(ime) ||
         (/^\.env(?:\.|$)/i.test(deo) && ime !== '.env.example') ||
         /^(?:\.envrc|\.npmrc|google-services\.json|GoogleService-Info\.plist|credentials\.json|application_default_credentials\.json|(?:signing|keystore|local)\.properties)$/i.test(deo) ||

@@ -49,6 +49,7 @@ const SobaPrijateljaManager = {
 
     prekidVeze() {
         this.onlinePrimljeno = this.vezePrimljene = undefined;
+        this.potvrdaVeza = null;
         this.red = [];
         this.zatvoriZahtev();
         this.obrada.clear();
@@ -67,14 +68,39 @@ const SobaPrijateljaManager = {
     init: function() {
         if (this.pratiVidljivost) return;
         // Samo potvrđeni podaci tekućeg profila određuju raspoloživost i radnje.
+        const dostupno = () => !document.hidden && !window.Animacije?.neaktivna &&
+            Game.socket?.connected && Game.profilPrijavljen !== false && !Game.obnovaUToku;
+        const izbor = '#player-select-overlay.overlay-private.active #friends-dropdown:not([hidden])';
+        const lista = document.getElementById?.('friends-dropdown');
+        const pratiIzbor = lista && typeof MutationObserver === 'function';
+        if (pratiIzbor) {
+            let otvorena = !lista.hidden;
+            this.promenaIzbora = new MutationObserver(() => {
+                const ulazak = !otvorena && !lista.hidden;
+                otvorena = !lista.hidden;
+                if (ulazak && dostupno() && document.querySelector(izbor) &&
+                    (this.vezePrimljene == null || performance.now() - this.vezePrimljene >= 500))
+                    Game.socket.emit('traziOsvezenjePrijatelja');
+            });
+            this.promenaIzbora.observe(lista, {attributes:true, attributeFilter:['hidden']});
+        }
         const osvezi = () => {
-            if (document.hidden || !Game.socket?.connected) return;
+            if (!dostupno()) return;
             const sada = performance.now();
-            if ((this.onlinePrimljeno == null || sada - this.onlinePrimljeno >= 500) && document.querySelector('#online-igraci-screen.active'))
+            const online = document.querySelector('#online-igraci-screen.active');
+            if (online && (this.onlinePrimljeno == null || sada - this.onlinePrimljeno >= 500))
                 Game.socket.emit('traziOnlineIgrace');
-            if (((this.vezePrimljene == null || sada - this.vezePrimljene >= 500) &&
-                document.querySelector('#soba-prijatelja-screen.active,#online-igraci-screen.active,#player-select-overlay.overlay-private.active,#friend-request-modal.active')) ||
-                [...this.zahtevi,...this.poslati].some(z => z.rok <= Game.serverSada()))
+
+            const direktno = document.querySelector('#soba-prijatelja-screen.active,#friend-request-modal.active') ||
+                document.querySelector(pratiIzbor ? izbor : '#player-select-overlay.overlay-private.active');
+            // Prisustvo dolazi iz online liste, promene odnosa i dalje stizu odmah sa servera.
+            const istaSesija = this.potvrdaVeza?.veza === Game.socket &&
+                this.potvrdaVeza.socketId === Game.socket.id &&
+                this.potvrdaVeza.profil === PodesavanjaManager.postavke.playerId;
+            const razmak = online && !direktno && istaSesija ? 15000 : 500;
+            const istekao = z => z.rok <= Game.serverSada();
+            if (((direktno || online) && (this.vezePrimljene == null || sada - this.vezePrimljene >= razmak)) ||
+                this.zahtevi.some(istekao) || this.poslati.some(istekao))
                 Game.socket.emit('traziOsvezenjePrijatelja');
             this.sledeci();
         };
@@ -399,6 +425,7 @@ const SobaPrijateljaManager = {
     primiSinhronizaciju: function(podaci) {
         if (podaci.playerId !== PodesavanjaManager.postavke.playerId) return;
         this.vezePrimljene = performance.now();
+        this.potvrdaVeza = {veza:Game.socket, socketId:Game.socket?.id, profil:podaci.playerId};
         this.prijatelji = podaci.prijatelji.sort(this.poredak);
         this.zahtevi = podaci.zahtevi.sort(this.poredak);
         this.poslati = podaci.poslati.sort(this.poredak);

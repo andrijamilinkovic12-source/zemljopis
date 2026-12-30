@@ -27,6 +27,10 @@ const usloviIgre = require('./uslovi').pravila();
 const ChatFilter = require('./www/chat-filter.js');
 
 const app = express();
+const kapacitet = require('./kapacitet');
+const metrika = kapacitet.merenje();
+const redRanga = kapacitet.ogranicenje();
+if (!rezim.izolovan) app.use(metrika.http);
 const server = http.createServer(app);
 const WEB_ROOT = path.join(__dirname, 'www');
 const DOZVOLJENI_SOCKET_ORIGINI = new Set([
@@ -101,12 +105,14 @@ app.use(express.static(WEB_ROOT, {
     etag: true,
     lastModified: true,
     maxAge: 0,
-    setHeaders: (res, filePath) => {
-        const kes = kesJavnihResursa(res.req.originalUrl, filePath);
+    setHeaders: (res, filePath, stat) => {
+        const kes = kesJavnihResursa(res.req.originalUrl, filePath, stat, res);
         if (kes) {
             res.setHeader('Cache-Control', kes);
         } else if (filePath.endsWith('.html')) {
             res.setHeader('Cache-Control', 'no-store');
+        } else if (/\.mp3$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
         } else if (/\.(png|jpe?g|webp|svg|gif|ico)$/i.test(filePath)) {
             // Vizuelni fajlovi se ne menjaju između svakog otvaranja: koristi lokalni keš
             // odmah, pa proveri noviju verziju u pozadini bez kočenja interfejsa.
@@ -136,7 +142,7 @@ if (!rezim.izolovan && !MONGO_URI) {
 async function poveziBazu(pokusaj = 0) {
     if (app.locals?.rad?.gasenje) return;
     try {
-        await mongoose.connect(MONGO_URI);
+        await mongoose.connect(MONGO_URI, {maxPoolSize:32, minPoolSize:0, monitorCommands:true});
     } catch {
         console.warn('Baza nije dostupna. Sledi ponovni pokusaj.');
         const ms = Math.min(30000, 1000 * 2 ** Math.min(pokusaj, 5));
@@ -6481,7 +6487,8 @@ async function stranicaRanga(profil, zahtev) {
     }
     filter[polje] ||= { $gt: 0 };
     // Isti redosled za stranicu i lični plasman. Klijentu se šalje samo traženi deo.
-    const [rez] = await Igrac.aggregate([
+    const [rez] = await redRanga(() => {
+        const upit = Igrac.aggregate([
         { $match: filter },
         { $project: { playerId: 1, nadimak: 1, nadimakNormalizovan: 1, avatar: 1, broj: '$' + polje } },
         { $setWindowFields: { sortBy: redosledRanga('broj'), output: { mesto: {
@@ -6492,7 +6499,10 @@ async function stranicaRanga(profil, zahtev) {
             ja: [{ $match: { playerId: profil.playerId } }, { $limit: 1 }],
             zbir: [{ $count: 'broj' }]
         } }
-    ]).collation(RANG_SR).allowDiskUse(true);
+        ]).collation(RANG_SR);
+        upit.option?.({maxTimeMS:5000});
+        return upit.allowDiskUse(true);
+    });
     return { od, oznaka, ukupno: rez.zbir[0]?.broj || 0, mesto: rez.ja[0]?.mesto || 0,
         mojBroj: rez.ja[0]?.broj || 0, redovi: rez.redovi.map(i => put
             ? igracZaKvartalnuListu(i, 'broj')
@@ -8256,7 +8266,7 @@ io.on('connection', (socket) => {
         if (typeof potvrdi !== 'function') return;
         if (!profil) return potvrdi({ greska: true });
         try {
-            const rezultat = await ucitajStranicuRanga(profil, zahtev);
+            const rezultat = await metrika.posao('rang', () => ucitajStranicuRanga(profil, zahtev));
             if (onlineIgraci[socket.id] !== profil) return potvrdi({ greska: true });
             potvrdi({ ...rezultat, playerId: profil.playerId });
         } catch { potvrdi({ greska: true }); }
@@ -8861,7 +8871,7 @@ io.on('connection', (socket) => {
     });
     const osveziVeze = id => osveziPrijateljeZaSocket(id).catch(() => {});
     socket.on('traziOsvezenjePrijatelja', () =>
-        osveziPrijateljeZaSocket(socket.id, true).catch(() => {}));
+        metrika.posao('prijatelji', () => osveziPrijateljeZaSocket(socket.id, true)).catch(() => {}));
     function registrujVezu(ime, akcija) {
         socket.on(ime, async (d, cb) => {
             const ja = onlineIgraci[socket.id];
@@ -8929,6 +8939,10 @@ function sacuvajNastavakVeze(dokaz, n) {
 
 const PORT = process.env.PORT || 3000;
 if (!rezim.izolovan) {
+    const zaustaviMerenje = metrika.pokreni(io, mongoose, stanjeOporavka, (brojevi, pragovi) => {
+        // Samo zbirni brojevi i statičke kategorije, bez URL-ova, identiteta i sadržaja.
+        globalThis.console[Object.keys(pragovi).length ? 'warn' : 'log']('Kapacitet 5 min', JSON.stringify({brojevi,pragovi}));
+    });
     const oporavi = () => rad.prati(oporaviEkonomiju());
     const kvartal = () => rad.prati(proveriPromenuKvartala());
     mongoose.connection.on('connected', oporavi);
@@ -8940,6 +8954,7 @@ if (!rezim.izolovan) {
         proces: process, io, baza: mongoose,
         upisi: () => [...upisiIshoda.values(), ...upisiPuta.values()],
         zaustavi() {
+            zaustaviMerenje();
             for (const t of tajmeri) clearInterval(t);
             mongoose.connection.off('connected', oporavi);
             mongoose.connection.off('connected', kvartal);

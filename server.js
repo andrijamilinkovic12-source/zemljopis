@@ -5519,8 +5519,9 @@ function obracunPrenosa(cilj, gost) {
 async function izvrsiSpajanje(ponuda, proveriSesiju) {
     await osigurajAktivniKvartal();
     // Sve izmene, uključujući veze drugih igrača, uspevaju ili se zajedno poništavaju.
-    let spojeni;
+    let spojeni,osveziSobe;
     await mongoose.connection.transaction(async session => {
+        osveziSobe=null;
         const gost = await Igrac.findById(ponuda.gost).session(session);
         const cilj = await Igrac.findById(ponuda.cilj).session(session);
         proveriSesiju();
@@ -5531,14 +5532,18 @@ async function izvrsiSpajanje(ponuda, proveriSesiju) {
             throw new Error('Gost više nije zaseban');
         if (obracunPrenosa(cilj, gost).stanje !== ponuda.stanje)
             throw greskaSaKodom('PROMENJEN_PREGLED', 'Promenjen profil');
+        if(izolovaneCetSobe) require('./chat-profili').stroze(cilj,gost);
         cilj.poslednjaGoogleOdluka = ponuda.id;
         await cilj.save({ session });
         await gost.save({ session });
         await preusmeriVezeSpojenogProfila(gost, cilj, session);
+        if(izolovaneCetSobe) osveziSobe=await izolovaneCetSobe.profili(
+            [gost.playerId,cilj.playerId],session,{gost,cilj});
         spojeni = cilj;
         if (dnevnikPuta.ceka(cilj.playerId) || dnevnikPuta.ceka(gost.playerId) || cekaIshod(gost.playerId) || cekaIshod(cilj.playerId)) throw new Error('Sačekaj upis Puta');
         proveriSesiju();
     });
+    osveziSobe?.();
     if (spojeni) osveziVidljivost(spojeni);
 }
 
@@ -7362,6 +7367,7 @@ const ZastitaBrisanja = mongoose.model('ZastitaBrisanja',new mongoose.Schema({
 const nedavnoObrisani = new Set();
 const privatnost = require('./privatnost').servis({
     opozoviSesije:sesije.ukloni,
+    cetSobe:()=>izolovaneCetSobe,
     Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Zastita:ZastitaBrisanja,
     Rezervacija:()=>mongoose.model('RezervacijaTokena'),
     transakcija:fn=>mongoose.connection.transaction(fn),online:onlineIgraci,
@@ -9070,6 +9076,7 @@ io.on('connection', (socket) => {
                     await zapis.save();
                     return callback({ uspeh: false, poruka: 'Stanje je promenjeno. Osveži pregled.' });
                 }
+                if(akcija==='ban' && izolovaneCetSobe) await izolovaneCetSobe.profili([izmenjen.playerId]);
                 status = chatStatusZaIgraca(izmenjen);
                 posaljiChatStatusIgracu(izmenjen);
             }
@@ -9299,12 +9306,14 @@ if (rezim.izolovan) {
         if (mongoose.connection.readyState !== 0 || typeof transakcija !== 'function') throw Error('Potrebna je izolovana simulacija.');
         izolovaneCetSobe = require('./chat-sobe').servis({
             transakcija,sat,status:chatStatusZaIgraca,dodatni:CHAT_BLOKIRANI_IZRAZI,
-            obavesti:ids=>{
-                // Obaveštenje ne sadrži naziv sobe, članove ni tuđe identifikatore.
+            avatar:p=>DOZVOLJENI_AVATARI.has(p.avatar)?p.avatar:'atlas',
+            obavesti:(ids,vest)=>{
                 for (const p of Object.values(onlineIgraci)) if (ids.has(p.playerId))
-                    io.to(p.id).emit('chat:promenaPoziva',{playerId:p.playerId});
+                    io.to(p.id).emit('chat:promenaPoziva',{playerId:p.playerId,
+                        ...(vest?.za.includes(p.playerId)?{poruka:vest.tekst}:{})});
             }
         });
+        izolovaneCetSobe.pokreniOdrzavanje();
         return izolovaneCetSobe;
     };
     module.exports.riznicaTestApi = { dozvoliTestRiznice, osveziEfekatProfila, potvrdiEfekatRunde,

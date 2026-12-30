@@ -20,3 +20,31 @@
 #cet-sobe .cs-kartica small { white-space: normal; }
 #cet-sobe #cs-radnje button { min-width: 0; padding-inline: 4px; }
 #cet-sobe #cs-prijatelji button[aria-pressed="true"] { background: #126555; }
+#cet-sobe .cs-upravljanje, #cet-sobe .cs-potvrda {
+    flex: none;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+#cet-sobe .cs-clan {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #cbe6ff44;
+    padding-block: 9px;
+}
+#cet-sobe .cs-avatar, #cet-sobe .cs-avatar :is(img,svg) {
+    display: block;
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+#cet-sobe .cs-clan small { display: block; color: #cbe6ff; }
+#cet-sobe .cs-clan .cs-komande { grid-column: 1/-1; }
+#cet-sobe .cs-clan [data-akcija="ukloni"] { flex: 0 1 36%; }
+#cet-sobe .cs-prenos { display: grid; gap: 8px; padding-block: 5px; }
+#cet-sobe .cs-kartica .cs-upozorenje { color: #ffe29d; }
+#cet-sobe .cs-kartica .cs-ponuda { color: #a7ffe3; }
+#cet-sobe #cs-radnje #cs-potvrdi.cs-oprez { background: #9d3542; }
+#cet-sobe #cs-novi-naziv { width: 100%; min-width: 0; box-sizing: border-box; }
+#cet-sobe :is(.cs-upravljanje,.cs-potvrda,#cs-radnje) button { white-space: normal; overflow-wrap: anywhere; }

@@ -3,6 +3,7 @@ const {randomUUID}=require('node:crypto');
 const Naziv=require('./www/naziv-sobe');
 const Filter=require('./www/chat-filter');
 const DAN=86400000;
+const Upravljanje=require('./chat-upravljanje');
 
 // Priprema za kasniju migraciju. Nema registrovanja modela pri učitavanju modula.
 function seme(mongoose) {
@@ -11,13 +12,16 @@ function seme(mongoose) {
     const sobe=new mongoose.Schema({
         _id:tekst, vlasnik:tekst, naziv:tekst, kljuc:tekst, zahtevId:tekst,
         clanovi:[String], clanOd:[{_id:false,profil:String,od:Date}], clanskaMesta:[String],
-        revizija:{type:Number,default:0}, pozvani:[String], mesto:{type:Number,min:1,max:5,required:true},
+        tvorac:String, samaOd:Date, zatvorena:Date, prenos:{type:new mongoose.Schema({cilj:String,rok:Date},{_id:false}),default:null},
+        revizija:{type:Number,default:0}, pozvani:[String], mesto:{type:Number,min:1,required:true},
         kreirana:{type:Date,required:true}, aktivna:{type:Boolean,required:true}
     },opcije('chat_sobe'));
     const aktivno={unique:true,partialFilterExpression:{aktivna:true}};
     sobe.index({vlasnik:1,kljuc:1},aktivno);
     sobe.index({vlasnik:1,mesto:1},aktivno);
-    sobe.index({vlasnik:1,zahtevId:1},{unique:true});
+    sobe.index({tvorac:1,zahtevId:1},{unique:true});
+    sobe.index({aktivna:1,samaOd:1});
+    sobe.index({aktivna:1,'prenos.rok':1});
     sobe.index({clanovi:1,aktivna:1});
     // I kreiranje i prihvatanje zauzimaju jedno od istih deset mesta profila.
     sobe.index({clanskaMesta:1},aktivno);
@@ -38,11 +42,22 @@ function seme(mongoose) {
 // Adapter nije povezan sa serverom. Zahteva unapred pripremljene kolekcije i indekse.
 // Jedinstvena mesta sprečavaju prekoračenje kvota i kada dve transakcije vide isti presek.
 function skladiste({veza,Igrac,Soba,Pozivnica}) {
-    return async fn=>veza.transaction(async session=>fn({
+    const radi=async(fn,postojeca)=>postojeca ? fn(postojeca) : veza.transaction(fn);
+    return async (fn,postojeca)=>radi(async session=>fn({
         profili:ids=>Igrac.find({playerId:{$in:ids},spojenUPlayerId:null})
-            .select('playerId nadimak prijatelji chatPravilaPrihvacenaAt chatBanovanAt chatUmutkanDo').session(session).lean(),
+            .select('playerId nadimak avatar prijatelji chatPravilaPrihvacenaAt chatBanovanAt chatUmutkanDo').session(session).lean(),
+        dospele:sada=>Soba.find({aktivna:true,$or:[{samaOd:{$lte:new Date(sada-7*DAN)}},
+            {'prenos.rok':{$lte:new Date(sada)}}]}).session(session).limit(100).lean(),
+        izmeni:async(s,prethodni=s.vlasnik)=>{
+            const {vlasnik,mesto,clanovi,clanOd,clanskaMesta,naziv,kljuc,prenos,samaOd,aktivna,zatvorena,pozvani}=s;
+            const r=await Soba.updateOne({_id:s._id,aktivna:true,vlasnik:prethodni,revizija:s.revizija||0},
+                {$set:{vlasnik,mesto,clanovi,clanOd,clanskaMesta,naziv,kljuc,prenos,samaOd,aktivna,zatvorena,pozvani},
+                    $inc:{revizija:1}},{session});
+            if(r.matchedCount!==1) throw Error('Soba je promenjena.');
+            s.revizija=(s.revizija||0)+1;
+        },
         sobe:id=>Soba.find({aktivna:true,clanovi:id}).session(session).lean(),
-        ranije:(vlasnik,zahtevId)=>Soba.findOne({vlasnik,zahtevId}).session(session).lean(),
+        ranije:(tvorac,zahtevId)=>Soba.findOne({tvorac,zahtevId}).session(session).lean(),
         pozivnice:ids=>Pozivnica.find({primalac:{$in:ids},stanje:'ceka'}).session(session).lean(),
         poId:ids=>Soba.find({_id:{$in:ids},aktivna:true}).session(session).lean(),
         poziv:id=>Pozivnica.findById(id).session(session).lean(),
@@ -55,7 +70,7 @@ function skladiste({veza,Igrac,Soba,Pozivnica}) {
         },
         clanovi:async s=>{
             const r=await Soba.updateOne({_id:s._id,aktivna:true,vlasnik:s.vlasnik},
-                {$set:{clanovi:s.clanovi,clanOd:s.clanOd,clanskaMesta:s.clanskaMesta},$inc:{revizija:1}},{session});
+                {$set:{clanovi:s.clanovi,clanOd:s.clanOd,clanskaMesta:s.clanskaMesta,samaOd:s.samaOd,prenos:s.prenos},$inc:{revizija:1}},{session});
             if(r.matchedCount!==1) throw Error('Soba je promenjena.');
         },
         dopuni:async(s,pozivi,sada)=>{
@@ -72,7 +87,7 @@ function skladiste({veza,Igrac,Soba,Pozivnica}) {
             await Soba.create([soba],{session});
             await Pozivnica.insertMany(pozivi,{session,ordered:true});
         }
-    }));
+    }),postojeca);
 }
 
 const odbij=(kod,poruka)=>({uspeh:false,kod,poruka});
@@ -98,11 +113,6 @@ const promenjeno=()=>odbij('PROMENA','Pozivnica više nije aktivna. Osveži list
 const ogranicenje=()=>odbij('LIMIT','Dostignut je broj soba.');
 const uspesno=(podaci,obavesti=[])=>({uspeh:true,...podaci,obavesti});
 
-function ukloniClana(s,id) {
-    s.clanovi=s.clanovi.filter(i=>i!==id);
-    s.clanOd=(s.clanOd||[]).filter(i=>i.profil!==id);
-    s.clanskaMesta=(s.clanskaMesta||[]).filter(i=>i.slice(0,i.lastIndexOf(':'))!==id);
-}
 
 // I nakon neuspeha prilikom brisanja prijateljstva proveri prava pre čitanja i računanja kvota.
 async function uskladi(db,profil,sada,kandidati) {
@@ -118,14 +128,23 @@ async function uskladi(db,profil,sada,kandidati) {
     const ids=new Set(pozivi.flatMap(p=>[p.vlasnik,p.primalac]));
     for(const s of sobe.values()) for(const i of [...s.clanovi,s.vlasnik]) ids.add(i);
     const profili=new Map((await db.profili([...ids])).map(p=>[p.playerId,p]));
+    const zatvorene=new Set();
     for(const s of sobe.values()){
-        const uklonjeni=s.clanovi.filter(i=>i!==s.vlasnik && !prijatelji(profili.get(i),profili.get(s.vlasnik)));
+        if(await Upravljanje.proveriRok(db,s,sada,promena) || profili.get(s.vlasnik)?.chatBanovanAt){
+            if(s.aktivna) await Upravljanje.zatvori(db,s,sada,promena);
+            zatvorene.add(s._id);
+            sobe.delete(s._id);
+            continue;
+        }
+        const uklonjeni=s.clanovi.filter(i=>i!==s.vlasnik && (profili.get(i)?.chatBanovanAt ||
+            !prijatelji(profili.get(i),profili.get(s.vlasnik))));
         if(!uklonjeni.length) continue;
         for(const i of s.clanovi) promena.add(i);
-        for(const i of uklonjeni) ukloniClana(s,i);
+        for(const i of uklonjeni) Upravljanje.izdvoji(s,i,sada);
         await db.clanovi(s);
     }
     for(const p of jedinstveni.values()){
+        if(zatvorene.has(p.soba)) continue;
         const s=sobe.get(p.soba), a=profili.get(p.vlasnik), b=profili.get(p.primalac);
         if(+p.rok>sada && s && s.vlasnik===p.vlasnik && prijatelji(a,b) && !a.chatBanovanAt && !b.chatBanovanAt &&
             !s.clanovi.includes(p.primalac)) continue;
@@ -192,6 +211,8 @@ async function odgovor(db,id,d,sada) {
         const slot=clanskoMesto(id,await db.sobe(id));
         if(!slot) return ogranicenje();
         s.clanovi.push(id);
+        s.samaOd=null;
+        s.prenos=null;
         (s.clanOd ||= []).push({profil:id,od:new Date(sada)});
         (s.clanskaMesta ||= []).push(slot);
         await db.clanovi(s);
@@ -213,7 +234,7 @@ async function mojeSobe(db,profil,sobe,st,d,sada) {
         sobe.length>=10?'Već si član 10 soba.':'';
     const redovi=[];
     for(const s of sobe.sort((a,b)=>b.kreirana-a.kreirana)){
-        const red=prikaz(s,id);
+        const red={...prikaz(s,id),...Upravljanje.red(s,id)};
         if(prijatelj){
             red.zajednicka=s.clanovi.includes(prijatelj);
             if(!red.moja && !red.zajednicka) continue;
@@ -227,8 +248,9 @@ async function mojeSobe(db,profil,sobe,st,d,sada) {
         }
         redovi.push(red);
     }
+    const rokovi=[...pozivi.map(p=>+p.rok),...sobe.flatMap(s=>Upravljanje.rokOsvezavanja(s,sada))];
     return {uspeh:true,sobe:redovi,moze:!razlog,razlog,sada,
-        rok:pozivi.length?Math.min(...pozivi.map(p=>+p.rok)):null,
+        rok:rokovi.length?Math.min(...rokovi):null,
         broj:pozivi.filter(p=>p.primalac===id).length};
 }
 
@@ -245,14 +267,14 @@ async function pozovi(db,profil,sobe,d,sada,nova,dodatni) {
         const ime=Naziv.proveri(d.naziv);
         if(ime.greska || Filter.sadrziLink(ime.naziv) || Filter.maskirajNeprimerenTekst(ime.naziv,dodatni).maskirano)
             return odbij('NAZIV',ime.greska || 'Izaberi drugi naziv sobe.');
-        if(stara) return stara.aktivna && stara.kljuc===ime.kljuc && isti(stara.pozvani,pozvani)
+        if(stara) return stara.aktivna && stara.vlasnik===id && stara.kljuc===ime.kljuc && isti(stara.pozvani,pozvani)
             ? {uspeh:true,soba:prikaz(stara,id)} : sukob();
         if((await db.isti(id,zahtevId)).length) return sukob();
         const moje=sobe.filter(s=>s.vlasnik===id);
         if(moje.some(s=>s.kljuc===ime.kljuc)) return odbij('DUPLIKAT','Već imaš sobu sa tim nazivom.');
         const broj=mesto(moje,5),slot=clanskoMesto(id,sobe);
         if(!broj || moje.length>=5 || !slot) return ogranicenje();
-        s={_id:randomUUID(),vlasnik:id,...ime,zahtevId,clanovi:[id],pozvani,
+        s={_id:randomUUID(),vlasnik:id,tvorac:id,...ime,zahtevId,clanovi:[id],pozvani,samaOd:new Date(sada),revizija:0,
             clanOd:[{profil:id,od:new Date(sada)}],clanskaMesta:[slot],
             mesto:broj,kreirana:new Date(sada),aktivna:true};
     } else {
@@ -286,7 +308,7 @@ async function pozovi(db,profil,sobe,d,sada,nova,dodatni) {
     return uspesno({soba:prikaz(s,id)},[id,...pozvani]);
 }
 
-function servis({transakcija,status,dodatni=[],sat=Date.now,obavesti=()=>{}}) {
+function servis({transakcija,status,dodatni=[],sat=Date.now,obavesti=()=>{},avatar=()=> 'atlas'}) {
     const verzije=new Map(), zaPonovniPokusaj=new Map();
     async function izvrsi(ja,d,vazi,akcija) {
         if (!ja || !vazi() || d?.playerId!==ja.playerId) return prekid();
@@ -307,6 +329,8 @@ function servis({transakcija,status,dodatni=[],sat=Date.now,obavesti=()=>{}}) {
                 else {
                     const sobe=await db.sobe(id);
                     if(akcija===false || akcija==='mojeSobe') r=await mojeSobe(db,profil,sobe,st,d,sada);
+                    else if(akcija==='detalji' || akcija==='upravljaj')
+                        r=await Upravljanje.obradi({db,sobe,id,d,st,sada,akcija,dodatni,prijatelji,avatar});
                     else if(st.umutan) return odbij('UTISAN','Privremeno ne možeš praviti sobe ni pozivati.');
                     else if(akcija===true || akcija==='napraviSobu'||akcija==='pozovi')
                         r=await pozovi(db,profil,sobe,d,sada,akcija!=='pozovi',dodatni);
@@ -316,8 +340,8 @@ function servis({transakcija,status,dodatni=[],sat=Date.now,obavesti=()=>{}}) {
                 return {...r,obavesti:[...promene,...(r.obavesti||[])]};
             });
             if(verzija!==verzije.get(id)) return promenjeno();
-            const {obavesti:primaoci,...paket}=rezultat;
-            if(primaoci?.length) obavesti(new Set(primaoci));
+            const {obavesti:primaoci,vest,...paket}=rezultat;
+            if(primaoci?.length) obavesti(new Set(primaoci),vest);
             return paket;
         } catch(e) {
             if(e.code===11000 && pokusaj<4) continue;
@@ -337,7 +361,7 @@ function servis({transakcija,status,dodatni=[],sat=Date.now,obavesti=()=>{}}) {
             for(const s of await db.sobe(a)){
                 if(!s.clanovi.includes(b) || ![a,b].includes(s.vlasnik)) continue;
                 const ukloni=s.vlasnik===a?b:a;
-                ukloniClana(s,ukloni);
+                Upravljanje.izdvoji(s,ukloni,sada);
                 await db.clanovi(s);
                 for(const i of s.clanovi) promena.add(i);
                 for(const p of await db.vezane(s.vlasnik,sada)) if(p.soba===s._id && p.stanje==='ceka') promena.add(p.primalac);
@@ -348,7 +372,7 @@ function servis({transakcija,status,dodatni=[],sat=Date.now,obavesti=()=>{}}) {
         obavesti(ids);
     }
     function povezi(socket,online) {
-        for(const akcija of ['mojeSobe','napraviSobu','pozivnice','brojPoziva','pozovi','odgovori']){
+        for(const akcija of ['mojeSobe','napraviSobu','pozivnice','brojPoziva','pozovi','odgovori','detalji','upravljaj']){
             socket.on('chat:'+akcija,async(d,cb)=>{
                 if(typeof cb!=='function') return;
                 const ja=online[socket.id];
@@ -358,6 +382,44 @@ function servis({transakcija,status,dodatni=[],sat=Date.now,obavesti=()=>{}}) {
             });
         }
     }
-    return {izvrsi,povezi,razdvoji};
+    // U spoljnoj transakciji obavesti uređaje tek posle uspešnog upisa profila.
+    async function profili(ids,session,spajanje){
+        const P=require('./chat-profili');
+        const promene=await transakcija(async db=>{
+            const grupa=new Set(ids),sada=sat();
+            if(spajanje) await P.spoji(db,spajanje.gost,spajanje.cilj,sada,grupa);
+            else for(const id of ids) await P.ukloni(db,id,sada,grupa);
+            return grupa;
+        },session);
+        const zavrsi=()=>{
+            for(const id of ids) verzije.set(id,(verzije.get(id)||0)+1);
+            obavesti(promene);
+        };
+        if(session) return zavrsi;
+        zavrsi();
+    }
+    async function odrzavaj(){
+        const promene=await transakcija(async db=>{
+            const ids=new Set(),sada=sat();
+            if(db.dospele) for(const s of await db.dospele(sada))
+                await Upravljanje.proveriRok(db,s,sada,ids);
+            return ids;
+        });
+        if(promene.size) obavesti(promene);
+    }
+    let tajmer, radi=false;
+    function pokreniOdrzavanje(){
+        if(tajmer) return;
+        tajmer=setInterval(async()=>{
+            if(radi) return;
+            radi=true;
+            try { await odrzavaj(); }
+            catch { console.warn('Održavanje soba čeka ponovni pokušaj.'); }
+            finally { radi=false; }
+        },60000);
+        tajmer.unref();
+    }
+    function zaustavi(){ clearInterval(tajmer); tajmer=null; }
+    return {izvrsi,povezi,razdvoji,profili,odrzavaj,pokreniOdrzavanje,zaustavi};
 }
 module.exports={seme,skladiste,servis};

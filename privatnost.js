@@ -34,7 +34,7 @@ function istekleOdluke(granica,aktivni) {
 }
 
 function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastita,transakcija,
-    zauzetProfil,ukloniSesije,opozoviSesije,google,webId,online,vidljivost}) {
+    zauzetProfil,ukloniSesije,opozoviSesije,google,webId,online,vidljivost,cetSobe}) {
     const kodovi=new Map(), brisanje=new Set(), izmeneVidljivosti=new Set();
     const blokiran = async (tip,v)=>!!v && !!await Zastita.exists({_id:oznaka(tip,v),do:{$gt:new Date()}});
     async function obrisanProfil(tip,v,id) {
@@ -47,6 +47,7 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
         if (!id || !vazi() || brisanje.has(id)) odbij();
         brisanje.add(id);
         try {
+            let osveziSobe;
             const ids=await transakcija(async session=>{
                 const opt={session};
                 const p=await Igrac.findOne({...dokaz,spojenUPlayerId:null},null,opt).lean();
@@ -71,6 +72,7 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
                 provera();
                 if (await Rezervacija().exists({igraci:{$in:svi.map(g=>String(g._id))}}).session(session)) zauzet();
                 const igraci={$in:[...skup]};
+                osveziSobe=await cetSobe?.()?.profili([...skup],session);
                 await Igrac.updateMany({$or:[{prijatelji:igraci},{'zahteviPrijateljstva.playerId':igraci},
                     {'pauzeZahteva.playerId':igraci},{spojeniPlayerIds:igraci}]},
                     {$pull:{prijatelji:igraci,spojeniPlayerIds:igraci,zahteviPrijateljstva:{playerId:igraci},
@@ -100,6 +102,7 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
             });
             for (const [k,v] of kodovi) if(ids.includes(v.dokaz.playerId)) kodovi.delete(k);
             ukloniSesije(ids,dokaz.googleUid);
+            osveziSobe?.();
             return ids;
         } finally { brisanje.delete(id); }
     }
@@ -174,7 +177,7 @@ function servis({Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Rezervacija,Zastit
                     return cb({uspeh:true,kod});
                 }
                 ponuda={ja,dokaz,id:crypto.randomUUID(),rok:Date.now()+120000};
-                cb({uspeh:true,id:ponuda.id,ime:p.nadimak});
+                cb({uspeh:true,id:ponuda.id,ime:p.nadimak,...(cetSobe?.()?{privatneSobe:true}:{})});
             } catch(e) {
                 cb({uspeh:false,poruka:e.ceka?'Sačekaj završetak partije, Dnevnog i obrade napretka.':'Zahtev nije potvrđen. Proveri prijavu i pokušaj ponovo.'});
             } finally {radi=false;}

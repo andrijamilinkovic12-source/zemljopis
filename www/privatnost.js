@@ -135,6 +135,12 @@ const Privatnost = (() => {
         proveriRad();
         const r=await zahtev('pocni',dokaz);
         ekran('Brisanje naloga · 1/2',['Profil „',r.ime,'“, spojeni profili gostiju, napredak, kupljeni predmeti i prijateljstva biće trajno obrisani. Zasebni profili i sam Google nalog ostaju. Arhivski rezultati ostaju bez imena.']);
+        if(r.privatneSobe){
+            const upozorenje=document.createElement('p');
+            natpis(upozorenje,'Pre brisanja možeš preneti vlasništvo u detaljima sobe. Sobe bez potvrđenog novog vlasnika biće zatvorene. Članstva i pozivnice se ukidaju.');
+            opis.append(upozorenje);
+            if(!spoljna) dugme('Upravljaj sobama',()=>{ reset(); GlobalChatManager.proveriIPrikazi(); });
+        }
         nazad();
         dugme('Želim da obrišem ovaj profil',async()=>{
             proveriRad();

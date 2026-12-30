@@ -8,6 +8,179 @@ const CetSobe = (() => {
         sesija.id === Game.socket.id && sesija.profil === GlobalChatManager.mojPlayerId() &&
         sesija.br === GlobalChatManager.sesija;
     let direktan, dodatna, tab='sobe', sat, rokListe, vezaBroja, redBroja=0, satBroja;
+    let pregledSobe=null, povratakNaDetalje=false, odlozenaPoruka=null, promenaNaCekanju=false;
+    const dan=86400000;
+    const igraUToku=()=>Game.rundaUToku || Game.onlineMec ||
+        (typeof KvizManager!=='undefined' && (KvizManager.mecUToku || KvizManager.cekanjeUToku)) ||
+        !!document.querySelector('#round-summary-screen.active,#dnevni-rezime-screen.active,#final-ranking-overlay.active,#zemljopis-kviz-screen.active #kviz-kraj:not([hidden])');
+    function povratak() {
+        if(!document.hidden && !igraUToku() && promenaNaCekanju && vazi()) {
+            promenaNaCekanju=false;
+            osveziEkran();
+        }
+    }
+    function upozorenje(deo,s,sada) {
+        if(s.soloRok && s.soloRok-sada<=dan){
+            const h=Math.max(0,Math.ceil((s.soloRok-sada)/3600000));
+            const p=opis(deo,h ? 'Do zatvaranja sobe ostaje najviše '+h+' h. Potrebno je da još neko prihvati pozivnicu.'
+                : 'Rok za pristupanje je istekao. Osveži listu.');
+            p.className='cs-upozorenje';
+        }
+        if(s.ponuda==='primljena') opis(deo,'Ponuđeno ti je vlasništvo.').className='cs-ponuda';
+        if(s.ponuda==='poslata') opis(deo,'Čeka se odgovor na prenos vlasništva.');
+    }
+    function detalji(id) {
+        if(!vazi() || slanje) return;
+        clearInterval(sat);clearTimeout(rokListe);
+        tab='detalji';
+        pregledSobe=id;
+        povratakNaDetalje=false;
+        el('naslov').textContent=t('Upravljanje sobom');
+        el('sadrzaj').replaceChildren();
+        el('radnje').replaceChildren(dugme('Moje sobe',nazad));
+        poruka('Učitavamo članove…');
+        posalji('chat:detalji',{sobaId:id},o=>{
+            const s=o.soba;
+            if(!o.uspeh || !s || s.id!==id || !Number.isSafeInteger(s.revizija) || !Array.isArray(s.clanovi))
+                return lista(o.poruka || 'Soba nije dostupna.');
+            zakazi(o);
+            const doRoka=s.prenos?.rok-o.sada;
+            const pocetak=performance.now();
+            const telo=el('sadrzaj');
+            const grupa=kartica(s.naziv);
+            grupa.classList.add('cs-upravljanje');
+            upozorenje(grupa,s,o.sada);
+            const vlasnik=s.clanovi.find(p=>p.vlasnik);
+            const primalac=s.clanovi.find(p=>p.oznaka===s.prenos?.oznaka);
+            function komanda(tekst,akcija,osoba) {
+                const b=dugme(tekst,()=>{
+                    if(!vazi() || slanje || !prozor.contains(b) || igraUToku()) return;
+                    potvrdi(s,akcija,osoba,pocetak,doRoka);
+                });
+                b.dataset.akcija=akcija;
+                if(osoba) b.setAttribute('aria-label',t(tekst)+' · '+osoba.nadimak);
+                return b;
+            }
+            if(s.prenos){
+                const ponuda=document.createElement('div');
+                ponuda.className='cs-prenos';
+                if(s.moja && primalac) opis(ponuda,'Ponuda za ').append(naziv(primalac.nadimak));
+                if(!s.moja && vlasnik) opis(ponuda,'Ponudu šalje ').append(naziv(vlasnik.nadimak));
+                const vreme=document.createElement('time');
+                const prikazi=()=>{
+                    const n=Math.max(0,Math.ceil((doRoka-performance.now()+pocetak)/1000));
+                    vreme.textContent=t('Preostalo ')+[Math.floor(n/3600),Math.floor(n/60)%60,n%60]
+                        .map(v=>String(v).padStart(2,'0')).join(':');
+                };
+                prikazi();sat=setInterval(prikazi,1000);
+                ponuda.append(vreme);
+                const radnje=document.createElement('div');
+                radnje.className='cs-komande';
+                if(s.moja) radnje.append(komanda('Povuci ponudu','povuci'));
+                else if(s.ponuda==='primljena') radnje.append(komanda('Odbij','odbij'),komanda('Prihvati','prihvati'));
+                ponuda.append(radnje);
+                grupa.append(ponuda);
+            }
+            opis(grupa,'Članovi · '+s.clanovi.length+'/5').className='cs-grupa';
+            for(const p of s.clanovi){
+                const red=document.createElement('div');
+                red.className='cs-clan';
+                const slika=document.createElement('span');
+                slika.className='cs-avatar';
+                slika.setAttribute('aria-hidden','true');
+                slika.innerHTML=SobaPrijateljaManager.napraviAvatar(p.avatar);
+                const ime=document.createElement('div');
+                ime.append(naziv(p.nadimak));
+                const uloga=document.createElement('small');
+                uloga.textContent=t((p.vlasnik?'Vlasnik':'Član')+(p.ja?' · ti':''));
+                ime.append(uloga);
+                red.append(slika,ime);
+                if(s.moja && !p.ja && !p.vlasnik && p.oznaka){
+                    const radnje=document.createElement('div');
+                    radnje.className='cs-komande';
+                    if(!s.prenos) radnje.append(komanda('Ponudi vlasništvo','ponudi',p));
+                    radnje.append(komanda('Ukloni','ukloni',p));
+                    red.append(radnje);
+                }
+                grupa.append(red);
+            }
+            if(s.moja){
+                if(!s.prenos && s.clanovi.length>1) opis(grupa,'Za izlazak prvo prenesi vlasništvo ili zatvori sobu.');
+                const izmeni=komanda('Preimenuj','preimenuj');
+                izmeni.disabled=!!s.utisan;
+                grupa.append(izmeni,komanda('Zatvori sobu','zatvori'));
+            } else grupa.append(komanda('Napusti sobu','napusti'));
+            telo.replaceChildren(grupa);
+            telo.scrollTop=0;
+            poruka(s.utisan && s.moja?'Dok traje utišavanje ne možeš promeniti naziv sobe.':'');
+        });
+    }
+    function potvrdi(s,akcija,osoba,pocetak,doRoka) {
+        const tekstovi={
+            preimenuj:['Promeni naziv','Sačuvaj','Unesi novi naziv od 3 do 30 znakova.'],
+            ukloni:['Ukloni člana','Ukloni','Član odmah gubi pristup sobi. Prijateljstvo ostaje.'],
+            napusti:['Napusti sobu','Napusti','Za povratak u sobu biće ti potrebna nova pozivnica.'],
+            zatvori:['Zatvori sobu','Zatvori sobu','Svi članovi gube pristup. Otvorene pozivnice i ponuda za prenos prestaju da važe. Ovu radnju ne možeš poništiti.'],
+            ponudi:['Prenos vlasništva','Pošalji ponudu','Ponuda važi 24 sata. Do prihvatanja ostaješ vlasnik, a posle prenosa ostaješ član. Otvorene pozivnice se poništavaju.'],
+            povuci:['Povuci ponudu','Povuci','Prenos se otkazuje. Ostaješ vlasnik sobe.'],
+            prihvati:['Prihvati vlasništvo','Prihvati','Postaješ vlasnik. Dosadašnji vlasnik ostaje član. Otvorene pozivnice se poništavaju.'],
+            odbij:['Odbij ponudu','Odbij','Ostaješ član sobe. Vlasništvo se ne menja.']
+        };
+        const [naslov,potvrda,opisAkcije]=tekstovi[akcija];
+        povratakNaDetalje=true;
+        clearInterval(sat);
+        el('naslov').textContent=t(naslov);
+        const deo=kartica(s.naziv);
+        deo.classList.add('cs-potvrda');
+        if(osoba) opis(deo,'Član · ').append(naziv(osoba.nadimak));
+        opis(deo,opisAkcije);
+        if(s.prenos && ['ukloni','preimenuj','napusti'].includes(akcija))
+            opis(deo,'Ova promena poništava ponudu za prenos vlasništva.').className='cs-upozorenje';
+        if(akcija==='ponudi' || akcija==='prihvati')
+            opis(deo,'Novi vlasnik mora biti prijatelj svih članova i imati manje od pet svojih soba. Ako već ima sobu istog naziva, prvo promenite naziv.');
+        const paket={sobaId:s.id,revizija:s.revizija,akcija,potvrda:true};
+        if(osoba) paket.oznaka=osoba.oznaka;
+        const da=dugme(potvrda,()=>{
+            if(promenaNaCekanju) return povratak();
+            if(!vazi() || slanje || da.disabled || !prozor.contains(da) || igraUToku()) return;
+            if(['prihvati','odbij','povuci'].includes(akcija) && !(performance.now()-pocetak<doRoka))
+                return detalji(s.id);
+            blokiraj();
+            if(ime) ime.disabled=true;
+            poruka('Čekamo potvrdu…');
+            posalji('chat:upravljaj',paket,o=>{
+                slanje=false;
+                if(o.uspeh) osveziBroj();
+                lista(o.poruka || (o.uspeh?'Promena je sačuvana.':'Promena nije potvrđena. Proveri stanje sobe.'));
+            });
+        });
+        da.id='cs-potvrdi';
+        if(['zatvori','napusti','ukloni'].includes(akcija)) da.className='cs-oprez';
+        el('sadrzaj').replaceChildren(deo);
+        el('sadrzaj').scrollTop=0;
+        const ne=dugme('Odustani',nazad);
+        el('radnje').replaceChildren(ne,da);
+        poruka('');
+        let ime;
+        if(akcija==='preimenuj'){
+            ime=document.createElement('input');
+            ime.id='cs-novi-naziv';ime.maxLength=30;
+            ime.autocomplete='off';ime.spellcheck=false;
+            ime.setAttribute('autocorrect','off');
+            ime.setAttribute('aria-label',t('Novi naziv sobe'));
+            ime.value=s.naziv;
+            ime.oninput=()=>{
+                const r=NazivCetSobe.proveri(ime.value);
+                da.disabled=!!r.greska || r.naziv===s.naziv;
+                paket.naziv=r.naziv;
+                poruka(r.greska || (Array.from(ime.value).length+'/30'));
+            };
+            ime.onkeydown=e=>{if(e.key==='Enter' && !e.isComposing) ime.blur();};
+            deo.append(ime);
+            ime.oninput();ime.focus();ime.select();
+        } else ne.focus();
+    }
+
     function broj(n,rok,sada) {
         clearTimeout(satBroja);
         const b=document.getElementById('meni-chat-pozivi');
@@ -35,14 +208,17 @@ const CetSobe = (() => {
     }
     function osveziEkran() {
         if(!vazi() || slanje || izbor) return;
-        if(tab==='sobe') lista();
+        if(document.hidden || igraUToku()){promenaNaCekanju=true;return;}
+        promenaNaCekanju=false;
+        if(odlozenaPoruka || tab==='sobe') lista();
+        else if(tab==='detalji') detalji(pregledSobe);
         else pozivnice(tab);
     }
     function povezi(socket) {
         if(!socket || vezaBroja===socket) return;
         vezaBroja=socket;
         const aktivna=()=>vezaBroja===socket && Game.socket===socket;
-        const ocisti=()=>{redBroja++;broj(0);zatvori();};
+        const ocisti=ocistiProfil;
         ocisti();
         socket.on('disconnect',()=>{if(aktivna()) ocisti();});
         socket.on('chatStatusAzuriran',status=>{
@@ -54,10 +230,12 @@ const CetSobe = (() => {
             if(!aktivna() || !socket.connected || p?.playerId!==GlobalChatManager.mojPlayerId()) return;
             osveziBroj();
             // Tokom partije i rezultata menja se samo brojač.
-            if(!Game.rundaUToku && !Game.onlineMec && !document.hidden) osveziEkran();
+            if(typeof p.poruka==='string' && p.poruka)
+                odlozenaPoruka={profil:p.playerId,tekst:p.poruka};
+            osveziEkran();
         }));
     }
-    function ocistiProfil() { redBroja++; broj(0); zatvori(); }
+    function ocistiProfil() { odlozenaPoruka=null; redBroja++; broj(0); zatvori(); }
     function blokiraj() {
         slanje=true;
         for(const b of prozor.querySelectorAll('button:enabled')) { b.disabled=true; b.dataset.ceka='1'; }
@@ -76,7 +254,9 @@ const CetSobe = (() => {
     }
     function zakazi(o) {
         clearTimeout(rokListe);
-        if(o.rok>o.sada) rokListe=setTimeout(osveziEkran,o.rok-o.sada+100);
+        const rok=Math.min(...[o.rok,o.soba?.prenos?.rok,...(o.sobe||[o.soba])
+            .flatMap(s=>[s?.soloRok,s?.soloRok-dan])].filter(r=>r>o.sada));
+        if(Number.isFinite(rok)) rokListe=setTimeout(osveziEkran,Math.min(2147483647,rok-o.sada+100));
     }
     function krajAkcije(o) {
         slanje=false;
@@ -169,6 +349,9 @@ const CetSobe = (() => {
     }
     function zatvori() {
         clearInterval(sat);clearTimeout(rokListe);
+        document.removeEventListener('visibilitychange',povratak);
+        pregledSobe=null;
+        promenaNaCekanju=povratakNaDetalje=false;
         direktan=dodatna=null;
         tab='sobe';
         zahtev++;
@@ -205,6 +388,7 @@ const CetSobe = (() => {
     }
     function nazad() {
         if (slanje) return;
+        if(tab==='detalji' && povratakNaDetalje) return detalji(pregledSobe);
         if (izbor || tab!=='sobe') lista();
         else zatvori();
     }
@@ -223,6 +407,7 @@ const CetSobe = (() => {
             if (prozor?.contains(document.activeElement) && document.activeElement.matches('input')) document.activeElement.blur();
             else nazad();
         };
+        document.addEventListener('visibilitychange',povratak);
         prozor.showModal();
         lista();
     }
@@ -230,6 +415,8 @@ const CetSobe = (() => {
         if (!vazi()) return zatvori();
         clearInterval(sat);clearTimeout(rokListe);
         tab='sobe';
+        pregledSobe=null;
+        promenaNaCekanju=povratakNaDetalje=false;
         dodatna=izbor=pokusaj=null;
         slanje=false;
         el('naslov').textContent = t(direktan?'Izaberi čet sobu':'Moje čet sobe');
@@ -260,6 +447,14 @@ const CetSobe = (() => {
                 for(const s of sobe){
                     const red=kartica(s.naziv);
                     opis(red,(s.moja?'Vlasnik':'Član')+' · '+s.clanova+'/5');
+                    upozorenje(red,s,o.sada);
+                    if(!direktan){
+                        const b=dugme(s.moja?'Upravljaj':'Članovi',()=>{
+                            if(vazi() && !slanje && prozor.contains(red) && !igraUToku()) detalji(s.id);
+                        });
+                        b.className='cs-detalji';
+                        red.append(b);
+                    }
                     if(s.moja && !s.zajednicka){
                         if(s.ceka) opis(red,'Pozivnica čeka odgovor.');
                         else if(s.slobodna===0) opis(red,'Sva mesta su zauzeta.');
@@ -278,7 +473,9 @@ const CetSobe = (() => {
                 }
             }
             deo.append(redovi);
-            poruka(obavestenje || o.razlog || (!o.sobe.length ? 'Još nemaš čet sobe.' : ''));
+            const vest=odlozenaPoruka?.profil===sesija.profil ? odlozenaPoruka.tekst : '';
+            odlozenaPoruka=null;
+            poruka(vest || obavestenje || o.razlog || (!o.sobe.length ? 'Još nemaš čet sobe.' : ''));
             const nova = dugme('Napravi sobu',()=>obrazac());
             nova.disabled = !o.moze;
             radnje.append(nova);

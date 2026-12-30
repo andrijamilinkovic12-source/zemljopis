@@ -652,7 +652,7 @@ const PodesavanjaManager = {
             const lokalniId = kljuc === raniji ? localStorage.getItem('zemljopis_gost_vlasnik')
                 : kljuc === lokalni ? p.playerId : null;
             const odgovor = await new Promise(resolve => {
-                veza.timeout(9000).emit('prijavaProfila', { profilKljuc: kljuc, zamena, uredjaj: oznaka, lokalniId },
+                veza.timeout(9000, true).emit('prijavaProfila', { profilKljuc: kljuc, zamena, uredjaj: oznaka, lokalniId },
                     (greska, o) => resolve(greska ? null : o));
             });
             if (Game.socket !== veza) return false;
@@ -681,6 +681,7 @@ const PodesavanjaManager = {
     postaviLoginDugmad: function(zakljucano) {
         document.querySelectorAll('.login-guest-action, .login-google-action').forEach(dugme => {
             dugme.disabled = zakljucano;
+            if (!zakljucano) dugme.setAttribute('aria-busy', 'false');
         });
     },
 

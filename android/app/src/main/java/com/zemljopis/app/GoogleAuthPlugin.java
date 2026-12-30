@@ -2,8 +2,6 @@ package com.zemljopis.app;
 
 import android.app.Activity;
 import android.os.CancellationSignal;
-import java.util.HashSet;
-import java.util.Set;
 
 import androidx.core.content.ContextCompat;
 import androidx.credentials.ClearCredentialStateRequest;
@@ -16,6 +14,7 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.ClearCredentialException;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialInterruptedException;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -31,42 +30,99 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
  */
 @CapacitorPlugin(name = "GoogleAuth")
 public class GoogleAuthPlugin extends Plugin {
-    private final Set<CancellationSignal> requests = new HashSet<>();
-    private boolean destroyed;
+    // Lifecycle događaji, pozivi i odgovori obrađuju se na glavnoj niti.
     private final android.os.Handler timer = new android.os.Handler(android.os.Looper.getMainLooper());
+    private boolean destroyed;
+    private boolean paused;
+    private CancellationSignal active;
+    private PluginCall pending;
+    private boolean signingIn;
+    private Runnable deferred;
 
-    private synchronized CancellationSignal beginRequest(PluginCall call, long timeout) {
-        if (destroyed) return null;
+    private CancellationSignal beginRequest(PluginCall call, boolean login, long timeout) {
+        if (destroyed) {
+            call.reject("Google zahtev je prekinut.", "GOOGLE_PREKINUTO");
+            return null;
+        }
+        if (active != null) {
+            if (login || !signingIn) {
+                call.reject("Google zahtev je već u toku.", "GOOGLE_U_TOKU");
+                return null;
+            }
+            // Odjava poništava i rezultat koji još čeka povratak u aplikaciju.
+            interruptRequest();
+        }
         CancellationSignal signal = new CancellationSignal();
-        requests.add(signal);
+        active = signal;
+        pending = call;
+        signingIn = login;
         timer.postAtTime(() -> {
             if (!finishRequest(signal)) return;
-            signal.cancel();
             call.reject("Potvrda je istekla.", "GOOGLE_ISTEK");
+            signal.cancel();
         }, signal, android.os.SystemClock.uptimeMillis() + timeout);
         return signal;
     }
 
-    private synchronized boolean finishRequest(CancellationSignal signal) {
+    private boolean finishRequest(CancellationSignal signal) {
+        if (active != signal) return false;
         timer.removeCallbacksAndMessages(signal);
-        return requests.remove(signal);
+        active = null;
+        pending = null;
+        deferred = null;
+        signingIn = false;
+        return true;
+    }
+
+    private void interruptRequest() {
+        CancellationSignal signal = active;
+        PluginCall call = pending;
+        if (signal == null || !finishRequest(signal)) return;
+        call.reject("Google zahtev je prekinut.", "GOOGLE_PREKINUTO");
+        signal.cancel();
+    }
+
+    private void deliver(CancellationSignal signal, Runnable result) {
+        if (active != signal || deferred != null) return;
+        if (paused) {
+            deferred = result;
+        } else if (finishRequest(signal)) {
+            result.run();
+        }
+    }
+
+    @Override
+    protected void handleOnPause() {
+        paused = true;
+        super.handleOnPause();
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        paused = false;
+        if (deferred == null) return;
+        CancellationSignal signal = active;
+        timer.post(() -> {
+            if (active != signal || paused || deferred == null) return;
+            Runnable result = deferred;
+            if (finishRequest(signal)) result.run();
+        });
     }
 
     @Override
     protected void handleOnDestroy() {
-        CancellationSignal[] pending;
-        synchronized (this) {
-            destroyed = true;
-            pending = requests.toArray(new CancellationSignal[0]);
-            requests.clear();
-            timer.removeCallbacksAndMessages(null);
-        }
-        for (CancellationSignal signal : pending) signal.cancel();
+        destroyed = true;
+        interruptRequest();
         super.handleOnDestroy();
     }
 
     @PluginMethod
     public void signIn(PluginCall call) {
+        timer.post(() -> startSignIn(call));
+    }
+
+    private void startSignIn(PluginCall call) {
         final Activity activity = getActivity();
         final String serverClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID == null
             ? ""
@@ -90,7 +146,7 @@ public class GoogleAuthPlugin extends Plugin {
             call.reject("Podešavanja prijave se ne podudaraju.", "GOOGLE_KLIJENT_RAZLICIT");
             return;
         }
-        final CancellationSignal signal = beginRequest(call, 110000L);
+        final CancellationSignal signal = beginRequest(call, true, 110000L);
         if (signal == null) return;
         try {
             GetSignInWithGoogleOption.Builder optionBuilder =
@@ -114,45 +170,54 @@ public class GoogleAuthPlugin extends Plugin {
                 new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                     @Override
                     public void onResult(GetCredentialResponse result) {
-                        if (!finishRequest(signal)) return;
-                        Credential credential = result.getCredential();
-                        if (!(credential instanceof CustomCredential)
-                            || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
-                            call.reject("Google nije vratio važeću potvrdu identiteta.", "GOOGLE_POGRESAN_TIP_POTVRDE");
-                            return;
-                        }
-
-                        try {
-                            GoogleIdTokenCredential googleCredential = GoogleIdTokenCredential.createFrom(
-                                ((CustomCredential) credential).getData()
-                            );
-                            JSObject odgovor = new JSObject();
-                            odgovor.put("idToken", googleCredential.getIdToken());
-                            call.resolve(odgovor);
-                        } catch (Exception error) {
-                            call.reject("Google potvrdu identiteta nije moguće pročitati.", "GOOGLE_TOKEN_NEISPRAVAN", error);
-                        }
+                        deliver(signal, () -> resolveCredential(call, result));
                     }
 
                     @Override
                     public void onError(GetCredentialException error) {
-                        if (!finishRequest(signal)) return;
-                        if (error instanceof GetCredentialCancellationException) {
-                            call.reject("Prijava je otkazana.", "GOOGLE_OTKAZANO");
-                            return;
-                        }
-                        call.reject("Google prijava je prekinuta ili trenutno nije dostupna.", "GOOGLE_PRIJAVA_NIJE_USPELA", error);
+                        deliver(signal, () -> {
+                            if (error instanceof GetCredentialInterruptedException) {
+                                call.reject("Google prijava je prekinuta.", "GOOGLE_PREKINUTO");
+                            } else if (error instanceof GetCredentialCancellationException) {
+                                call.reject("Prijava je otkazana.", "GOOGLE_OTKAZANO");
+                            } else {
+                                call.reject("Google prijava trenutno nije dostupna.", "GOOGLE_PRIJAVA_NIJE_USPELA");
+                            }
+                        });
                     }
                 }
             );
         } catch (Exception error) {
-            if (finishRequest(signal)) call.reject("Google prijavu nije moguće pokrenuti.", "GOOGLE_PRIJAVA_NIJE_USPELA", error);
+            if (finishRequest(signal)) call.reject("Google prijavu nije moguće pokrenuti.", "GOOGLE_PRIJAVA_NIJE_USPELA");
+        }
+    }
+
+    private void resolveCredential(PluginCall call, GetCredentialResponse result) {
+        try {
+            Credential credential = result.getCredential();
+            if (!(credential instanceof CustomCredential)
+                || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
+                call.reject("Google nije vratio važeću potvrdu identiteta.", "GOOGLE_POGRESAN_TIP_POTVRDE");
+                return;
+            }
+            GoogleIdTokenCredential googleCredential = GoogleIdTokenCredential.createFrom(
+                ((CustomCredential) credential).getData()
+            );
+            JSObject odgovor = new JSObject();
+            odgovor.put("idToken", googleCredential.getIdToken());
+            call.resolve(odgovor);
+        } catch (Exception error) {
+            call.reject("Google potvrdu identiteta nije moguće pročitati.", "GOOGLE_TOKEN_NEISPRAVAN");
         }
     }
 
     @PluginMethod
     public void signOut(PluginCall call) {
-        final CancellationSignal signal = beginRequest(call, 4500L);
+        timer.post(() -> startSignOut(call));
+    }
+
+    private void startSignOut(PluginCall call) {
+        final CancellationSignal signal = beginRequest(call, false, 4500L);
         if (signal == null) return;
         try {
             CredentialManager.create(getContext()).clearCredentialStateAsync(

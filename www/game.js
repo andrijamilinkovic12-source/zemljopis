@@ -127,6 +127,9 @@ const Game = {
     vezaZaSesiju(raw) {
         let aktivna = true;
         const omotaci = new WeakMap();
+        // Samo zahtevi prijave moraju završiti čekanje i kada se sesija zatvori.
+        // Naknadne odgovore stare veze i dalje odbacujemo.
+        const prekidi = new Set();
         const cuvaj = fn => (...args) => { if (aktivna) return fn(...args); };
         const posalji = (ms, ime, ...args) => {
             if (!aktivna) return;
@@ -147,10 +150,21 @@ const Game = {
                 else if (omotaci.has(fn)) raw.off(ime, omotaci.get(fn));
             },
             emit: (...args) => posalji(null, ...args),
-            timeout: ms => ({ emit: (...args) => posalji(ms, ...args) }),
+            timeout: (ms, zavrsiPriOdjavi = false) => ({ emit: (...args) => {
+                if (!zavrsiPriOdjavi) return posalji(ms, ...args);
+                const odgovor = args.pop();
+                const prekid = () => odgovor(new Error('Sesija je zatvorena.'));
+                if (!aktivna) return prekid();
+                prekidi.add(prekid);
+                posalji(ms, ...args, (...podaci) => {
+                    if (prekidi.delete(prekid)) odgovor(...podaci);
+                });
+            } }),
             odjavi() {
                 if (!aktivna) return Promise.resolve(false);
                 aktivna = false;
+                for (const prekid of prekidi) prekid();
+                prekidi.clear();
                 return new Promise(resolve => {
                     const kraj = uspeh => {
                         raw.disconnect();
@@ -381,8 +395,7 @@ const Game = {
                     this.prekiniNeuspeluPrijavu();
                     PodesavanjaManager.proveraGosta = false;
                     if (typeof GoogleAuthManager !== 'undefined') {
-                        GoogleAuthManager.aktivanPokusaj = GoogleAuthManager.googleZahtev = null;
-                        GoogleAuthManager.povezivanjeUToku = false;
+                        GoogleAuthManager.zavrsiPokusaj(GoogleAuthManager.aktivanPokusaj, 'greska-profila');
                     }
                     document.getElementById('google-povezivanje')?.close?.();
                     PodesavanjaManager.postaviLoginDugmad(false);

@@ -239,7 +239,7 @@ async function izborKlijenta({postoji, izbori, pocetak=false, prekid=false, poda
         socket:veza, zavrsiSesiju(){this.socket=null;},
         prekiniNeuspeluPrijavu(){this.socket={};},
         poveziSeNaServer(){
-            this.socket={timeout(){return this;},emit(ime, podaci, cb){
+            this.socket={connected:true,id:'nova',timeout(){return this;},emit(ime, podaci, cb){
                 assert.equal(ime,'preuzmiGoogleProfil');
                 cb(null,{uspeh:true, profil:{playerId:postoji?'B':'A'}});
             }};

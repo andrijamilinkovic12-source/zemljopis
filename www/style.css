@@ -16591,6 +16591,28 @@ body[data-tema] #online-igraci-screen .online-igraci-lista {
     scrollbar-width: none;
 }
 
+#online-igraci-lista { overflow-anchor: none; }
+#online-igraci-lista .online-prozor {
+    position: relative;
+    width: 100%;
+    flex: none;
+}
+body[data-tema] #online-igraci-lista .online-prozor .online-igrac-red {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 62px;
+    box-sizing: border-box;
+    padding-block: 6px;
+    gap: 8px;
+}
+#online-igraci-lista .online-ime { min-width: 0; }
+#online-igraci-lista .online-ime :is(bdi, small) {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
 body[data-tema] #online-igraci-screen .online-igraci-empty {
     margin-top: 1.2rem;
 }

@@ -13,7 +13,7 @@ const PretragaNadimka = {
         // Stabilne grupe čuvaju redosled dostupnosti i imena iz cele liste.
         const grupe = [[], [], []];
         for (const p of uredjeni) {
-            const ime = this.kljuc(p.ime);
+            const ime = p.kljucPretrage ?? this.kljuc(p.ime);
             const indeks = ime.indexOf(upit);
             if (indeks >= 0) grupe[ime === upit ? 0 : indeks === 0 ? 1 : 2].push(p);
         }
@@ -29,6 +29,11 @@ const OnlineIgraciManager = {
 
     igraci: [],
     redni: 0,
+    rezultat: [],
+    redovi: new Map(),
+    korak: 70,
+    rezerva: 8,
+    abeceda: new Intl.Collator('sr-Latn', { numeric:true, sensitivity:'accent' }),
     init() {
         const polje = document.getElementById('online-upit');
         const obrisi = document.getElementById('online-obrisi');
@@ -60,19 +65,30 @@ const OnlineIgraciManager = {
             this.polje.value = '';
             document.getElementById('online-obrisi').hidden = true;
         }
-        this.redni++;
-        this.ceka = false;
-        this.igraci = [];
+        this.oslobodi();
         this.poruka = '';
         document.getElementById('online-igraci-lista')?.replaceChildren?.();
         const broj = document.getElementById('online-broj');
         if (broj) broj.textContent = '';
     },
 
-    ponisti(poruka = '') {
+    oslobodi() {
         this.redni++;
         this.ceka = false;
         this.igraci = [];
+        this.rezultat = [];
+        this.verzija = this.vlasnik = this.odnosi = this.dodir = null;
+        this.redovi.clear();
+        this.posmatrac?.disconnect();
+        this.posmatrac = null;
+        this.lista?.removeEventListener('scroll', this.skrol);
+        this.omot = this.lista = this.skrol = null;
+        if (this.kadar != null) cancelAnimationFrame(this.kadar);
+        this.kadar = null;
+    },
+
+    ponisti(poruka = '') {
+        this.oslobodi();
         this.poruka = poruka;
         this.osvezi();
     },
@@ -82,16 +98,26 @@ const OnlineIgraciManager = {
         const playerId = PodesavanjaManager.postavke.playerId;
         if (!socket?.connected || !playerId) return this.ponisti('Čekamo vezu sa serverom.');
         if (this.ceka && !novo) return;
-        if (novo || this.poruka === undefined) this.ponisti('Učitavanje igrača…');
+        const isti = this.vlasnik?.socket === socket && this.vlasnik.id === id && this.vlasnik.playerId === playerId;
+        if (!isti) {
+            if (this.vlasnik && this.vlasnik.playerId !== playerId) this.izlaz();
+            this.ponisti('Učitavanje igrača…');
+            this.vlasnik = { socket, id, playerId };
+        }
         const redni = ++this.redni;
         this.ceka = true;
-        socket.timeout(8000).emit('traziOnlineIgrace', { playerId, redni }, (greska, o) => {
+        const podaci = { playerId, redni };
+        if (this.verzija) podaci.verzija = this.verzija;
+        socket.timeout(8000).emit('traziOnlineIgrace', podaci, (greska, o) => {
             if (redni !== this.redni || socket !== Game.socket || socket.id !== id ||
                 !socket.connected || playerId !== PodesavanjaManager.postavke.playerId) return;
             this.ceka = false;
-            if (greska || !o?.uspeh || o.playerId !== playerId || o.redni !== redni || !Array.isArray(o.igraci))
+            const isto = !!podaci.verzija && o?.nepromenjeno === true && podaci.verzija === o.verzija;
+            if (greska || !o?.uspeh || o.playerId !== playerId || o.redni !== redni || (!isto && !Array.isArray(o.igraci)))
                 return this.ponisti('Lista nije učitana. Pokušavamo ponovo…');
             SobaPrijateljaManager.onlinePrimljeno = performance.now();
+            if (isto) return;
+            this.verzija = o.verzija;
             this.poruka = '';
             this.renderLista(o.igraci);
         });
@@ -136,62 +162,165 @@ const OnlineIgraciManager = {
     renderLista(igraci) {
         const moj = PodesavanjaManager.postavke.playerId;
         this.igraci = igraci.filter(p => p.playerId && p.playerId !== moj && !p.sakrivenNaMrezi && p.online !== false)
-            .sort(SobaPrijateljaManager.poredak);
-        this.osvezi();
+            .map(p => ({
+                ...p, kljucPretrage: PretragaNadimka.kljuc(p.ime),
+                imeZaRed: PravilaNadimka.kljuc(p.ime)
+            }))
+            .sort((a,b) => Number(!!a.zauzet) - Number(!!b.zauzet) ||
+                this.abeceda.compare(a.imeZaRed,b.imeZaRed) ||
+                (a.playerId < b.playerId ? -1 : a.playerId > b.playerId ? 1 : 0));
+        this.osvezi(false, true);
     },
 
-    osvezi(noviUpit = false) {
+    osvezi(noviUpit = false, novaLista = false) {
         const lista = document.getElementById('online-igraci-lista');
         if (!lista) return;
         const soba = SobaPrijateljaManager;
-        const vrh = noviUpit ? 0 : lista.scrollTop;
-        const rezultat = PretragaNadimka.filtriraj(this.igraci, this.polje?.value || '');
-        lista.replaceChildren();
+        if (!noviUpit || !this.odnosi) this.odnosi = {
+            primljeni: new Map(soba.zahtevi.map(z => [z.playerId,z])),
+            poslati: new Set(soba.poslati.map(z => z.playerId)),
+            prijatelji: new Map(soba.prijatelji.map(p => [p.playerId,p]))
+        };
+        if (!noviUpit && !novaLista && this.omot) return this.prikaziProzor(lista);
+
+        const vrh = lista.scrollTop;
+        const prethodni = Math.floor(vrh / this.korak);
+        const sidro = this.rezultat[prethodni]?.playerId;
+        const rezultat = this.rezultat = PretragaNadimka.filtriraj(this.igraci, this.polje?.value || '');
         const info = document.getElementById('online-broj');
         const stanje = this.poruka || (!this.igraci.length ? 'Trenutno nema drugih vidljivih igrača.' :
             !rezultat.length ? 'Nema rezultata za ovu pretragu.' : '');
         if (info) {
             const broj = this.poruka ? '' : rezultat.length + ' / ' + this.igraci.length;
             if (info.textContent !== broj) info.textContent = broj;
-            info.setAttribute('aria-label', PodesavanjaManager.formatirajTekst(stanje ||
-                'Pronađeno ' + rezultat.length + ' od ' + this.igraci.length + ' vidljivih igrača'));
+            const opis = PodesavanjaManager.formatirajTekst(stanje ||
+                'Pronađeno ' + rezultat.length + ' od ' + this.igraci.length + ' vidljivih igrača');
+            if (info.getAttribute('aria-label') !== opis) info.setAttribute('aria-label', opis);
         }
         if (stanje) {
+            this.redovi.clear();
+            this.omot?.replaceChildren();
             const p = document.createElement('p');
             p.className = 'online-igraci-empty';
             p.textContent = PodesavanjaManager.formatirajTekst(stanje);
-            lista.append(p);
+            lista.replaceChildren(p);
+            return;
         }
-        for (const p of rezultat) {
-            const isti = z => z.playerId === p.playerId;
-            const primljen = soba.zahtevi.find(isti);
-            const poslat = soba.poslati.some(isti);
-            const prijatelj = soba.prijatelji.find(isti);
-            const red = document.createElement('div');
-            red.className = 'online-igrac-red';
-            red.innerHTML = '<div class="online-igrac-info"><div class="online-igrac-avatar">'+
-                soba.napraviAvatar(p.avatar)+'</div><div><bdi data-zadrzi-izvorno-pismo="true"></bdi><small></small></div></div>';
-            red.querySelector('bdi').textContent = p.ime;
-            red.querySelector('small').textContent = soba.status(p);
-            const dugme = document.createElement('button');
-            dugme.className = 'btn-prijatelj';
-            const nepotvrdjen = prijatelj?.obostrano === false;
-            const potvrdjen = prijatelj && !nepotvrdjen;
-            const naslov = potvrdjen ? 'Već ste prijatelji' : primljen ? 'Odgovori na zahtev' :
-                poslat ? 'Zahtev na čekanju' : nepotvrdjen ? 'Potvrdi prijateljstvo' : 'Dodaj za prijatelja';
-            dugme.title = PodesavanjaManager.formatirajTekst(naslov);
-            dugme.setAttribute('aria-label', dugme.title);
-            const ikona = potvrdjen ? 'vec-prijatelji' : primljen ? 'soba-prijatelja-zahtevi' :
-                poslat ? 'pescani-sat' : 'dodaj-prijatelja';
-            dugme.innerHTML = '<img width="28" height="28" src="assets/'+ikona+'-clay-3d.png" alt="">';
-            dugme.disabled = !!potvrdjen || (poslat && !primljen);
+        if (!this.omot) {
+            this.lista = lista;
+            this.omot = document.createElement('div');
+            this.omot.className = 'online-prozor';
+            this.omot.setAttribute('role','list');
+            this.skrol = () => {
+                if (this.kadar != null || !this.omot) return;
+                this.kadar = requestAnimationFrame(() => {
+                    this.kadar = null;
+                    if (this.omot) this.prikaziProzor(lista);
+                });
+            };
+            lista.addEventListener('scroll', this.skrol, {passive:true});
+            if (typeof ResizeObserver !== 'undefined') {
+                this.posmatrac = new ResizeObserver(this.skrol);
+                this.posmatrac.observe(lista);
+            }
+        }
+        if (this.omot.parentElement !== lista) lista.replaceChildren(this.omot);
+        this.omot.style.height = rezultat.length * this.korak + 'px';
+        const novi = sidro && !noviUpit ? rezultat.findIndex(p => p.playerId === sidro) : -1;
+        const cilj = noviUpit ? 0 : novi < 0 ? vrh : novi * this.korak + vrh % this.korak;
+        if (lista.scrollTop !== cilj) lista.scrollTop = cilj;
+        this.prikaziProzor(lista);
+    },
+
+    prikaziProzor(lista) {
+        const vrh = lista.scrollTop;
+        const od = Math.max(0, Math.floor(vrh / this.korak) - this.rezerva);
+        const doIndeksa = Math.min(this.rezultat.length,
+            Math.ceil((vrh + (lista.clientHeight || 600)) / this.korak) + this.rezerva);
+        const vidljivi = this.rezultat.slice(od,doIndeksa);
+        const ids = new Set(vidljivi.map(p => p.playerId));
+        const slobodni = [];
+        for (const [id, red] of this.redovi) {
+            if (ids.has(id)) continue;
+            if (red.dugme === document.activeElement) red.dugme.blur();
+            red.el.remove();
+            this.redovi.delete(id);
+            slobodni.push(red);
+        }
+        let sledeci = this.omot.firstElementChild;
+        for (const [i,p] of vidljivi.entries()) {
+            const red = this.redovi.get(p.playerId) || slobodni.pop() || this.noviRed();
+            this.redovi.set(p.playerId,red);
+            this.azurirajRed(red,p,od+i);
+            if (red.el !== sledeci) this.omot.insertBefore(red.el,sledeci);
+            sledeci = red.el.nextElementSibling;
+        }
+    },
+
+    noviRed() {
+        const el = document.createElement('div');
+        el.className = 'online-igrac-red';
+        el.setAttribute('role','listitem');
+        el.innerHTML = '<div class="online-igrac-info"><div class="online-igrac-avatar"></div>' +
+            '<div class="online-ime"><bdi data-zadrzi-izvorno-pismo="true"></bdi><small></small></div></div>' +
+            '<button type="button" class="btn-prijatelj"><img width="28" height="28" alt=""></button>';
+        const dugme = el.querySelector('button');
+        const red = {el, dugme, ime:el.querySelector('bdi'), status:el.querySelector('small'),
+            avatar:el.querySelector('.online-igrac-avatar'), ikona:dugme.firstElementChild};
+        dugme.onpointerdown = () => { this.dodir = red.akcija; };
+        dugme.onkeydown = () => { this.dodir = null; };
+        dugme.onpointercancel = () => { this.dodir = null; };
+        dugme.onclick = e => {
+            const dodir = this.dodir;
+            this.dodir = null;
+            if (((dodir || e.detail) && dodir !== red.akcija) || this.redovi.get(red.id) !== red || dugme.disabled) return;
+            const soba = SobaPrijateljaManager;
+            const z = this.odnosi.primljeni.get(red.id);
+            if (z) soba.prikaziZahtev(z);
+            else if (this.odnosi.prijatelji.get(red.id)?.obostrano === false) soba.potvrdiVezu(red.id);
+            else soba.posalji('posaljiZahtevZaPrijateljstvo',{playerId:red.id});
+        };
+        return red;
+    },
+
+    azurirajRed(red,p,i) {
+        const {el,dugme} = red;
+        if (red.id !== p.playerId) red.id = el.dataset.playerId = p.playerId;
+        if (red.indeks !== i) {
+            red.indeks = i;
+            el.style.top = i * this.korak + 'px';
+            el.setAttribute('aria-posinset',i+1);
+        }
+        if (red.broj !== this.rezultat.length) el.setAttribute('aria-setsize',red.broj=this.rezultat.length);
+        if (red.ime.textContent !== p.ime) red.ime.textContent = red.ime.title = p.ime;
+        const avatar = p.avatar || 'atlas';
+        if (red.slika !== avatar) {
+            red.slika = avatar;
+            red.avatar.innerHTML = SobaPrijateljaManager.napraviAvatar(avatar);
+        }
+        const status = SobaPrijateljaManager.status(p);
+        if (red.status.textContent !== status) red.status.textContent = status;
+        const z = this.odnosi.primljeni.get(red.id);
+        const prijatelj = this.odnosi.prijatelji.get(red.id);
+        const ceka = !z && this.odnosi.poslati.has(red.id);
+        const potvrdjen = prijatelj && prijatelj.obostrano !== false;
+        const naslov = potvrdjen ? 'Već ste prijatelji' : z ? 'Odgovori na zahtev' :
+            ceka ? 'Zahtev na čekanju' : prijatelj ? 'Potvrdi prijateljstvo' : 'Dodaj za prijatelja';
+        const opis = PodesavanjaManager.formatirajTekst(naslov);
+        const akcija = JSON.stringify([red.id,p.ime,naslov,z?.zahtevId]);
+        if (red.akcija !== akcija || dugme.title !== opis) {
+            red.akcija = akcija;
+            dugme.title = opis;
+            dugme.setAttribute('aria-label',opis + ' · ' + p.ime);
+            dugme.disabled = !!potvrdjen || ceka;
             dugme.classList.toggle('disabled',dugme.disabled);
-            dugme.onclick = () => nepotvrdjen ? soba.potvrdiVezu(p.playerId) : primljen ? soba.prikaziZahtev(primljen) :
-                soba.posalji('posaljiZahtevZaPrijateljstvo',{playerId:p.playerId});
-            red.append(dugme);
-            lista.append(red);
+            const ikona = potvrdjen ? 'vec-prijatelji' : z ? 'soba-prijatelja-zahtevi' :
+                ceka ? 'pescani-sat' : 'dodaj-prijatelja';
+            if (red.znak !== ikona) {
+                red.znak = ikona;
+                red.ikona.src = 'assets/'+ikona+'-clay-3d.png';
+            }
         }
-        lista.scrollTop = vrh;
     }
 };
 

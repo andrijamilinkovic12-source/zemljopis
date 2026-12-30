@@ -8987,8 +8987,13 @@ io.on('connection', (socket) => {
             playerId:p.playerId, ime:p.ime, avatar:DOZVOLJENI_AVATARI.has(p.avatar) ? p.avatar : 'atlas',
             ...prisustvo(p.playerId)
         }));
-        if (novi) cb({ uspeh:true, playerId:ja.playerId, redni:d.redni, igraci });
-        else socket.emit('listaOnlineIgraca', igraci);
+        if (!novi) return socket.emit('listaOnlineIgraca', igraci);
+        // Samo javni podaci ovog posmatrača. Bez keširanja tuđih lista na serveru.
+        const verzija = crypto.createHash('sha256').update(JSON.stringify([ja.playerId, igraci])).digest('base64url');
+        const odgovor = { uspeh:true, playerId:ja.playerId, redni:d.redni, verzija };
+        if (d.verzija === verzija) odgovor.nepromenjeno = true;
+        else odgovor.igraci = igraci;
+        cb(odgovor);
     });
     const osveziVeze = id => osveziPrijateljeZaSocket(id).catch(() => {});
     socket.on('traziOsvezenjePrijatelja', async (...args) => {

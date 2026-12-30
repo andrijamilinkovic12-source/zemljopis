@@ -49,6 +49,7 @@ const odgovori=[];
 Game.socket.timeout=()=>({emit(event,p,cb){assert.equal(event,O);odgovori.push((id='p',greska=null)=>
  cb(greska,{uspeh:true,playerId:p.playerId,redni:p.redni,igraci:[{playerId:id}]}))}});
 ctx.SobaPrijateljaManager=m;
+vm.runInNewContext(read('www/nadimak.js'),ctx);
 const online=vm.runInNewContext(read('www/onlineigraci.js')+';OnlineIgraciManager',ctx);
 online.ucitaj(true);online.ucitaj(true);
 odgovori[1]('novi');odgovori[0]('stari');

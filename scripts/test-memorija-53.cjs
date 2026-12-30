@@ -88,7 +88,9 @@ async function proveri() {
         TokeniManager:{imaTokena:()=>true},PodesavanjaManager:{formatirajTekst:x=>x,zvukPauziran:()=>false}});
     vm.runInContext(read('www/animacije.js'),kontekst);
     const pozivi=vm.runInContext(read('www/kviz-pozivi.js')+'\nKvizPoziv',kontekst);
-    pozivi.povezi({connected:true,on(){},timeout(){return this;},emit(ime,cb){cb(null,[]);}});
+    kontekst.PodesavanjaManager.postavke={playerId:'a'};
+    kontekst.Game={socket:{id:'a',connected:true,on(){},timeout(){return this;},emit(ime,cb){cb(null,[]);}}};
+    pozivi.povezi(kontekst.Game.socket);
     for(let i=0;i<20;i++){
         pozivi.lista();
         assert.equal(poslovi.size,1);

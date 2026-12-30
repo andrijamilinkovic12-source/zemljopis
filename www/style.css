@@ -17004,7 +17004,15 @@ body[data-tema] #main-menu .big-circle:has(.circle-overlay.active) {
     height: 26px;
     background: url('assets/profil-clay-3d.png') center / contain no-repeat;
 }
-#friends-dropdown button:active { background: #659ad655; }
+#friends-dropdown button bdi { flex: 1; min-width: 0; }
+#friends-dropdown button span { flex: none; font-size: .8rem; }
+#friends-dropdown button:disabled { opacity: .85; cursor: default; }
+#friends-dropdown .online, #kviz-poziv-lista .online { color: #74e8ac; }
+#friends-dropdown .zauzet, #kviz-poziv-lista .zauzet { color: #ffca65; }
+#friends-dropdown .offline, #kviz-poziv-lista .offline { color: #ff98ad; }
+#private-bubbles .invite-btn.nedostupan { outline: 3px solid #ffca65; }
+#private-bubbles .invite-btn.nedostupan::after { content: "!"; color: #ffca65; }
+#friends-dropdown button:enabled:active { background: #659ad655; }
 #main-menu button:focus-visible { outline: 2px solid #ffe09a; outline-offset: -3px; }
 #main-menu button { touch-action: manipulation; }
 #main-menu #main-badge-zahtevi {

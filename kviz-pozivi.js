@@ -2,7 +2,8 @@
 const { randomUUID } = require('node:crypto');
 
 module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplatiGrupu, pokreni, trajanje = 30000,
-    slanja = new Map(), dozvoliSlanje = () => true, sada = Date.now }) {
+    vezaZaPoziv,
+    pregledPrisustva, pratiStatuse, slanja = new Map(), dozvoliSlanje = () => true, sada = Date.now }) {
     const pozivi = new Map();
     const obicanDuel = new Set();
     function prisutan(p) {
@@ -32,6 +33,7 @@ module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplat
         else ukloni(poziv, poruka);
         return true;
     }
+    vezaZaPoziv ??= id => Object.values(online).find(p => p.playerId === id && prisutan(p));
     function povezi(socket) {
         socket.on('kviz:prijatelji', async cb => {
             const ja = online[socket.id];
@@ -40,18 +42,22 @@ module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplat
             try {
                 const lista = await prijatelji(ja);
                 if (!prisutan(ja)) return cb(null);
-                cb(lista.map(p => {
+                const presek = pregledPrisustva?.();
+                const redovi = lista.map(p => {
+                    if (presek) return { ...p, status:presek(p.playerId).status };
                     const uredjaj = Object.values(online).find(o => o.playerId === p.playerId);
                     return { ...p, status: !uredjaj ? 'offline' :
                         slobodan(uredjaj) && !slanja.has(p.playerId) && !pozivi.has(p.playerId) ? 'online' : 'zauzet' };
-                }));
+                });
+                pratiStatuse?.(ja,redovi);
+                cb(redovi);
             } catch { cb(null); }
         });
         socket.on('kviz:pozovi', async (d, cb) => {
             if (typeof cb !== 'function') return;
             const { playerId, zahtevId } = d || {};
             const od = online[socket.id];
-            const za = Object.values(online).find(p => p.playerId === playerId);
+            let za = vezaZaPoziv(playerId);
             const dostupni = () => od && za && od.playerId !== za.playerId &&
                 [od, za].every(p => slobodan(p) && !pozivi.has(p.playerId));
             if (typeof zahtevId !== 'string' || !/^[\w-]{8,80}$/.test(zahtevId) || !dostupni() || slanja.has(od.playerId))
@@ -62,6 +68,7 @@ module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplat
             try { lista = await prijatelji(od); } catch { lista = []; }
             if (slanja.get(od.playerId) !== z) return cb({ poruka: 'Slanje je prekinuto.' });
             slanja.delete(od.playerId);
+            za = vezaZaPoziv(playerId);
             if (!lista.some(p => p.playerId === playerId) || !dostupni())
                 return cb({ poruka: 'Prijatelj trenutno nije dostupan.' });
             if (!dozvoliSlanje(od.playerId)) return cb({ poruka: 'Sačekaj 3 sekunde između poziva.' });

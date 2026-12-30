@@ -235,6 +235,7 @@ const Game = {
             }
 
             const novaVeza=this.socket;
+            if (typeof PrijemPoziva !== 'undefined') PrijemPoziva.povezi(novaVeza);
             novaVeza.on('verzijaUslova',v=>{novaVeza.verzijaUslova=v;});
             this.socket.on('dokazVeze', dokaz => { this.dokazVeze = dokaz; });
             this.socket.on('isteklaGoogleSesija', () => {
@@ -914,6 +915,12 @@ const Game = {
     },
 
     javiPozadinu(skriven) {
+        if (typeof PrijemPoziva !== 'undefined') {
+            const povratak = PrijemPoziva.pozadina && !skriven;
+            PrijemPoziva.pozadina = skriven;
+            PrijemPoziva.javi();
+            if (povratak) PrijemPoziva.osveziListe();
+        }
         if (!this.socket?.connected) return;
         const k = typeof KvizManager !== 'undefined' && KvizManager;
         if (k?.mecUToku && k.vrstaMeca !== 'trening' && k.aktivnaRunda && (!skriven || !k.odgovorPoslat)) {
@@ -1226,6 +1233,10 @@ const Game = {
         if (!this.profilSpremanZaIgru()) return;
         if (!this.socket?.connected || this.obnovaUToku) return this.porukaVeze('Sačekaj vezu sa serverom.');
 
+        if (typeof proveriIzborPrijatelja === 'function' && !proveriIzborPrijatelja()) {
+            SobaPrijateljaManager.ucitajVeze();
+            return this.porukaVeze('Proveri označena mesta i sačekaj potvrdu dostupnosti prijatelja.');
+        }
         const pozvani = typeof izabraniPrijateljiZaSobu !== 'undefined' ? [...izabraniPrijateljiZaSobu] : [];
         this.kreirajPrivatnuSobuIPozoviSaListom(pozvani);
     },
@@ -1253,7 +1264,7 @@ const Game = {
             return;
         }
 
-        this.udjiUCekanje('kreirajSobuIPozovi', { pozvani }, pozvani.length + 1);
+        this.udjiUCekanje('kreirajSobuIPozovi', { pozvani, ceoIzbor:true }, pozvani.length + 1);
     },
 
     kljucTable(mod) {

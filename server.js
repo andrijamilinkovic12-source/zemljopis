@@ -5925,18 +5925,69 @@ function zauzetProfil(id, rezim = '', presek = null) {
         kvizPozivi.obicanDuel.has(id) || (rezim !== 'kviz' && kvizPozivi.ima(id));
 }
 
-// Lokalni presek samo za jednu listu. Odluke o ulasku u mec ostaju na zivom stanju.
+// Spremnost se odnosi samo na prijem novog poziva. Ne odlučuje o početku meča.
+const spremnostVeze = new WeakMap();
+const pratiociStatusa = new Set();
+function aktivnaVeza(p) {
+    return onlineIgraci[p.id] === p && io.sockets.sockets.get(p.id)?.connected;
+}
+function prioritetVeze(p, sada) {
+    if (p.cekaUslove || !aktivnaVeza(p)) return -1;
+    const stanje = spremnostVeze.get(p);
+    // Stare verzije nemaju signal spremnosti. Prednost ima potvrđen uređaj.
+    if (!stanje) return 0;
+    return stanje.moze && sada - stanje.vreme < 45000 ? stanje.vreme : -1;
+}
+function vezaZaPoziv(id) {
+    const sada = Date.now();
+    let najbolja, skor = -1;
+    for (const p of Object.values(onlineIgraci)) {
+        if (p.playerId !== id) continue;
+        const ocena = prioritetVeze(p,sada);
+        if (ocena > skor) { najbolja = p; skor = ocena; }
+    }
+    return najbolja;
+}
 function pregledPrisustva() {
-    const prisutni = new Set(Object.values(onlineIgraci).map(p => p.playerId));
+    const sada = Date.now(), prisutni = new Set(), spremni = new Set();
+    for (const p of Object.values(onlineIgraci)) {
+        if (!aktivnaVeza(p)) continue;
+        prisutni.add(p.playerId);
+        if (prioritetVeze(p,sada) >= 0) spremni.add(p.playerId);
+    }
     const uIgri = new Set(kvizRedCekanja.map(x => onlineIgraci[x]?.playerId));
     for (const s of [...Object.values(sobe), ...Object.values(kvizSobe)]) {
         if (s.status !== 'zavrsena') for (const i of s.igraci) uIgri.add(i.playerId);
     }
     return id => {
         const online = prisutni.has(id);
-        const zauzet = online && zauzetProfil(id, '', uIgri);
+        const zauzet = online && (!spremni.has(id) || zauzetProfil(id, '', uIgri));
         return { online, zauzet, status: !online ? 'offline' : zauzet ? 'zauzet' : 'online' };
     };
+}
+
+// Samo obostrani prijatelji iz poslednjeg potvrđenog odgovora. Bez čitanja baze po taktu.
+function pratiStatuse(ja, redovi) {
+    sesijaListe(ja).statusi = new Map(redovi.map(p => [p.playerId, p.status ||
+        (!p.online ? 'offline' : p.zauzet ? 'zauzet' : 'online')]));
+}
+function proveriStatuse() {
+    let presek;
+    for (const p of pratiociStatusa) {
+        if (!aktivnaVeza(p) || Date.now() - spremnostVeze.get(p).vreme >= 45000) {
+            pratiociStatusa.delete(p);
+            continue;
+        }
+        const statusi = sesijaListe(p).statusi;
+        if (!statusi?.size) continue;
+        presek ||= pregledPrisustva();
+        for (const [id,status] of statusi) {
+            if (presek(id).status === status) continue;
+            statusi.clear();
+            io.to(p.id).emit('promenaDostupnosti');
+            break;
+        }
+    }
 }
 
 // Oznake su vezane za posmatračevu prijavu, bez trajne tabele svih parova.
@@ -5996,6 +6047,7 @@ async function podaciPrijateljaZaKlijenta(igrac, ja) {
         if (z) poslati.push(zahtev(p,z));
     }
     sesija.veze = veze;
+    pratiStatuse(ja, prijatelji.filter(p => p.obostrano));
     return { playerId:id, prijatelji, zahtevi, poslati };
 }
 
@@ -7290,11 +7342,12 @@ const cekaonice = require('./sobe')({
     slanja, dozvoliSlanje,
     io, sobe, online: onlineIgraci, igrac: igracZaSobu, prijatelji: obostraniPrijatelji,
     pokreni: s => rad.prati(zapocniRunduUSobi(s, io)),
-    zauzet: zauzetZaSobu
+    vezaZaPoziv, zauzet: zauzetZaSobu
 });
 const kvizPozivi = require('./kviz-pozivi')({
     slanja, dozvoliSlanje,
     io, online: onlineIgraci, prijatelji: obostraniPrijatelji,
+    vezaZaPoziv, pregledPrisustva, pratiStatuse,
     zauzet: p => zauzetProfil(p.playerId, 'kviz'),
     naplatiGrupu: (par, proveri, start) => rad.prati(naplate.grupa(par, () => !rad.gasenje && proveri(), start)), pokreni: par => pokreniKvizPar(par, true)
 });
@@ -7384,6 +7437,13 @@ io.on('connection', (socket) => {
     if(usloviIgre.verzija) socket.emit('verzijaUslova',usloviIgre.verzija);
     privatnost.povezi(socket);
     kvizPozivi.povezi(socket);
+    socket.on('prijemPoziva', d => {
+        const p = onlineIgraci[socket.id];
+        if (!p || d?.playerId !== p.playerId || typeof d.moze !== 'boolean' || typeof d.prati !== 'boolean') return;
+        spremnostVeze.set(p,{moze:d.moze,vreme:Date.now()});
+        if (d.prati) pratiociStatusa.add(p);
+        else pratiociStatusa.delete(p);
+    });
 
 
     // ID token se potvrđuje i potpisom i jednokratnim nonce-om vezanim za ovu sesiju.
@@ -8658,6 +8718,7 @@ io.on('connection', (socket) => {
         }
 
         chatPravilaPrihvacenaUTestSesiji.delete(socket.id);
+        pratiociStatusa.delete(p);
         delete onlineIgraci[socket.id];
         io.emit('azurirajBrojOnline', brojJedinstvenihOnlineIgraca());
     }
@@ -9130,6 +9191,7 @@ io.on('connection', (socket) => {
                     io.to(p.id).emit('zahtevZaPrijateljstvo',{zahtevId:r.zahtevId});
                 if (p.playerId === r.cilj && r.uspeh && akcija === 'odgovor')
                     io.to(p.id).emit('odgovorPrijateljstvo',{prihvaceno:tip==='prihvati',imePrijatelja:ja.ime});
+                if (r.uspeh && tip === 'obrisi') sesijaListe(p).statusi?.clear();
                 void osveziVeze(p.id);
             }
         });
@@ -9165,7 +9227,7 @@ if (!rezim.izolovan) {
     const kvartal = () => rad.prati(proveriPromenuKvartala());
     mongoose.connection.on('connected', oporavi);
     mongoose.connection.on('connected', kvartal);
-    const tajmeri = [ciscenjeChatPrijava, setInterval(kvartal, 15000),
+    const tajmeri = [ciscenjeChatPrijava, setInterval(proveriStatuse, 500), setInterval(kvartal, 15000),
         setInterval(ocistiOgranicenjaChata, 60000), setInterval(oporavi, 15000)];
     for (const t of tajmeri) t.unref();
     rad.signali({
@@ -9229,7 +9291,7 @@ if (rezim.izolovan) {
         sobe, povratak, prijaviOnlineIgraca, zapocniRunduUSobi, ocistiTajmereSobe, obracunajServerskePoeneRunde,
         zavrsiRunduUSobi, zakljuciKvizMec, ukloniIgracaIzKvizSoba
     };
-    module.exports.duelTestApi = { dozvoliTestGoogle, server, io, onlineIgraci, kvizSobe, ocistiKvizTajmere };
+    module.exports.duelTestApi = { proveriStatuse, pregledPrisustva, vezaZaPoziv, dozvoliTestGoogle, server, io, onlineIgraci, kvizSobe, ocistiKvizTajmere };
     module.exports.putTestApi = { oznakaKvartala, testKvartala, proveriAktivniKvartal, prijateljiNaPutu, osigurajAktivniKvartal, stanjePuta };
 }
 

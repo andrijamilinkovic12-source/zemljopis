@@ -12,6 +12,18 @@ const SobaPrijateljaManager = {
         const rang = p => !p.online ? 2 : p.zauzet ? 1 : 0;
         return rang(a)-rang(b) || a.ime.localeCompare(b.ime,'sr-Latn');
     },
+    poredakPoziva(a,b) {
+        const rang = p => p.status ? (p.status === 'online' ? 0 : p.status === 'zauzet' ? 1 : 2)
+            : !p.online ? 2 : p.zauzet ? 1 : 0;
+        return rang(a)-rang(b) ||
+            OnlineIgraciManager.abeceda.compare(PravilaNadimka.kljuc(a.ime),PravilaNadimka.kljuc(b.ime)) ||
+            (a.playerId < b.playerId ? -1 : a.playerId > b.playerId ? 1 : 0);
+    },
+    potvrdeneVeze() {
+        const p = this.potvrdaVeza;
+        return !!(p && !this.stanjeListe && Game.socket?.connected && !Game.obnovaUToku &&
+            p.veza === Game.socket && p.socketId === Game.socket.id && p.profil === PodesavanjaManager.postavke.playerId);
+    },
     status(p) {
         const t = !p.online ? 'Van mreže' : p.zauzet ? 'Zauzet' : 'Dostupan';
         return PodesavanjaManager.formatirajTekst(t);
@@ -65,6 +77,9 @@ const SobaPrijateljaManager = {
             if (!vazi()) return;
             if (greska || !o?.uspeh || !this.potvrdaVeza) {
                 this.stanjeListe = 'Lista nije učitana. Pokušavamo ponovo…';
+                if (typeof proveriIzborPrijatelja === 'function') proveriIzborPrijatelja();
+                if (document.querySelector('#player-select-overlay.active #friends-dropdown:not([hidden])') &&
+                    typeof pokaziPrijateljeZaPoziv === 'function') pokaziPrijateljeZaPoziv(currentSlotIndex,true);
                 if (document.querySelector('#soba-prijatelja-screen.active')) this.osveziPrikaz();
             }
         });
@@ -79,6 +94,7 @@ const SobaPrijateljaManager = {
         document.getElementById('friends-dropdown')?.replaceChildren?.();
         this.onlinePrimljeno = this.vezePrimljene = undefined;
         this.potvrdaVeza = null;
+        if (typeof proveriIzborPrijatelja === 'function') proveriIzborPrijatelja();
         this.red = [];
         this.zatvoriZahtev();
         this.obrada.clear();
@@ -167,8 +183,9 @@ const SobaPrijateljaManager = {
                 OnlineIgraciManager.ucitaj();
 
             const direktno = document.querySelector('#soba-prijatelja-screen.active,#friend-request-modal.active') ||
-                document.querySelector(pratiIzbor ? izbor : '#player-select-overlay.overlay-private.active');
-            // Prisustvo dolazi iz online liste, promene odnosa i dalje stizu odmah sa servera.
+                document.querySelector(pratiIzbor ? izbor : '#player-select-overlay.overlay-private.active') ||
+                document.querySelector('#player-select-overlay.overlay-private.active .invite-btn[data-player-id]');
+            // Na javnoj listi osvežavamo samo odnose, bez prikaza dostupnosti.
             const istaSesija = this.potvrdaVeza?.veza === Game.socket &&
                 this.potvrdaVeza.socketId === Game.socket.id &&
                 this.potvrdaVeza.profil === PodesavanjaManager.postavke.playerId;
@@ -563,7 +580,7 @@ const SobaPrijateljaManager = {
     },
     
     primiSinhronizaciju: function(podaci) {
-        if (podaci.playerId !== PodesavanjaManager.postavke.playerId ||
+        if (!Game.socket?.connected || podaci.playerId !== PodesavanjaManager.postavke.playerId ||
             (podaci.socketId && podaci.socketId !== Game.socket?.id)) return;
         this.citanje = null;
         this.stanjeListe = null;
@@ -579,6 +596,7 @@ const SobaPrijateljaManager = {
         if (this.otvoren && !ids.has(this.otvoren)) this.zatvoriZahtev();
         this.sledeci();
         if (document.querySelector('#online-igraci-screen.active')) OnlineIgraciManager.osvezi();
+        if (typeof proveriIzborPrijatelja === 'function') proveriIzborPrijatelja();
         const izbor = document.querySelector('#player-select-overlay.active #friends-dropdown:not([hidden])');
         if (izbor) {
             const vrh = izbor.scrollTop;

@@ -2,6 +2,7 @@
 const { randomUUID } = require('node:crypto');
 
 module.exports = function napraviCekaonice({ io, sobe, online, igrac, prijatelji, zauzet,
+    vezaZaPoziv,
     pokreni, slanja = new Map(), dozvoliSlanje = () => true, zakazi = setTimeout, sada = Date.now }) {
     const zahtevi = new Map(), pozivi = new Map();
     const zauzima = id => zahtevi.has(id) || pozivi.has(id);
@@ -110,6 +111,7 @@ module.exports = function napraviCekaonice({ io, sobe, online, igrac, prijatelji
             if (spremna(s) && !s.cekaDopunu) return pokreni(s);
         }, 1500);
     }
+    vezaZaPoziv ??= id => Object.values(online).find(p => p.playerId === id && slobodan(p));
     function povezi(socket) {
         const ja = () => online[socket.id];
         function zahtev(id, cb, poziv) {
@@ -152,7 +154,10 @@ module.exports = function napraviCekaonice({ io, sobe, online, igrac, prijatelji
             if (slanja.get(z.p.playerId) !== z) return cb({ uspeh: false });
             slanja.delete(z.p.playerId);
             const ciljevi = [...z.ciljevi].map(id => lista.some(i => i.playerId === id) &&
-                Object.values(online).find(p => p.playerId === id && slobodan(p))).filter(Boolean);
+                vezaZaPoziv(id)).filter(p => p && slobodan(p));
+            if (d.ceoIzbor === true && ciljevi.length !== new Set(d.pozvani).size) {
+                return cb({uspeh:false,poruka:'Dostupnost prijatelja se promenila. Niko nije pozvan. Proveri izbor i pokušaj ponovo.'});
+            }
             if (!ciljevi.length || !slobodan(z.p)) {
                 return cb({ uspeh: false, poruka: 'Nijedan izabrani prijatelj nije dostupan.' });
             }

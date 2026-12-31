@@ -14,7 +14,7 @@ function pregled(p) {
     const rezultat = {nalog:p.googleUid?'Google':'Gost', brojPrijatelja:p.prijatelji?.length || 0,
         sakrivenNaMrezi:!!p.sakrivenNaMrezi};
     for (const k of ['nadimak','avatar','dukati','tokeni','sezonskiPojmovi','svaVremenaPojmovi',
-        'onlinePobede','odigraniOnlineMecevi','poslednjaPrijava','chatPravilaPrihvacenaAt','chatUmutkanDo',
+        'onlinePobede','odigraniOnlineMecevi','poslednjaPrijava','chatPravilaPrihvacenaAt','privatniCetPravilaAt','privatniCetPravilaVerzija','chatUmutkanDo',
         'chatBanovanAt','usloviVerzija','usloviPrihvaceniAt','sezonskiCiklus','cloudAzuriranAt']) rezultat[k]=p[k];
     rezultat.dnevniNiz={brojDana:p.dnevniNiz?.brojDana,poslednjiDatum:p.dnevniNiz?.poslednjiDatum};
     const n=p.cloudNapredak || {};

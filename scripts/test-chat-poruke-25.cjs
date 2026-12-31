@@ -15,7 +15,7 @@ let sada=Date.now(),red=Promise.resolve(),broj=0,prekid=false,baza;
 const svi=[...'abcdefg'];
 function reset(){
     baza={blokade:[],prijave:[],odluke:[],sobe:[],pozivnice:[],poruke:[],potvrde:[],profili:svi.map(id=>({
-        _id:id,playerId:id,nadimak:'Test '+id,avatar:'atlas',chatPravilaPrihvacenaAt:new Date(),
+        _id:id,playerId:id,nadimak:'Test '+id,avatar:'atlas',privatniCetPravilaAt:new Date(),privatniCetPravilaVerzija:'privatni-1',
         prijatelji:svi.filter(x=>x!==id)
     }))};
 }
@@ -72,7 +72,7 @@ function pokreni(){
     }
     return servis;
 }
-const call=(id,k,p)=>new Promise(r=>soketi[id].emit('chat:'+k,{playerId:id[0],...p},r));
+const call=(id,k,p)=>new Promise(r=>soketi[id].emit('chat:'+k,{protokol:28,playerId:id[0],...p},r));
 const ok=r=>{assert.equal(r?.uspeh,true,r?.kod);return r;};
 const istorija=(id,sobaId,p={})=>call(id,'istorija',{sobaId,...p});
 const napravi=async(pozvani)=>ok(await call('a','napraviSobu',{naziv:'Soba '+(++broj),pozvani,

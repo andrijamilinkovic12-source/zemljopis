@@ -2,7 +2,7 @@
 const {randomUUID,createHash}=require('node:crypto');
 const DAN=86400000;
 const odbij=(poruka='Radnja nije dostupna.')=>({uspeh:false,kod:'NEDOSTUPNO',poruka});
-const akcije=['blokiraj','odblokiraj','blokade','prijavi','predmeti','odluka'];
+const akcije=['blokiraj','odblokiraj','blokade','prijavi','predmeti','odluka','mere','ukiniMeru'];
 const razlozi=require('./www/chat-razlozi');
 const oznaka=(id,autor)=>createHash('sha256').update(JSON.stringify(['cet',id,autor])).digest('hex');
 function seme(m,opcije){
@@ -15,7 +15,7 @@ function seme(m,opcije){
     prijave.index({isticeAt:1},{expireAfterSeconds:0});
     prijave.index({odluka:1,vreme:1});
     // Odluke nemaju dokaz, naziv, identitet podnosioca ni tekst razgovora.
-    const odluke=new m.Schema({_id:String,autor:String,moderator:String,mera:String,vreme:Date,isticeAt:Date},
+    const odluke=new m.Schema({_id:String,autor:String,moderator:String,mera:String,vreme:Date,isticeAt:Date,izuzeti:[String],ukinuto:Date},
         opcije('chat_privatne_odluke'));
     odluke.index({isticeAt:1},{expireAfterSeconds:0});
     odluke.index({autor:1,mera:1});
@@ -34,11 +34,39 @@ function skladiste({Blokada:B,PrivatnaPrijava:P,PrivatnaOdluka:O,Poruka,Igrac,So
             await P.deleteMany({predmet:p.predmet,isticeAt:{$lte:p.vreme}},{session});
             await P.create([p],{session});
         },
-        async resi(p,mera,moderator,sada){
+        async resi(p,mera,moderator,sada,izuzeti){
+            const zabrana=mera==='ban' || mera==='mute24h';
             await P.updateMany({predmet:p.predmet,odluka:null},
                 {$set:{odluka:mera,moderator,reseno:new Date(sada)}},{session});
             await O.create([{_id:p._id,autor:p.autor,mera,moderator,vreme:new Date(sada),
+                izuzeti:zabrana?izuzeti.map(i=>oznaka(p._id,i)):[],
                 isticeAt:mera==='ban'?null:new Date(sada+(mera==='mute24h'?91:90)*DAN)}],{session});
+        },
+        async mere(id,sada){
+            const aktivni=await Igrac.find({spojenUPlayerId:null,$or:[
+                {chatBanovanAt:{$ne:null}},{chatUmutkanDo:{$gt:new Date(sada)}}]})
+                .select('playerId nadimak chatBanovanAt chatUmutkanDo').session(session).lean();
+            const odluke=await lista(O,{autor:{$in:aktivni.map(x=>x.playerId)},ukinuto:null,
+                $or:[{mera:'ban',isticeAt:null},{mera:'mute24h',vreme:{$gt:new Date(sada-DAN)}}]});
+            return aktivni.filter(x=>x.playerId!==id && !odluke.some(o=>o.autor===x.playerId &&
+                o.izuzeti?.includes(oznaka(o._id,id)))).map(x=>({
+                    autor:x.playerId,ime:x.nadimak,mera:x.chatBanovanAt?'ban':'mute24h',
+                    id:oznaka(id,[x.playerId,x.chatBanovanAt,x.chatUmutkanDo]),
+                    do:x.chatBanovanAt?null:+x.chatUmutkanDo
+                }));
+        },
+        async opozovi(mera,id,sada){
+            const autor=mera.autor,vreme=new Date(sada),isticeAt=new Date(sada+90*DAN);
+            const r=await Igrac.updateOne({playerId:autor,spojenUPlayerId:null},{$set:{
+                chatBanovanAt:null,chatBanovanRazlog:'',chatUmutkanDo:null,chatPrijaveOd:vreme}},{session});
+            if(!r.matchedCount) throw Error('Nedostupan profil');
+            await O.updateMany({autor,ukinuto:null,$or:[{mera:'ban',isticeAt:null},
+                {mera:'mute24h',vreme:{$gt:new Date(sada-DAN)}}]},{$set:{ukinuto:vreme,isticeAt}},{session});
+            // Zabrana može poticati iz perioda globalnog četa.
+            if(mera.mera==='ban') await Igrac.db?.models?.ChatOdluka?.updateMany(
+                {playerId:autor,akcija:'ban',stanje:'primenjeno',resenoAt:null},
+                {$set:{resenoAt:vreme}},{session});
+            await O.create([{_id:randomUUID(),autor,moderator:id,mera:'ukini',vreme,isticeAt}],{session});
         },
         ukini:(autor,sada)=>O.updateMany({autor,mera:'ban',isticeAt:null},
             {$set:{isticeAt:new Date(sada+90*DAN)}},{session}),
@@ -101,6 +129,15 @@ function prioritet(p,otvorene,sada){
 async function moderiraj(db,id,d,st,sada,akcija){
     if(!st.moderator) return odbij();
     const m=db.mod;
+    if(akcija==='mere' || akcija==='ukiniMeru'){
+        const aktivne=await m.mere(id,sada);
+        if(akcija==='mere') return {uspeh:true,mere:aktivne.map(({autor,...red})=>red)};
+        const izabrana=aktivne.find(x=>x.id===d.id);
+        if(!izabrana || d.potvrda!==true) return odbij('Mera više nije dostupna.');
+        await m.opozovi(izabrana,id,sada);
+        const [sankcija]=await db.profili([izabrana.autor]);
+        return {uspeh:true,sankcija,poruka:'Mera je ukinuta.'};
+    }
     const sve=await m.prijave({odluka:null},sada);
     const sobe=new Map((await db.poId([...new Set(sve.map(p=>p.soba))])).map(s=>[s._id,s]));
     const izuzeti=new Set(sve.filter(p=>p.autor===id || p.podnosilac===id || p.izuzeti.includes(id) ||
@@ -127,13 +164,14 @@ async function moderiraj(db,id,d,st,sada,akcija){
         if(d.mera==='ban') await require('./chat-profili').ukloni(db,p.autor,sada,ids);
         [sankcija]=await db.profili([p.autor]);
     }
-    await m.resi(p,d.mera,id,sada);
+    const ucesnici=new Set(sve.filter(x=>x.predmet===p.predmet).flatMap(x=>x.izuzeti));
+    await m.resi(p,d.mera,id,sada,[...ucesnici]);
     return {uspeh:true,poruka:'Odluka je evidentirana.',obavesti:[...ids],sankcija};
 }
 async function obradi({db,id,d,st,sada,akcija}){
     const m=db.mod;
     if(!m) return odbij();
-    if(akcija==='predmeti' || akcija==='odluka') return moderiraj(db,id,d,st,sada,akcija);
+    if(['predmeti','odluka','mere','ukiniMeru'].includes(akcija)) return moderiraj(db,id,d,st,sada,akcija);
     if(akcija==='blokade' || akcija==='odblokiraj'){
         const moje=(await m.veze(id)).filter(b=>b.od===id);
         if(akcija==='blokade'){

@@ -9,7 +9,7 @@ const path = require('node:path');
 const net = require('node:net');
 const fs = require('node:fs');
 const { MongoClient, BSON } = require('mongoose').mongo;
-const { privatno, putanje, alati, lokalno, imena, struktura, procitaj, prijavi } = require('./atlas-5.cjs');
+const { privatno, putanje, alati, lokalno, proveriSnimak, struktura, procitaj, prijavi } = require('./atlas-5.cjs');
 const { simuliraj } = require('./integritet-4.cjs');
 const { ucitaj } = require('./kopija-5.cjs');
 const host = '127.0.0.1';
@@ -28,6 +28,7 @@ function analiza(redovi,vreme) {
     return simuliraj(lista('igracs'),lista('kvartalniciklus'),liga.aktivniCiklus,Date.parse(vreme)).stanje;
 }
 async function vrati(s,folder) {
+    const imena=proveriSnimak(s.indeksi);
     const exe=path.join(alati,'mongod.exe');
     assert.equal(crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex'),
         '5dbbe39532f8b6d7b97159b918c283ab0ddb86f09a2c836b10bab2b01fff7da0');
@@ -90,7 +91,7 @@ async function vrati(s,folder) {
             assert(redovi[ime].length===s.redovi[ime].length && redovi[ime].every((x,i)=>x===s.redovi[ime][i]));
         }
         assert.deepEqual(analiza(redovi,s.vreme),pre);
-        return {dokumenata:ukupno,kolekcija:imena.length,indeksa:24,razlika:0,bezId:pre.bezId,
+        return {dokumenata:ukupno,kolekcija:imena.length,indeksa:imena.reduce((n,ime)=>n+s.indeksi[ime].length,0),razlika:0,bezId:pre.bezId,
             bezCilja:pre.bezCilja,plasmani:pre.plasmani,bezIdPlasmana:pre.bezIdPlasmana,
             veze:pre.prijateljskeVeze,istekli:pre.istekli};
     } finally {
@@ -103,6 +104,7 @@ async function vrati(s,folder) {
         assert(!fs.existsSync(dir));
     }
 }
+module.exports={vrati};
 if(require.main===module) (async()=>{
     assert(process.argv.length===4 && !process.env.NODE_OPTIONS);
     const id=process.argv[3], par=putanje(id);

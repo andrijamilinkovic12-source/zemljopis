@@ -10,7 +10,7 @@ const {sobe}=require('../chat-sobe').seme(mongoose);
 assert.ok(sobe.indexes().some(([k,v])=>k.clanskaMesta && v.unique));
 const profili={},poruke=[];
 const svi='abcdefghijk'.split('');
-for(const id of svi) profili[id]={_id:id,playerId:id,nadimak:'Test '+id,chatPravilaPrihvacenaAt:new Date(),
+for(const id of svi) profili[id]={_id:id,playerId:id,nadimak:'Test '+id,privatniCetPravilaAt:new Date(),privatniCetPravilaVerzija:'privatni-1',
     prijatelji:svi.filter(p=>p!==id)};
 let stanje={sobe:[],pozivi:[]},red=Promise.resolve(),sad=Date.now(),kvar=false,kodUpisa=null;
 function transakcija(fn){
@@ -39,14 +39,14 @@ io.to=id=>({emit:(k,p)=>poruke.push({id,k,p})});
 const servis=api.ukljuciCetSobeZaTest(transakcija,()=>sad);
 function veza(id,playerId=id){
     const s=Object.assign(new EventEmitter(),{id,data:{},connected:true,use(){}});
-    onlineIgraci[id]={id,playerId,bazaId:playerId};
+    onlineIgraci[id]={id,citaChat:true,playerId,bazaId:playerId};
     for(const init of io.of('/').listeners('connection'))init(s);
     return s;
 }
 const [a,b,c,d,e,f,g,h]=svi.map(id=>veza(id));
 const b2=veza('druga','b'),a2=veza('treca','a');
 let broj=0;
-const call=(s,k,d={})=>new Promise(r=>s.emit('chat:'+k,{playerId:onlineIgraci[s.id].playerId,...d},r));
+const call=(s,k,d={})=>new Promise(r=>s.emit('chat:'+k,{protokol:28,playerId:onlineIgraci[s.id].playerId,...d},r));
 const kreiraj=(s,pozvani)=>call(s,'napraviSobu',{naziv:'Test '+(++broj),pozvani,zahtevId:'zahtev-23-'+broj});
 const pozovi=(s,sobaId,pozvani,zahtevId='pozivi-23-'+(++broj))=>call(s,'pozovi',{sobaId,pozvani,zahtevId});
 const odgovor=(s,pozivId,akcija)=>call(s,'odgovori',{pozivId,akcija});

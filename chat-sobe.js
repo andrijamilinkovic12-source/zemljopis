@@ -45,7 +45,7 @@ function seme(mongoose) {
     return {sobe,pozivnice,...Poruke.seme(mongoose,opcije),...Moderacija.seme(mongoose,opcije)};
 }
 
-// Adapter nije povezan sa serverom. Zahteva unapred pripremljene kolekcije i indekse.
+// Adapter zahteva prethodno proverene kolekcije i indekse.
 // Jedinstvena mesta sprečavaju prekoračenje kvota i kada dve transakcije vide isti presek.
 function skladiste({veza,Igrac,Soba,Pozivnica,Poruka,Potvrda,Blokada,PrivatnaPrijava,PrivatnaOdluka}) {
     const radi=async(fn,postojeca)=>postojeca ? fn(postojeca) : veza.transaction(fn);
@@ -53,7 +53,7 @@ function skladiste({veza,Igrac,Soba,Pozivnica,Poruka,Potvrda,Blokada,PrivatnaPri
         mod:Moderacija.skladiste({Blokada,PrivatnaPrijava,PrivatnaOdluka,Poruka,Igrac,Soba},session),
         razgovor:Poruke.skladiste({Soba,Poruka,Potvrda},session),
         profili:ids=>Igrac.find({playerId:{$in:ids},spojenUPlayerId:null})
-            .select('playerId nadimak avatar prijatelji chatPravilaPrihvacenaAt chatBanovanAt chatUmutkanDo').session(session).lean(),
+            .select('playerId nadimak avatar prijatelji privatniCetPravilaAt privatniCetPravilaVerzija chatBanovanAt chatUmutkanDo').session(session).lean(),
         dospele:sada=>Soba.find({aktivna:true,$or:[{samaOd:{$lte:new Date(sada-7*DAN)}},
             {'prenos.rok':{$lte:new Date(sada)}}]}).session(session).limit(100).lean(),
         izmeni:async(s,prethodni=s.vlasnik)=>{
@@ -407,6 +407,7 @@ function servis({transakcija,status,dodatni=[],sat=Date.now,obavesti=()=>{},avat
         for(const akcija of ['mojeSobe','napraviSobu','pozivnice','brojPoziva','pozovi','odgovori','detalji','upravljaj','istorija','posalji','procitaj',...Moderacija.akcije]){
             socket.on('chat:'+akcija,async(d,cb)=>{
                 if(typeof cb!=='function') return;
+                if(d?.protokol!==28) return cb({uspeh:false,kod:'AZURIRAJ_CET',poruka:'Za pristup četu ažuriraj igru.'});
                 const ja=online[socket.id];
                 const vazi=()=>!!ja && socket.connected && online[socket.id]===ja && !ja.cekaUslove;
                 const rezultat=await izvrsi(ja,d,vazi,akcija);

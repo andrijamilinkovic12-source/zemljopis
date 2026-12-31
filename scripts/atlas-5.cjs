@@ -10,6 +10,42 @@ const { MongoClient, BSON } = require('mongoose').mongo;
 const { plan, proveriIndekse } = require('./integritet-4.cjs');
 const { sacuvaj, ucitaj } = require('./kopija-5.cjs');
 const imena = Object.keys(plan).sort();
+// imena ostaje osnovni plan za ranije migracije. Snimak uvek prati pun skup izvora.
+function skup(nazivi) {
+    const lista=[...nazivi].sort();
+    if(lista.length===imena.length) { assert.deepEqual(lista,imena); return lista; }
+    const sobe=require('../chat-baza').plan(require('mongoose'));
+    assert(sobe.length===7 && sobe.reduce((n,s)=>n+s.indeksi.length,0)===25);
+    assert.deepEqual(lista,[...imena,...sobe.map(s=>s.kolekcija)].sort());
+    return lista;
+}
+function proveriSnimak(indeksi) {
+    const lista=skup(Object.keys(indeksi));
+    const i=proveriIndekse(indeksi);
+    assert(i.ispravno===24 && !i.dodatni);
+    for(const ime of lista){
+        const ix=indeksi[ime];
+        assert(Array.isArray(ix) && new Set(ix.map(x=>x.name)).size===ix.length);
+        for(const x of ix){
+            assert(typeof x.name==='string' && x.name.length>0);
+            assert((x.name==='_id_')===(JSON.stringify(x.key)==='{"_id":1}'));
+        }
+    }
+    if(lista.length!==imena.length){
+        for(const {kolekcija,indeksi:planirani} of require('../chat-baza').plan(require('mongoose'))){
+            const ostali=[...indeksi[kolekcija]];
+            for(const cilj of [{key:{_id:1}},...planirani]){
+                const pos=ostali.findIndex(x=>JSON.stringify(x.key)===JSON.stringify(cilj.key));
+                assert(pos>=0);
+                const [{key,name,v,background,...opcije}]=ostali.splice(pos,1);
+                const {key:polja,...ocekivane}=cilj;
+                assert.deepEqual(opcije,ocekivane);
+            }
+            assert.equal(ostali.length,0);
+        }
+    }
+    return lista;
+}
 const lokalno = path.join(process.env.LOCALAPPDATA || '', 'Zemljopis');
 const arhive = path.join(lokalno, 'Kopije');
 const kljucevi = path.join(lokalno, 'WindowsKljucevi');
@@ -38,7 +74,7 @@ function putanje(id) {
 async function struktura(db) {
     const sve = await db.listCollections().toArray();
     // Obnova stare kopije nikad ne sme ponovo aktivirati opozvane prijave.
-    // Jedini dodatak dozvoljen uz sedam kolekcija podataka je prolazna sesija.
+    // Jedini dodatak dozvoljen uz potpuni skup kolekcija je prolazna sesija.
     const lista = sve.filter(c=>c.name!=='google_sesije');
     if (lista.length!==sve.length) {
         const c=sve.find(c=>c.name==='google_sesije');
@@ -51,16 +87,15 @@ async function struktura(db) {
             assert.equal(i.expireAfterSeconds,k==='istice'?0:undefined);
         }
     }
-    assert.deepEqual(lista.map(c=>c.name).sort(),imena);
+    const nazivi=skup(lista.map(c=>c.name));
     const indeksi = {}, identiteti = {};
-    for(const ime of imena) {
+    for(const ime of nazivi) {
         const c = lista.find(x=>x.name===ime);
         assert(c.type==='collection' && Object.keys(c.options).length===0);
         identiteti[ime]=c.info.uuid.toString('hex');
         indeksi[ime]=(await db.collection(ime).listIndexes().toArray()).sort((a,b)=>a.name.localeCompare(b.name));
     }
-    const i=proveriIndekse(indeksi);
-    assert(i.ispravno===24 && !i.dodatni);
+    proveriSnimak(indeksi);
     return {indeksi,identiteti};
 }
 async function snimak(klijent) {
@@ -69,7 +104,7 @@ async function snimak(klijent) {
     const session=klijent.startSession({snapshot:true});
     const redovi={};
     try {
-        for(const ime of imena){
+        for(const ime of Object.keys(pre.indeksi)){
             const docs=await db.collection(ime).find({},{session,raw:true}).sort({_id:1}).toArray();
             redovi[ime]=docs.map(d=>{
                 assert(Buffer.isBuffer(d) && BSON.serialize(BSON.deserialize(d,{promoteValues:false})).equals(d));
@@ -85,15 +120,16 @@ async function snimak(klijent) {
 function procitaj(data) {
     const s=JSON.parse(gunzipSync(data,{maxOutputLength:64*1024*1024}).toString());
     assert(s.trenutak);
+    const nazivi=proveriSnimak(s.indeksi);
     if(s.format==='ZEM-SNAPSHOT-2') {
         assert(Array.isArray(s.spisak) && Buffer.from(s.kljucDelova,'base64').length===32);
+        for(const r of s.spisak) assert(nazivi.includes(r.ime) && Number.isSafeInteger(r.broj) &&
+            r.broj>0 && r.broj<=512 && /^[0-9a-f]{64}$/.test(r.hash));
     } else {
         assert(s.format==='ZEM-SNAPSHOT-1');
-        assert.deepEqual(Object.keys(s.redovi).sort(),imena);
+        assert.deepEqual(Object.keys(s.redovi).sort(),nazivi);
+        for(const ime of nazivi) assert(Array.isArray(s.redovi[ime]));
     }
-    assert.deepEqual(Object.keys(s.indeksi).sort(),imena);
-    const i=proveriIndekse(s.indeksi);
-    assert(i.ispravno===24 && !i.dodatni);
     return s;
 }
 async function napravi() {
@@ -126,4 +162,4 @@ if(require.main===module) (async()=>{
     assert(process.argv.length===3 && process.argv[2]==='--snimak');
     await napravi();
 })().catch(prijavi);
-module.exports={privatno, putanje, alati, lokalno, imena, struktura, procitaj, prijavi, opcije, uuid};
+module.exports={privatno, putanje, alati, lokalno, imena, struktura, procitaj, prijavi, opcije, uuid, snimak, proveriSnimak};

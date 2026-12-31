@@ -103,7 +103,22 @@ const CetZastita=(()=>{
                     opcija('Odblokiraj',()=>potvrdi('Odblokiraj igrača','Ponovo ćeš videti dostupne poruke ovog igrača.',
                         ()=>zahtev('odblokiraj',{id:b.id,potvrda:true},gotovo)));
                 }
-                if(GlobalChatManager.status?.moderator) opcija('Pregled prijava',predmeti);
+                if(GlobalChatManager.status?.moderator){
+                    opcija('Pregled prijava',predmeti);
+                    opcija('Aktivne mere',mere);
+                }
+            });
+        }
+        function mere(){
+            zahtev('mere',{},o=>{
+                prikazi('Aktivne mere');
+                if(!o.mere.length) opis('Nema dostupnih mera.');
+                for(const m of o.mere){
+                    opis(m.ime,true);
+                    opis(m.mera==='ban'?'Zabrana pristupa četu':'Utišavanje do '+new Date(m.do).toLocaleString('sr-RS'));
+                    opcija('Ukini meru',()=>potvrdi('Ukini meru','Igrač ponovo može da koristi čet. Ranija članstva se ne vraćaju.',
+                        ()=>zahtev('ukiniMeru',{id:m.id,potvrda:true},gotovo)));
+                }
             });
         }
         function predmeti(){

@@ -40,8 +40,12 @@ async function test() {
             }};
             Game.socket={id:'s',connected:true,on(){},timeout(){return this},emit(k,d,cb){
                 if(k==='traziChatStatus'||k==='prihvatiChatPravila'){
-                    if(k==='prihvatiChatPravila') pravila=true;
-                    cb(null,{uspeh:true,status:{playerId:'ja',privatneSobe:true,pravilaPrihvacena:pravila}});
+                    proveri(d.protokol===28,'protokol četa');
+                    if(k==='prihvatiChatPravila'){
+                        proveri(d.verzijaPravila==='privatni-1' && d.playerId==='ja','pristanak');
+                        pravila=true;
+                    }
+                    cb(null,{uspeh:true,status:{playerId:'ja',privatneSobe:true,verzijaPravila:'privatni-1',pravilaPrihvacena:pravila}});
                 }else if(k==='chat:mojeSobe'){
                     pozivi.push(['cet',d.prijateljId]);
                     cb(null,{uspeh:true,sobe:[],moze:true,sada:Date.now(),broj:0});

@@ -66,7 +66,8 @@ async function presek(db) {
     return {podaci, ukupno};
 }
 async function proba() {
-    const velika = process.argv[2] === '--sinteticki-veliki';
+    const cet = process.argv[2] === '--sinteticki-cet';
+    const velika = cet || process.argv[2] === '--sinteticki-veliki';
     assert(process.platform === 'win32' && process.argv.length === 3 && (velika || process.argv[2] === '--sinteticki'));
     assert(!process.env.MONGO_URI && !process.env.TEST_SERVER_URL && !process.env.NODE_OPTIONS);
     const baza = fs.realpathSync(path.join(process.env.LOCALAPPDATA,'Zemljopis','Oporavak5'));
@@ -88,6 +89,7 @@ async function proba() {
     korak = 'pokretanje lokalne instance';
     const proces = spawn(bin.mongod, ['--dbpath',disk,'--bind_ip',host,'--port',String(port),
         ...(velika ? ['--replSet','test6'] : []),
+        ...(cet ? ['--setParameter','ttlMonitorEnabled=false'] : []),
         '--wiredTigerCacheSizeGB','0.25','--setParameter','diagnosticDataCollectionEnabled=false',
         '--logpath',path.join(folder,'lokalni.log')], {...options,stdio:'ignore'});
     const kraj = once(proces,'exit').catch(()=>[]);
@@ -115,6 +117,11 @@ async function proba() {
         assert.equal((await a.listCollections().toArray()).length,0);
         korak = 'sintetički podaci';
         await napuni(a);
+        if(cet){
+            korak='provera kopija privatnog četa';
+            await vlasnik();
+            return await require('./test-kopija-28.cjs')({klijent,a,arhive,kljucevi,vlasnik});
+        }
         if(velika) {
             korak='velika kopija';
             await vlasnik();

@@ -2,7 +2,11 @@
 
 ## Drugi deo — odvojena šifrovana kopija iz Atlasa
 
-Od uvođenja obnove prijave (13/70), oba formata čuvaju sedam kolekcija podataka igre. Proveravaju strukturu opcione kolekcije `google_sesije`, ali izostavljaju njene privremene pristupe. Pri oporavku na novom serveru pripremiti praznu kolekciju sesija sa indeksima iz `google-sesije.js`. Zahteva se nova prijava. Za svaki drugi nepoznat skup podataka snimanje se zaustavlja.
+Oba formata (ZEM-SNAPSHOT-1 i ZEM-SNAPSHOT-2) prihvataju tačno dva skupa podataka. Osnovni ima 7 kolekcija i 24 indeksa. Prošireni ima 14 kolekcija i 56 indeksa, uključujući 7 podrazumevanih _id indeksa i 25 dodatnih indeksa privatnog četa. Proveravaju strukturu opcione kolekcije `google_sesije`, ali izostavljaju njene privremene pristupe. Pri oporavku na novom serveru pripremiti praznu kolekciju sesija sa indeksima iz `google-sesije.js`. Zahteva se nova prijava. Za svaki drugi nepoznat skup podataka snimanje se zaustavlja.
+
+Pre pripreme privatnog četa proveriti vraćanje osnovne kopije. Ako priprema stane usred kreiranja, sačuvati proverenu kopiju od pre promene. Delimičan skup se odbija. Proveriti stanje pomoću `node scripts/pripremi-chat-28.cjs --proveri`. Ako samo nedostaju planirane kolekcije ili indeksi, u okviru odobrene pripreme ponoviti `node scripts/pripremi-chat-28.cjs --primeni` i proveru. Kod neslaganja opcija zaustaviti postupak i istražiti uzrok bez brisanja podataka. Zatim napraviti novu kopiju i potvrditi izolovano vraćanje sa 14 kolekcija, 56 indeksa i nula razlika.
+
+Sintetička provera `node scripts/proba-oporavka-5.cjs --sinteticki-cet` koristi isti jednokratni lokalni proces opisan u nastavku, sa replica setom i isključenim TTL monitorom. Proverava oba skupa u oba formata uz Windows omotač ključa, prekid pripreme, izostavljanje sesija i odbijanje neispravnih indeksa. Pri stvarnom oporavku TTL rokovi ostaju izvorni. Pre vraćanja usluge ne prikazivati istekao sadržaj.
 
 Ovaj postupak koristi format ZEM-SNAPSHOT-1 unutar ZEM-BSON-1. Sadrži sirove BSON dokumente u Base64, definicije indeksa i vreme preseka. Komprimovan je pre šifrovanja. Čitanje svih kolekcija koristi jednu snapshot sesiju. Skripta poredi i metapodatke pre i posle čitanja, a odbija nepoznate opcije kolekcija i odstupanja od plana indeksa. Obuhvata bazu igre, bez Atlas naloga, konfiguracije servisa, klijentskih redova i lokalnih dnevnika. Ograničenje je 64 MiB nekomprimovanog JSON sadržaja. Ovaj format se otvara skriptom oporavak-5.cjs, ne direktno alatom mongorestore.
 

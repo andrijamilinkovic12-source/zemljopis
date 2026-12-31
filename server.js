@@ -8,6 +8,10 @@ if (process.env.ZEMLJOPIS_TEST_MODE !== 'true' && !process.env.ZEMLJOPIS_INTEGRA
     require('dotenv').config({ quiet: true });
 }
 const rezim = pokretanje(process.env, require.main === module);
+const privatniRezim=!rezim.izolovan && require('./chat-baza').rezim()==='privatni';
+const PRIVATNA_PRAVILA='privatni-1';
+const azurirajCet=()=>({uspeh:false,kod:'AZURIRAJ_CET',poruka:'Za pristup četu ažuriraj igru.'});
+const cetSpreman=()=>!privatniRezim || (!!privatniCet && mongoose.connection.readyState===1);
 const GOOGLE_CLIENT_IDS = require('./google-konfiguracija')(process.env, rezim);
 const express = require('express');
 const http = require('http');
@@ -95,10 +99,10 @@ let googleJwksCache = {
 const kesJavnihResursa = require('./kes-resursa').javniKes(WEB_ROOT);
 app.locals.rad = rad;
 app.get('/healthz', (_req, res) => {
-    res.set('Cache-Control','no-store').status(204).end();
+    res.set('Cache-Control','no-store').status(cetSpreman()?204:503).end();
 });
 app.get('/readyz', (_req, res) => {
-    res.set('Cache-Control','no-store').status(!_req.app?.locals?.rad?.gasenje && mongoose.connection.readyState === 1 ? 204 : 503).end();
+    res.set('Cache-Control','no-store').status(cetSpreman() && !_req.app?.locals?.rad?.gasenje && mongoose.connection.readyState === 1 ? 204 : 503).end();
 });
 app.use(express.static(WEB_ROOT, {
     index: 'index.html', redirect: false, dotfiles: 'ignore',
@@ -149,6 +153,7 @@ async function poveziBazu(pokusaj = 0) {
         setTimeout(() => poveziBazu(pokusaj + 1), ms).unref();
         return;
     }
+    if(privatniRezim) await pripremiPrivatniServis();
     void obrisiIstekleChatPrijave();
 }
 
@@ -261,6 +266,8 @@ const IgracSchema = new mongoose.Schema({
     usloviVerzija: String,
     usloviPrihvaceniAt: Date,
     chatPravilaPrihvacenaAt: { type: Date, default: null },
+    privatniCetPravilaAt: Date,
+    privatniCetPravilaVerzija: String,
     chatUmutkanDo: { type: Date, default: null },
     chatPrijaveOd: { type: Date, default: null },
     chatBanovanAt: { type: Date, default: null },
@@ -274,7 +281,7 @@ const GoogleSesije = require('./google-sesije');
 const sesije = GoogleSesije.servis(GoogleSesije.model(mongoose), Igrac);
 const Veze = require('./prijateljstva');
 const odnosi = Veze.napravi({ Igrac, transakcija: fn => mongoose.connection.transaction(fn),
-    blokirani:async(a,b,session)=>!!izolovaneCetSobe && (await izolovaneCetSobe.bezKontakta(a,session)).has(b)
+    blokirani:async(a,b,session)=>!!privatniCet && (await privatniCet.bezKontakta(a,session)).has(b)
 });
 
 const ChatPrijavaSchema = new mongoose.Schema({
@@ -346,8 +353,8 @@ const MAX_PORUKA_ISTORIJA = 75;
 const CHAT_ISTORIJA_ZADRZAVANJE_MS = 24 * 60 * 60 * 1000;
 const CHAT_PRIJAVA_ZADRZAVANJE_MS = 90 * 24 * 60 * 60 * 1000;
 let istorijaChata = [];
-// Isključivo izolovani test može uključiti privatne sobe pre prve veze.
-let izolovaneCetSobe = null;
+// Režim se bira pre prvog povezivanja. Neuspela provera ne otvara globalni kanal.
+let privatniCet = null;
 const originalniTekstoviChatPoruka = new Map();
 const pristupiGoogleProfilu = new Map();
 const povezivanjeUToku = new Set();
@@ -5534,12 +5541,12 @@ async function izvrsiSpajanje(ponuda, proveriSesiju) {
             throw new Error('Gost više nije zaseban');
         if (obracunPrenosa(cilj, gost).stanje !== ponuda.stanje)
             throw greskaSaKodom('PROMENJEN_PREGLED', 'Promenjen profil');
-        if(izolovaneCetSobe) require('./chat-profili').stroze(cilj,gost);
+        if(privatniCet) require('./chat-profili').stroze(cilj,gost);
         cilj.poslednjaGoogleOdluka = ponuda.id;
         await cilj.save({ session });
         await gost.save({ session });
         await preusmeriVezeSpojenogProfila(gost, cilj, session);
-        if(izolovaneCetSobe) osveziSobe=await izolovaneCetSobe.profili(
+        if(privatniCet) osveziSobe=await privatniCet.profili(
             [gost.playerId,cilj.playerId],session,{gost,cilj});
         spojeni = cilj;
         if (dnevnikPuta.ceka(cilj.playerId) || dnevnikPuta.ceka(gost.playerId) || cekaIshod(gost.playerId) || cekaIshod(cilj.playerId)) throw new Error('Sačekaj upis Puta');
@@ -5746,7 +5753,8 @@ function prijaviOnlineIgraca(socket, igrac) {
     osveziEfekatProfila(igrac);
     io.emit('azurirajBrojOnline', brojJedinstvenihOnlineIgraca());
     socket.emit('podaciProfila', podaciProfilaZaKlijenta(igrac));
-    if (izolovaneCetSobe) socket.emit('chat:promenaPoziva',{playerId:igrac.playerId});
+    if(privatniCet && !onlineIgraci[socket.id].cekaUslove)
+        socket.emit('chatStatusAzuriran',chatStatusZaIgraca(igrac,Date.now(),socket.id));
     const dokaz = socket.dokazVeze ||= crypto.randomUUID();
     nastavciVeze.set(dokaz, { id: igrac.playerId, bazaId: igrac._id, google:Boolean(igrac.googleUid), socket });
     socket.emit('dokazVeze', dokaz);
@@ -5779,7 +5787,9 @@ function normalizujChatTekst(vrednost) {
 }
 
 function chatPravilaSuPrihvacenaZaSocket(igrac, socketId = null) {
-    const trajnoPrihvacena = Boolean(igrac && igrac.chatPravilaPrihvacenaAt);
+    const trajnoPrihvacena = Boolean(privatniCet ?
+        igrac?.privatniCetPravilaAt && igrac.privatniCetPravilaVerzija===PRIVATNA_PRAVILA :
+        igrac?.chatPravilaPrihvacenaAt);
     if (!CHAT_TEST_UVEK_TRAZI_PRAVILA) return trajnoPrihvacena;
     return Boolean(socketId && igrac && chatPravilaPrihvacenaUTestSesiji.get(socketId) === igrac.playerId);
 }
@@ -5793,19 +5803,20 @@ function chatStatusZaIgraca(igrac, sada = Date.now(), socketId = null) {
 
     return {
         playerId: igrac.playerId, sada,
-        ...(izolovaneCetSobe ? {privatneSobe:true} : {}),
+        ...(privatniCet ? {privatneSobe:true,verzijaPravila:PRIVATNA_PRAVILA} : {}),
         pravilaPrihvacena: chatPravilaSuPrihvacenaZaSocket(igrac, socketId),
         banovan,
         umutan,
         umutanDo: umutan ? new Date(umutanDo).toISOString() : null,
         poruka: banovan
-            ? "Pristup globalnom četu ti je trajno onemogućen."
+            ? "Pristup četu ti je trajno onemogućen."
             : (umutan ? "Slanje poruka je privremeno onemogućeno." : ""),
         moderator: Boolean(igrac && CHAT_MODERATOR_PLAYER_IDS.has(igrac.playerId))
     };
 }
 
 function posaljiCitaocima(dogadjaj, podaci) {
+    if(privatniCet) return;
     const primaoci = [];
     for (const veza of Object.values(onlineIgraci)) if (veza.citaChat) primaoci.push(veza.id);
     if (primaoci.length) io.to(primaoci).emit(dogadjaj, podaci);
@@ -6060,7 +6071,7 @@ async function podaciPrijateljaZaKlijenta(igrac, ja) {
     }
     sesija.veze = veze;
     pratiStatuse(ja, prijatelji.filter(p => p.obostrano));
-    return { playerId:id, prijatelji, zahtevi, poslati, ...(izolovaneCetSobe ? {privatneSobe:true} : {}) };
+    return { playerId:id, prijatelji, zahtevi, poslati, ...(privatniCet ? {privatneSobe:true} : {}) };
 }
 
 const osvezavanjaVeza = new WeakMap();
@@ -7335,7 +7346,7 @@ async function obostraniPrijatelji(ja) {
             playerId: { $in: profil.prijatelji, $ne: ja.playerId },
             prijatelji: ja.playerId, spojenUPlayerId: null
         }).select('playerId nadimak avatar').sort({ nadimak: 1 }).lean();
-        const preskoci=await izolovaneCetSobe?.bezKontakta(ja.playerId);
+        const preskoci=await privatniCet?.bezKontakta(ja.playerId);
         return lista.filter(p=>!preskoci?.has(p.playerId)).map(p => ({ playerId: p.playerId, ime: p.nadimak, avatar: p.avatar }));
 }
 function zauzetZaSobu(id) {
@@ -7371,7 +7382,7 @@ const ZastitaBrisanja = mongoose.model('ZastitaBrisanja',new mongoose.Schema({
 const nedavnoObrisani = new Set();
 const privatnost = require('./privatnost').servis({
     opozoviSesije:sesije.ukloni,
-    cetSobe:()=>izolovaneCetSobe,
+    cetSobe:()=>privatniCet,
     Igrac,ChatPrijava,ChatOdluka,KvartalniCiklus,Zastita:ZastitaBrisanja,
     Rezervacija:()=>mongoose.model('RezervacijaTokena'),
     transakcija:fn=>mongoose.connection.transaction(fn),online:onlineIgraci,
@@ -7454,7 +7465,7 @@ io.on('connection', (socket) => {
     socket.on('prijemPoziva', d => {
         const p = onlineIgraci[socket.id];
         if (!p || d?.playerId !== p.playerId || typeof d.moze !== 'boolean' || typeof d.prati !== 'boolean') return;
-        const pratiCet=!!izolovaneCetSobe && d.prati && d.pratiCet===true;
+        const pratiCet=!!privatniCet && d.prati && d.pratiCet===true;
         spremnostVeze.set(p,{moze:d.moze,vreme:Date.now(),pratiCet});
         if (d.prati) pratiociStatusa.add(p);
         else pratiociStatusa.delete(p);
@@ -8861,12 +8872,13 @@ io.on('connection', (socket) => {
         }
     }
 
-    izolovaneCetSobe?.povezi(socket,onlineIgraci);
+    privatniCet?.povezi(socket,onlineIgraci);
     // --- 7. GLOBALNI CHAT ---
     // Identitet, pravila i moderacija se proveravaju na serveru. Klijent nikada
     // ne bira nadimak ni playerId poruke.
     socket.on('traziChatStatus', async (...args) => {
         const callback = vratiSocketCallback(...args);
+        if(privatniCet && args[0]?.protokol!==28) return callback(azurirajCet());
         const igrac = await ucitajChatIgracaIliOdgovori(socket, callback);
         if (!igrac) return;
         // U internom režimu svako novo otvaranje četa ponovo prikazuje pravila.
@@ -8878,11 +8890,20 @@ io.on('connection', (socket) => {
 
     socket.on('prihvatiChatPravila', async (...args) => {
         const callback = vratiSocketCallback(...args);
+        if(privatniCet ? args[0]?.protokol!==28 || args[0]?.verzijaPravila!==PRIVATNA_PRAVILA :
+            !!args[0]?.verzijaPravila) return callback(azurirajCet());
         const igrac = await ucitajChatIgracaIliOdgovori(socket, callback);
         if (!igrac) return;
 
         try {
-            if (!igrac.chatPravilaPrihvacenaAt) {
+            if(privatniCet){
+                if(igrac.chatBanovanAt || args[0]?.playerId!==igrac.playerId) return callback({uspeh:false,kod:'PRISTUP'});
+                if(!igrac.privatniCetPravilaAt || igrac.privatniCetPravilaVerzija!==PRIVATNA_PRAVILA){
+                    igrac.privatniCetPravilaAt=new Date();
+                    igrac.privatniCetPravilaVerzija=PRIVATNA_PRAVILA;
+                    await igrac.save();
+                }
+            } else if (!igrac.chatPravilaPrihvacenaAt) {
                 igrac.chatPravilaPrihvacenaAt = new Date();
                 await igrac.save();
             }
@@ -8901,6 +8922,7 @@ io.on('connection', (socket) => {
 
     socket.on('traziIstorijuChata', async (...args) => {
         const callback = vratiSocketCallback(...args);
+        if(privatniCet) return typeof callback==='function' && callback(azurirajCet());
         const igrac = await ucitajChatIgracaIliOdgovori(socket, callback);
         if (!igrac) return;
 
@@ -8915,6 +8937,7 @@ io.on('connection', (socket) => {
     });
 
     socket.on('posaljiGlobalnuPoruku', async (podaci = {}, callback = () => {}) => {
+        if(privatniCet) return typeof callback==='function' && callback(azurirajCet());
         const igrac = await ucitajChatIgracaIliOdgovori(socket, callback);
         if (!igrac) return;
 
@@ -8951,6 +8974,7 @@ io.on('connection', (socket) => {
     });
 
     socket.on('prijaviChatPoruku', async (podaci = {}, callback = () => {}) => {
+        if(privatniCet) return typeof callback==='function' && callback(azurirajCet());
         const prijavitelj = await ucitajChatIgracaIliOdgovori(socket, callback);
         if (!prijavitelj) return;
         const greska = chatGreskaZaStatus(chatStatusZaIgraca(prijavitelj, Date.now(), socket.id), false);
@@ -9015,6 +9039,7 @@ io.on('connection', (socket) => {
     }
 
     socket.on('pregledModeracije', async (podaci = {}, callback = () => {}) => {
+        if(privatniCet) return typeof callback==='function' && callback(azurirajCet());
         const moderator = await ovlasceniModerator(callback);
         if (!moderator) return;
         const profil = onlineIgraci[socket.id];
@@ -9041,6 +9066,7 @@ io.on('connection', (socket) => {
     });
 
     socket.on('moderirajChatIgraca', async (podaci = {}, callback = () => {}) => {
+        if(privatniCet) return typeof callback==='function' && callback(azurirajCet());
         const moderator = await ovlasceniModerator(callback);
         if (!moderator) return;
         const profil = onlineIgraci[socket.id];
@@ -9081,7 +9107,7 @@ io.on('connection', (socket) => {
                     await zapis.save();
                     return callback({ uspeh: false, poruka: 'Stanje je promenjeno. Osveži pregled.' });
                 }
-                if(akcija==='ban' && izolovaneCetSobe) await izolovaneCetSobe.profili([izmenjen.playerId]);
+                if(akcija==='ban' && privatniCet) await privatniCet.profili([izmenjen.playerId]);
                 status = chatStatusZaIgraca(izmenjen);
                 posaljiChatStatusIgracu(izmenjen);
             }
@@ -9092,7 +9118,7 @@ io.on('connection', (socket) => {
             }
             if (porukaId) await ChatPrijava.updateMany({ ...predmet, resenoAt: null },
                 { $set: { resenoAt: new Date(), odluka: akcija } });
-            if(akcija==='ukini') await izolovaneCetSobe?.ukini(playerId);
+            if(akcija==='ukini') await privatniCet?.ukini(playerId);
             if (akcija==='ukini') await ChatOdluka.updateMany({playerId,akcija:'ban',stanje:'primenjeno',resenoAt:null},
                 {$set:{resenoAt:new Date()}});
             if (akcija!=='ban') zapis.resenoAt=new Date(Date.now()+(akcija==='mute24h'?CHAT_AUTOMATSKI_MUTE_MS:0));
@@ -9189,8 +9215,8 @@ io.on('connection', (socket) => {
             }
             catch { return cb({uspeh:false,kod:'GRESKA_SERVERA',poruka:'Promena nije potvrđena. Osveži listu.'}); }
             if (r.uspeh && tip === 'obrisi') {
-                if (izolovaneCetSobe) {
-                    try { await izolovaneCetSobe.razdvoji(ja.playerId,r.cilj); }
+                if (privatniCet) {
+                    try { await privatniCet.razdvoji(ja.playerId,r.cilj); }
                     catch {
                         for(const p of Object.values(onlineIgraci)) if(p.playerId===ja.playerId || p.playerId===r.cilj)
                             io.to(p.id).emit('chat:promenaPoziva',{playerId:p.playerId});
@@ -9260,12 +9286,14 @@ if (!rezim.izolovan) {
         proces: process, io, baza: mongoose,
         upisi: () => [...upisiIshoda.values(), ...upisiPuta.values()],
         zaustavi() {
+            privatniCet?.zaustavi();
             zaustaviMerenje();
             for (const t of tajmeri) clearInterval(t);
             mongoose.connection.off('connected', oporavi);
             mongoose.connection.off('connected', kvartal);
         }
     });
+    if(privatniRezim) io.use((_socket,next)=>next(cetSpreman()?undefined:new Error('Servis nije spreman.')));
     void poveziBazu();
     void kvartal();
     void oporavi();
@@ -9307,10 +9335,19 @@ module.exports.topListaTestApi = {
     playerIdsZaUpisOnlineMeca
 };
 
-if (rezim.izolovan) {
-    module.exports.ukljuciCetSobeZaTest = (transakcija,sat) => {
-        if (mongoose.connection.readyState !== 0 || typeof transakcija !== 'function') throw Error('Potrebna je izolovana simulacija.');
-        izolovaneCetSobe = require('./chat-sobe').servis({
+async function pripremiPrivatniServis(){
+    if(!privatniRezim || privatniCet || rad.gasenje) return;
+    try{
+        const {transakcija}=await require('./chat-baza').povezi(mongoose.connection,Igrac);
+        if(!rad.gasenje) pokreniPrivatniCet(transakcija,Date.now);
+    }catch{
+        console.error('Privatni čet nije spreman. Proveri transakcije, kolekcije i indekse.');
+        setTimeout(pripremiPrivatniServis,30000).unref();
+    }
+}
+function pokreniPrivatniCet(transakcija,sat){
+        privatniCet?.zaustavi();
+        privatniCet = require('./chat-sobe').servis({
             sankcionisi:posaljiChatStatusIgracu,
             otkazi:(a,b)=>{
                 cekaonice.razdvoji(a,b,'Poziv više nije dostupan.');
@@ -9341,13 +9378,18 @@ if (rezim.izolovan) {
                 }
             },
             obavesti:(ids,vest)=>{
-                for (const p of Object.values(onlineIgraci)) if (ids.has(p.playerId))
+                for (const p of Object.values(onlineIgraci)) if (ids.has(p.playerId) && p.citaChat && !p.cekaUslove)
                     io.to(p.id).emit('chat:promenaPoziva',{playerId:p.playerId,
                         ...(vest?.za.includes(p.playerId)?{poruka:vest.tekst}:{})});
             }
         });
-        izolovaneCetSobe.pokreniOdrzavanje();
-        return izolovaneCetSobe;
+        privatniCet.pokreniOdrzavanje();
+        return privatniCet;
+}
+if (rezim.izolovan) {
+    module.exports.ukljuciCetSobeZaTest = (transakcija,sat) => {
+        if (mongoose.connection.readyState !== 0 || typeof transakcija !== 'function') throw Error('Potrebna je izolovana simulacija.');
+        return pokreniPrivatniCet(transakcija,sat);
     };
     module.exports.riznicaTestApi = { dozvoliTestRiznice, osveziEfekatProfila, potvrdiEfekatRunde,
         obracunajPromeneProfila, spojiCloudNapredak };

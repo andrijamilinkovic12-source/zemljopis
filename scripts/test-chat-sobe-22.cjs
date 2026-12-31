@@ -34,7 +34,7 @@ assert.equal(naziv.proveri('А'.repeat(30)).naziv.length,30);
 
 let stanje={sobe:[],pozivi:[]},red=Promise.resolve(),kvar,sada=Date.now(),broj=0;
 const profili={};
-for(const id of ['a','b','c','d','e','f','g'])profili[id]={_id:id,playerId:id,chatPravilaPrihvacenaAt:new Date(),prijatelji:[]};
+for(const id of ['a','b','c','d','e','f','g'])profili[id]={_id:id,playerId:id,privatniCetPravilaAt:new Date(),privatniCetPravilaVerzija:'privatni-1',prijatelji:[]};
 for(const p of Object.values(profili))p.prijatelji=Object.keys(profili).filter(id=>id!==p.playerId);
 mongoose.model('Igrac').findById=async id=>profili[id];
 function transakcija(fn){
@@ -67,11 +67,11 @@ function transakcija(fn){
 }
 function veza(id,playerId=id){
     const s=Object.assign(new EventEmitter(),{id,data:{},connected:true,use(){}});
-    onlineIgraci[id]={id,playerId,bazaId:playerId};
+    onlineIgraci[id]={id,citaChat:true,playerId,bazaId:playerId};
     for(const init of io.of('/').listeners('connection'))init(s);
     return s;
 }
-const call=(s,k,d={})=>new Promise(r=>s.emit(k,d,r));
+const call=(s,k,d={})=>new Promise(r=>s.emit(k,{protokol:28,...d},r));
 const obicna=veza('stara','a');
 assert.equal(obicna.listenerCount('chat:napraviSobu'),0);
 api.ukljuciCetSobeZaTest(transakcija,()=>sada);
@@ -85,7 +85,7 @@ async function test(){
     for(const p of [[],['a'],['x'],['b','b'],['b','c','d','e','f']])
         assert.equal((await kreiraj(a,'Ekipa',p)).uspeh,false);
     assert.equal((await kreiraj(a,'Узорак')).kod,'NAZIV');
-    for(const [polje,vrednost] of [['chatBanovanAt',new Date()],['chatUmutkanDo',new Date(sada+1000)],['chatPravilaPrihvacenaAt',null]]){
+    for(const [polje,vrednost] of [['chatBanovanAt',new Date()],['chatUmutkanDo',new Date(sada+1000)],['privatniCetPravilaAt',null]]){
         const staro=profili.a[polje];profili.a[polje]=vrednost;
         assert.ok(!(await kreiraj(a,'Test')).uspeh);
         assert.equal((await lista(a)).uspeh,polje==='chatUmutkanDo');
@@ -100,7 +100,7 @@ async function test(){
     kvar='prekid';assert.equal((await kreiraj(a,'Test')).kod,'PONOVI');
     assert.deepEqual(stanje,{sobe:[],pozivi:[]});
     kvar='odjava';let kasni=false;
-    await a.listeners('chat:napraviSobu')[0]({playerId:'a',naziv:'Test',pozvani:['b'],zahtevId:'odjava-22'},()=>kasni=true);
+    await a.listeners('chat:napraviSobu')[0]({protokol:28,playerId:'a',naziv:'Test',pozvani:['b'],zahtevId:'odjava-22'},()=>kasni=true);
     assert.ok(!kasni && !stanje.sobe.length);a.connected=true;
     kvar='sukob';
     const [prva,druga]=await Promise.all([kreiraj(a,'Ekipa',['c','b'],'isti-zahtev'),kreiraj(a2,'ЕКИПА',['b','c'],'isti-zahtev')]);

@@ -11,7 +11,7 @@ let sad=Date.now(),red=Promise.resolve(),baza,profili,kvar,broj=0;
 function reset(){
     baza={sobe:[],pozivi:[]};
     profili=Object.fromEntries(svi.map(i=>[i,{_id:i,playerId:i,nadimak:'Test '+i,avatar:'atlas',
-        chatPravilaPrihvacenaAt:new Date(),prijatelji:svi.filter(x=>x!==i)}]));
+        privatniCetPravilaAt:new Date(),privatniCetPravilaVerzija:'privatni-1',prijatelji:svi.filter(x=>x!==i)}]));
 }
 const kopija=structuredClone;
 function transakcija(fn){
@@ -51,10 +51,10 @@ const servis=api.ukljuciCetSobeZaTest(transakcija,()=>sad);
 const veze={};
 for(const id of [...svi,'b2']){
     const socket=veze[id]=Object.assign(new EventEmitter(),{id,data:{},connected:true,use(){}});
-    onlineIgraci[id]={id,playerId:id[0],bazaId:id[0]};
+    onlineIgraci[id]={id,citaChat:true,playerId:id[0],bazaId:id[0]};
     for(const init of io.of('/').listeners('connection')) init(socket);
 }
-const call=(id,k,p={})=>new Promise(r=>veze[id].emit('chat:'+k,{playerId:id[0],...p},r));
+const call=(id,k,p={})=>new Promise(r=>veze[id].emit('chat:'+k,{protokol:28,playerId:id[0],...p},r));
 const ok=r=>{assert.equal(r.uspeh,true,r.kod);return r;};
 const napravi=async(id,naziv,pozvani=['b','c','d'])=>ok(await call(id,'napraviSobu',{naziv,pozvani,zahtevId:'soba-24-'+(++broj)})).soba.id;
 const ulaz=(id,s)=>call(id,'odgovori',{akcija:'prihvati',pozivId:baza.pozivi.find(p=>p.soba===s && p.primalac===id && p.stanje==='ceka')._id});

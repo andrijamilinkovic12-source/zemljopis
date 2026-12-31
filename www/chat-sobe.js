@@ -1,4 +1,4 @@
-// Otvara se samo na potvrdu izolovanog servera. Podaci ostaju u tekućoj sesiji.
+// Otvara se samo na potvrdu privatnog režima sa servera. Podaci ostaju u tekućoj sesiji.
 const CetSobe = (() => {
     const t = s => PodesavanjaManager.formatirajTekst(s);
     let prozor, sesija, zahtev = 0, izbor, pokusaj, slanje = false;
@@ -663,7 +663,7 @@ const CetSobe = (() => {
         const veza=vezaBroja, profil=GlobalChatManager.mojPlayerId(), red=++redBroja;
         if(!veza?.connected || Game.socket!==veza || !profil) return broj(0);
         const id=veza.id, zbir=++redZbira;
-        veza.timeout(8000).emit('chat:brojPoziva',{playerId:profil},(greska,o)=>{
+        veza.timeout(8000).emit('chat:brojPoziva',{playerId:profil,protokol:28},(greska,o)=>{
             if(red!==redBroja || veza!==Game.socket || id!==veza.id || !veza.connected ||
                 profil!==GlobalChatManager.mojPlayerId()) return;
             if(greska || !o?.uspeh) {

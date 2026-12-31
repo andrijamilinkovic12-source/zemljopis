@@ -72,7 +72,7 @@ async function test(){
             document.querySelectorAll('[data-akcija="ukloni"]')[2].click();
             proveri(q('.cs-potvrda p bdi').textContent===soba.clanovi[3].nadimak,'cilj');
             posalji('ukloni');
-            proveri(poslato[0].oznaka==='4' && Object.keys(poslato[0]).length===6,'lokalna oznaka');
+            proveri(poslato[0].oznaka==='4' && poslato[0].protokol===28 && Object.keys(poslato[0]).length===7,'lokalna oznaka');
             otvori();radnja('preimenuj').click();
             const ime=el('novi-naziv');
             ime.value='123';ime.oninput();proveri(el('potvrdi').disabled,'nevažeći naziv');

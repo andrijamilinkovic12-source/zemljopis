@@ -7,7 +7,7 @@ const {createHash,randomUUID,randomBytes}=require('node:crypto');
 const {gzipSync,gunzipSync}=require('node:zlib');
 const {MongoClient,BSON}=require('mongoose').mongo;
 const {zapakuj,otvori,dpapi}=require('./kopija-5.cjs');
-const {putanje,privatno,opcije,imena,struktura,procitaj,prijavi}=require('./atlas-5.cjs');
+const {putanje,privatno,opcije,proveriSnimak,struktura,procitaj,prijavi}=require('./atlas-5.cjs');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const limit=16*1024*1024;
 const put=(folder,i)=>path.join(folder,String(i)+'.zmbak');
@@ -27,7 +27,7 @@ function otvoriDeo(folder,red,i,k) {
     assert(docs.length===red.broj && docs.length>0);
     return docs;
 }
-async function delovi(db,session,folder,k) {
+async function delovi(db,session,folder,k,imena) {
     const spisak=[];
     for(const ime of imena) {
         let data=[], n=0;
@@ -55,7 +55,7 @@ async function sacuvajVeliku(db,session,par,omot) {
     fs.mkdirSync(folder);
     const k=randomBytes(32);
     try {
-        const spisak=await delovi(db,session,folder,k);
+        const spisak=await delovi(db,session,folder,k,Object.keys(pre.indeksi));
         assert.deepEqual(await struktura(db),pre);
         assert(session.snapshotTime);
         const s={format:'ZEM-SNAPSHOT-2',vreme:new Date().toISOString(),trenutak:session.snapshotTime.toString(),
@@ -73,6 +73,7 @@ async function sacuvajVeliku(db,session,par,omot) {
 async function proveriVeliku(db,s,folder) {
     assert(s.format==='ZEM-SNAPSHOT-2' && /^izolovana_[a-f0-9]{32}$/.test(db.databaseName));
     assert.equal((await db.listCollections().toArray()).length,0);
+    const imena=proveriSnimak(s.indeksi);
     const k=Buffer.from(s.kljucDelova,'base64');
     let broj=0;
     try {
@@ -101,7 +102,7 @@ async function proveriVeliku(db,s,folder) {
             broj+=n;
         }
         assert.deepEqual((await struktura(db)).indeksi,s.indeksi);
-        return {dokumenata:broj,kolekcija:imena.length,indeksa:24,razlika:0,delovi:s.spisak.length};
+        return {dokumenata:broj,kolekcija:imena.length,indeksa:imena.reduce((n,ime)=>n+s.indeksi[ime].length,0),razlika:0,delovi:s.spisak.length};
     } finally {k.fill(0);}
 }
 async function napravi() {

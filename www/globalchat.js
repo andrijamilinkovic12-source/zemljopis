@@ -20,6 +20,8 @@ const GlobalChatManager = {
         const sesija = this.sesija, id = this.mojPlayerId();
         const veza = Game.socket;
         if (!veza?.connected) return odgovor(true);
+        if(dogadjaj.startsWith('chat:') || dogadjaj==='traziChatStatus' || dogadjaj==='prihvatiChatPravila')
+            podaci={...podaci,protokol:28};
         const istorija = dogadjaj === 'traziIstorijuChata';
         const prethodni = this.istorijaUToku;
         if (istorija && prethodni?.veza === veza && prethodni.socketId === veza.id &&
@@ -44,7 +46,26 @@ const GlobalChatManager = {
         });
     },
 
+    oznaciRezim(privatne){
+        const t=s=>PodesavanjaManager.formatirajTekst(s);
+        const meni=document.getElementById('meni-chat')?.closest?.('button');
+        if(!meni) return;
+        meni.title=t(privatne?'Privatne čet sobe':'Globalni čet');
+        const labela=meni.querySelector('.status-label');
+        if(labela) labela.textContent=meni.title+t(', nepročitane poruke');
+        const naslov=document.querySelector('#global-chat-intro-overlay .room-word');
+        if(naslov){
+            naslov.dataset.pismoTekstLatinica=privatne?'ČET SOBE':'GLOBALNI ČET';
+            naslov.dataset.pismoTekstCirilica=privatne?'ЧЕТ СОБЕ':'ГЛОБАЛНИ ЧЕТ';
+            naslov.textContent=t(naslov.dataset.pismoTekstLatinica);
+        }
+        const opis=document.querySelector('#global-chat-intro-overlay .room-kicker');
+        if(opis) opis.textContent=t(privatne?'RAZGOVARAJ SA PRIJATELJIMA':'POVEŽI SE SA SVIMA');
+    },
     ocistiSesiju() {
+        this.prikazanaPravila=null;
+        document.getElementById('chat-rules-modal')?.classList.remove('active');
+        this.oznaciRezim(false);
         this.pozvaniPrijatelj = null;
         if (typeof CetSobe !== 'undefined') CetSobe.ocistiProfil();
         this.sesija++;
@@ -69,12 +90,13 @@ const GlobalChatManager = {
     primeniStatus(status) {
         if (!status || status.playerId !== this.mojPlayerId()) return;
         this.status = status;
+        this.oznaciRezim(status.privatneSobe===true);
         this.razlika = status.sada - Date.now();
         if (typeof CetSobe !== 'undefined' && CetSobe.otvoreno()) {
             if (status.banovan || !status.pravilaPrihvacena || !status.privatneSobe) CetSobe.zatvori();
             else if (status.umutan) CetSobe.lista();
         }
-        if (status.banovan || !status.pravilaPrihvacena) {
+        if (status.banovan || !status.pravilaPrihvacena || (status.privatneSobe && this.jeChatOtvoren())) {
             this.poruke = [];
             this.oznaciProcitano();
             document.getElementById('chat-messages')?.replaceChildren();
@@ -85,7 +107,7 @@ const GlobalChatManager = {
     },
 
     obnovi() {
-        if (!Game.socket?.connected || !this.jeChatOtvoren()) return;
+        if (this.status?.privatneSobe || !Game.socket?.connected || !this.jeChatOtvoren()) return;
         this.cekaProfil = true;
         this.obnovaNijeUspela = false;
         this.azurirajStanjePisanja();
@@ -159,7 +181,7 @@ const GlobalChatManager = {
             if (socket !== this.socket || !socket.connected) return;
             if (this.status && this.status.playerId !== this.mojPlayerId()) this.ocistiSesiju();
             this.ucitajUtisaneIgrace();
-            if (this.jeChatOtvoren()) this.obnovi();
+            if (this.jeChatOtvoren() && !this.status?.privatneSobe) this.obnovi();
             else {
                 this.cekaProfil = false;
                 this.azurirajStanjePisanja();
@@ -175,17 +197,18 @@ const GlobalChatManager = {
         });
         socket.off('istorijaChata');
         socket.off('novaGlobalnaPoruka');
-        socket.off('chatStatusAzuriran');
+        // Slušalac privatnih soba ostaje povezan. Uklanjamo samo svoju prethodnu funkciju.
+        if(this.statusHandler) this.statusVeza?.off?.('chatStatusAzuriran',this.statusHandler);
 
         socket.on('istorijaChata', (poruke) => {
-            if (socket !== this.socket) return;
+            if (socket !== this.socket || this.status?.privatneSobe) return;
             this.poruke = Array.isArray(poruke) ? poruke : [];
             this.potrebanPrikaz = true;
             if (this.chatJeVidljiv()) this.prikaziSvePoruke();
         });
 
         socket.on('novaGlobalnaPoruka', (poruka) => {
-            if (socket !== this.socket || !poruka || !poruka.id || !poruka.playerId) return;
+            if (socket !== this.socket || this.status?.privatneSobe || !poruka || !poruka.id || !poruka.playerId) return;
             if (this.poruke.some(postojeca => postojeca.id === poruka.id)) return;
             this.poruke.push(poruka);
             if (this.poruke.length > 75) {
@@ -205,12 +228,14 @@ const GlobalChatManager = {
             else if (!utisan) this.potrebanPrikaz = true;
         });
 
-        socket.on('chatStatusAzuriran', (status) => {
+        this.statusVeza=socket;
+        this.statusHandler=(status)=>{
             if (socket !== this.socket || status?.playerId !== this.mojPlayerId()) return;
             const otvoren = this.jeChatOtvoren();
             this.primeniStatus(status);
-            if (status.banovan && otvoren) UIManager.prikaziObavestenje('Globalni čet', status.poruka, null, 'U redu');
-        });
+            if (status.banovan && otvoren) UIManager.prikaziObavestenje('Čet', status.poruka, null, 'U redu');
+        };
+        socket.on('chatStatusAzuriran',this.statusHandler);
     },
 
     proveriIPrikazi: function(prijateljId = null) {
@@ -226,7 +251,7 @@ const GlobalChatManager = {
             this.proveraUToku = false;
             if (!this.mozeOtvaranje(prijateljId)) return;
             if (greska || !odgovor || !odgovor.uspeh) {
-                UIManager.prikaziObavestenje('Globalni čet', odgovor?.poruka || 'Sačekaj da se tvoj profil prijavi, pa pokušaj ponovo.', null, 'U redu');
+                UIManager.prikaziObavestenje('Čet', odgovor?.poruka || 'Sačekaj da se tvoj profil prijavi, pa pokušaj ponovo.', null, 'U redu');
                 return;
             }
 
@@ -235,7 +260,7 @@ const GlobalChatManager = {
             this.cekaProfil = false;
             this.azurirajStanjePisanja();
             if (this.status?.banovan) {
-                UIManager.prikaziObavestenje('Globalni čet', this.status.poruka || 'Slanje poruka je trenutno onemogućeno.', null, 'U redu');
+                UIManager.prikaziObavestenje('Čet', this.status.poruka || 'Slanje poruka je trenutno onemogućeno.', null, 'U redu');
                 return;
             }
             if (prijateljId && !this.status?.privatneSobe) return;
@@ -249,6 +274,9 @@ const GlobalChatManager = {
                     ? 'Privatne sobe vidiš samo kao član. Za kreiranje izaberi od jednog do četiri prijatelja.'
                     : 'Ovo je Globalni čet. Razgovaraj pristojno i bezbedno.');
                 const privatne=this.status?.privatneSobe===true;
+                if(privatne && this.status.verzijaPravila!=='privatni-1')
+                    return UIManager.prikaziObavestenje('Čet','Za nova pravila ažuriraj igru.');
+                this.prikazanaPravila=privatne?{playerId:this.status.playerId,verzijaPravila:this.status.verzijaPravila}:{};
                 for(const [id,tekst] of [
                     ['utisavanje','Lokalno utišavanje skriva poruke na ovom uređaju. Blokiranje važi na svim tvojim uređajima. Oba izbora menjaš u odeljku Privatnost četa.'],
                     ['mera','Prijave utiču samo na prioritet pregleda. O meri odlučuje moderator koji nije učestvovao u događaju. Utišani mogu čitati i prijavljivati.'],
@@ -277,7 +305,7 @@ const GlobalChatManager = {
             return;
         }
         this.prihvatanjeUToku = true;
-        this.zahtev('prihvatiChatPravila', {}, (greska, odgovor) => {
+        this.zahtev('prihvatiChatPravila', this.prikazanaPravila || {}, (greska, odgovor) => {
             this.prihvatanjeUToku = false;
             if (!document.querySelector('#chat-rules-modal.active')) return;
             if (greska || !odgovor || !odgovor.uspeh) {
@@ -288,7 +316,7 @@ const GlobalChatManager = {
             this.azurirajStanjePisanja();
             const modal = document.getElementById('chat-rules-modal');
             if (modal) modal.classList.remove('active');
-            if (this.status?.banovan) return UIManager.prikaziObavestenje('Globalni čet', this.status.poruka);
+            if (this.status?.banovan) return UIManager.prikaziObavestenje('Čet', this.status.poruka);
             const id = this.pozvaniPrijatelj;
             this.pozvaniPrijatelj = null;
             if (this.mozeOtvaranje(id)) this.otvoriChat(id);

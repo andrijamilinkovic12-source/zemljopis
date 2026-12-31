@@ -211,6 +211,8 @@ const Game = {
         const potvrda = this.socket?.odjavi?.();
         this.socket = null;
         this.obradjenGoogle = null;
+        this.obnovaGoogleZa = this.googlePrekidZa = null;
+        if (typeof GoogleAuthManager !== 'undefined') GoogleAuthManager.prekiniCekanjeObnove?.();
         this.profilPrijavljen = this.prijavaProfilaUToku = false;
         this.zaustaviTajmereRunde();
         Object.assign(this, { trenutnaSoba: null, jeHost: false, aktivniPozivSobe: null,
@@ -392,7 +394,7 @@ const Game = {
                 }
                 if (typeof SinhronizacijaManager !== 'undefined') {
                     SinhronizacijaManager.obradiProfil(podaci);
-                    this.obradjenGoogle = podaci.googlePovezan ? { veza:this.socket, id:podaci.playerId,
+                    this.obradjenGoogle = podaci.googlePovezan ? { veza:this.socket, socketId:novaVeza.id, id:podaci.playerId,
                         revizija:podaci.sinhronizacija?.revizija } : null;
                     if (typeof TokeniManager !== 'undefined') TokeniManager.oporaviNagrade?.();
                     UIManager.osveziDostupnostBonusa?.();
@@ -784,6 +786,7 @@ const Game = {
     },
 
     prekinutaVeza() {
+        if (typeof GoogleAuthManager !== 'undefined') GoogleAuthManager.prekiniCekanjeObnove?.();
         if (typeof SobaPrijateljaManager !== 'undefined') SobaPrijateljaManager.prekidVeze();
         if (typeof OnlineIgraciManager !== 'undefined') OnlineIgraciManager.ponisti('Čekamo vezu sa serverom.');
         const brojOnline = document.getElementById('meni-online');
@@ -828,7 +831,12 @@ const Game = {
         this.socket.timeout(4000).emit('obnoviVezu', this.odustaoOffline ? { dokaz:this.dokazVeze, odustaoOffline:this.odustaoOffline } : this.dokazVeze, (err, odgovor) => {
             if (veza !== this.socket || id !== veza.id) return;
             this.obnovaUToku = false;
-            if (odgovor?.uspeh) { this.profilPrijavljen = true; this.preuzmiOdlozenMec(); return; }
+            if (odgovor?.uspeh) {
+                this.profilPrijavljen = true;
+                this.googlePrekidZa = null;
+                this.nastaviPoslePrijave();
+                return;
+            }
             if (err || !odgovor?.istek) {
                 if (this.pokusajiVeze === 2) this.porukaVeze('Veza još nije obnovljena. Ponovo pokušavamo da učitamo tvoj profil.');
                 return this.ponoviPrijavu(() => this.obnoviVezu());
@@ -837,6 +845,7 @@ const Game = {
             const profil = PodesavanjaManager.postavke;
             if (profil.profilTip === 'google') {
                 this.profilPrijavljen = false;
+                this.googlePrekidZa = profil.playerId;
                 void GoogleAuthManager.obnoviSesiju(true);
             } else this.prijaviProfilKljuc(profil.profilKljuc);
         });
@@ -889,6 +898,11 @@ const Game = {
         }
     },
 
+    nastaviPoslePrijave() {
+        if (this.preuzmiOdlozenMec()) return;
+        if (typeof CetSobe !== 'undefined') CetSobe.obnoviAkoTreba?.();
+    },
+
     preuzmiOdlozenMec() {
         const p = this.odlozenMec;
         if (!p || !this.profilPrijavljen) return false;
@@ -915,6 +929,7 @@ const Game = {
     },
 
     javiPozadinu(skriven) {
+        if (typeof CetSobe !== 'undefined') CetSobe.pozadina?.(skriven);
         if (typeof PrijemPoziva !== 'undefined') {
             const povratak = PrijemPoziva.pozadina && !skriven;
             PrijemPoziva.pozadina = skriven;
@@ -981,7 +996,7 @@ const Game = {
                     if (typeof PodesavanjaManager.azurirajProfilOpcije === "function") {
                         PodesavanjaManager.azurirajProfilOpcije();
                     }
-                    this.preuzmiOdlozenMec();
+                    this.nastaviPoslePrijave();
 
                 }
             }
@@ -997,7 +1012,8 @@ const Game = {
         if (PodesavanjaManager.postavke.profilTip === "google") {
             // Lokalni profil sam po sebi ne daje pristup.
             if (!this.profilPrijavljen && typeof GoogleAuthManager !== 'undefined')
-                void GoogleAuthManager.obnoviSesiju();
+                void GoogleAuthManager.obnoviSesiju(!!this.googlePrekidZa &&
+                    this.googlePrekidZa === PodesavanjaManager.postavke.playerId);
             return;
         }
 

@@ -27,10 +27,11 @@ const CetZastita=(()=>{
     }
     function panel(pocetak,osvezi){
         const roditelj=document.getElementById('cet-sobe'),veza=Game.socket,profil=GlobalChatManager.mojPlayerId();
-        if(!roditelj?.open || !veza?.connected || !GlobalChatManager.status?.privatneSobe || !profil) return;
+        if(!roditelj?.open || roditelj.dataset.cetCekanje || !veza?.connected || !GlobalChatManager.status?.privatneSobe || !profil) return;
         const id=veza.id,sesija=GlobalChatManager.sesija;
         const d=document.createElement('dialog');
         d.id='cs-zastita';
+        if(!pocetak) d.dataset.podesavanja='1';
         const naslov=document.createElement('h3'),telo=document.createElement('section');
         naslov.id='cs-zastita-naslov';d.setAttribute('aria-labelledby',naslov.id);
         const povratak=dugme('Nazad',zatvori);

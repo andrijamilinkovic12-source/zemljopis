@@ -62,12 +62,12 @@ const GlobalChatManager = {
         const opis=document.querySelector('#global-chat-intro-overlay .room-kicker');
         if(opis) opis.textContent=t(privatne?'RAZGOVARAJ SA PRIJATELJIMA':'POVEŽI SE SA SVIMA');
     },
-    ocistiSesiju() {
+    ocistiSesiju(privremeno=false) {
         this.prikazanaPravila=null;
         document.getElementById('chat-rules-modal')?.classList.remove('active');
         this.oznaciRezim(false);
         this.pozvaniPrijatelj = null;
-        if (typeof CetSobe !== 'undefined') CetSobe.ocistiProfil();
+        if (!privremeno && typeof CetSobe !== 'undefined') CetSobe.ocistiProfil(true);
         this.sesija++;
         this.istorijaUToku = null;
         clearTimeout(this.sat);
@@ -173,7 +173,7 @@ const GlobalChatManager = {
         if (typeof CetSobe !== 'undefined') CetSobe.povezi(socket);
         socket.on('disconnect', () => {
             if (socket !== this.socket) return;
-            this.ocistiSesiju();
+            this.ocistiSesiju(true);
             this.cekaProfil = true;
             this.azurirajStanjePisanja();
         });
@@ -240,6 +240,7 @@ const GlobalChatManager = {
 
     proveriIPrikazi: function(prijateljId = null) {
         if (this.proveraUToku || this.otvaranjeUToku || this.prihvatanjeUToku) return;
+        if(typeof CetSobe!=='undefined' && CetSobe.cekaProfil?.() && CetSobe.cekajOtvaranje(prijateljId)) return;
         if (!Game.socket || !Game.socket.connected) {
             UIManager.prikaziObavestenje('Nema veze sa serverom', 'Povezujemo se sa serverom. Sačekaj nekoliko sekundi…', null, 'Zatvori');
             return;
@@ -247,9 +248,13 @@ const GlobalChatManager = {
 
         this.pozvaniPrijatelj = null;
         this.proveraUToku = true;
-        this.zahtev('traziChatStatus', {}, (greska, odgovor) => {
+        this.zahtev('traziChatStatus', {}, (greska, odgovor) => this.zavrsiOtvaranje(prijateljId,greska,odgovor));
+    },
+
+    zavrsiOtvaranje(prijateljId,greska,odgovor) {
             this.proveraUToku = false;
             if (!this.mozeOtvaranje(prijateljId)) return;
+            if(typeof CetSobe!=='undefined' && CetSobe.cekaProfil?.() && CetSobe.cekajOtvaranje(prijateljId)) return;
             if (greska || !odgovor || !odgovor.uspeh) {
                 UIManager.prikaziObavestenje('Čet', odgovor?.poruka || 'Sačekaj da se tvoj profil prijavi, pa pokušaj ponovo.', null, 'U redu');
                 return;
@@ -289,7 +294,6 @@ const GlobalChatManager = {
                 }
                 if (modal) modal.classList.add('active');
             }
-        });
     },
 
     mozeOtvaranje: function(prijateljId = null) {

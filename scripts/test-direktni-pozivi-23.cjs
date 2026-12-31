@@ -38,6 +38,7 @@ async function test() {
                 q('.screen.active').classList.remove('active');
                 document.getElementById(id)?.classList.add('active');
             }};
+            Game.profilPrijavljen=true;
             Game.socket={id:'s',connected:true,on(){},timeout(){return this},emit(k,d,cb){
                 if(k==='traziChatStatus'||k==='prihvatiChatPravila'){
                     proveri(d.protokol===28,'protokol četa');

@@ -504,6 +504,78 @@ const GoogleAuthManager = {
         }
     },
 
+    prekiniCekanjeObnove() {
+        this.krajCekanjaObnove?.();
+        this.trakaObnove?.remove();
+        this.trakaObnove = null;
+    },
+
+    // Ne prepisuj poruke o meču ili druge otvorene dijaloge.
+    prikaziObnovu(ponovi) {
+        this.trakaObnove?.remove();
+        if (!document.body || Game.onlineMec || Game.prekidMeca) return;
+        const el = document.createElement(ponovi ? 'button' : 'div');
+        if (ponovi) {
+            el.type = 'button';
+            el.onclick = ponovi;
+        } else el.setAttribute('role','status');
+        el.textContent = ponovi ? 'Obnova prijave nije potvrđena. Pokušaj ponovo.' : 'Obnavljamo prijavu…';
+        PodesavanjaManager.primeniPismoNaElement?.(el);
+        el.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:5%;width:90%;box-sizing:border-box;padding:10px 14px;border-radius:16px;background:#162942;color:white;text-align:center;z-index:999999';
+        if (!ponovi) el.style.pointerEvents = 'none';
+        // Modalan dijalog onemogućava dodir dugmeta izvan njega.
+        const cekanje=document.querySelector?.('dialog[open][data-cet-cekanje]');
+        if (cekanje) {
+            el.style.cssText='';
+            cekanje.appendChild(el);
+            cekanje.addEventListener('close',()=>{
+                if(this.trakaObnove===el) this.prikaziObnovu(ponovi);
+            },{once:true});
+        } else document.body.appendChild(el);
+        this.trakaObnove = el;
+    },
+
+    async proveriObnovu(plugin,veza,playerId,aktivan,pokusaj,poslePrekida) {
+        const razmaci = poslePrekida ? [1000,2000,4000] : [];
+        // Server šalje profil i dokaz pre potvrde. Ne rotiraj ponovo nakon izgubljene potvrde.
+        const potvrdjen = () => veza.id && Game.dokazVeze && Game.obradjenGoogle?.veza === veza &&
+            Game.obradjenGoogle.socketId === veza.id && Game.obradjenGoogle.id === playerId;
+        for (let i=0; aktivan(); i++) {
+            if (potvrdjen()) return {uspeh:true,primenjen:true};
+            try {
+                // Posle prekida usred rotacije uvek ponovo čitaj dokaz iz Android skladišta.
+                const {installation,token} = await plugin.readSession();
+                if (!aktivan()) return;
+                if (!token || this.procitajOdluku()) return {nedostaje:true};
+                if (potvrdjen()) return {uspeh:true,primenjen:true};
+                this.faza(pokusaj,'provera-sesije');
+                const priprema = await this.zahtevSesije(veza,'pripremiGoogleSesiju',{installation,token,playerId});
+                if (!aktivan()) return;
+                if (!priprema.uspeh) return {uspeh:false,previous:token};
+                await plugin.writeSession({token:priprema.token,previous:token});
+                if (!aktivan()) return;
+                const odgovor = await this.zahtevSesije(veza,'potvrdiGoogleSesiju',{
+                    installation,token:priprema.token,playerId
+                });
+                return {uspeh:odgovor.uspeh,profil:odgovor.profil,previous:priprema.token};
+            } catch (e) {
+                if (!aktivan()) return;
+                if (potvrdjen()) return {uspeh:true,primenjen:true};
+                if (i >= razmaci.length) throw e;
+                this.faza(pokusaj,'ponavljanje-obnove');
+                await new Promise(resolve=>{
+                    const kraj=()=>{
+                        clearTimeout(sat);
+                        if(this.krajCekanjaObnove===kraj) this.krajCekanjaObnove=null;
+                        resolve();
+                    };
+                    const sat=setTimeout(kraj,razmaci[i]);
+                    this.krajCekanjaObnove=kraj;
+                });
+            }
+        }
+    },
+
     async obnoviSesiju(poslePrekida = false) {
         const pm = PodesavanjaManager, veza = Game.socket;
         const playerId = pm.postavke.playerId, id = veza?.id;
@@ -518,56 +590,61 @@ const GoogleAuthManager = {
         const aktivan = () => pokusaj === this.aktivanPokusaj && !pm.odjavaUToku &&
             Game.socket === veza && veza.connected && veza.id === id &&
             pm.postavke.playerId === playerId && pm.postavke.profilTip === 'google';
-        let ishod = 'obnova-prekinuta';
+        let ishod = 'obnova-prekinuta', nastaviCet = false;
         Game.obnovaGoogleZa = playerId;
         pm.postaviLoginDugmad(true);
-        pm.postaviSetupPoruku('Proveravamo prijavu…');
+        pm.postaviSetupPoruku(poslePrekida ? 'Obnavljamo prijavu…' : 'Proveravamo prijavu…');
         try {
-            const {installation,token} = await plugin.readSession();
+            if (poslePrekida) this.prikaziObnovu();
+            const odgovor = await this.proveriObnovu(plugin,veza,playerId,aktivan,pokusaj,poslePrekida);
             if (!aktivan()) return;
-            if (!token || this.procitajOdluku()) {
+            if (odgovor.nedostaje) {
                 ishod = 'potrebna-prijava';
                 if (poslePrekida) await pm.zavrsiOdjavu(true);
                 else pm.postaviSetupPoruku('Prijavi se preko Google naloga.');
                 return;
             }
-            this.faza(pokusaj,'provera-sesije');
-            const priprema = await this.zahtevSesije(veza,'pripremiGoogleSesiju',{installation,token,playerId});
-            if (!aktivan()) return;
-            let odgovor = priprema;
-            if (priprema.uspeh) {
-                await plugin.writeSession({token:priprema.token,previous:token});
-                if (!aktivan()) return;
-                odgovor = await this.zahtevSesije(veza,'potvrdiGoogleSesiju',{
-                    installation,token:priprema.token,playerId
-                });
-                if (!aktivan()) return;
-            }
             if (!odgovor.uspeh) {
                 ishod = 'sesija-nevazeca';
-                await plugin.clearSession({previous:priprema.token || token});
+                // Odbijena sesija ostaje odbijena čak i ako uređaj ne može da ukloni zapis.
+                try { await plugin.clearSession({previous:odgovor.previous}); }
+                catch { this.faza(pokusaj,'brisanje-sesije-nepotvrdjeno'); }
                 if (!aktivan()) return;
                 if (poslePrekida) await pm.zavrsiOdjavu(true);
                 else pm.postaviSetupPoruku('Prijavi se ponovo preko Google naloga.');
                 return;
             }
-            if (odgovor.profil?.playerId !== playerId || !odgovor.profil.googlePovezan) throw new Error();
-            this.primeniProfil(odgovor);
+            if (odgovor.primenjen) Game.profilPrijavljen=true;
+            else {
+                if (odgovor.profil?.playerId !== playerId || !odgovor.profil.googlePovezan) throw new Error();
+                this.primeniProfil(odgovor);
+            }
+            Game.googlePrekidZa=null;
             ishod = 'sesija-obnovljena';
             pm.postaviSetupPoruku('');
-            if (!Game.preuzmiOdlozenMec?.() && (!poslePrekida ||
-                document.getElementById('splash-screen')?.classList.contains('active')))
-                UIManager.prikaziEkran('main-menu');
+            if (!Game.preuzmiOdlozenMec?.()) {
+                if (!poslePrekida || document.getElementById('splash-screen')?.classList.contains('active'))
+                    UIManager.prikaziEkran('main-menu');
+                nastaviCet=poslePrekida;
+            }
         } catch {
             // Prekid mreže nije opoziv. Posle ponovnog povezivanja pokušaj sa sačuvanim dokazom.
             if (aktivan()) {
-                if (poslePrekida) UIManager.prikaziEkran('splash-screen',true);
-                pm.postaviSetupPoruku('Obnova prijave nije potvrđena. Proveri vezu ili se prijavi ponovo.', 'error');
+                ishod='obnova-nepotvrdjena';
+                pm.postaviSetupPoruku('Obnova prijave nije potvrđena. Proveri vezu i pokušaj ponovo.', 'error');
             }
         } finally {
-            if (Game.obnovaGoogleZa === playerId) Game.obnovaGoogleZa = null;
+            if (this.aktivanPokusaj===pokusaj && Game.obnovaGoogleZa === playerId) Game.obnovaGoogleZa = null;
             if (this.zavrsiPokusaj(pokusaj,ishod) && !pm.odjavaUToku && !pm.proveraGosta) {
+                this.prekiniCekanjeObnove();
                 pm.postaviLoginDugmad(false);
+                if (poslePrekida && ishod==='obnova-nepotvrdjena' && !Game.profilPrijavljen)
+                    this.prikaziObnovu(()=>{
+                        if (Game.socket===veza && veza.connected && veza.id===id &&
+                            pm.postavke.playerId===playerId && !Game.profilPrijavljen)
+                            void this.obnoviSesiju(true);
+                    });
+                if (nastaviCet && typeof CetSobe!=='undefined') CetSobe.obnoviAkoTreba?.();
                 if (Game.socket === veza && veza.connected && veza.id !== id && !Game.dokazVeze)
                     Game.prijaviSacuvanProfil();
             }

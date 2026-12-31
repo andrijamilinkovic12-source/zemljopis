@@ -1,5 +1,6 @@
 'use strict';
 const {randomUUID,createHash}=require('node:crypto');
+const Aktivnost=require('./chat-aktivnost');
 const Filter=require('./www/chat-filter');
 const DAN=86400000, LIMIT=75, STRANA=25;
 const greska=(kod,poruka)=>({uspeh:false,kod,poruka});
@@ -27,6 +28,15 @@ function seme(mongoose,opcije){
 }
 function skladiste({Soba,Poruka,Potvrda},session){
     return {
+        pregled:(ciljevi,sada)=>Poruka.find({$or:ciljevi,isticeAt:{$gt:new Date(sada)}})
+            .select('soba red autor poslatoAt isticeAt -_id').session(session).lean(),
+        async obelezi(s,c){
+            // Transakcija čita i menja isti dokument. Ne poništava otvorene potvrde upravljanja.
+            const r=await Soba.updateOne({_id:s._id,aktivna:true,revizija:s.revizija,
+                clanOd:{$elemMatch:{profil:c.profil,oznaka:c.oznaka}}},
+                {$set:{clanOd:s.clanOd}},{session});
+            if(r.matchedCount!==1) throw Error('Članstvo je promenjeno.');
+        },
         istorija:(soba,od,sada)=>Poruka.find({soba,red:{$gt:od},isticeAt:{$gt:new Date(sada)}})
             .sort({red:-1}).limit(LIMIT).session(session).lean(),
         potvrda:(autor,zahtevId)=>Potvrda.findOne({autor,zahtevId}).session(session).lean(),
@@ -52,7 +62,7 @@ function skladiste({Soba,Poruka,Potvrda},session){
     };
 }
 function pristupanje(s,profil,sada){
-    return {profil,od:new Date(sada),posle:s.redPoruke,oznaka:randomUUID()};
+    return {profil,od:new Date(sada),posle:s.redPoruke,oznaka:randomUUID(),procitanoDo:s.redPoruke,vidjeni:[],verzijaCitanja:0};
 }
 function prikaz(p,id){
     return {id:p._id,red:p.red,ime:p.ime,avatar:p.avatar,moja:p.autor===id,tekst:p.tekst,
@@ -73,7 +83,7 @@ async function obradi({db,sobe,profil,d,st,sada,akcija,avatar,tekst}){
     const c=s?.clanOd.find(x=>x.profil===id);
     const salje=akcija==='posalji';
     if(!c?.oznaka || !Number.isSafeInteger(c.posle) || c.posle<0 || c.posle>s.redPoruke ||
-        ((salje || d.clanstvo!==undefined || d.pre!==undefined || d.posle!==undefined) && d.clanstvo!==c.oznaka))
+        ((salje || akcija==='procitaj' || d.clanstvo!==undefined || d.pre!==undefined || d.posle!==undefined) && d.clanstvo!==c.oznaka))
         return pristup();
     const baza=db.razgovor;
     const odgovor={uspeh:true,sobaId:s._id,clanstvo:c.oznaka,sada};
@@ -83,9 +93,15 @@ async function obradi({db,sobe,profil,d,st,sada,akcija,avatar,tekst}){
             [d.pre,d.posle].some(n=>n!==undefined && (!Number.isSafeInteger(n)||n<0)))
             return greska('ZAHTEV','Neispravan zahtev za istoriju.');
         const sve=await baza.istorija(s._id,granica,sada);
-        const izbor=sve.filter(p=>(d.pre===undefined || p.red<d.pre) && (d.posle===undefined || p.red>d.posle));
+        if(akcija==='procitaj') return Aktivnost.procitaj(baza,s,c,d,odgovor,sve);
+        const neprocitaniRedovi=Aktivnost.neprocitani(c,sve);
+        const odPrve=d.odPrve===true && d.pre===undefined && d.posle===undefined && neprocitaniRedovi.length>0;
+        // Niz iz skladišta je opadajući. Pomeri početnu stranu samo ako je prva nepročitana izvan nje.
+        const pocetak=odPrve?Math.max(0,sve.findIndex(p=>p.red===neprocitaniRedovi[0])-STRANA+1):0;
+        const izbor=sve.slice(pocetak).filter(p=>(d.pre===undefined || p.red<d.pre) && (d.posle===undefined || p.red>d.posle));
         const limit=d.posle===undefined?STRANA:LIMIT;
         return {...odgovor,naziv:s.naziv,mozePisati:!st.umutan && s.clanovi.length>=2,
+            neprocitaniRedovi,verzijaCitanja:c.verzijaCitanja||0,imaNovijih:pocetak>0,
             aktivniRedovi:sve.map(p=>p.red),umutanDo:st.umutanDo?Date.parse(st.umutanDo):null,
             prviRed:sve.at(-1)?.red||0,imaJos:izbor.length>limit,
             poruke:izbor.slice(0,limit).reverse().map(p=>prikaz(p,id))};

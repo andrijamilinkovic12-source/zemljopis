@@ -50,6 +50,7 @@ async function spoji(db,gost,cilj,sada,ids){
     for(const s of await db.sobe(od)){
         if(await U.proveriRok(db,s,sada,ids)) continue;
         const stari=s.vlasnik;
+        await require('./chat-aktivnost').spoji(db,s,od,ka,sada);
         s.clanovi.forEach(i=>ids.add(i));
         if(s.clanovi.includes(ka)){
             // Kada su oba profila članovi, zadrži samo presek njihovih prava čitanja.

@@ -46,13 +46,14 @@ const PrijemPoziva = {
         const moze = this.spreman() && (!Game.cekanje || (Game.cekanje.domacin && !Game.trenutnaSoba)) &&
             !document.querySelector('dialog[open]:not(#kviz-poziv):not(#soba-cekanje)') &&
             (!document.querySelector('#soba-cekanje[open]') || !!Game.cekanje?.domacin) && KvizPoziv.mozeUstupiti();
-        const prati = !this.uPozadini() && this.pratiListu();
-        const kljuc = [veza.id,playerId,moze,prati].join('|');
+        const pratiCet = !this.uPozadini() && typeof CetSobe!=='undefined' && !!CetSobe.pratiDetalje?.();
+        const prati = pratiCet || (!this.uPozadini() && this.pratiListu());
+        const kljuc = [veza.id,playerId,moze,prati,pratiCet].join('|');
         const sada = performance.now();
         if (!odmah && this.poslednji === kljuc && (this.uPozadini() || sada-this.poslato < 15000)) return;
         this.poslednji = kljuc;
         this.poslato = sada;
-        veza.emit('prijemPoziva',{playerId,moze:!!moze,prati});
+        veza.emit('prijemPoziva',{playerId,moze:!!moze,prati,...(pratiCet?{pratiCet:true}:{})});
     },
     osveziListe() {
         if (this.uPozadini()) return;

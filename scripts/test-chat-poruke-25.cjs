@@ -181,4 +181,6 @@ async function test(){
     servis.zaustavi();
     console.log('OK 25/70 — izolovane poruke, 5 članova, filter, pristup, kvote, potvrde, restart, 75/24 h');
 }
-test().catch(e=>{console.error(e);process.exitCode=1;});
+if(require.main===module) test().catch(e=>{console.error(e);process.exitCode=1;});
+else module.exports={reset,pokreni,call,ok,istorija,napravi,udji,pristup,posalji,upravljaj,profil,io,soketi,
+    podaci:()=>baza,vreme:()=>sada,pomeri:ms=>{sada+=ms;},prekini:()=>{prekid=true;}};

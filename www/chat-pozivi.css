@@ -98,6 +98,39 @@
     user-select: text;
 }
 #cet-sobe #cs-tekst::placeholder { color: #d6e4f3; }
+#cet-sobe .cs-aktivnost {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 25px;
+    color: #d6e4f3;
+    font-size: .86rem;
+}
+#cet-sobe .cs-aktivnost span {
+    border-radius: 14px;
+    background: #a7ffe3;
+    color: #082e37;
+    padding: 3px 8px;
+    font-weight: 700;
+}
+#cet-sobe #cs-poruke .cs-granica {
+    border-top: 1px solid #a7ffe3;
+    margin: 6px 0;
+    padding-top: 5px;
+    color: #a7ffe3;
+    font-weight: 700;
+    text-align: center;
+}
+#cet-sobe.cs-razgovor #cs-sadrzaj { position: relative; }
+#cet-sobe #cs-skoci {
+    position: absolute;
+    right: 10px;
+    bottom: 4px;
+    width: auto;
+    background: #19486b;
+    border-color: #a7ffe3;
+    box-shadow: 0 2px 8px #0006;
+}
 #cet-sobe #cs-posalji { width: auto; padding-inline: 10px; }
 #cet-sobe.cs-razgovor #cs-poruka:empty { display: none; }
 @media (max-height: 410px) {

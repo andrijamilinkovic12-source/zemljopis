@@ -132,6 +132,7 @@ const GlobalChatManager = {
     },
 
     osveziBrojPoruka: function() {
+        if(typeof CetSobe!=='undefined' && CetSobe.privatniBrojac?.()) return;
         const broj = document.getElementById('meni-chat');
         if (!broj) return;
         broj.textContent = String(this.neprocitane.size);

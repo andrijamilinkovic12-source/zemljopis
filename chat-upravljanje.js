@@ -60,7 +60,7 @@ async function naslednik(db,s,id,profili,prijatelji){
     while(svoje.some(r=>r.mesto===mesto)) mesto++;
     return {mesto};
 }
-async function obradi({db,sobe,id,d,st,sada,akcija,dodatni,prijatelji,avatar}){
+async function obradi({db,sobe,id,d,st,sada,akcija,dodatni,prijatelji,avatar,prisustvo,ja}){
     const s=sobe.find(r=>r._id===d.sobaId && r.aktivna && r.clanovi.includes(id));
     if(!s) return promena();
     const moja=s.vlasnik===id, info=red(s,id);
@@ -69,7 +69,10 @@ async function obradi({db,sobe,id,d,st,sada,akcija,dodatni,prijatelji,avatar}){
     // Oznaka važi samo uz tačnu reviziju i nikad ne otkriva identitet profila.
     const oznaka=i=>String(s.clanovi.indexOf(i)+1);
     if(akcija==='detalji'){
+        const dozvoljeni=s.clanovi.filter(i=>i!==id && prijatelji(profili.get(id),profili.get(i)));
+        const statusi=prisustvo?.(ja,dozvoljeni);
         const clanovi=s.clanovi.map(i=>({oznaka:oznaka(i),nadimak:profili.get(i).nadimak,
+            ...(statusi?.has(i)?{status:statusi.get(i)}:{}),
             avatar:avatar(profili.get(i)),vlasnik:s.vlasnik===i,ja:i===id}));
         const rokovi=rokOsvezavanja(s,sada);
         return {uspeh:true,sada,rok:rokovi.length?Math.min(...rokovi):null,soba:{...info,id:s._id,naziv:s.naziv,moja,

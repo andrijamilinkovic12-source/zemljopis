@@ -5987,7 +5987,8 @@ function proveriStatuse() {
             pratiociStatusa.delete(p);
             continue;
         }
-        const statusi = sesijaListe(p).statusi;
+        const sesija=sesijaListe(p);
+        const statusi = spremnostVeze.get(p).pratiCet ? sesija.statusiSobe : sesija.statusi;
         if (!statusi?.size) continue;
         presek ||= pregledPrisustva();
         for (const [id,status] of statusi) {
@@ -7450,7 +7451,8 @@ io.on('connection', (socket) => {
     socket.on('prijemPoziva', d => {
         const p = onlineIgraci[socket.id];
         if (!p || d?.playerId !== p.playerId || typeof d.moze !== 'boolean' || typeof d.prati !== 'boolean') return;
-        spremnostVeze.set(p,{moze:d.moze,vreme:Date.now()});
+        const pratiCet=!!izolovaneCetSobe && d.prati && d.pratiCet===true;
+        spremnostVeze.set(p,{moze:d.moze,vreme:Date.now(),pratiCet});
         if (d.prati) pratiociStatusa.add(p);
         else pratiociStatusa.delete(p);
     });
@@ -9308,6 +9310,17 @@ if (rezim.izolovan) {
             transakcija,sat,status:chatStatusZaIgraca,dodatni:CHAT_BLOKIRANI_IZRAZI,
             avatar:p=>DOZVOLJENI_AVATARI.has(p.avatar)?p.avatar:'atlas',
             tekst:{normalizuj:normalizujChatTekst,validan:porukaChataJeValidna,proveri:proveriChatSadrzaj},
+            prisustvo:(ja,ids)=>{
+                const stanje=pregledPrisustva();
+                const statusi=new Map(ids.map(id=>[id,stanje(id).status]));
+                sesijaListe(ja).statusiSobe=statusi;
+                return statusi;
+            },
+            procitano:signal=>{
+                for(const p of Object.values(onlineIgraci))
+                    if(p.playerId===signal.playerId && p.citaChat && !p.cekaUslove)
+                        io.to(p.id).emit('chat:procitanost',signal);
+            },
             novePoruke:({sobaId,red,clanovi})=>{
                 // Signal bez sadržaja. Svako učitavanje ponovo proverava pristup na serveru.
                 const pristup=new Map(clanovi.map(c=>[c.profil,c.oznaka]));

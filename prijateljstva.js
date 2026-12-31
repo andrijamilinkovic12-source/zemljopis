@@ -9,7 +9,7 @@ const nedostupan = () => odbij('PROFIL_NIJE_PRONADJEN', 'Igrač nije pronađen.'
 const polja = 'playerId nadimak avatar prijatelji zahteviPrijateljstva pauzeZahteva poslednjiZahtevAt';
 
 // Ulazni zahtev je jedini zapis. Poslati se čitaju preko indeksa, uključujući stare zahteve.
-function napravi({ Igrac, transakcija, sat = Date.now }) {
+function napravi({ Igrac, transakcija, sat = Date.now, blokirani }) {
     const poslati = (id, sada) => ({
         spojenUPlayerId: null,
         zahteviPrijateljstva: { $elemMatch: { playerId: id, poslatoAt: { $gt: granica(sada) } } }
@@ -22,6 +22,8 @@ function napravi({ Igrac, transakcija, sat = Date.now }) {
             const a = await ucitaj({ _id: ja.bazaId, playerId: ja.playerId });
             const b = await ucitaj(cilj);
             if (!a || !b || !b.playerId || !vazi()) return nedostupan();
+            if (blokirani && ['posalji','potvrdi','prihvati'].includes(akcija) &&
+                await blokirani(a.playerId,b.playerId,session)) return nedostupan();
             if (a.playerId === b.playerId) return odbij('SOPSTVENI_PROFIL','Ne možeš poslati zahtev sebi.');
             const sada = sat();
             const pripremi = p => {

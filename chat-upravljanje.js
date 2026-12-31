@@ -76,6 +76,8 @@ async function obradi({db,sobe,id,d,st,sada,akcija,dodatni,prijatelji,avatar,pri
             avatar:avatar(profili.get(i)),vlasnik:s.vlasnik===i,ja:i===id}));
         const rokovi=rokOsvezavanja(s,sada);
         return {uspeh:true,sada,rok:rokovi.length?Math.min(...rokovi):null,soba:{...info,id:s._id,naziv:s.naziv,moja,
+            ...(db.mod && s.autorNaziva!==id && !db.skriveni.has(s.autorNaziva)?
+                {idNaziva:s.idNaziva,clanstvo:s.clanOd.find(c=>c.profil===id)?.oznaka}:{}),
             clanova:clanovi.length,clanovi,utisan:!!st.umutan,
             prenos:info.ponuda?{oznaka:oznaka(s.prenos.cilj),rok:+s.prenos.rok}:null}};
     }
@@ -97,7 +99,7 @@ async function obradi({db,sobe,id,d,st,sada,akcija,dodatni,prijatelji,avatar,pri
             return greska(ime.greska || 'Izaberi drugi naziv sobe.','NAZIV');
         if(sobe.some(r=>r._id!==s._id && r.vlasnik===id && r.kljuc===ime.kljuc))
             return greska('Već imaš sobu sa tim nazivom.','DUPLIKAT');
-        Object.assign(s,ime);
+        Object.assign(s,ime,{autorNaziva:id,idNaziva:require('node:crypto').randomUUID(),ucesniciNaziva:[...s.clanovi]});
         s.prenos=null;
         for(const p of await db.vezane(id,sada)) if(p.soba===s._id && p.stanje==='ceka') ids.add(p.primalac);
         poruka='Naziv sobe je promenjen.';

@@ -213,16 +213,16 @@ module.exports = function napraviCekaonice({ io, sobe, online, igrac, prijatelji
                 spremna(s) && !s.cekaDopunu) return pokreni(s);
         });
     }
-    function razdvoji(a,b) {
+    function razdvoji(a,b,poruka='Prijateljstvo je uklonjeno.') {
         for (const [id,drugi] of [[a,b],[b,a]]) {
             slanja.get(id)?.ciljevi?.delete(drugi);
             const s = zahtevi.get(id)?.soba;
             if (!s || s.javna || !ceka(s) || s.igraci[0]?.playerId !== id) continue;
             const v = pozivi.get(drugi);
-            if (v?.soba === s) odbij(v, 'Prijateljstvo je uklonjeno.');
+            if (v?.soba === s) odbij(v,poruka);
             const z = zahtevi.get(drugi);
             if (z?.soba === s && napusti(z.p,z.id))
-                posalji(z.p,'sobaZatvorena',{zahtevId:z.id,poruka:'Prijateljstvo je uklonjeno.'});
+                posalji(z.p,'sobaZatvorena',{zahtevId:z.id,poruka});
         }
     }
     return { razdvoji, povezi, zauzima, prekini, pocela, osvezi, zatvori };

@@ -58,6 +58,12 @@ mongoose.connection.transaction = fn=>{
 const odnosi=Veze.napravi({Igrac:I,transakcija:mongoose.connection.transaction,sat:()=>sat});
 const promeni=(a,b,akcija='posalji',id)=>odnosi.promeni({playerId:a,bazaId:a},{playerId:b},akcija,id,()=>true);
 for(const id of ['a','b','c']) dodaj(id);
+const blokiraniOdnosi=Veze.napravi({Igrac:I,transakcija:mongoose.connection.transaction,sat:()=>sat,
+    blokirani:async(a,b)=>[a,b].sort().join('')==='ab'});
+for(const [a,b] of [['a','b'],['b','a']]){
+    const r=await blokiraniOdnosi.promeni({playerId:a,bazaId:a},{playerId:b},'posalji',null,()=>true);
+    assert.equal(r.kod,'PROFIL_NIJE_PRONADJEN');
+}
 assert.equal((await promeni('a','a')).kod,'SOPSTVENI_PROFIL');
 const [prvi,drugi]=await Promise.all([promeni('a','b'),promeni('b','a')]);
 assert.equal(drugi.kod,'PRIMLJEN');

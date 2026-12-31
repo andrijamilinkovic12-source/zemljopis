@@ -131,14 +131,14 @@ module.exports = function napraviPozive({ io, online, prijatelji, zauzet, naplat
         }
         socket.on('disconnecting', () => prekini(socket, null, 'Prijatelj je prekinuo vezu.'));
     }
-    function razdvoji(a,b) {
+    function razdvoji(a,b,poruka='Prijateljstvo je uklonjeno.') {
         for (const [id,drugi] of [[a,b],[b,a]]) {
             if (slanja.get(id)?.cilj === drugi) slanja.delete(id);
         }
         const v = pozivi.get(a);
         if (!v || pozivi.get(b) !== v) return;
         v.prekinut = true;
-        ukloni(v, 'Prijateljstvo je uklonjeno.');
+        ukloni(v,poruka);
     }
     return { razdvoji, povezi, prekini, obicanDuel, ima: id => pozivi.has(id) };
 };

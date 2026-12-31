@@ -248,6 +248,17 @@ const GlobalChatManager = {
                 if (uvod) uvod.textContent = PodesavanjaManager.formatirajTekst(this.status?.privatneSobe
                     ? 'Privatne sobe vidiš samo kao član. Za kreiranje izaberi od jednog do četiri prijatelja.'
                     : 'Ovo je Globalni čet. Razgovaraj pristojno i bezbedno.');
+                const privatne=this.status?.privatneSobe===true;
+                for(const [id,tekst] of [
+                    ['utisavanje','Lokalno utišavanje skriva poruke na ovom uređaju. Blokiranje važi na svim tvojim uređajima. Oba izbora menjaš u odeljku Privatnost četa.'],
+                    ['mera','Prijave utiču samo na prioritet pregleda. O meri odlučuje moderator koji nije učestvovao u događaju. Utišani mogu čitati i prijavljivati.'],
+                    ['rok','Soba čuva do 75 poruka iz poslednja 24 sata. Prijava sadrži samo filtrirani dokaz i razlog i čuva se 90 dana.']
+                ]){
+                    const p=document.getElementById('chat-pravila-'+id);
+                    if(!p || !p.dataset) continue;
+                    p.dataset.globalniTekst??=p.textContent;
+                    p.textContent=PodesavanjaManager.formatirajTekst(privatne?tekst:p.dataset.globalniTekst);
+                }
                 if (modal) modal.classList.add('active');
             }
         });

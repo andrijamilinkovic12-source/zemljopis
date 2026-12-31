@@ -184,6 +184,8 @@ const Privatnost = (() => {
             catch { uspeh=false; }
             brisi('zemljopis_solo_'+id+'_priprema');
             brisi('zemljopis_chat_utisani_v1_'+id+'_imena');
+            brisi('cet-utisani-27-'+id);
+            if(typeof CetZastita!=='undefined') CetZastita.obrisi(id);
         }
         try {
             const vlasnik=skladiste.getItem('zemljopis_gost_vlasnik');
@@ -238,6 +240,14 @@ const Privatnost = (() => {
         ekran('Nalog i privatnost','Odjava čuva profil i pristup profilu gosta. Uklanjanje sa uređaja i trajno brisanje su zasebne radnje.');
         podstranica=false;
         dugme('Odjavi se',()=>{reset();PodesavanjaManager.odjaviProfil();});
+        if(typeof CetZastita!=='undefined' && typeof GlobalChatManager!=='undefined' &&
+            GlobalChatManager.status?.privatneSobe===true && GlobalChatManager.status.playerId===profil.playerId &&
+            GlobalChatManager.status.pravilaPrihvacena && !GlobalChatManager.status.banovan)
+            dugme('Privatnost četa',()=>{
+                reset();
+                CetSobe.otvori();
+                if(CetSobe.otvoreno()) CetZastita.otvoriPodesavanja();
+            });
         dugme('Moji podaci i izvoz',async()=>{
             const {podaci}=await zahtev('pregled');
             const json=JSON.stringify({...podaci,uredjaj:PodesavanjaManager.postavkeUredjaja(profil)},null,2);

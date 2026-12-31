@@ -23,13 +23,25 @@ CHAT_TEST_UVEK_TRAZI_PRAVILA=false
 
 Produkcija prihvata poreklo web izdanja. Lokalni razvoj i lokalni Android koriste razvojni server. Dodatne domene navedi u SOCKET_CORS_ORIGINS.
 
-## Moderacija
+## Privatne sobe u izolovanom režimu (27/70)
+
+Redovni server i dalje koristi globalni čet. Privatnu simulaciju uključuje samo izolovani test. Šeme imaju isključene autoCreate i autoIndex. Pre bilo kakvog budućeg uključivanja treba pripremiti modele Blokada, PrivatnaPrijava i PrivatnaOdluka sa jedinstvenim indeksima i rokovima brisanja. Ovaj korak ne registruje modele u stvarnoj bazi.
+
+- Opcije uz tuđu poruku nude lokalno utišavanje, blokiranje i prijavu. Naziv se prijavljuje iz detalja sobe. Razlozi su zajednički klijentu i serveru u `www/chat-razlozi.js`.
+- Utišavanje važi za profil i uređaj. Blokada skriva poruke autora, aktivnost, nepročitane poruke i signale blokiranog autora samo za onoga ko ga je blokirao. Sprečava direktne pozive i nove zahteve u oba smera. Ne briše prijateljstva niti članstvo i ne utiče na javno uparivanje. Izbori se menjaju u meniju Privatnost četa.
+- Privatna prijava čuva filtrirani dokaz i razlog do 90 dana od prijave. Kontrola članstva, verzije naziva i dostupne istorije obavlja se na serveru. Jedna prijava po sadržaju i profilu. Odvojene evidencije ne doprinose automatskim merama globalnog četa.
+- U poslednja 24 sata dva različita prijavitelja povećavaju prioritet. Tri različita prijavitelja u istoj sobi dodatno ga povećavaju. Više soba daje još jedan stepen. Broj prijava nikada ne izriče meru.
+- Pregled je u Privatnost četa → Pregled prijava. Ovlašćeni moderator izvan događaja vidi samo predmet, filtrirani dokaz, razloge i prioritet. Prijava ne daje pristup razgovoru. Može odbaciti prijavu, ukloniti poruku, utišati autora na 24 sata ili zabraniti čet. I odluka o meri uklanja prijavljenu poruku.
+- Zasebna odluka bez teksta čuva se 90 dana od rešavanja, isteka utišavanja ili ukidanja trajne zabrane. Rok dokaza se ne produžava. Brisanje profila uklanja njegove blokade i povezane prijave. Rokovi fizičkog brisanja zavise od TTL indeksa.
+- Izolovane provere obuhvataju `scripts/test-chat-moderacija-27.cjs` i `scripts/test-chat-moderacija-ui-27.cjs`.
+
+## Moderacija globalnog četa
 
 - Istorija četa prikazuje najviše 75 poruka. Pri obradi istorije uklanjaju se poruke stare najmanje 24 sata i odgovarajući originali. Restart servera prazni istoriju.
 - Igrač može prijaviti poruku samo jednom; prijava se čuva na serveru.
 - Prijave dospevaju za brisanje posle 90 dana. Rešene odluke dospevaju 90 dana nakon rešavanja ili isteka mere. Aktivne zabrane mogu se čuvati do ukidanja. Čišćenje se pokreće na šest sati. Brisanje naloga može ranije ukloniti povezane zapise.
 - Tri različita prijavitelja sa otvorenim prijavama protiv istog autora u 24 sata pokreću zabranu pisanja na 24 sata. Dodatne prijave ne produžavaju meru. Nakon isteka ili ukidanja računaju se samo nove prijave.
-- Prihvaćena pravila su uslov za prijem poruka, istoriju i prijave. Utišani igrač može čitati i prijaviti. Trajna zabrana ukida pristup samo globalnom četu.
+- Prihvaćena pravila su uslov za prijem poruka, istoriju i prijave. Utišani igrač može čitati i prijaviti. Trajna zabrana važi za čet, uključujući privatne sobe kada su uključene.
 - Poruka ima 1–180 znakova. Razmak je 1,2 sekunde, najviše 8 poruka u minutu. Uzastopni duplikati se odbijaju 30 sekundi uz poređenje oba pisma.
 - Lista „Utišani igrači“ na uređaju čuva do 200 izbora po profilu i omogućava vraćanje prikaza. Promena nadimka ne utiče na utišavanje.
 - Moderator dobija kontrole za utišavanje na 24 sata i trajnu blokadu. Njegov `playerId` mora biti naveden u `CHAT_MODERATOR_PLAYER_IDS`.

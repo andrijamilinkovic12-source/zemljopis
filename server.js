@@ -273,7 +273,9 @@ const Igrac = mongoose.model('Igrac', IgracSchema);
 const GoogleSesije = require('./google-sesije');
 const sesije = GoogleSesije.servis(GoogleSesije.model(mongoose), Igrac);
 const Veze = require('./prijateljstva');
-const odnosi = Veze.napravi({ Igrac, transakcija: fn => mongoose.connection.transaction(fn) });
+const odnosi = Veze.napravi({ Igrac, transakcija: fn => mongoose.connection.transaction(fn),
+    blokirani:async(a,b,session)=>!!izolovaneCetSobe && (await izolovaneCetSobe.bezKontakta(a,session)).has(b)
+});
 
 const ChatPrijavaSchema = new mongoose.Schema({
     porukaId: { type: String, required: true, index: true },
@@ -7333,7 +7335,8 @@ async function obostraniPrijatelji(ja) {
             playerId: { $in: profil.prijatelji, $ne: ja.playerId },
             prijatelji: ja.playerId, spojenUPlayerId: null
         }).select('playerId nadimak avatar').sort({ nadimak: 1 }).lean();
-        return lista.map(p => ({ playerId: p.playerId, ime: p.nadimak, avatar: p.avatar }));
+        const preskoci=await izolovaneCetSobe?.bezKontakta(ja.playerId);
+        return lista.filter(p=>!preskoci?.has(p.playerId)).map(p => ({ playerId: p.playerId, ime: p.nadimak, avatar: p.avatar }));
 }
 function zauzetZaSobu(id) {
     return zauzetProfil(id, 'klasika');
@@ -9089,6 +9092,7 @@ io.on('connection', (socket) => {
             }
             if (porukaId) await ChatPrijava.updateMany({ ...predmet, resenoAt: null },
                 { $set: { resenoAt: new Date(), odluka: akcija } });
+            if(akcija==='ukini') await izolovaneCetSobe?.ukini(playerId);
             if (akcija==='ukini') await ChatOdluka.updateMany({playerId,akcija:'ban',stanje:'primenjeno',resenoAt:null},
                 {$set:{resenoAt:new Date()}});
             if (akcija!=='ban') zapis.resenoAt=new Date(Date.now()+(akcija==='mute24h'?CHAT_AUTOMATSKI_MUTE_MS:0));
@@ -9307,6 +9311,12 @@ if (rezim.izolovan) {
     module.exports.ukljuciCetSobeZaTest = (transakcija,sat) => {
         if (mongoose.connection.readyState !== 0 || typeof transakcija !== 'function') throw Error('Potrebna je izolovana simulacija.');
         izolovaneCetSobe = require('./chat-sobe').servis({
+            sankcionisi:posaljiChatStatusIgracu,
+            otkazi:(a,b)=>{
+                cekaonice.razdvoji(a,b,'Poziv više nije dostupan.');
+                const aktivan=aktivanMec(a);
+                if(!aktivan || aktivan!==aktivanMec(b)) kvizPozivi.razdvoji(a,b,'Poziv više nije dostupan.');
+            },
             transakcija,sat,status:chatStatusZaIgraca,dodatni:CHAT_BLOKIRANI_IZRAZI,
             avatar:p=>DOZVOLJENI_AVATARI.has(p.avatar)?p.avatar:'atlas',
             tekst:{normalizuj:normalizujChatTekst,validan:porukaChataJeValidna,proveri:proveriChatSadrzaj},

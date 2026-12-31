@@ -14,7 +14,7 @@ const dan=86400000;
 let sada=Date.now(),red=Promise.resolve(),broj=0,prekid=false,baza;
 const svi=[...'abcdefg'];
 function reset(){
-    baza={sobe:[],pozivnice:[],poruke:[],potvrde:[],profili:svi.map(id=>({
+    baza={blokade:[],prijave:[],odluke:[],sobe:[],pozivnice:[],poruke:[],potvrde:[],profili:svi.map(id=>({
         _id:id,playerId:id,nadimak:'Test '+id,avatar:'atlas',chatPravilaPrihvacenaAt:new Date(),
         prijatelji:svi.filter(x=>x!==id)
     }))};
@@ -33,6 +33,8 @@ function model(k){
     }
     function promeni(a,u){
         if(u.$set) Object.assign(a,structuredClone(u.$set));
+        for(const [k,v] of Object.entries(u.$pull||{})) a[k]=a[k].filter(i=>!v.$in.includes(i));
+        for(const [k,v] of Object.entries(u.$addToSet||{})) if(!a[k].includes(v)) a[k].push(v);
         for(const [f,v] of Object.entries(u.$inc||{})) a[f]+=v;
     }
     function dodaj(niz){baza[k].push(...structuredClone(niz));}
@@ -57,7 +59,7 @@ const veza={transaction(fn){
     red=posao.catch(()=>{});return posao;
 }};
 const transakcija=skladiste({veza,Igrac:model('profili'),Soba:model('sobe'),Pozivnica:model('pozivnice'),
-    Poruka:model('poruke'),Potvrda:model('potvrde')});
+    Poruka:model('poruke'),Potvrda:model('potvrde'),Blokada:model('blokade'),PrivatnaPrijava:model('prijave'),PrivatnaOdluka:model('odluke')});
 const signali=[];
 io.to=id=>({emit:(k,p)=>{if(k==='chat:novePoruke') signali.push({id,p});}});
 const soketi={};
@@ -160,7 +162,7 @@ async function test(){
         stari=ok(await istorija('b',s,{clanstvo:clan,pre:27}));
     assert.ok(novi.imaJos && srednji.imaJos && !stari.imaJos);
     assert.deepEqual([...stari.poruke,...srednji.poruke,...novi.poruke].map(p=>p.red),Array.from({length:75},(_,i)=>i+2));
-    assert.deepEqual(Object.keys(novi.poruke[0]).sort(),['avatar','id','ime','isticeAt','moja','poslatoAt','red','tekst']);
+    assert.deepEqual(Object.keys(novi.poruke[0]).sort(),['avatar','id','ime','isticeAt','moja','oznaka','poslatoAt','red','tekst']);
     servis.zaustavi();servis=pokreni();
     assert.equal(ok(await istorija('b2',s,{clanstvo:clan,posle:11})).poruke.length,65);
     sada=pocetak+dan+8000;

@@ -27,7 +27,7 @@
         })();
     </script>
     <link rel="stylesheet" href="style.css?v=204">
-    <link rel="stylesheet" href="chat-pozivi.css?v=4">
+    <link rel="stylesheet" href="chat-pozivi.css?v=5">
     <link rel="stylesheet" href="kviz-pozivi.css?v=7">
     <link rel="stylesheet" href="kviz-prikaz.css?v=13">
     <link rel="stylesheet" href="kolekcije.css?v=8">
@@ -937,9 +937,9 @@
                     <li>psovke i drugi neprimereni izrazi — filter ih maskira pre objave, ali to ne opravdava kršenje pravila;</li>
                     <li>spamovanje, ponavljanje poruka i deljenje linkova.</li>
                 </ul>
-                <p>Lokalno utišavanje skriva poruke samo na ovom uređaju. Možeš ga poništiti na listi „Utišani igrači“.</p>
-                <p>Tri različita prijavitelja u 24 sata pokreću zabranu pisanja na 24 sata. Čitanje i prijavljivanje ostaju dostupni. Samo moderator može trajno isključiti igrača iz četa.</p>
-                <p>Čet prikazuje do 75 poruka iz poslednja 24 sata. Prijave sa izvornim tekstom čuvaju se 90 dana radi provere.</p>
+                <p id="chat-pravila-utisavanje">Lokalno utišavanje skriva poruke samo na ovom uređaju. Možeš ga poništiti na listi „Utišani igrači“.</p>
+                <p id="chat-pravila-mera">U globalnom četu tri različita prijavitelja u 24 sata pokreću zabranu pisanja na 24 sata. Čitanje i prijavljivanje ostaju dostupni. Samo moderator može trajno isključiti igrača iz četa.</p>
+                <p id="chat-pravila-rok">Čet prikazuje do 75 poruka iz poslednja 24 sata. Prijave se čuvaju 90 dana. Globalne prijave mogu sadržati izvorni tekst.</p>
                 <p>Do 180 znakova po poruci, najmanje 1,2 sekunde između poruka i najviše 8 u minutu. Istu poruku ne ponavljaj uzastopno u roku od 30 sekundi.</p>
             </div>
             <div class="modal-actions">
@@ -1481,11 +1481,13 @@
     <script src="efekti-pobede.js?v=7"></script>
     <script src="managers.js?v=50"></script>
     <script src="naziv-sobe.js?v=1"></script>
-    <script src="chat-sobe.js?v=5"></script>
-    <script src="globalchat.js?v=13"></script>
+    <script src="chat-razlozi.js?v=1"></script>
+    <script src="chat-zastita.js?v=1"></script>
+    <script src="chat-sobe.js?v=6"></script>
+    <script src="globalchat.js?v=14"></script>
     <script src="verzija-uslova.js"></script>
     <script src="pravni-dokumenti.js?v=3"></script>
-    <script src="privatnost.js?v=7"></script>
+    <script src="privatnost.js?v=8"></script>
     <script src="sinhronizacija.js?v=28"></script>
     <script src="asset-preloader.js?v=28"></script>
     <script>

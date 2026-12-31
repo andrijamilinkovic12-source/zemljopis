@@ -12,7 +12,7 @@ function seme(mongoose,opcije){
     const broj={type:Number,min:1,required:true};
     const poruke=new mongoose.Schema({
         _id:tekst,soba:tekst,red:broj,autor:tekst,ime:tekst,avatar:tekst,
-        tekst,clanstvo:tekst,zahtevId:tekst,poslatoAt:datum,isticeAt:datum
+        ucesnici:[String],tekst,clanstvo:tekst,zahtevId:tekst,poslatoAt:datum,isticeAt:datum
     },opcije('chat_poruke'));
     poruke.index({soba:1,red:1},{unique:true});
     poruke.index({autor:1,zahtevId:1},{unique:true});
@@ -92,7 +92,7 @@ async function obradi({db,sobe,profil,d,st,sada,akcija,avatar,tekst}){
         if((d.pre!==undefined && d.posle!==undefined) ||
             [d.pre,d.posle].some(n=>n!==undefined && (!Number.isSafeInteger(n)||n<0)))
             return greska('ZAHTEV','Neispravan zahtev za istoriju.');
-        const sve=await baza.istorija(s._id,granica,sada);
+        const sve=(await baza.istorija(s._id,granica,sada)).filter(p=>!db.skriveni?.has(p.autor));
         if(akcija==='procitaj') return Aktivnost.procitaj(baza,s,c,d,odgovor,sve);
         const neprocitaniRedovi=Aktivnost.neprocitani(c,sve);
         const odPrve=d.odPrve===true && d.pre===undefined && d.posle===undefined && neprocitaniRedovi.length>0;
@@ -100,11 +100,14 @@ async function obradi({db,sobe,profil,d,st,sada,akcija,avatar,tekst}){
         const pocetak=odPrve?Math.max(0,sve.findIndex(p=>p.red===neprocitaniRedovi[0])-STRANA+1):0;
         const izbor=sve.slice(pocetak).filter(p=>(d.pre===undefined || p.red<d.pre) && (d.posle===undefined || p.red>d.posle));
         const limit=d.posle===undefined?STRANA:LIMIT;
-        return {...odgovor,naziv:s.naziv,mozePisati:!st.umutan && s.clanovi.length>=2,
+        return {...odgovor,naziv:s.naziv,
+            ...(db.mod && s.autorNaziva!==id && !db.skriveni.has(s.autorNaziva)?{idNaziva:s.idNaziva}:{}),
+            mozePisati:!st.umutan && s.clanovi.length>=2,
             neprocitaniRedovi,verzijaCitanja:c.verzijaCitanja||0,imaNovijih:pocetak>0,
             aktivniRedovi:sve.map(p=>p.red),umutanDo:st.umutanDo?Date.parse(st.umutanDo):null,
             prviRed:sve.at(-1)?.red||0,imaJos:izbor.length>limit,
-            poruke:izbor.slice(0,limit).reverse().map(p=>prikaz(p,id))};
+            poruke:izbor.slice(0,limit).reverse().map(p=>({...prikaz(p,id),
+                ...(db.mod && p.autor!==id?{oznaka:require('./chat-moderacija').oznaka(id,p.autor)}:{})}))};
     }
     const zahtevId=d.zahtevId;
     if(typeof zahtevId!=='string' || !/^[a-zA-Z0-9_-]{8,80}$/.test(zahtevId))
@@ -127,12 +130,12 @@ async function obradi({db,sobe,profil,d,st,sada,akcija,avatar,tekst}){
     const zabrana=ogranicenje(poslednje,sada,kljuc);
     if(zabrana) return zabrana;
     const osnova={_id:randomUUID(),autor:id,zahtevId,poslatoAt:new Date(sada),isticeAt:new Date(sada+DAN)};
-    const p={...osnova,soba:s._id,clanstvo:c.oznaka,red:s.redPoruke+1,
+    const p={...osnova,ucesnici:[...s.clanovi],soba:s._id,clanstvo:c.oznaka,red:s.redPoruke+1,
         ime:profil.nadimak,avatar:avatar(profil),tekst:sadrzaj.tekst};
     // Jedinstven red autora štiti zajednički limit i pri paralelnim upisima u različite sobe.
     await baza.snimi(s,p,{...osnova,redAutora:(poslednje[0]?.redAutora||0)+1,otisak:kljuc});
     const sve=await baza.istorija(s._id,Math.max(c.posle,p.red-LIMIT),sada);
     return {...odgovor,zapis:prikaz(p,id),prviRed:sve.at(-1)?.red||p.red,
-        dostava:{sobaId:s._id,red:p.red,clanovi:s.clanOd}};
+        dostava:{sobaId:s._id,red:p.red,clanovi:s.clanOd.filter(x=>!db.bezSignala?.has(x.profil))}};
 }
 module.exports={seme,skladiste,pristupanje,obradi};

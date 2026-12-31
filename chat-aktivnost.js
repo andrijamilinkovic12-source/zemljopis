@@ -41,7 +41,7 @@ async function pregled(db,sobe,id,sada){
     if(ciljevi.length){
         for(const p of await db.razgovor.pregled(ciljevi,sada)){
             const r=redovi.get(p.soba);
-            if(!r || p.red<=r.c.posle || +p.isticeAt<=sada) continue;
+            if(!r || db.skriveni?.has(p.autor) || p.red<=r.c.posle || +p.isticeAt<=sada) continue;
             r.aktivnost=Math.max(r.aktivnost||0,+p.poslatoAt);
             if(p.autor!==id && !procitano(r.c,p.red)){
                 r.neprocitane++;

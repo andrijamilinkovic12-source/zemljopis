@@ -49,6 +49,26 @@
 #cet-sobe #cs-novi-naziv { width: 100%; min-width: 0; box-sizing: border-box; }
 #cet-sobe :is(.cs-upravljanje,.cs-potvrda,#cs-radnje) button { white-space: normal; overflow-wrap: anywhere; }
 #cet-sobe .cs-otvori { background: #126555; }
+#cet-sobe #cs-zastita {
+    box-sizing: border-box;
+    background: #103766;
+    color: #fff;
+    border: 1px solid #a3ceff88;
+    border-radius: var(--oblik-red, 16px);
+    width: min(92vw,390px);
+    max-height: 90dvh;
+    margin: auto;
+    padding: 14px;
+    overflow-wrap: anywhere;
+}
+#cet-sobe #cs-zastita[open] { display: flex; flex-direction: column; gap: 10px; }
+#cs-zastita::backdrop { background: #021128ce; }
+#cs-zastita h3, #cs-zastita p { margin: 0; }
+#cs-zastita section { display: grid; gap: 8px; overflow-y: auto; grid-template-columns: minmax(0,1fr); }
+#cs-zastita bdi { padding-top: 8px; border-top: 1px solid #aad7ff77; font-weight: 700; }
+#cet-sobe #cs-zastita button { white-space: normal; min-width: 0; }
+#cet-sobe .cs-zapis button { font-size: .85rem; padding: 4px; margin-top: 4px; }
+
 #cet-sobe.cs-razgovor[open] { display: flex; flex-direction: column; height: min(700px,92dvh); padding: 12px; }
 #cet-sobe.cs-razgovor [hidden] { display: none; }
 #cet-sobe.cs-razgovor #cs-naslov {

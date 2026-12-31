@@ -49,6 +49,8 @@ const CetSobe = (() => {
             const telo=el('sadrzaj');
             const grupa=kartica(s.naziv);
             grupa.classList.add('cs-upravljanje');
+            if(s.idNaziva && s.clanstvo && typeof CetZastita!=='undefined')
+                grupa.append(CetZastita.naziv(s.id,s.clanstvo,s.idNaziva));
             grupa.dataset.revizija=String(s.revizija);
             upozorenje(grupa,s,o.sada);
             const vlasnik=s.clanovi.find(p=>p.vlasnik);
@@ -291,13 +293,17 @@ const CetSobe = (() => {
             const oblak=document.createElement('div');
             const telo=document.createElement('p');
             telo.dataset.zadrziIzvornoPismo='true';
-            telo.textContent=p.tekst;
+            const opcije=!p.moja && p.oznaka && typeof CetZastita!=='undefined';
+            telo.textContent=opcije && CetZastita.skriven(p)?t('Utišana poruka'):p.tekst;
             const kada=document.createElement('time');
             const datum=new Date(p.poslatoAt);
             kada.dateTime=datum.toISOString();
             kada.textContent=datum.toLocaleTimeString('sr-RS',{hour:'2-digit',minute:'2-digit'})+
                 (p.moja?t(' · ✓ Upisano'):'');
             oblak.append(naziv(p.ime),telo,kada);
+            if(opcije) oblak.append(CetZastita.poruka(r,p,()=>{
+                if(ziv(r)) prikaziRazgovor(r);
+            }));
             red.append(slika,oblak);
             tekst.append(red);
         }
@@ -363,7 +369,7 @@ const CetSobe = (() => {
         if(r.nacrt){
             d.clanstvo=r.nacrt.clanstvo;
             if(vrsta==='starije' && r.poruke.size) d.pre=Math.min(...r.poruke.keys());
-            else d.posle=r.red;
+            else d.posle=r.osveziSve?0:r.red;
         }
         else d.odPrve=true;
         r.ucitava=true;r.greska='';
@@ -386,6 +392,11 @@ const CetSobe = (() => {
                     nacrti.delete(r.kljuc);
                     r.unos.value=r.nacrt.tekst;
                     if(r.unos.value) nacrti.set(r.kljuc,r.nacrt);
+                }
+                if(d.posle===0 && r.osveziSve){
+                    // Odblokiranje može vratiti i raniji, još važeći red.
+                    r.prvi=o.prviRed||0;
+                    r.osveziSve=false;
                 }
                 r.lista.hidden=false;
                 r.naslov.textContent=o.naziv;
@@ -728,6 +739,7 @@ const CetSobe = (() => {
         socket.on('chat:promenaPoziva',p=>queueMicrotask(()=>{
             if(!aktivna() || !socket.connected || p?.playerId!==GlobalChatManager.mojPlayerId()) return;
             osveziBroj();
+            if(razgovor) razgovor.osveziSve=true;
             // Tokom partije i rezultata menja se samo brojač.
             if(typeof p.poruka==='string' && p.poruka)
                 odlozenaPoruka={profil:p.playerId,tekst:p.poruka};
@@ -865,6 +877,7 @@ const CetSobe = (() => {
         sesija = izbor = pokusaj = null;
         slanje = false;
         if (prozor) {
+            prozor.querySelector('#cs-zastita')?.close();
             prozor.close();
             prozor.remove();
             prozor = null;
@@ -957,6 +970,7 @@ const CetSobe = (() => {
                 const pozivi=dugme('Pozivnice ('+(o.broj||0)+')',()=>pozivnice());
                 pozivi.id='cs-pozivnice';
                 deo.append(pozivi);
+                if(typeof CetZastita!=='undefined') deo.append(CetZastita.podesavanja());
             }
             const redovi=document.createElement('div');
             redovi.className='cs-lista';

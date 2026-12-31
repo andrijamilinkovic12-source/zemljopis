@@ -14,7 +14,12 @@ for(const [ime,s] of Object.entries(seme)){
     assert.equal(s.options.collection,'chat_'+ime);
     assert.equal(s.options.autoCreate,false);
     assert.equal(s.options.autoIndex,false);
-    assert.ok(s.indexes().filter(([,i])=>i.unique).length>=2);
+    if(ime==='blokade') assert.ok(s.indexes().some(([k,i])=>i.unique && k.od && k.ka));
+    else if(ime==='privatne_odluke') assert.ok(s.indexes().some(([k,i])=>k.isticeAt && i.expireAfterSeconds===0));
+    else if(ime==='privatne_prijave'){
+        assert.ok(s.indexes().some(([k,i])=>i.unique && k.predmet && k.podnosilac));
+        assert.ok(s.indexes().some(([k,i])=>k.isticeAt && i.expireAfterSeconds===0));
+    } else assert.ok(s.indexes().filter(([,i])=>i.unique).length>=2);
 }
 assert.ok(seme.sobe.indexes().some(([k,i])=>k.vlasnik && k.kljuc && i.unique));
 assert.ok(seme.pozivnice.indexes().some(([k,i])=>k.primalac && k.mesto && i.unique));

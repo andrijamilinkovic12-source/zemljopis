@@ -74,7 +74,7 @@ async function spoji(db,gost,cilj,sada,ids){
                     ime=Naziv.proveri(s.naziv.slice(0,30-kraj.length).trim() + kraj);
                     if(ime.greska) ime=Naziv.proveri('Soba'+kraj);
                 }while(nazivi.has(ime.kljuc));
-                Object.assign(s,ime);
+                Object.assign(s,ime,{idNaziva:randomUUID(),ucesniciNaziva:[...s.clanovi]});
             }
             nazivi.add(s.kljuc);
         }
